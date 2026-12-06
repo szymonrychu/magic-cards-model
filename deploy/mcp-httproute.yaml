@@ -1,0 +1,72 @@
+# Envoy Gateway equivalent of deploy/mcp-ingress.yaml (S-201 Task 7).
+#
+#     kubectl apply -f deploy/mcp-httproute.yaml
+#
+# Staged next to the Ingress: mcp.szymonrichert.pl only reaches this route once
+# the host is in edge-gateway migratedHosts and traffic enters Envoy.
+#
+# The MCP endpoint has no authentication of its own, so the SecurityPolicy
+# allowlist is the only thing keeping it off the public internet. Same ranges as
+# the live Ingress whitelist-source-range; defaultAction Deny. Do not widen it
+# without putting auth in front first.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: spellslinger-mcp-http-lan
+  namespace: spellslinger-development
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: public
+      namespace: envoy-gateway-system
+  hostnames:
+    - mcp.szymonrichert.pl
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: spellslinger-mcp-http
+          port: 8080
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: spellslinger-mcp-http-lan
+  namespace: spellslinger-development
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: spellslinger-mcp-http-lan
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: allow-lan-and-anthropic
+        action: Allow
+        principal:
+          clientCIDRs:
+            - 192.168.0.0/16
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 160.79.104.0/21
+---
+# MCP streams long-lived responses (nginx: proxy-read/send-timeout 600). Envoy
+# does not buffer request or response bodies by default (nginx: proxy-buffering
+# off), so there is nothing to disable. The idle timeout, not a total request
+# timeout, matches nginx's between-reads semantics and keeps long streams alive.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: spellslinger-mcp-http-lan
+  namespace: spellslinger-development
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: spellslinger-mcp-http-lan
+  timeout:
+    http:
+      streamIdleTimeout: 600s
