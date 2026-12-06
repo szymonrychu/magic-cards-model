@@ -1,5 +1,4 @@
-# Static ingress exposing the spellslinger MCP server to the LAN, private ranges
-# and 160.79.104.0/21 (Anthropic).
+# Static ingress exposing the spellslinger MCP server to the allowlist below.
 #
 # The service itself is helm-managed (chart spellslinger-mcp-http) and ships no
 # ingress, so this is applied on its own:
