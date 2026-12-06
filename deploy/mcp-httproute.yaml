@@ -2,13 +2,16 @@
 #
 #     kubectl apply -f deploy/mcp-httproute.yaml
 #
-# Staged next to the Ingress: mcp.szymonrichert.pl only reaches this route once
-# the host is in edge-gateway migratedHosts and traffic enters Envoy.
+# Runs next to the Ingress: the route attaches to the edge-gateway listener
+# https-mcp-szymonrichert-pl (helmfile migratedHosts), so it serves the LAN IP
+# 192.168.1.23; public traffic reaches nginx until the S-201 cutover. The
+# sectionName keeps it off the port-80 listener, which keeps redirecting.
 #
 # The MCP endpoint has no authentication of its own, so the SecurityPolicy
-# allowlist is the only thing keeping it off the public internet. Same ranges as
-# the live Ingress whitelist-source-range; defaultAction Deny. Do not widen it
-# without putting auth in front first.
+# allowlist is the only thing keeping it off the public internet: LAN, private
+# ranges and 160.79.104.0/21 (Anthropic), the same ranges as the Ingress
+# whitelist-source-range; defaultAction Deny. Do not widen it without putting
+# auth in front first.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -20,6 +23,7 @@ spec:
       kind: Gateway
       name: public
       namespace: envoy-gateway-system
+      sectionName: https-mcp-szymonrichert-pl
   hostnames:
     - mcp.szymonrichert.pl
   rules:
@@ -55,8 +59,9 @@ spec:
 ---
 # MCP streams long-lived responses (nginx: proxy-read/send-timeout 600). Envoy
 # does not buffer request or response bodies by default (nginx: proxy-buffering
-# off), so there is nothing to disable. The idle timeout, not a total request
-# timeout, matches nginx's between-reads semantics and keeps long streams alive.
+# off), so there is nothing to disable. Without requestTimeout Envoy caps the
+# route at its 15s default; 600s matches the nginx timeouts, and the 600s idle
+# timeout matches nginx's between-reads semantics.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy
 metadata:
@@ -69,4 +74,5 @@ spec:
       name: spellslinger-mcp-http-lan
   timeout:
     http:
+      requestTimeout: 600s
       streamIdleTimeout: 600s
