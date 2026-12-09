@@ -1,16 +1,15 @@
-# Envoy Gateway equivalent of deploy/mcp-ingress.yaml (S-201 Task 7).
+# Exposes the spellslinger MCP server at mcp.szymonrichert.pl through Envoy
+# Gateway (S-201 Task 7; the nginx Ingress it replaced is gone, Task 16).
 #
 #     kubectl apply -f deploy/mcp-httproute.yaml
 #
-# Runs next to the Ingress: the route attaches to the edge-gateway listener
-# https-mcp-szymonrichert-pl (helmfile migratedHosts). It is served on the
-# Gateway LAN IP 192.168.1.23 (reachable via --resolve until the S-201 T9
-# cutover moves LAN DNS and WAN NAT). The sectionName keeps it off the port-80
-# listener, which keeps redirecting.
+# The route attaches to Gateway envoy-gateway-system/public by port 443 (its
+# *.szymonrichert.pl listener; helmfile edge-gateway migratedHosts lists the
+# host), which keeps it off the port-80 listener, which only redirects.
 #
 # The MCP endpoint has no authentication of its own, so the SecurityPolicy
-# allowlist is the only thing keeping it off the public internet. The ranges
-# are the ones in deploy/mcp-ingress.yaml; defaultAction Deny. Do not widen it
+# allowlist (LAN, private ranges, Anthropic 160.79.104.0/21; defaultAction
+# Deny) is the only thing keeping it off the public internet. Do not widen it
 # without putting auth in front first.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -23,7 +22,7 @@ spec:
       kind: Gateway
       name: public
       namespace: envoy-gateway-system
-      sectionName: https-mcp-szymonrichert-pl
+      port: 443
   hostnames:
     - mcp.szymonrichert.pl
   rules:
