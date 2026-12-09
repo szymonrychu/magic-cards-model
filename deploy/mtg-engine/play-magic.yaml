@@ -1,0 +1,124 @@
+# Envoy Gateway routes for play-magic.szymonrichert.pl (S-201 Task 16),
+# replacing the nginx Ingress mtg-engine/mtg-stack-sso (applied by hand, it
+# has no source file):
+#
+#     kubectl apply -f deploy/mtg-engine/play-magic.yaml
+#
+# The routes attach to Gateway envoy-gateway-system/public on port 443 (its
+# *.szymonrichert.pl listener); helmfile edge-gateway migratedHosts lists the
+# host. Every rule sets the response headers ingress-nginx adds globally
+# (helmfile ingress-nginx add-headers, hide-headers).
+#
+# /metrics and /sim are refused with 403 at the edge. nginx sent them to the
+# Service mtg-metrics-deny, which has no pods (so 503); the intent is "never
+# public".
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: play-magic-deny
+  namespace: mtg-engine
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: public
+      namespace: envoy-gateway-system
+      port: 443
+  hostnames:
+    - play-magic.szymonrichert.pl
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /metrics
+        - path:
+            type: PathPrefix
+            value: /sim
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.envoyproxy.io
+            kind: HTTPRouteFilter
+            name: play-magic-deny
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: X-Frame-Options
+                value: SAMEORIGIN
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-XSS-Protection
+                value: "1; mode=block"
+              - name: Referrer-Policy
+                value: strict-origin-when-cross-origin
+            remove:
+              - X-Powered-By
+              - Server
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: play-magic-deny
+  namespace: mtg-engine
+spec:
+  directResponse:
+    statusCode: 403
+---
+# / goes to mtg-oauth2-proxy (auth unchanged here; S-201 Task 23 swaps it for
+# an Envoy Gateway OIDC SecurityPolicy). nginx proxy-read/send-timeout 3600 ->
+# request timeout 3600s (Envoy's own default is 15s); proxy-connect-timeout 30
+# -> connectTimeout 30s. proxy-buffer-size 16k has no Envoy equivalent (its
+# header limit is 60KiB).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: play-magic
+  namespace: mtg-engine
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: public
+      namespace: envoy-gateway-system
+      port: 443
+  hostnames:
+    - play-magic.szymonrichert.pl
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              - name: X-Frame-Options
+                value: SAMEORIGIN
+              - name: X-Content-Type-Options
+                value: nosniff
+              - name: X-XSS-Protection
+                value: "1; mode=block"
+              - name: Referrer-Policy
+                value: strict-origin-when-cross-origin
+            remove:
+              - X-Powered-By
+              - Server
+      backendRefs:
+        - name: mtg-oauth2-proxy
+          port: 80
+      timeouts:
+        request: 3600s
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: play-magic
+  namespace: mtg-engine
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: play-magic
+  timeout:
+    tcp:
+      connectTimeout: 30s
