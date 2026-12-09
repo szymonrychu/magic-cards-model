@@ -64,8 +64,8 @@ spec:
   directResponse:
     statusCode: 403
 ---
-# / goes to mtg-oauth2-proxy (auth unchanged here; S-201 Task 23 swaps it for
-# an Envoy Gateway OIDC SecurityPolicy). nginx proxy-read/send-timeout 3600 ->
+# / goes straight to mtg-stack behind the SecurityPolicy play-magic below
+# (S-201 Task 23 replaced mtg-oauth2-proxy). nginx proxy-read/send-timeout 3600 ->
 # request timeout 3600s (Envoy's own default is 15s); proxy-connect-timeout 30
 # -> connectTimeout 30s. proxy-buffer-size 16k has no Envoy equivalent (its
 # header limit is 60KiB).
@@ -104,8 +104,8 @@ spec:
               - X-Powered-By
               - Server
       backendRefs:
-        - name: mtg-oauth2-proxy
-          port: 80
+        - name: mtg-stack
+          port: 8000
       timeouts:
         request: 3600s
 ---
@@ -122,3 +122,63 @@ spec:
   timeout:
     tcp:
       connectTimeout: 30s
+---
+# Envoy Gateway OIDC in place of mtg-oauth2-proxy (S-201 Task 23), same
+# Keycloak client and group: realm spellslinger, client magic-trainer-webui
+# (Secret magic-trainer-webui-oidc, key client-secret, from GitLab terraform
+# keycloak/magic_trainer_clients.tf), group magic-trainer-webui, redirect
+# /oauth2/callback (already a valid redirect URI of the client).
+# forwardAccessToken sends "Authorization: Bearer <access token>" upstream,
+# which magic_cards_model_api.oidc validates (aud magic-trainer-webui).
+# oauth2-proxy flags mapped: --api-route=^/api/ -> denyRedirect /api (401, no
+# login redirect); --skip-jwt-bearer-tokens -> passThroughAuthHeader (a
+# request with its own bearer token skips the login flow and is checked by the
+# jwt provider and the group rule).
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: play-magic
+  namespace: mtg-engine
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: play-magic
+  oidc:
+    provider:
+      issuer: https://auth.szymonrichert.pl/realms/spellslinger
+      endSessionEndpoint: https://auth.szymonrichert.pl/realms/spellslinger/protocol/openid-connect/logout
+    clientID: magic-trainer-webui
+    clientSecret:
+      name: magic-trainer-webui-oidc
+    scopes:
+      - openid
+      - groups
+    forwardAccessToken: true
+    cookieDomain: play-magic.szymonrichert.pl
+    logoutPath: /oauth2/sign_out
+    denyRedirect:
+      headers:
+        - name: ":path"
+          type: Prefix
+          value: /api
+    passThroughAuthHeader: true
+  jwt:
+    providers:
+      - name: keycloak-spellslinger
+        issuer: https://auth.szymonrichert.pl/realms/spellslinger
+        remoteJWKS:
+          uri: https://auth.szymonrichert.pl/realms/spellslinger/protocol/openid-connect/certs
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: allow-group
+        action: Allow
+        principal:
+          jwt:
+            provider: keycloak-spellslinger
+            claims:
+              - name: groups
+                valueType: StringArray
+                values:
+                  - magic-trainer-webui
