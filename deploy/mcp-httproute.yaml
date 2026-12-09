@@ -1,0 +1,79 @@
+# Envoy Gateway equivalent of deploy/mcp-ingress.yaml (S-201 Task 7).
+#
+#     kubectl apply -f deploy/mcp-httproute.yaml
+#
+# Runs next to the Ingress: the route attaches to the edge-gateway listener
+# https-mcp-szymonrichert-pl (helmfile migratedHosts). It is served on the
+# Gateway LAN IP 192.168.1.23 (reachable via --resolve until the S-201 T9
+# cutover moves LAN DNS and WAN NAT). The sectionName keeps it off the port-80
+# listener, which keeps redirecting.
+#
+# The MCP endpoint has no authentication of its own, so the SecurityPolicy
+# allowlist is the only thing keeping it off the public internet. The ranges
+# are the ones in deploy/mcp-ingress.yaml; defaultAction Deny. Do not widen it
+# without putting auth in front first.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: spellslinger-mcp-http-lan
+  namespace: spellslinger-development
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: public
+      namespace: envoy-gateway-system
+      sectionName: https-mcp-szymonrichert-pl
+  hostnames:
+    - mcp.szymonrichert.pl
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: spellslinger-mcp-http
+          port: 8080
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: spellslinger-mcp-http-lan
+  namespace: spellslinger-development
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: spellslinger-mcp-http-lan
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: allow-lan-and-anthropic
+        action: Allow
+        principal:
+          clientCIDRs:
+            - 192.168.0.0/16
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 160.79.104.0/21
+---
+# MCP streams long-lived responses (nginx: proxy-read/send-timeout 600, which
+# is the gap between reads, with no total cap). Envoy does not buffer request or
+# response bodies by default (nginx: proxy-buffering off), so there is nothing
+# to disable. Without requestTimeout Envoy caps the route at its 15s default, so
+# it is set to 0s (disabled, like the argo route) and streamIdleTimeout 600s
+# gives the nginx between-reads semantics.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: spellslinger-mcp-http-lan
+  namespace: spellslinger-development
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: spellslinger-mcp-http-lan
+  timeout:
+    http:
+      requestTimeout: 0s
+      streamIdleTimeout: 600s

@@ -82,7 +82,8 @@ Outputs land in the gitignored `.ironsmith-compare/<ironsmith sha12>-<mcm sha12>
 The `spellslinger` MCP server is configured in `.mcp.json` and serves the
 Comprehensive Rules, curated rulings, and card data. Use it to research a
 mechanic before modelling it - see [docs/mcp-tools.md](docs/mcp-tools.md). It is
-exposed to the home network by `deploy/mcp-ingress.yaml`.
+exposed to an allowlist (LAN, private ranges, Anthropic) by
+`deploy/mcp-ingress.yaml` and `deploy/mcp-httproute.yaml`.
 
 ## Fan Content notice
 
