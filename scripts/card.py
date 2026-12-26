@@ -10,8 +10,12 @@
 `check` without a name exits 1 when it cannot judge: engine core changed (layers, triggers,
 cost, casting, stack, models), test machinery or dependencies changed, a changed function
 reaches no test, a text lost its reader, or nothing was run. --allow-core (env
-CARD_CHECK_ALLOW_CORE=1, the PR label `full-suite`) accepts the first two after the full
-suite has been run; it accepts nothing else.
+CARD_CHECK_ALLOW_CORE=1, the PR label `full-suite`) is for a change whose full suite runs
+too. It accepts the first two, replays the abilities and every clause file, compares support
+verdicts with the base's support baseline and picks no test files; a changed function or
+script no test reaches, nothing run, a time limit and a card that was already unread on the
+base are printed as notes. A FAIL, a DIFF, a lost ability or reader, a verdict that got worse,
+an unread card the baseline does not know and a refused clause file stay red.
 
 Exit codes: 0 PASS, 1 FAIL, 2 NOT PROVEN (nothing failed, but a search or test hit a time
 limit and is named). `check "Card Name"` looks only at the card, not at the branch, and
@@ -66,6 +70,7 @@ PRINTINGS = SRC + "data/printings/"
 CLAUSES = SRC + "data/clauses/"
 OPS = SRC + "clauses/ops/"
 BASELINE = "tests/dispatch_fingerprint_baseline.json"
+SUPPORT_BASELINE = "docs/card_coverage/support-baseline.json"
 WORKERS = int(os.environ.get("CARD_WORKERS") or max(1, min(2, (os.cpu_count() or 2) // 2)))
 MAX_TABLE_FILES, MAX_TABLE_CARDS = 60, 150
 #: A broken ability with no golden makes the sweep try every recipe; give up instead.
@@ -730,6 +735,8 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget
     changes = Changes()
     needs_full: list[str] = []
     cannot: list[str] = []
+    notes: list[str] = []
+    unreached = notes if allow_core else cannot  # the full suite answers these
     files: dict[str, bool] = {}
     identifiers: list[tuple[str, str]] = []  # (changed name, where)
     used_ops: set[str] = set()
@@ -769,7 +776,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget
             if (ROOT / test).exists():
                 files[test] = False
             else:
-                cannot.append(f"no test for {path}")
+                unreached.append(f"no test for {path}")
         elif path.startswith(SRC) and path.endswith(".py"):
             if path.startswith(OPS):
                 used_ops.add(Path(path).stem)
@@ -788,7 +795,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget
             changes.rows |= one.rows
             needs_full += [f"removed {row} ({path})" for row in sorted(one.removed)]
             changes.rungs_touched |= one.rungs_touched
-            cannot += [f"{why} in {path}" for why in one.unjudged]
+            unreached += [f"{why} in {path}" for why in one.unjudged]
             if not path.startswith(CORE):
                 reader_names |= one.functions | one.methods | one.tables | one.rungs_touched
             if Path(path).name in ("_chains.py", "dispatch.py"):
@@ -798,7 +805,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget
             if status == "D":
                 needs_full.append(f"{path} (deleted)")
         else:
-            cannot.append(f"do not know how to test {path}")
+            unreached.append(f"do not know how to test {path}")
 
     if "tests/test_clauses.py" in files and not (ROOT / "tests/test_clauses.py").exists():
         del files["tests/test_clauses.py"]
@@ -853,7 +860,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget
             for path in sorted(direct):
                 files.setdefault(path, False)
             if not (found or ladder or direct or seed.endswith(".py")):
-                cannot.append(f"nothing reached: no parser or test uses {seed}")
+                unreached.append(f"nothing reached: no parser or test uses {seed}")
             report.note(f"{seed}: parsers {sorted(found)}, tests {sorted(direct)}")
 
         oracle = importlib.import_module("magic_cards_model.support")._oracle_texts
@@ -921,7 +928,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget
         f"functions, {len(changes.tables)} tables, {len(rungs)} parsers, "
         f"{len(reached_cards)} reached cards, {skipped} test files left out"
     )
-    for line in unread:
+    for line in [] if allow_core else unread:
         report.say(line)
     if cut:
         report.say(
@@ -930,6 +937,32 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget
         )
     if changes.tables:
         report.say("table rows are only partly checked here: the nightly full suite covers them")
+    refused = []
+    if allow_core:
+        files = {}
+        before = {
+            row["name"]: row["status"]
+            for row in json.loads(old_source(base, SUPPORT_BASELINE) or "[]")
+        }
+        unread = []
+        for name in checked:
+            now = support.card_support(_pool()[name]).status
+            was = before.get(name)
+            if now == "handled":
+                continue
+            if was == "handled" or (was is None and name in named):
+                unread.append(f"UNREAD {name}: {was or 'not in the baseline'} -> {now}")
+                report.say(unread[-1])
+            else:
+                notes.append(f"{name}: {now}, on the base {was or 'not in the baseline'}")
+        if loader := clause_loader():
+            refused = [
+                f"REFUSED {path}: {' '.join(why.split())[:120]}"
+                for path, data in clause_files().items()
+                if (why := loader.check(Path(path).name, data))
+            ]
+        for line in refused:
+            report.say(line)
     if lost:  # already red: do not spend minutes replaying abilities nothing reads
         report.say(f"{len(lost)} texts lost their reader, so no ability or test was run")
         failed, ran, unproven = True, 1, False
@@ -944,7 +977,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget
     for i, line in enumerate(sorted(set(cannot))):
         report.lines.insert(1 + i, f"CANNOT PASS {line}"[:220])
         report.note(line)
-    failed |= bool(cannot or unread)
+    failed |= bool(cannot or unread or refused)
     printings_only = named and all(
         p.startswith(PRINTINGS) or p.endswith(".md") or p.startswith("docs/") for p in diff
     )
@@ -954,12 +987,17 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget
             '(check "Name" says whether anything played it)'
         )
     elif code_changed and not ran and not unproven:
-        report.lines.insert(1, "CANNOT PASS nothing reached: no ability or test ran")
-        failed = True
+        if allow_core:
+            notes.append("nothing reached: no ability ran")
+        else:
+            report.lines.insert(1, "CANNOT PASS nothing reached: no ability or test ran")
+            failed = True
     if not code_changed:
         report.say("no engine change: nothing was tested")
         failed |= not diff
-    return report.finish(failed, unproven)
+    for line in sorted(set(notes)):
+        report.say(f"note: {line}")
+    return report.finish(failed, unproven and not allow_core)
 
 
 # ------------------------------------------------------------- new, find, set --
