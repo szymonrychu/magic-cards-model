@@ -30,7 +30,6 @@ from __future__ import annotations
 import argparse
 import ast
 import contextlib
-import hashlib
 import importlib
 import inspect
 import io
@@ -357,25 +356,28 @@ def clause_files() -> dict[str, dict]:
 
 
 def op_names() -> dict[str, str]:
-    """op -> the first line of its module docstring."""
+    """op -> the fields a step of it takes."""
     ops = {}
     for path in sorted((ROOT / OPS).glob("*.py")):
         if not path.stem.startswith("_"):
-            doc = ast.get_docstring(ast.parse(path.read_text())) or ""
-            ops[path.stem] = doc.split("\n")[0]
+            fields = [
+                (item.target.id.rstrip("_"))
+                for node in ast.parse(path.read_text()).body
+                if isinstance(node, ast.ClassDef)
+                for item in node.body
+                if isinstance(item, ast.AnnAssign)
+                and item.target.id != "op"
+                and "ClassVar" not in ast.dump(item.annotation)
+            ]
+            ops[path.stem] = ", ".join(dict.fromkeys(fields))
     return ops
 
 
-def clause_key(name: str, text: str) -> str:
-    abilities = importlib.import_module("magic_cards_model.machines.abilities")
-    text = re.sub(r"\([^)]*\)", "", text)
-    text = abilities.self_normalized_effect_text(name, text)
-    return re.sub(r"\s+", " ", text).strip().lower()
-
-
-def clause_path(key: str) -> str:
-    words = re.findall(r"[a-z0-9]+", key)[:5]
-    return f"{CLAUSES}{'-'.join(words)}-{hashlib.sha1(key.encode()).hexdigest()[:8]}.json"
+def clause_loader():
+    """`clauses/loader.py`: the engine's own key, file name and gate, if this tree has it."""
+    if not (ROOT / SRC / "clauses/loader.py").exists():
+        return None
+    return importlib.import_module("magic_cards_model.clauses.loader")
 
 
 # ---------------------------------------------------------------------- tests --
@@ -561,7 +563,14 @@ def check_cards(report: Report, names: list[str], cap: int) -> int:
         for path, data in files_by_card.items():
             if name in data.get("cards", []):
                 used_clause_files = True
-                report.say(f"  clause file {path}")
+                loader = clause_loader()
+                refused = loader and loader.check(Path(path).name, data)
+                failed |= bool(refused)
+                if refused:
+                    report.say(f"  REFUSED {path}: {' '.join(refused.split())[:120]}")
+                    report.note(refused)
+                else:
+                    report.say(f"  clause file {path}")
     picked = scenario_files(names)
     chosen = sorted(picked, key=lambda f: (-picked[f], f))
     files = {path: True for path in chosen[:cap]}
@@ -846,6 +855,10 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
 
 
 def cmd_new(report: Report, names: list[str]) -> int:
+    loader = clause_loader()
+    if not loader:
+        report.say("this tree has no clause files (src/magic_cards_model/clauses/)")
+        return report.finish(True)
     support = importlib.import_module("magic_cards_model.support")
     failed = False
     for name in names:
@@ -858,12 +871,12 @@ def cmd_new(report: Report, names: list[str]) -> int:
                 report.say(f"{name}: keyword {clause.text} is engine work, not a clause file")
                 failed = True
                 continue
-            key = clause_key(name, clause.text)
-            path = ROOT / clause_path(key)
+            key = loader.normalize(name, clause.text)
+            path = ROOT / CLAUSES / loader.file_name(key)
             data = {"clause": key, "kind": clause.kind}
             if clause.kind in ("triggered", "activated"):
                 data["when"] = re.split(": " if clause.kind == "activated" else ", ", key)[0]
-            data |= {"cards": [name], "steps": [{"text": "", "op": ""}], "play": {}}
+            data |= {"steps": [{"text": "", "op": ""}], "play": {"expect": {}}, "cards": [name]}
             if path.exists():
                 report.say(f"{name}: exists {path.relative_to(ROOT)}")
                 continue
@@ -871,10 +884,8 @@ def cmd_new(report: Report, names: list[str]) -> int:
             path.write_text(json.dumps(data, indent=2) + "\n")
             report.say(f"{name}: wrote {path.relative_to(ROOT)}")
     ops = op_names()
-    report.say(f"ops: {', '.join(ops) or 'none in this tree'}")
-    for op, doc in ops.items():
-        if doc:
-            report.note(f"  {op}: {doc}")
+    for op, fields in ops.items():
+        report.say(f"op {op}: {fields}")
     return report.finish(failed)
 
 
@@ -882,9 +893,9 @@ def cmd_find(report: Report, words: str) -> int:
     wanted = words.lower().split()
     phrase = " ".join(wanted)
     hits: list[str] = []
-    for op, doc in op_names().items():
-        if any(w in f"{op} {doc}".lower() for w in wanted):
-            hits.append(f"op {OPS}{op}.py:1 {doc}")
+    for op, fields in op_names().items():
+        if any(w in op.split("_") for w in wanted):
+            hits.append(f"op {OPS}{op}.py:1 ({fields})")
     for path, data in clause_files().items():
         if phrase in data.get("clause", ""):
             hits.append(f"clause file {path}:1")
