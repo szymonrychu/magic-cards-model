@@ -34,6 +34,7 @@ import importlib
 import inspect
 import io
 import json
+import logging
 import os
 import re
 import signal
@@ -549,7 +550,7 @@ def check_cards(report: Report, names: list[str], cap: int) -> int:
     support = importlib.import_module("magic_cards_model.support")
     names = [resolve(n, report) for n in names]
     files_by_card = clause_files()
-    failed, used_clause_files = False, False
+    failed = False
     for name in names:
         result = support.card_support(_pool()[name])
         report.say(f"{name}: {result.status}")
@@ -562,7 +563,6 @@ def check_cards(report: Report, names: list[str], cap: int) -> int:
                 report.note(f"    reason: {clause.reason}")
         for path, data in files_by_card.items():
             if name in data.get("cards", []):
-                used_clause_files = True
                 loader = clause_loader()
                 refused = loader and loader.check(Path(path).name, data)
                 failed |= bool(refused)
@@ -574,8 +574,6 @@ def check_cards(report: Report, names: list[str], cap: int) -> int:
     picked = scenario_files(names)
     chosen = sorted(picked, key=lambda f: (-picked[f], f))
     files = {path: True for path in chosen[:cap]}
-    if used_clause_files and (ROOT / "tests/test_clauses.py").exists():
-        files["tests/test_clauses.py"] = False
     if len(chosen) > cap:
         report.say(f"{len(chosen) - cap} more scenario files left to nightly")
     ran_bad, _ = execute(report, names, names, files)
@@ -1017,6 +1015,8 @@ def main(argv: list[str] | None = None) -> int:
     os.chdir(ROOT)
     sys.path.insert(0, str(ROOT))
     report = Report(args.command)
+    # A refused clause file is reported on its card's own line, not as a warning.
+    logging.getLogger("magic_cards_model.clauses").setLevel(logging.ERROR)
     try:
         if args.command == "new":
             return cmd_new(report, args.cards)
