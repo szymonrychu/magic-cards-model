@@ -12,7 +12,7 @@ has, so a parent without the server hands its children the same gap.
 
     https://mcp.szymonrichert.pl/mcp
 
-Allowlisted networks only. The route that exposes it is `deploy/mcp-httproute.yaml`; see
+Allowlisted networks only. See the route at
 the bottom of this file.
 
 ## Use it before modelling a mechanic
@@ -151,16 +151,11 @@ if the project grows that way.
 
 ## The route
 
-`deploy/mcp-httproute.yaml` exposes the in-cluster service
+A route kept in the `any-helmfile` repository exposes the in-cluster service
 `spellslinger-mcp-http.spellslinger-development.svc.cluster.local:8080` at
 `mcp.szymonrichert.pl` through Envoy Gateway (Gateway `envoy-gateway-system/public`).
 
-```sh
-kubectl apply -f deploy/mcp-httproute.yaml
-```
-
-It is applied by hand rather than by the `spellslinger-mcp-http` helm chart,
-which ships no route of its own. Two things to know:
+The `spellslinger-mcp-http` helm chart ships no route of its own. Two things to know:
 
 - **Allowlist only.** The SecurityPolicy allows `192.168.0.0/16`, `10.0.0.0/8`,
   `172.16.0.0/12` and Anthropic's `160.79.104.0/21` and denies everything else.
