@@ -3240,6 +3240,10 @@ class CardState(EngineModel):
         self.zone_change_stamp = new_id()
         self.zone = zone
         self._granted_as_it_left = ()
+        if origin is Zone.STACK and zone not in (Zone.STACK, Zone.BATTLEFIELD):
+            # CR 109.4, 400.7: no controller out here; CR 108.4a's answer is
+            # the owner. Whoever needs the last one reads it before the move.
+            self.stored_controller = self.owner
         if origin is not zone and not (origin is Zone.STACK and zone is Zone.BATTLEFIELD):
             if origin is Zone.BATTLEFIELD:
                 self._granted_as_it_left = self.granted_ability_texts

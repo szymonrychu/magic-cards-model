@@ -3045,6 +3045,8 @@ class ZonesMixin:
 
             origin = card_state.zone
             was_on_battlefield = card_state in self.battlefield
+            # CR 608.2h: a spell loses its controller in the move below.
+            spell_controller = card_state.controller if origin is Zone.STACK else None
             # CR 613.5 / CR 608.2h: the permanent's characteristics for both
             # emitters below are the computed ones - a land animated by
             # earthbend is a creature only there - snapshotted here, while it
@@ -3129,7 +3131,12 @@ class ZonesMixin:
                     )
                 if event.exile_marker is not None:
                     # CR 715.3d: the controller exiled it, and may play it.
-                    annotate_exile(card_state, event.exile_marker, card_state.controller, self)
+                    annotate_exile(
+                        card_state,
+                        event.exile_marker,
+                        spell_controller or card_state.controller,
+                        self,
+                    )
                 elif event.exile_link is not None:
                     # CR 607.1: exiled "with" the replacement's source.
                     card_state.exile_annotation = ExileAnnotation(
