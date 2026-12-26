@@ -637,12 +637,14 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
     base = git("merge-base", base_ref, "HEAD").strip()
     diff = diff_files(base)
     cards: list[str] = []
+    lost: list[str] = []
     changes = Changes()
     needs_full: list[str] = []
     cannot: list[str] = []
     files: dict[str, bool] = {}
     identifiers: list[tuple[str, str]] = []  # (changed name, where)
     used_ops: set[str] = set()
+    reader_names: set[str] = set()  # changed outside the core: only these can move a reading
     code_changed = False
 
     for path, status in diff.items():
@@ -696,6 +698,8 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
             changes.tables |= one.tables
             changes.rungs_touched |= one.rungs_touched
             cannot += [f"{why} in {path}" for why in one.unjudged]
+            if not path.startswith(CORE):
+                reader_names |= one.functions | one.methods | one.tables | one.rungs_touched
             if Path(path).name in ("_chains.py", "dispatch.py"):
                 changes.rungs_touched.add(Path(path).name)
             for name in one.functions | one.methods | one.tables:
@@ -750,7 +754,8 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
                 ladder |= through_ladder
             direct = set().union(*(by_name.get(n, set()) for n in functions | {seed}))
             rungs |= found
-            parser_change |= bool(found) or ladder
+            if seed in reader_names:
+                parser_change |= bool(found) or ladder
             for path in sorted(direct):
                 files.setdefault(path, False)
             if not (found or ladder or direct or seed.endswith(".py")):
@@ -813,7 +818,11 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
     )
     for line in unread:
         report.say(line)
-    failed, ran = execute(report, named, checked, files)
+    if lost:  # already red: do not spend minutes replaying abilities nothing reads
+        report.say(f"{len(lost)} texts lost their reader, so no ability or test was run")
+        failed, ran = True, 1
+    else:
+        failed, ran = execute(report, named, checked, files)
 
     if needs_full:
         verdict = "full suite run accepted" if allow_core else "full suite needed"
@@ -885,8 +894,9 @@ def cmd_find(report: Report, words: str) -> int:
             if isinstance(node, ast.FunctionDef):
                 where = f"{path.relative_to(ROOT)}:{node.lineno}"
                 defs[node.name] = where
-                haystack = f"{node.name} {ast.get_docstring(node) or ''}".lower()
-                if all(w in haystack for w in wanted):
+                summary = (ast.get_docstring(node) or "").split("\n\n")[0]
+                haystack = set(re.findall(r"[a-z]+", f"{node.name} {summary}".lower()))
+                if haystack.issuperset(wanted):
                     hits.append(f"def {node.name} {where}")
     readers: dict[str, list[str]] = defaultdict(list)
     for chain in json.loads((ROOT / BASELINE).read_text()).values():
