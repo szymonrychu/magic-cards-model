@@ -49,7 +49,10 @@ last 30 days.
 
 1. `cd ~/play-magic/magic-cards-model && mise run metagame:fetch` (rewrites
    `docs/card_coverage/metagame.json`; note the new `as_of`).
-2. List recent real Modern tournament decks with the repo client (no MCP SDK needed):
+2. List recent real Modern tournament decks with the repo client (no MCP SDK needed).
+   Outside the cluster, first run
+   `kubectl -n spellslinger-development port-forward svc/spellslinger-mcp-http 8080` in the
+   background and `export SPELLSLINGER_MCP_URL=http://localhost:8080/mcp` (also for step 1):
    ```
    uv run python -c "
    import json
