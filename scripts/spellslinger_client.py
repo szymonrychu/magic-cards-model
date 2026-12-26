@@ -16,11 +16,18 @@ logic.
 from __future__ import annotations
 
 import json
+import os
 import urllib.request
 from collections.abc import Mapping
 from typing import Any, Protocol
 
-DEFAULT_URL = "https://mcp.szymonrichert.pl/mcp"
+# The in-cluster Service: the public host asks for an OAuth login, which this
+# client does not do. Outside the cluster, port-forward the Service and set
+# SPELLSLINGER_MCP_URL to the local end of the forward.
+DEFAULT_URL = os.environ.get(
+    "SPELLSLINGER_MCP_URL",
+    "http://spellslinger-mcp-http.spellslinger-development.svc.cluster.local:8080/mcp",
+)
 _PROTOCOL_VERSION = "2025-03-26"
 _HEADERS = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
 

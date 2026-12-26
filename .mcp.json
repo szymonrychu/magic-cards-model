@@ -2,7 +2,11 @@
   "mcpServers": {
     "spellslinger": {
       "type": "http",
-      "url": "https://mcp.szymonrichert.pl/mcp"
+      "url": "https://mcp.szymonrichert.pl/mcp",
+      "oauth": {
+        "clientId": "spellslinger-mcp",
+        "callbackPort": 8765
+      }
     },
     "mtg": {
       "command": "uv",
