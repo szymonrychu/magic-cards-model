@@ -94,14 +94,14 @@ last 30 days.
    (`docs/card_coverage/000-metagame/status.md`).
 5. The delta is those cards minus `cards_reported`. Append the delta to `cards_reported` with
    today's date and update `sets_seen` and `metagame_as_of`.
-6. Do not hand-edit `plan.md` or `support-baseline.json`; if `card_coverage.py` changed
-   `support-baseline.json` for a reason other than a new set, revert that file.
+6. Those `status.md`, `plan.md` and `support-baseline.json` changes are for reading only:
+   the nightly workflow writes them, and CI refuses them in a PR.
 
 ## 5. Landing
 
 If `git status` shows no change in the engine repo, open no PR. Otherwise:
 
-1. Stage only `docs/card_coverage/`, `docs/automation/sync-state.json`.
+1. Stage only `docs/card_coverage/metagame.json` and `docs/automation/sync-state.json`.
 2. Run the staged gitleaks check, commit `chore(data): daily sync YYYY-MM-DD`, run the
    pre-push gitleaks check, push the branch.
 3. `gh pr create --title "chore(data): daily sync YYYY-MM-DD" --body "<one paragraph: as_of, sets, counts>"`.
