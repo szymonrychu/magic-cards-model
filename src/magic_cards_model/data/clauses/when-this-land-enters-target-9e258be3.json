@@ -1,0 +1,10 @@
+{"clause": "when this land enters, target creature an opponent controls doesn't untap during its controller's next untap step.",
+ "kind": "triggered", "when": "when this land enters", "cards": ["Skyline Cascade"],
+ "steps": [
+  {"text": "target creature an opponent controls doesn't untap during its controller's next untap step",
+   "op": "skip_next_untap", "target": "creature", "opponents": true}],
+ "play": {
+  "you": {"battlefield": ["Grizzly Bears"]},
+  "opponent": {"battlefield": ["Salt Vampire"]},
+  "targets": ["Salt Vampire"],
+  "expect": {"skips_next_untap": ["Salt Vampire"]}}}

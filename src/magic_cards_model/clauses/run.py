@@ -12,6 +12,7 @@ from ..machines.casting import Casting
 from ..machines.decisions import DecisionKind, ScriptedAnswer, source_id_of
 from ..machines.keywords import equip_activation
 from ..machines.triggers import AbilityOnStack
+from ..machines.triggers.collect import split_compound_events
 from ..machines.turn import Step as TurnStep
 from ..models.card import Card, Type
 from ..models.card_state import CardState
@@ -93,8 +94,10 @@ def builder(steps: Sequence[Step], line: str, source_line: Callable) -> Callable
     return build
 
 
-def event_of(data: ClauseFile) -> object:
-    return abilities._parse_line(data.clause, [], "")[0].event
+def events_of(data: ClauseFile) -> list:
+    """Every event the clause's condition watches ("enters or leaves" is two)."""
+    printed = abilities._parse_line(data.clause, [], "")
+    return [a.event for a in split_compound_events(printed, "this permanent", legendary=False)]
 
 
 @functools.cache
@@ -161,6 +164,7 @@ def play(data: ClauseFile) -> str | None:
     game.turn.advance_to(TurnStep.PRECOMBAT_MAIN)
     game.sync_priority_with_step()
     everything = [c for p in game.players for zone in p.zones.values() for c in zone]
+    everything += game.battlefield
     for choice in data.play.choices:
         picked = _find(everything, choice)
         game.decisions.add(ScriptedAnswer(kind=DecisionKind.CHOOSE_CARDS, value=(picked.id,)))
@@ -246,6 +250,8 @@ def _observe(game: Game, key: str) -> list[str] | int:
     if key.endswith(".life"):
         return game.player(key.removesuffix(".life")).life
     what, colon, name = key.partition(":")
+    if key == "skips_next_untap":
+        return sorted(c.name for c in game.battlefield if c.exerted)
     if colon:
         if what == "counters":
             kind, _, name = name.partition(":")

@@ -1,0 +1,10 @@
+{"clause": "when this creature enters or leaves the battlefield, choose a land of each basic land type, then destroy those lands.",
+ "kind": "triggered", "when": "when this creature enters or leaves the battlefield", "cards": ["Sundering Titan"],
+ "steps": [
+  {"text": "choose a land of each basic land type", "op": "choose_land_of_each_basic_type", "chooser": "you", "as": "lands"},
+  {"text": "destroy those lands", "op": "destroy", "cards": "lands"}],
+ "play": {
+  "you": {"battlefield": ["Wastes", "Wastes", "Wastes", "Wastes", "Wastes", "Wastes", "Wastes", "Wastes"]},
+  "opponent": {"battlefield": ["Forest", "Island", "Island"]},
+  "choices": ["Island"],
+  "expect": {"you.battlefield": ["Sundering Titan"], "opponent.graveyard": ["Forest", "Island"]}}}

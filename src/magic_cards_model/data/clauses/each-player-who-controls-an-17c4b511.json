@@ -1,0 +1,11 @@
+{"clause": "each player who controls an artifact or enchantment creates a 2/2 green bear creature token. then destroy all artifacts and enchantments.",
+ "kind": "spell", "cards": ["Fade from History"],
+ "steps": [
+  {"text": "each player who controls an artifact or enchantment creates a 2/2 green bear creature token",
+   "op": "tokens_for_controllers", "controls": ["artifact", "enchantment"], "power": 2, "toughness": 2,
+   "color": "green", "subtype": "Bear"},
+  {"text": "destroy all artifacts and enchantments", "op": "destroy_all", "types": ["artifact", "enchantment"]}],
+ "play": {
+  "you": {"battlefield": ["Sol Ring", "Forest", "Forest", "Forest", "Forest"]},
+  "opponent": {"battlefield": ["Grizzly Bears"]},
+  "expect": {"you.battlefield": ["Bear Token"], "you.graveyard": ["Fade from History", "Sol Ring"], "opponent.battlefield": ["Grizzly Bears"]}}}
