@@ -88,7 +88,7 @@ _OPPONENT_COST_INCREASE = re.compile(
 #: Aven Interrupter's tax: the opponent-scoped increase keyed on the zone the
 #: spell is cast from (CR 601.2a).
 _OPPONENT_ZONE_INCREASE = re.compile(
-    r"[Ss]pells your opponents cast from (?P<zones>(?:graveyards|exile)"
+    r"(?:^|(?<=[.\n]))\s*Spells your opponents cast from (?P<zones>(?:graveyards|exile)"
     r"(?: or from (?:graveyards|exile))?) cost \{(?P<amount>\d+)\} more to cast\."
 )
 #: Pursued Whale's own tax: `OPPONENT_TYPE_INCREASE`'s sentence with a "that

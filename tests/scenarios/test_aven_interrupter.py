@@ -9,25 +9,23 @@ from magic_cards_model.models.mana import ManaCost
 from tests.scenarios.harness import Scenario
 
 
-def test_the_interrupted_spell_costs_its_owner_two_to_cast_from_exile():
+def test_the_interrupted_spell_is_castable_on_its_owners_very_next_turn():
+    """CR 702.170d: a later turn, in the same round; the tax still applies."""
     scenario = (
         Scenario()
         .manual_turn_based_actions()
-        .player("alice", hand=["Lightning Bolt"], battlefield=["Mountain"] * 3)
-        .player("bob", battlefield=["Aven Interrupter"])
+        .player("alice", battlefield=["Aven Interrupter"])
+        .player("bob", hand=["Lightning Bolt"])
         .build()
     )
     scenario.start_at(Step.PRECOMBAT_MAIN)
-    bolt = scenario.find("Lightning Bolt", Zone.HAND)
-    scenario.game.exile_permanent(bolt)
+    scenario.game.exile_permanent(scenario.find("Lightning Bolt", Zone.HAND, "bob"))
     plotted = scenario.find("Lightning Bolt", Zone.EXILE)
-    annotate_exile(plotted, ExileMarker.PLOTTED, "alice", scenario.game)
-    for _ in range(60):
+    annotate_exile(plotted, ExileMarker.PLOTTED, "bob", scenario.game)
+    while not (scenario.turn.active_player == "bob" and scenario.step is Step.PRECOMBAT_MAIN):
         scenario.advance()
-        if scenario.turn.active_player == "alice" and scenario.step is Step.PRECOMBAT_MAIN:
-            break
 
-    casting = scenario.cast("Lightning Bolt", from_zone=Zone.EXILE)
+    casting = scenario.cast("Lightning Bolt", from_zone=Zone.EXILE, username="bob")
     casting.use_keyword("Plot")
 
     assert casting.total_cost.mana == ManaCost.parse("{2}")
@@ -39,3 +37,9 @@ def test_the_zone_tax_reads_one_zone_or_both():
     )
 
     assert effect.from_zones == (Zone.EXILE,)
+    assert (
+        _unconditional_cost_modifier_effect(
+            "Creature spells your opponents cast from exile cost {2} more to cast."
+        )
+        is None
+    )

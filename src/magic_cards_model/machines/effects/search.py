@@ -96,7 +96,12 @@ def _having_matcher(having: str) -> Callable[[CardState], bool]:
         limit, floor = int(bound), compare == "greater"
 
         def bounded(state: CardState) -> bool:
-            value = getattr(state, stat)
+            # The card's own characteristics, CDAs included (CR 604.3).
+            game = state._board_source
+            if game is None:
+                value = getattr(state, f"printed_{stat}")
+            else:
+                value = getattr(game.characteristics_of(state), stat)
             return value is not None and (value >= limit if floor else value <= limit)
 
         return bounded

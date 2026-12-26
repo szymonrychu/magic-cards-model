@@ -351,7 +351,7 @@ class KeywordCastOption(EngineModel):
                 )
             if annotation.owner is not None and annotation.owner != caster:
                 return f"{spell.name} was {self.marker.value} by {annotation.owner}, not {caster}"
-            now = _turn_number(game)
+            now = _exile_stamp(game, self.marker)
             if (
                 self.later_turn
                 and now is not None
@@ -545,6 +545,16 @@ def _describe_keyword_cost(option: KeywordCastOption) -> str:
 def _turn_number(game: Any) -> int | None:
     turn = getattr(game, "turn", None)
     return None if turn is None else int(turn.turn_number)
+
+
+def _exile_stamp(game: Any, marker: ExileMarker) -> int | None:
+    """The turn an exile pile is stamped with. "A later turn" (CR 702.170d)
+    counts every player's turns; foretell's stamp stays the round, which the
+    "turns you've begun since it was foretold" count reads."""
+    turn = getattr(game, "turn", None)
+    if turn is None:
+        return None
+    return int(turn.turn_number if marker is ExileMarker.FORETOLD else turn.turns_taken)
 
 
 #: CR 702.119b's "Emerge from [quality] [cost]", as `KeywordAbility.parameter`
