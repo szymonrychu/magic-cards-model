@@ -1,0 +1,14 @@
+{
+  "clause": "equipped permanent isn't a planeswalker and is a creature in addition to its other types.",
+  "kind": "static",
+  "steps": [
+    {"text": "equipped permanent isn't a planeswalker", "op": "layer", "selector": "attached", "modification": {"kind": "remove_type", "card_type": "planeswalker"}},
+    {"text": "is a creature in addition to its other types", "op": "layer", "selector": "attached", "modification": {"kind": "add_type", "card_type": "creature"}}
+  ],
+  "play": {
+    "you": {"battlefield": ["Luxior, Giada's Gift", "Karn, Scion of Urza", "Island"]},
+    "equip": "Karn, Scion of Urza",
+    "expect": {"is_creature": ["Karn, Scion of Urza"], "is_planeswalker": [], "power:Karn, Scion of Urza": 5}
+  },
+  "cards": ["Luxior, Giada's Gift"]
+}

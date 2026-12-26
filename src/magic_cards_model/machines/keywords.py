@@ -3337,6 +3337,12 @@ def _transmute_effect(activation: KeywordActivation) -> CardState | None:
 #: target lives in the keyword's rule, not in printed text, so this is the
 #: text every equip target is announced and checked against.
 EQUIP_EFFECT = "Attach this permanent to target creature you control."
+#: CR 702.6e's variant, "as though that planeswalker were a creature".
+EQUIP_PLANESWALKER_EFFECT = "Attach this permanent to target planeswalker you control."
+
+
+def _is_equip_planeswalker(quality: str | None) -> bool:
+    return (quality or "").strip().lower() == "planeswalker"
 
 
 def has_equip(card: Card) -> bool:
@@ -3654,7 +3660,9 @@ def equip_activation(
     activation = unannounced_equip_activation(
         game, equipment, player, ability=chosen, pay_zero=pay_zero, target=target
     )
-    profile_for_text(EQUIP_EFFECT).check([target], player, game, source_id=equipment.id)
+    profile_for_text(activation.ability.effect).check(
+        [target], player, game, source_id=equipment.id
+    )
     refusal = attach_restriction_refusal(game, equipment, target)
     if refusal is not None:
         raise ValueError(refusal)
@@ -3769,7 +3777,13 @@ def unannounced_equip_activation(
         zone=Zone.BATTLEFIELD,
         cost=cost,
         sorcery_only=game is None or not equip_at_instant_speed(game, player),
-        ability=_synthetic_ability(ability, cost_text=ability.cost or "", effect=EQUIP_EFFECT),
+        ability=_synthetic_ability(
+            ability,
+            cost_text=ability.cost or "",
+            effect=EQUIP_PLANESWALKER_EFFECT
+            if _is_equip_planeswalker(ability.parameter)
+            else EQUIP_EFFECT,
+        ),
         game=game,
         free_equip_from=free_from.name if free_from is not None else None,
     )
@@ -3820,11 +3834,15 @@ def _equip_effect(activation: KeywordActivation) -> CardState | None:
             is_creature = game.characteristics_of(creature).is_creature
         except (AttributeError, KeyError):
             is_creature = creature.is_creature
-        if not is_creature:
+        quality = _equip_quality_of(activation.ability.raw)
+        if not is_creature and not (
+            _is_equip_planeswalker(quality)
+            and Type.PLANESWALKER in game.characteristics_of(creature).types
+        ):
             continue  # CR 301.5: an Equipment can't legally be attached to a noncreature
         if game.controller_of(creature).username != activation.player:
             continue
-        if equip_quality_refusal(game, _equip_quality_of(activation.ability.raw), creature):
+        if equip_quality_refusal(game, quality, creature):
             # CR 702.6c / CR 608.2b: the target no longer has the quality this
             # equip ability asked for, so it is illegal and nothing moves.
             continue
