@@ -55,7 +55,7 @@
         "source": "Buster Sword"
       }
     ],
-    "fields_changed": ["cards_drawn_this_turn", "cast_records", "spells_cast_this_turn", "turn_facts"],
+    "fields_changed": ["cards_drawn_this_turn", "cast_records", "spells_cast_this_game", "spells_cast_this_turn", "turn_facts"],
     "notices": {},
     "objects": {
       "Forest@alice#6": {

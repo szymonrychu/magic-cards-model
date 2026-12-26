@@ -64,7 +64,7 @@
         "source": "Lightning Bolt"
       }
     ],
-    "fields_changed": ["cast_records", "exile_residents_seen", "spells_cast_this_turn", "turn_counts", "turn_facts"],
+    "fields_changed": ["cast_records", "exile_residents_seen", "spells_cast_this_game", "spells_cast_this_turn", "turn_counts", "turn_facts"],
     "notices": {},
     "objects": {
       "Forest@alice#6": {
