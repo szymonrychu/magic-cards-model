@@ -109,7 +109,7 @@ def _lookup(kind: str, body: str, event: object = None) -> tuple[str, ClauseFile
     for name, data in found:
         if data.kind != kind or data.body != body or not accepted(name, data):
             continue
-        if event is None or run.event_of(data) is event:
+        if event is None or event in run.events_of(data):
             return name, data
     return None
 

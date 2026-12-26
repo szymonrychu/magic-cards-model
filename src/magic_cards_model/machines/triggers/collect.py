@@ -441,6 +441,29 @@ def zones_ability_functions_in(
 # --------------------------------------------------------------------------
 
 
+def split_compound_events(
+    abilities: list[TriggeredAbility], card_name: str, *, legendary: bool
+) -> list[TriggeredAbility]:
+    """CR 603.1b: each compound condition shape split into one ability per
+    trigger condition, applied in turn to every half the earlier ones left."""
+    splitters = (
+        lambda each: _expand_attacks_or_blocks(each, card_name, legendary=legendary),
+        lambda each: _expand_enters_or_attacks(each, card_name, legendary=legendary),
+        _expand_enters_or_leaves,
+        lambda each: _expand_enters_or_dies(each, card_name, legendary=legendary),
+        lambda each: _expand_enters_or_deals_combat_damage(each, card_name, legendary=legendary),
+        lambda each: _expand_enters_and_upkeep(each, card_name, legendary=legendary),
+        lambda each: _expand_enters_or_becomes_tapped(each, card_name, legendary=legendary),
+        _expand_enters_or_transforms_into,
+        _expand_enters_or_becomes_target,
+        _expand_transforms_and_first_main,
+    )
+    expanded: list[TriggeredAbility] = list(abilities)
+    for splitter in splitters:
+        expanded = [split for each in expanded for split in splitter(each)]
+    return expanded
+
+
 def triggered_abilities_of(card: Card) -> list[TriggeredAbility]:
     """Every triggered ability a card has (CR 113.3c), printed or abbreviated.
 
@@ -486,23 +509,7 @@ def triggered_abilities_of(card: Card) -> list[TriggeredAbility]:
         and (ability.event is not None or _unread_trigger_events(ability.condition))
     ]
     legendary = Supertype.LEGENDARY in card.supertypes
-    # CR 603.1b: each compound condition shape split into one ability per
-    # trigger condition, applied in turn to every half the earlier ones left.
-    splitters = (
-        lambda each: _expand_attacks_or_blocks(each, card.name, legendary=legendary),
-        lambda each: _expand_enters_or_attacks(each, card.name, legendary=legendary),
-        _expand_enters_or_leaves,
-        lambda each: _expand_enters_or_dies(each, card.name, legendary=legendary),
-        lambda each: _expand_enters_or_deals_combat_damage(each, card.name, legendary=legendary),
-        lambda each: _expand_enters_and_upkeep(each, card.name, legendary=legendary),
-        lambda each: _expand_enters_or_becomes_tapped(each, card.name, legendary=legendary),
-        _expand_enters_or_transforms_into,
-        _expand_enters_or_becomes_target,
-        _expand_transforms_and_first_main,
-    )
-    expanded: list[TriggeredAbility] = list(printed)
-    for splitter in splitters:
-        expanded = [split for each in expanded for split in splitter(each)]
+    expanded = split_compound_events(printed, card.name, legendary=legendary)
     return expanded + keyword_triggered_abilities(card) + siege_triggered_abilities(card)
 
 
