@@ -66,6 +66,8 @@ class Play(Model):
     equip: str | None = None
     #: Cards picked at each "choose cards" question, in order.
     choices: list[str] = []
+    #: The answer to each "choose new targets" question, in order.
+    new_targets: list[str] = []
     expect: dict[str, list[str] | int] = Field(min_length=1)
 
 
