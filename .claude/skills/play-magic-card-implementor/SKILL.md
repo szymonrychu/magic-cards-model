@@ -9,10 +9,9 @@ description: Use when asked to "Run the play-magic-card-implementor skill for: <
 
 1. Read `docs/automation/user-decisions.md` (its log overrides this skill), `CLAUDE.md` and
    `docs/adding-cards.md`. Nothing else up front.
-2. `kubectl auth can-i create deployments -n mtg-engine`: if no, stop after the image release.
-3. Work in sibling clones `~/play-magic/magic-cards-model` and `magic-cards-model-api`
+2. Work in sibling clones `~/play-magic/magic-cards-model` and `magic-cards-model-api`
    (`mise trust && mise install && mise run install`). Parallel subagents each get their own pair.
-4. Nightly first: `gh run list -R szymonrychu/magic-cards-model --workflow nightly.yml --limit 1`.
+3. Nightly first: `gh run list -R szymonrychu/magic-cards-model --workflow nightly.yml --limit 1`.
    If it or `main` CI is red, fixing that is the first job.
 
 ## 2. Plan
@@ -40,11 +39,15 @@ Truly impossible cards: strict xfail with a reason, listed in the final report.
 ## 4. Release and deploy
 
 1. Run the nightly on main (`gh workflow run nightly.yml`) and release only when it is green.
-2. In the API repo, open a PR carrying the release (new decks, else a line in
+2. In `magic-cards-model-api`, open a PR carrying the release (new decks, else a line in
    `docs/engine-releases.md`: date, engine sha, cards), title `chore(engine): <summary>`, patch
-   bump (`scripts/next_version.py`). Merge when green; wait for the `images` job and the tag.
-3. `mise run k8s:deploy X.Y.Z`, watch the migration Job and rollout, then
-   `mise run k8s:smoke X.Y.Z`. Never deploy a sha tag.
+   bump (`scripts/next_version.py`). Merge when green: CI on main publishes images and chart
+   `play-magic` X.Y.Z.
+3. Deploy is a PR in `any-helmfile`: set `version: X.Y.Z` of release `play-magic` in
+   `helmfiles/magic/helmfile.yaml.gotmpl`, check the diff job, merge; CI applies it. This
+   replaces `k8s:deploy` in the 2026-11-12 decision. Never a sha tag, never uninstall.
+4. When the apply job is green, `mise run k8s:smoke X.Y.Z` in the API repo (needs exec in
+   `mtg-engine`; without it, report that the smoke was not run).
 
 ## 5. Report
 

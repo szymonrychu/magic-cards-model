@@ -1,8 +1,8 @@
 # Engine layout and where a parser goes
 
-The seven big modules are packages since the 2026-10 module split
-(`docs/engine-module-split-design.md`); each old import path still works
-through the package `__init__`, but new code goes in the family file.
+The seven big modules are packages since the 2026-10 module split; each old
+import path still works through the package `__init__`, but new code goes in
+the family file.
 
 **Register in your family, never edit `dispatch.py` unless adding a guard.**
 An effect parser lives in the family module owning the first mechanic word of
