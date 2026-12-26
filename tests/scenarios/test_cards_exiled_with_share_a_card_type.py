@@ -46,7 +46,7 @@ def _next_chapter(scenario, saga) -> None:
     _resolve_everything(scenario)
 
 
-def _saga_with_pile(*exiled: str):
+def _saga_with_pile(*exiled: str, bob: dict[str, list[str]] | None = None):
     """All Good Things... with chapters I to III behind it, each having exiled
     the named card from alice's hand (three names, in chapter order); chapter
     IV is next.
@@ -62,7 +62,7 @@ def _saga_with_pile(*exiled: str):
             battlefield=["All Good Things..."],
             library=["Island"] * 12,
         )
-        .player("bob", library=["Island"] * 4)
+        .player("bob", library=["Island"] * 4, **(bob or {}))
         .build()
     )
     scenario.start_at(Step.PRECOMBAT_MAIN)
@@ -204,3 +204,29 @@ def test_the_saga_is_sacrificed_after_chapter_four_whatever_it_gained():
     _chapter_four(scenario, saga)
 
     assert saga.zone is Zone.GRAVEYARD
+
+
+def test_the_saga_destroyed_with_chapter_four_on_the_stack_still_gains_ten():
+    """CR 113.7a: the ability asks about the pile exiled with the Saga it came
+    from, though that Saga is a new object in the graveyard (CR 400.7)."""
+    scenario, saga = _saga_with_pile(
+        "Island",
+        "Island",
+        "Island",
+        bob={"hand": ["Disenchant"], "battlefield": ["Plains", "Plains"]},
+    )
+    alice = scenario.player("alice")
+    scenario.game.add_counters(saga, Counter.LORE, 1)
+    scenario.game.put_triggers_on_stack()
+    scenario.pass_priority()
+
+    scenario.cast_onto_stack(
+        "Disenchant",
+        *scenario.untapped_sources("Plains", "Plains", username="bob"),
+        username="bob",
+        targets=[saga],
+    )
+    _resolve_everything(scenario)
+
+    assert saga.zone is Zone.GRAVEYARD
+    assert alice.life == 30

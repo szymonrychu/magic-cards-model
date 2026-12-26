@@ -330,7 +330,10 @@ def _exiled_with(context: "ConditionContext", phrase: str) -> list["CardState"] 
     holder = _subject(context, phrase)
     if holder is None:
         return None
-    return context.game.cards_exiled_with(holder.id, holder.zone_change_stamp)
+    # CR 607.2a: the pile is the one the object had when its ability was created,
+    # even if it has left the battlefield since (CR 113.7a).
+    stamp = holder is context.source and context.source_stamp or holder.zone_change_stamp
+    return context.game.cards_exiled_with(holder.id, stamp)
 
 
 def _cards_exiled_with(context: "ConditionContext", match: re.Match[str]) -> bool:
