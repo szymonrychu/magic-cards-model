@@ -64,7 +64,7 @@
         "source": "Lightning Bolt"
       }
     ],
-    "fields_changed": ["cast_records", "counters_put_this_turn", "spells_cast_this_turn", "turn_facts"],
+    "fields_changed": ["cast_records", "counters_put_this_turn", "spells_cast_this_game", "spells_cast_this_turn", "turn_facts"],
     "notices": {},
     "objects": {
       "Brain in a Jar@alice#1": {

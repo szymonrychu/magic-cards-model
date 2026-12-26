@@ -689,6 +689,15 @@ def _last(scenario: PlayedScenario, name: str, zone: Zone, username: str) -> Car
 # ---------------------------------------------------------------------------
 
 
+#: The pool the goldens' boards were picked from. A card added since is picked as
+#: board material only when none of these fits, so a new card moves no golden.
+_FILLER_POOL = frozenset((Path(__file__).parent / "filler_pool.txt").read_text().splitlines())
+
+
+def _new_to_pool(card: Card) -> bool:
+    return card.name not in _FILLER_POOL
+
+
 @cache
 def _format_pool() -> tuple[Card, ...]:
     """Every distinct printing in the fixture pool that exists in Modern,
@@ -700,7 +709,7 @@ def _format_pool() -> tuple[Card, ...]:
             continue
         seen.add(card.name)
         cards.append(card)
-    return tuple(sorted(cards, key=lambda card: card.name))
+    return tuple(sorted(cards, key=lambda card: (_new_to_pool(card), card.name)))
 
 
 def _swept_cards() -> tuple[Card, ...]:
@@ -2179,7 +2188,7 @@ def _zone_history(scenario: PlayedScenario, source: CardState, lowered: str, cou
         entering = next(
             (
                 printing
-                for printing in pool().values()
+                for printing in sorted(pool().values(), key=_new_to_pool)
                 if printing.is_creature
                 and any(word.capitalize() in printing.subtypes for word in wanted)
                 and in_target_formats(printing)
@@ -2222,7 +2231,7 @@ def _action_history(scenario: PlayedScenario, source: CardState, lowered: str, c
         # turn's is: a real printing of that mana value, cast this turn.
         big = next(
             printing
-            for printing in pool().values()
+            for printing in sorted(pool().values(), key=_new_to_pool)
             if printing.cmc >= count_word(mana_value.group(1)) and not printing.is_land
         )
         game.spells_cast_this_turn.setdefault(ALICE, []).append(card_state(big.name, Zone.STACK))
