@@ -77,7 +77,7 @@ the example can do, by `kind`:
 
 - `spell`, `triggered`: `card` is added to your hand, cast (a land is played) and the stack
   resolves. So triggers that this causes, such as "when this enters".
-- Phase triggers: `until` (`upkeep`, `end`). No cast: turns pass to your next such step, so put
+- Phase triggers: `until` (`upkeep`, `end_step`). No cast: turns pass to your next such step, so put
   `card` in `you.battlefield`, and library cards on both sides for the draws.
 - `activated`: `card` is on `you.battlefield`; its first activated ability is used.
 - `static`: put `card` and the `equip` permanent on `you.battlefield`; it is equipped.
