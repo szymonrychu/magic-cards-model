@@ -62,6 +62,7 @@ Rules; a file that breaks one is refused whole (`check "Name"` prints `REFUSED` 
 | `exile` | `cards` (result), `by` | "that player exiles that card" |
 | `draw` | `player`, `count` 1-5 (default 1) | "draw a card" / "draws two cards" |
 | `layer` (static) | `selector: "attached"`, `modification` `{kind: add_type or remove_type, card_type}` | "is a X in addition to its other types" / "isn't a X" |
+| `skip_next_untap` | `target: creature/land/permanent/artifact`, `opponents` | "target creature [an opponent controls] doesn't untap during its controller's next untap step" |
 | `oracle` | none | one whole sentence a reader reads alone, see known limits |
 
 `player`, `library_of`, `by`: `you` or `target:N`. No ref names "that player" meaning a spell's
@@ -102,6 +103,7 @@ the example can do, by `kind`:
 | the same with `_size` | count |
 | `you.life`, `opponent.life` | number |
 | `shuffles` | shuffles in the game |
+| `skips_next_untap` | names of permanents that stay tapped at their next untap step |
 | `power:<Name>`, `toughness:<Name>` | number, on the battlefield |
 | `counters:<kind>:<Name>`, such as `counters:+1/+1:Grizzly Bears` | number |
 | `is_creature`, `is_planeswalker`, `is_<type>` | names of all permanents of that type |

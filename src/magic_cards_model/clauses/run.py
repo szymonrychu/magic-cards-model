@@ -237,6 +237,8 @@ def _observe(game: Game, key: str) -> list[str] | int:
     if key.endswith(".life"):
         return game.player(key.removesuffix(".life")).life
     what, colon, name = key.partition(":")
+    if key == "skips_next_untap":
+        return sorted(c.name for c in game.battlefield if c.exerted)
     if colon:
         if what == "counters":
             kind, _, name = name.partition(":")
