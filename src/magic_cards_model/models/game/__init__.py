@@ -2493,6 +2493,12 @@ class Game(
     #: may <draw>. If they do, ..." triggers, "<base>. <base>. If ..., <alt> instead"
     #: ability texts, "the owners of those cards shuffle them" and "that player may
     #: exile it. If they don't, ..."; an older dump could not say so.
+    #: 179 (T-136 b2): `replacement.model.CopyException` gained `not_legendary`,
+    #: `copies_counters` and `if_type_counters` (CR 707.9b), reachable from `Game` through a
+    #: pending enter-as-a-copy replacement and a stored copy effect; a stored copy effect now
+    #: also gives the copy the original's static abilities. A decoded game's copy exceptions
+    #: ("except it isn't legendary", "additional counters ... the copied permanent has") now
+    #: read; an older dump could not say so.
     #: 178 (T-136 b4): `layers.model.GrantGroup` gained `token` ("Nontoken creatures you
     #: control have ...", CR 111.1), reachable from `Game.continuous_effects` through a group
     #: quoted-ability grant; a decoded game's type-qualified grants ("Artifact creatures you
