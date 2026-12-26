@@ -24,7 +24,7 @@ class ShuffleThenDrawPer(Step):
     def run(self, context):
         if not context.targets:
             return
-        player = context.game.controller_of(context.targets[0])
+        _, player = context.last_known[0]
         context.game.shuffle_library(player)
         if count := len(context.results[self.cards]):
             context.game.draw_cards(player, count)

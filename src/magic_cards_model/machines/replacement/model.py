@@ -1397,7 +1397,7 @@ def _stack_replacements(game: "Game", event: ReplaceableEvent) -> list[Applicabl
 
     adventure = adventure_face(card.card)
     cast_as_adventure = adventure is not None and record.face == adventure.name
-    if cast_as_adventure and event.destination is Zone.GRAVEYARD:
+    if cast_as_adventure and event.resolving and event.destination is Zone.GRAVEYARD:
         found.append(
             ApplicableEffect(
                 key=f"{card.id}:adventure",

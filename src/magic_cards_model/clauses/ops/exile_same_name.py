@@ -21,14 +21,18 @@ class ExileSameName(Step):
     def run(self, context):
         if not context.targets:
             return []
-        spell = context.targets[0]
-        owner = context.game.controller_of(spell)
+        name, owner = context.last_known[0]
+        names = set(name.split(" // "))  # a split card has two (CR 709.4a)
+
+        def matching(card):
+            return bool(names & set(card.name.split(" // ")))
+
         from_hand = []
         for zone in (Zone.GRAVEYARD, Zone.HAND, Zone.LIBRARY):
-            matches = [card for card in owner.cards_in(zone) if card.name == spell.name]
+            matches = [card for card in owner.cards_in(zone) if matching(card)]
             found = context.game.search_library(
                 owner,
-                lambda card: card.name == spell.name,
+                matching,
                 count=len(matches),
                 optional=True,
                 shuffle=False,

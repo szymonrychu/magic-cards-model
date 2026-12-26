@@ -31,6 +31,15 @@ class Context:
     resolving: object
     targets: list
     results: dict = field(default_factory=dict)
+    #: (name, controller) of each target before any step runs, `None` for a
+    #: player: a countered spell is its card again (CR 608.2h).
+    last_known: list = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.last_known = [
+            None if isinstance(t, Player) else (t.name, self.game.controller_of(t))
+            for t in self.targets
+        ]
 
     @property
     def kind(self) -> str:
