@@ -42,7 +42,5 @@ class TokensForControllers(Step):
             toughness=self.toughness,
         )
         return [
-            token
-            for username in players
-            for token in create_tokens(game, definition, username)
+            token for username in players for token in create_tokens(game, definition, username)
         ]
