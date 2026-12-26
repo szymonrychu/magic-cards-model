@@ -278,6 +278,8 @@ from magic_cards_model.snapshot import EngineModel
 from magic_cards_model.static_audit.enters_choices import mode_bullet_body
 from magic_cards_model.text_norm import collapsed
 
+from .clauses.loader import source_of
+
 #: The package's own real Scryfall printings (`data/printings`), used only as
 #: probe material: a trigger condition naming "a Mountain" or "an artifact" is
 #: tested against genuine printings of that kind (`_probe_cards`). Built the
@@ -4697,7 +4699,12 @@ class CardSupport(EngineModel):
 
 
 def _clause(
-    kind: ClauseKind, text: str, outcome: str, source: str, reason: str | None = None
+    kind: ClauseKind,
+    text: str,
+    outcome: str,
+    source: str,
+    reason: str | None = None,
+    label: str | None = None,
 ) -> SupportClause:
     if reason is None:
         reason = (
@@ -4709,7 +4716,7 @@ def _clause(
         outcome=outcome,
         status=_STATUS_OF_OUTCOME[outcome],
         reason=reason,
-        source=source,
+        source=label or source,
     )
 
 
@@ -4808,6 +4815,7 @@ def _classify(printing: Card) -> CardSupport:
                     outcome.category,
                     outcome.source,
                     outcome.reason,
+                    label=source_of(printing.name, outcome.text),
                 )
             )
         if outcomes:
