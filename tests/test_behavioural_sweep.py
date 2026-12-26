@@ -2130,7 +2130,7 @@ def _damage_history(scenario: PlayedScenario, source: CardState, lowered: str, c
 
 def _zone_history(scenario: PlayedScenario, source: CardState, lowered: str, count: int) -> None:
     game = scenario.game
-    if "put into your hand from the battlefield this turn" in lowered:
+    if re.search(r"(?:put into|returned to) your hand from the battlefield this turn", lowered):
         bounced = _other_permanent(scenario, source, None)
         if bounced is not None:
             game.return_to_hand(bounced)
