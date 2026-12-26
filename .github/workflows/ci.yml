@@ -15,7 +15,7 @@ jobs:
   # nightly.yml's; label a PR that changes the engine core `full-suite`.
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: ${{ contains(github.event.pull_request.labels.*.name, 'full-suite') && 40 || 10 }}
     env:
       BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
       UV_CACHE_DIR: ${{ github.workspace }}/.uv-cache

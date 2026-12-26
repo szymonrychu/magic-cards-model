@@ -761,6 +761,15 @@ class Game(
     so a scenario says in advance what a given card's trigger aims at.
     """
 
+    players_cant_attack_turns: dict[str, int] = Field(default_factory=dict)
+    """CR 508.1c: "they can't attack this turn" (Peace in Our Time) - a
+    player-wide restriction, over every creature that player controls, keyed
+    by username. The value is the `TurnMachine.turns_taken` the restriction
+    was granted on, compared with the current turn exactly as
+    `creatures_cant_attack_until_turns_taken` is: it goes stale the moment
+    the turn ends and nothing clears it early. `combat.attack_refusal` reads
+    it; `continuous.parse_player_cant_attack_this_turn_clause` writes it."""
+
     creatures_cant_attack_until_turns_taken: int | None = None
     """CR 508.1c: "restrictions (effects that say a creature can't attack...)"
     - Orim's Chant's kicked "creatures can't attack this turn" is a blanket
@@ -1198,6 +1207,13 @@ class Game(
     cast spells"). `put_on_stack` adds each cast's `CastRecord.mana_spent` here
     and emits `ExtraTriggerEvent.EXPEND` for every threshold the cast crossed;
     reset where `spells_cast_this_turn` is."""
+
+    spells_cast_this_game: dict[str, int] = Field(default_factory=dict)
+    """How many spells each player has cast this game, keyed by the caster
+    (CR 601.2i: a spell becomes cast; `put_on_stack` counts it here, a copy
+    never - CR 707.10). Never reset. `put_on_stack` also stamps the running
+    number onto the spell's `CastRecord.cast_number_this_game`, which is what
+    "the first spell you've cast this game" asks of one spell."""
 
     spells_cast_this_turn: dict[str, list[CardState]] = Field(default_factory=dict)
     """Every spell each player has cast this turn, keyed by controller
@@ -2010,7 +2026,7 @@ class Game(
     #: change qualifies, bump it: a spurious bump costs a discarded stale
     #: snapshot on the next decode; a missed one costs a wrong game nobody
     #: detects, which is the entire problem this field exists to solve.
-    CURRENT_SCHEMA_VERSION: ClassVar[int] = 178
+    CURRENT_SCHEMA_VERSION: ClassVar[int] = 179
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.
@@ -2460,6 +2476,29 @@ class Game(
     #: counts ("for each <type> card in your graveyard", "card types among
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
+    #: 179 (T-136 b6): `DelayedEffectSpec` gained the `SubjectInstructionsAtStep`
+    #: variant (a next-combat delayed ability about one targeted creature, The
+    #: Wrath of Khan's chapter I), which an older decode cannot name; and
+    #: "Whenever it ... this turn", "those lands"/"those <type>s" delayed
+    #: sacrifices and "you may exile it. If you do, return it" now resolve
+    #: where an older dump resolved the same text as a no-op.
+    #: 179 (T-136 B3): `Game` gained `spells_cast_this_game` and `CastRecord`
+    #: gained `caster`/`cast_number_this_game` (CR 601.2i, "the first spell
+    #: you've cast this game"); look/reveal-top puts now send "the rest" to
+    #: the graveyard, "exiled this way" puts and "if you can't" fallbacks read,
+    #: so an older dump could resolve the same objects differently.
+    #: 179 (T-136 b1): `Game` gained `players_cant_attack_turns` (CR 508.1c: "they
+    #: can't attack this turn", Peace in Our Time), read by `combat.attack_refusal`;
+    #: and dispatch a decoded game could already point at now reads "that player
+    #: may <draw>. If they do, ..." triggers, "<base>. <base>. If ..., <alt> instead"
+    #: ability texts, "the owners of those cards shuffle them" and "that player may
+    #: exile it. If they don't, ..."; an older dump could not say so.
+    #: 179 (T-136 b2): `replacement.model.CopyException` gained `not_legendary`,
+    #: `copies_counters` and `if_type_counters` (CR 707.9b), reachable from `Game` through a
+    #: pending enter-as-a-copy replacement and a stored copy effect; a stored copy effect now
+    #: also gives the copy the original's static abilities. A decoded game's copy exceptions
+    #: ("except it isn't legendary", "additional counters ... the copied permanent has") now
+    #: read; an older dump could not say so.
     #: 178 (T-136 b4): `layers.model.GrantGroup` gained `token` ("Nontoken creatures you
     #: control have ...", CR 111.1), reachable from `Game.continuous_effects` through a group
     #: quoted-ability grant; a decoded game's type-qualified grants ("Artifact creatures you

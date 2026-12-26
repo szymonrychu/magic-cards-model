@@ -60,7 +60,7 @@ class Play(Model):
     #: An instant the opponent casts first, left on the stack to be targeted.
     opponent_casts: str | None = None
     #: A phase trigger: no cast, the turn runs to your next such step
-    #: ("upkeep", "end") with the card on your battlefield.
+    #: ("upkeep", "end_step") with the card on your battlefield.
     until: str | None = None
     #: Static clauses: the permanent the card is equipped to.
     equip: str | None = None

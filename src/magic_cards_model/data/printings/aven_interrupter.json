@@ -1,0 +1,149 @@
+{
+  "object": "card",
+  "id": "d3ca43a4-d194-440f-8099-f1fa103a108d",
+  "oracle_id": "d31fd12f-b4dd-4bc3-ace4-703dabd0f607",
+  "multiverse_ids": [
+    654945
+  ],
+  "mtgo_id": 123919,
+  "arena_id": 90350,
+  "tcgplayer_id": 544403,
+  "cardmarket_id": 763911,
+  "name": "Aven Interrupter",
+  "lang": "en",
+  "released_at": "2024-04-19",
+  "uri": "https://api.scryfall.com/cards/d3ca43a4-d194-440f-8099-f1fa103a108d",
+  "scryfall_uri": "https://scryfall.com/card/otj/4/aven-interrupter?utm_source=api",
+  "layout": "normal",
+  "highres_image": true,
+  "image_status": "highres_scan",
+  "image_updated_at": "2026-07-13T03:04:21Z",
+  "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/d/3/d3ca43a4-d194-440f-8099-f1fa103a108d.jpg?1783911861",
+    "normal": "https://cards.scryfall.io/normal/front/d/3/d3ca43a4-d194-440f-8099-f1fa103a108d.jpg?1783911861",
+    "large": "https://cards.scryfall.io/large/front/d/3/d3ca43a4-d194-440f-8099-f1fa103a108d.jpg?1783911861",
+    "png": "https://cards.scryfall.io/png/front/d/3/d3ca43a4-d194-440f-8099-f1fa103a108d.png?1783911861",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/d/3/d3ca43a4-d194-440f-8099-f1fa103a108d.jpg?1783911861",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/d/3/d3ca43a4-d194-440f-8099-f1fa103a108d.jpg?1783911861",
+    "thumb": "https://cards.scryfall.io/thumb/front/d/3/d3ca43a4-d194-440f-8099-f1fa103a108d.webp?1783911861",
+    "grid": "https://cards.scryfall.io/grid/front/d/3/d3ca43a4-d194-440f-8099-f1fa103a108d.webp?1783911861",
+    "display": "https://cards.scryfall.io/display/front/d/3/d3ca43a4-d194-440f-8099-f1fa103a108d.webp?1783911861",
+    "art": "https://cards.scryfall.io/art/front/d/3/d3ca43a4-d194-440f-8099-f1fa103a108d.webp?1783911861",
+    "crop": "https://cards.scryfall.io/crop/front/d/3/d3ca43a4-d194-440f-8099-f1fa103a108d.webp?1783911861",
+    "jpeg": "https://cards.scryfall.io/normal/front/d/3/d3ca43a4-d194-440f-8099-f1fa103a108d.jpg?1783911861"
+  },
+  "mana_cost": "{1}{W}{W}",
+  "cmc": 3.0,
+  "type_line": "Creature \u2014 Bird Rogue",
+  "oracle_text": "Flash\nFlying\nWhen this creature enters, exile target spell. It becomes plotted. (Its owner may cast it as a sorcery on a later turn without paying its mana cost.)\nSpells your opponents cast from graveyards or from exile cost {2} more to cast.",
+  "power": "2",
+  "toughness": "2",
+  "colors": [
+    "W"
+  ],
+  "color_identity": [
+    "W"
+  ],
+  "keywords": [
+    "Flying",
+    "Plot",
+    "Flash"
+  ],
+  "all_parts": [
+    {
+      "object": "related_card",
+      "id": "75143fdb-5651-4289-86df-76c9655a0599",
+      "component": "combo_piece",
+      "name": "Aven Interrupter",
+      "type_line": "Creature \u2014 Bird Rogue",
+      "uri": "https://api.scryfall.com/cards/75143fdb-5651-4289-86df-76c9655a0599"
+    },
+    {
+      "object": "related_card",
+      "id": "f07677af-88a4-4ff5-b591-e1e3ac05235d",
+      "component": "combo_piece",
+      "name": "Plot",
+      "type_line": "Card",
+      "uri": "https://api.scryfall.com/cards/f07677af-88a4-4ff5-b591-e1e3ac05235d"
+    }
+  ],
+  "legalities": {
+    "standard": "legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+  },
+  "games": [
+    "paper",
+    "mtgo",
+    "arena"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": true,
+  "nonfoil": true,
+  "finishes": [
+    "nonfoil",
+    "foil"
+  ],
+  "oversized": false,
+  "promo": false,
+  "reprint": false,
+  "variation": false,
+  "set_id": "55a85ebe-644e-4bef-8be8-5290408be3d1",
+  "set": "otj",
+  "set_name": "Outlaws of Thunder Junction",
+  "set_type": "expansion",
+  "set_uri": "https://api.scryfall.com/sets/55a85ebe-644e-4bef-8be8-5290408be3d1",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aotj&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/otj?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/d3ca43a4-d194-440f-8099-f1fa103a108d/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ad31fd12f-b4dd-4bc3-ace4-703dabd0f607&unique=prints",
+  "collector_number": "4",
+  "digital": false,
+  "rarity": "rare",
+  "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+  "artist_ids": [
+    "878a38c8-617b-4c02-9b93-719c19413490"
+  ],
+  "illustration_id": "c39750c0-d6e7-4cf3-9bf5-6a28f9e47c93",
+  "border_color": "black",
+  "frame": "2015",
+  "security_stamp": "oval",
+  "full_art": false,
+  "textless": false,
+  "booster": true,
+  "story_spotlight": false,
+  "edhrec_rank": 1959,
+  "penny_rank": 199,
+  "preview": {
+    "source": "Delmo",
+    "source_uri": "https://www.youtube.com/watch?v=0fkiBBF5qfQ",
+    "previewed_at": "2024-03-27"
+  },
+  "related_uris": {
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=654945&printed=false",
+    "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DAven%2BInterrupter",
+    "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DAven%2BInterrupter",
+    "edhrec": "https://edhrec.com/route/?cc=Aven+Interrupter"
+  }
+}

@@ -797,6 +797,24 @@ def test_kaito_plus_one_stops_the_target_creature_attacking_or_blocking_until_yo
     assert not scenario.game.can_attack(giant, "alice")
 
 
+def test_kaito_plus_one_restrictions_end_at_your_next_turn():
+    scenario, kaito = _kaito()
+    giant = scenario.creature("Hill Giant", "bob")
+    scenario.activate(kaito, index=0, targets=[giant])
+    scenario.pass_until_resolved()
+
+    def restricted():
+        has = scenario.game.characteristics_of(giant).has_ability
+        return [has(f"This creature can't {verb}.") for verb in ("attack", "block")]
+
+    while scenario.game.turn.active_player == "alice":
+        scenario.advance()
+    assert restricted() == [True, True]
+    while scenario.game.turn.active_player == "bob":
+        scenario.advance()
+    assert restricted() == [False, False]
+
+
 def test_kaito_plus_one_target_cannot_block_this_turn_either():
     scenario, kaito = _kaito(alice_extra=["Grizzly Bears"])
     giant = scenario.creature("Hill Giant", "bob")
