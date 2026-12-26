@@ -1,0 +1,10 @@
+{"clause": "return all artifacts target player owns to their hand.",
+ "kind": "spell", "cards": ["Hurkyl's Recall"],
+ "steps": [
+  {"text": "return all artifacts target player owns to their hand", "op": "return_to_hand",
+   "owner": "target:0", "filter": "artifacts"}],
+ "play": {
+  "you": {"battlefield": ["Island", "Island", "Mind Stone"]},
+  "opponent": {"battlefield": ["Sol Ring", "Memnite", "Grizzly Bears"]},
+  "expect": {"opponent.hand": ["Memnite", "Sol Ring"], "opponent.battlefield": ["Grizzly Bears"],
+             "you.battlefield": ["Mind Stone"]}}}
