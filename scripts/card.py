@@ -20,6 +20,7 @@ Known gaps - a PASS does not prove these, the nightly full suite does:
     changed module-level regex or table, else "full suite needed")
   - the dispatch fingerprint covers the four effect ladders, not the static, replacement,
     trigger-condition or cost readers
+  - a changed table row is proven only if a selected card or test uses that very row
   - a reader that reads the same text differently keeps its winner: only goldens and
     scenario tests of the selected cards can show it
   - `set` guesses the missing op from the verb of each sentence
@@ -57,7 +58,7 @@ PRINTINGS = SRC + "data/printings/"
 CLAUSES = SRC + "data/clauses/"
 OPS = SRC + "clauses/ops/"
 BASELINE = "tests/dispatch_fingerprint_baseline.json"
-WORKERS = max(1, min(3, (os.cpu_count() or 2) // 2))
+WORKERS = int(os.environ.get("CARD_WORKERS") or max(1, min(3, (os.cpu_count() or 2) // 2)))
 MAX_TABLE_FILES, MAX_TABLE_CARDS = 60, 150
 #: A broken ability with no golden makes the sweep try every recipe; give up instead.
 SEARCH_SECONDS = 60
@@ -106,6 +107,7 @@ class Changes:
     functions: set[str] = field(default_factory=set)
     methods: set[str] = field(default_factory=set)
     tables: set[str] = field(default_factory=set)
+    rows: dict[str, set[str]] = field(default_factory=dict)  # table -> keys of changed rows
     rungs_touched: set[str] = field(default_factory=set)
     unjudged: list[str] = field(default_factory=list)
 
@@ -153,6 +155,25 @@ def _units(source: str) -> dict[tuple[str, str], list[ast.AST]]:
     return out
 
 
+def _rows(nodes: list[ast.AST]) -> dict[str, str]:
+    """The string-keyed rows of a literal table: key -> the row, dumped."""
+    out = {}
+    for node in nodes:
+        value = getattr(node, "value", None)
+        if isinstance(value, ast.Call) and value.args:  # frozenset({...}) and friends
+            value = value.args[0]
+        if isinstance(value, ast.Dict):
+            pairs = zip(value.keys, value.values, strict=True)
+        elif isinstance(value, ast.Set | ast.Tuple | ast.List):
+            pairs = ((item, item) for item in value.elts)
+        else:
+            continue
+        for key, row in pairs:
+            if isinstance(key, ast.Constant) and isinstance(key.value, str) and key.value:
+                out[key.value] = ast.dump(row)
+    return out
+
+
 def changed_units(old: str, new: str) -> Changes:
     """What differs between two versions of one module, ignoring comments and docstrings."""
     before, after = _units(old), _units(new)
@@ -172,6 +193,9 @@ def changed_units(old: str, new: str) -> Changes:
                 result.rungs_touched.add(name)
         elif kind == "table":
             result.tables.add(name)
+            was, now = _rows(a), _rows(b)
+            if keys := {k for k in was.keys() | now.keys() if was.get(k) != now.get(k)}:
+                result.rows[name] = keys
         elif kind == "import":
             if a:  # a new import changes nothing until something uses it
                 result.tables.add(name)
@@ -703,6 +727,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
             changes.functions |= one.functions
             changes.methods |= one.methods
             changes.tables |= one.tables
+            changes.rows |= one.rows
             changes.rungs_touched |= one.rungs_touched
             cannot += [f"{why} in {path}" for why in one.unjudged]
             if not path.startswith(CORE):
@@ -734,6 +759,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
     rungs: set[str] = set()
     reached_cards: list[str] = []
     wide = bool(changes.tables)
+    parsers_of: dict[str, set[str]] = {}  # changed name -> the dispatch winners it reaches
     parser_change = bool(changes.rungs_touched)
     if identifiers or changes.rungs_touched:
         index = Index([p.read_text() for p in (ROOT / SRC).rglob("*.py")])
@@ -761,6 +787,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
                 ladder |= through_ladder
             direct = set().union(*(by_name.get(n, set()) for n in functions | {seed}))
             rungs |= found
+            parsers_of[seed] = found
             if seed in reader_names:
                 parser_change |= bool(found) or ladder
             for path in sorted(direct):
@@ -775,6 +802,15 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
         for rung in sorted(rungs):
             found_cards = cards_with(sorted(texts_of[rung]), blobs, per_text)
             reached_cards += found_cards if wide else found_cards[:8]
+        for table, keys in sorted(changes.rows.items()):
+            texts = sorted(set().union(*(texts_of[r] for r in parsers_of.get(table, ()))))
+            for key in sorted(keys):
+                word = re.compile(rf"\b{re.escape(key)}", re.IGNORECASE)
+                using = [t for t in texts or blobs.values() if word.search(t)]
+                if not using:
+                    needs_full.append(f"no card text uses row {key!r} of {table}")
+                elif texts:  # these first, so the cap below cannot drop them
+                    reached_cards = cards_with(using, blobs, 2)[:8] + reached_cards
         if parser_change:
             report.phase("fingerprint")
             moved, lost = moved_texts(base)
@@ -825,6 +861,8 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
     )
     for line in unread:
         report.say(line)
+    if changes.tables:
+        report.say("table rows are only partly checked here: the nightly full suite covers them")
     if lost:  # already red: do not spend minutes replaying abilities nothing reads
         report.say(f"{len(lost)} texts lost their reader, so no ability or test was run")
         failed, ran = True, 1
