@@ -434,7 +434,7 @@ def _compile_noncombat_damage_floor(effect: ReplacementEffect) -> CardReplacemen
             or event.player is None
             or event.source is None
             or event.amount <= 0
-            or event.source.controller != source.controller
+            or game.controller_of(event.source).username != source.controller
             or event.player.username == source.controller
         ):
             return False

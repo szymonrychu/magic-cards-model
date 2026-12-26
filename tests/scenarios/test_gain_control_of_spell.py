@@ -67,3 +67,39 @@ def test_a_target_illegal_for_the_new_controller_can_be_changed():
     scenario.resolve_top()
 
     assert divination.zone is Zone.GRAVEYARD
+
+
+def test_a_taken_blasts_reflexive_damage_is_still_the_new_controllers():
+    """CR 608.2h: Solphim doubles damage from a spell that has left the stack."""
+    scenario = (
+        Scenario()
+        .player("bob", hand=["Calibrated Blast"], battlefield=["Mountain"] * 3, library=["Forest"])
+        .player(
+            "alice",
+            hand=["Commandeer", "Opt", "Brainstorm"],
+            battlefield=["Solphim, Mayhem Dominus"],
+            library=["Serra Angel", "Forest"],
+        )
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    casting = scenario.cast("Calibrated Blast", username="bob")
+    payment = casting.begin_paying()
+    payment.auto_tap(scenario.game.permanents_controlled_by("bob"))
+    payment.pay()
+    blast = scenario.put_on_stack(casting)
+    scenario.pass_priority("bob")
+
+    commandeer = scenario.cast("Commandeer", username="alice")
+    commandeer.use_pitch_cost(
+        choosing=[scenario.find(name, Zone.HAND, "alice") for name in ("Opt", "Brainstorm")]
+    )
+    commandeer.choose_targets([blast])
+    commandeer.begin_paying().pay()
+    scenario.put_on_stack(commandeer)
+    scenario.choose_trigger_targets("Calibrated Blast", [scenario.player("bob")])
+    while scenario.game.stack or scenario.pending_triggers:
+        scenario.pass_until_resolved()
+
+    assert blast in scenario.player("bob").cards_in(Zone.GRAVEYARD)
+    assert scenario.player("bob").life == 10

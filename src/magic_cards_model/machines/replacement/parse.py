@@ -2438,7 +2438,7 @@ def _compile_prevent_damage_and_mill(effect: ReplacementEffect) -> CardReplaceme
             return (
                 event.kind is EventKind.DAMAGE
                 and event.source is not None
-                and event.source.controller == source.controller
+                and game.controller_of(event.source).username == source.controller
                 and event.player is not None
                 and _is_opponent(game, event.player.username, source.controller)
             )

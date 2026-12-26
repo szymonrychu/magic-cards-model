@@ -2125,6 +2125,13 @@ class ContinuousMixin:
         controller is a plain field, and rightly: CR 603.3 fixes it when the
         ability is put on the stack.
         """
+        # CR 608.2h: a source that already left the stack or the battlefield is
+        # still its ability's controller's for that ability's damage.
+        asking = self.resolving
+        if getattr(asking, "source_id", None) == getattr(state, "id", None) is not None and getattr(
+            state, "zone", None
+        ) not in (None, Zone.STACK, Zone.BATTLEFIELD):
+            return self.player(asking.controller)
         return self.player(state.controller) if state.controller else self.active_player
 
 
