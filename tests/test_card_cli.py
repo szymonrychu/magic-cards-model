@@ -3,7 +3,7 @@
 from scripts.card import Index, changed_units, group_cards
 
 OLD = r'''
-_DRAW_RE = re.compile("draw (\d+)")
+_DRAW_RE = re.compile("draw ([0-9]+)")
 _BOTH = (_DRAW_RE,)
 
 def _helper(text):
@@ -19,7 +19,7 @@ def effect_for(text):
 
 
 def test_a_changed_regex_selects_the_parsers_that_read_it_through_other_tables():
-    changes = changed_units(OLD, OLD.replace(r"draw (\d+)", r"draws? (\d+)"))
+    changes = changed_units(OLD, OLD.replace(r"draw ([0-9]+)", r"draws? ([0-9]+)"))
     assert changes.tables == {"_DRAW_RE"} and not changes.functions
     index = Index([OLD])
     assert index.users_of_table("_DRAW_RE") == {"_helper"}
