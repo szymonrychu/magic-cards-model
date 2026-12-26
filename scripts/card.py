@@ -37,6 +37,7 @@ import io
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -58,6 +59,8 @@ OPS = SRC + "clauses/ops/"
 BASELINE = "tests/dispatch_fingerprint_baseline.json"
 WORKERS = max(1, min(3, (os.cpu_count() or 2) // 2))
 MAX_TABLE_FILES, MAX_TABLE_CARDS = 60, 150
+#: A broken ability with no golden makes the sweep try every recipe; give up instead.
+SEARCH_SECONDS = 60
 
 CORE = tuple(
     SRC + p
@@ -293,6 +296,9 @@ class Report:
         self.lines: list[str] = []
         self.details: list[str] = []
 
+    def phase(self, name: str) -> None:
+        self.details.append(f"[{time.time() - self.start:.0f}s] {name}")
+
     def say(self, line: str) -> None:
         self.lines.append(line[:220])
         self.details.append(line)
@@ -375,6 +381,14 @@ def clause_path(key: str) -> str:
 # ---------------------------------------------------------------------- tests --
 
 
+class SearchTimeout(BaseException):
+    """Not an Exception, so the sweep's own `except` blocks cannot swallow it."""
+
+
+def _give_up(*_) -> None:
+    raise SearchTimeout
+
+
 def run_case(job: tuple[str, str, int]) -> tuple[str, str]:
     """Replay one ability's golden recipe; search for a recipe when there is none."""
     card, family, number = job
@@ -396,9 +410,14 @@ def run_case(job: tuple[str, str, int]) -> tuple[str, str]:
     run = sweep.run_activation_case if family == "activated" else sweep.run_trigger_case
     path = golden.golden_path(card, family, number)
     old = json.loads(path.read_text()) if path.exists() else None
-    out = run(case, only=old["recipe"]) if old else run(case)
-    if old and out.record is None:
-        out = run(case)
+    signal.signal(signal.SIGALRM, _give_up)
+    signal.alarm(SEARCH_SECONDS)
+    try:
+        out = run(case, only=old["recipe"]) if old else run(case)
+    except SearchTimeout:
+        return "FAIL", f"{label}: still not executed after {SEARCH_SECONDS}s"
+    finally:
+        signal.alarm(0)
     if out.record is None:
         return "FAIL", f"{label}: {out.detail[-300:]}"
     if old is None:
@@ -491,6 +510,7 @@ def execute(
             if int(number) >= counts[family]:
                 lost.append(f"LOST {name}: {family}-{number} was handled, now is not")
 
+    report.phase(f"{len(jobs)} abilities and {len(files)} files")
     importlib.import_module("pytest")
     if jobs:
         importlib.import_module("tests.test_behavioural_sweep")
@@ -744,6 +764,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
             found_cards = cards_with(sorted(texts_of[rung]), blobs, per_text)
             reached_cards += found_cards if wide else found_cards[:8]
         if parser_change:
+            report.phase("fingerprint")
             moved, lost = moved_texts(base)
             cannot += lost
             moved_cards = cards_with(sorted(moved), blobs, 2)
