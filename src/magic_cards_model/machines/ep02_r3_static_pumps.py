@@ -243,6 +243,7 @@ def count_for(
     `source`'s static ability, or `None` for wording nothing here reads."""
     from .layers.model import (
         CountByObjectId,
+        CountCountersOnIt,
         CountOwnCharacteristic,
         CountOwnManaSymbols,
         FixedCount,
@@ -253,6 +254,8 @@ def count_for(
         return CountOwnCharacteristic(measure="colors", cap=cap)
     if text == "of its creature types":
         return CountOwnCharacteristic(measure="creature_types", cap=cap)
+    if text == "counter on it":
+        return CountCountersOnIt(counter="", cap=cap)
     if text == "point of bushido it has":
         return CountOwnCharacteristic(measure="bushido", cap=cap)
     if cap is not None:

@@ -683,12 +683,15 @@ class CountCountersOnIt(CountBase):
     122.1) - Myth Realized's granted "This creature's power and toughness are
     each equal to the number of lore counters on it." Counters are read off
     the computed characteristics, so the count moves the moment one is added
-    or removed."""
+    or removed. An empty `counter` counts every kind (Luxior's "for each
+    counter on it")."""
 
     kind: Literal["counters_on_it"] = "counters_on_it"
     counter: str
 
     def __call__(self, chars: Characteristics, board: Board) -> int:
+        if not self.counter:
+            return sum(chars.counters.values())
         return chars.counters.get(self.counter, 0)
 
 
