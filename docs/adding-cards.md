@@ -61,6 +61,8 @@ Rules; a file that breaks one is refused whole (`check "Name"` prints `REFUSED` 
 | `choose_cards` | `chooser: "you"`, `from` (result), `filter` | "choose a <filter> from it" |
 | `exile` | `cards` (result), `by` | "that player exiles that card" |
 | `draw` | `player`, `count` 1-5 (default 1) | "draw a card" / "draws two cards" |
+| `exile_target` | `target: "spell"` | "exile target spell" |
+| `become_plotted` | `cards` (result) | "it becomes plotted" |
 | `layer` (static) | `selector: "attached"`, `modification` `{kind: add_type or remove_type, card_type}` | "is a X in addition to its other types" / "isn't a X" |
 | `oracle` | none | one whole sentence a reader reads alone, see known limits |
 
@@ -101,6 +103,7 @@ the example can do, by `kind`:
 | `you.hand`, `opponent.exile`, also `.library`, `.graveyard`, `.battlefield` | every card name there (`battlefield`: no lands) |
 | the same with `_size` | count |
 | `you.life`, `opponent.life` | number |
+| `you.plotted`, `opponent.plotted` | names of their plotted cards in exile |
 | `shuffles` | shuffles in the game |
 | `power:<Name>`, `toughness:<Name>` | number, on the battlefield |
 | `counters:<kind>:<Name>`, such as `counters:+1/+1:Grizzly Bears` | number |

@@ -85,6 +85,12 @@ _OPPONENT_COST_INCREASE = re.compile(
     r"Nonenchantment|Nonplaneswalker) )?[Ss]pells your opponents cast cost "
     r"\{(?P<amount>\d+)\} more to cast\."
 )
+#: Aven Interrupter's tax: the opponent-scoped increase keyed on the zone the
+#: spell is cast from (CR 601.2a).
+_OPPONENT_ZONE_INCREASE = re.compile(
+    r"[Ss]pells your opponents cast from (?P<zones>(?:graveyards|exile)"
+    r"(?: or from (?:graveyards|exile))?) cost \{(?P<amount>\d+)\} more to cast\."
+)
 #: Pursued Whale's own tax: `OPPONENT_TYPE_INCREASE`'s sentence with a "that
 #: target this <noun>" relative clause between "cast" and "cost".
 _TARGETING_THIS_COST_INCREASE = re.compile(
@@ -351,6 +357,18 @@ def _unconditional_cost_modifier_effect(text: str) -> CostModifierEffect | None:
             kind=CostModifierKind.OPPONENT_TYPE_INCREASE,
             amount=int(match.group("amount")),
             excludes_type=_QUALIFIER_EXCLUDES.get(qualifier) if qualifier else None,
+        )
+    match = _OPPONENT_ZONE_INCREASE.search(text)
+    if match is not None:
+        zones = match.group("zones")
+        return CostModifierEffect(
+            kind=CostModifierKind.OPPONENT_ZONE_INCREASE,
+            amount=int(match.group("amount")),
+            from_zones=tuple(
+                zone
+                for word, zone in (("graveyards", Zone.GRAVEYARD), ("exile", Zone.EXILE))
+                if word in zones
+            ),
         )
     match = _FLAT_COST_INCREASE.search(text)
     if match is not None:

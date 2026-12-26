@@ -14,7 +14,7 @@ from ..machines.keywords import equip_activation
 from ..machines.triggers import AbilityOnStack
 from ..machines.turn import Step as TurnStep
 from ..models.card import Card, Type
-from ..models.card_state import CardState
+from ..models.card_state import CardState, ExileMarker
 from ..models.game import Game
 from ..models.player import Player
 from ..models.zone import Zone
@@ -228,7 +228,8 @@ def _act(game: Game, data: ClauseFile, name: str) -> None:
             _cast(game, "opponent", play.opponent_casts, [])
             game.pass_priority("opponent")
             play = play.model_copy(update={"targets": play.targets or [play.opponent_casts]})
-        _cast(game, "you", name, play.targets)
+        # A trigger's targets are not the spell's (CR 603.3d).
+        _cast(game, "you", name, [] if data.kind == "triggered" else play.targets)
 
 
 def _observe(game: Game, key: str) -> list[str] | int:
@@ -249,6 +250,14 @@ def _observe(game: Game, key: str) -> list[str] | int:
         board = game.battlefield
         return sorted(c.name for c in board if kind in game.characteristics_of(c).types)
     username, _, zone_name = key.partition(".")
+    if zone_name == "plotted":
+        return sorted(
+            c.name
+            for c in game.shared_zones[Zone.EXILE]
+            if c.owner == username
+            and c.exile_annotation is not None
+            and c.exile_annotation.marker is ExileMarker.PLOTTED
+        )
     zone = Zone(zone_name.removesuffix("_size"))
     if zone is Zone.BATTLEFIELD:
         cards = [c for c in game.permanents_controlled_by(username) if Type.LAND not in c.types]
