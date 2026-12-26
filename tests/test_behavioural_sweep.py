@@ -703,6 +703,14 @@ def _format_pool() -> tuple[Card, ...]:
     return tuple(sorted(cards, key=lambda card: card.name))
 
 
+def _swept_cards() -> tuple[Card, ...]:
+    """The format pool, or only the cards named in MCM_SWEEP_CARDS ("|"-separated)."""
+    only = os.environ.get("MCM_SWEEP_CARDS")
+    if only is None:
+        return _format_pool()
+    return tuple(card for card in _format_pool() if card.name in only.split("|"))
+
+
 def _event_kind(ability: TriggeredAbility) -> str:
     """The event this trigger watches, as the engine itself reads it."""
     if ability.event is not None:
@@ -753,7 +761,7 @@ def _trigger_ability(card: Card, text: str) -> TriggeredAbility:
 @cache
 def trigger_cases() -> tuple[Case, ...]:
     cases = []
-    for card in _format_pool():
+    for card in _swept_cards():
         for number, text in enumerate(_handled(card, "triggered")):
             kind = _event_kind(_trigger_ability(card, text))
             cases.append(Case(card.name, text, kind, number))
@@ -763,7 +771,7 @@ def trigger_cases() -> tuple[Case, ...]:
 @cache
 def activation_cases() -> tuple[Case, ...]:
     cases = []
-    for card in _format_pool():
+    for card in _swept_cards():
         for number, text in enumerate(_handled(card, "activated")):
             cases.append(Case(card.name, text, "activated", number))
     return tuple(cases)
