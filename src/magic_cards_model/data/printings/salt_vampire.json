@@ -5,6 +5,7 @@
   "multiverse_ids": [],
   "resource_id": "B9BC708FFF714FEF9E3D8A46B6BD11B2D594D77AEA85F83ED576D6FED381E73D",
   "mtgo_id": 158394,
+  "arena_id": 106704,
   "tcgplayer_id": 706159,
   "cardmarket_id": 917752,
   "name": "Salt Vampire",
@@ -114,7 +115,7 @@
   "promo_types": [
     "universesbeyond"
   ],
-  "edhrec_rank": 30437,
+  "edhrec_rank": 25636,
   "related_uris": {
     "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DSalt%2BVampire",
     "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DSalt%2BVampire",
