@@ -1,7 +1,8 @@
 """Finds the clause file for a clause the readers refuse, and refuses bad files.
 
-A file is used only after it passed every check, its own play included, so a
-bad or missing file leaves the card exactly as unsupported as without it.
+A lookup runs the static checks only, so a bad or missing file leaves the card
+as unsupported as without it. Each file's own play is proven by `check`, which
+the tests run for every file on every PR.
 """
 
 import contextvars
@@ -41,6 +42,23 @@ def normalize(card_name: str, text: str) -> str:
     return " ".join(text.lower().split())
 
 
+@functools.lru_cache(maxsize=4096)
+def _needle(body: str) -> str:
+    """The longest stretch of a clause that its printed text holds verbatim."""
+    return max(re.split(r"this permanent|\.", body), key=len).strip()
+
+
+def _possible(text: str) -> bool:
+    """Whether any file could read something in `text`. Asked before a key is
+    built: almost every refusal and permanent has no file."""
+    candidate = _candidate.get()
+    lowered = text.lower()
+    for data in (candidate[1],) if candidate else files().values():
+        if _needle(data.body) in lowered:
+            return True
+    return False
+
+
 def file_name(clause: str) -> str:
     head = "-".join(re.findall(r"[a-z0-9]+", clause)[:5])
     return f"{head}-{hashlib.sha1(clause.encode()).hexdigest()[:8]}.json"
@@ -59,29 +77,42 @@ def files() -> dict[str, ClauseFile]:
 
 
 def check(name: str, data: dict) -> str | None:
-    """Why the file `name` holding `data` is refused, or `None` if it is not."""
+    """Why the file `name` holding `data` is refused, its play included, or
+    `None` if it is not. For `scripts/card.py` and the tests, never for a lookup."""
     try:
         parsed = ClauseFile.model_validate(data)
     except ValueError as error:
         return str(error)
-    return contextvars.Context().run(_check, name, parsed)
+    return contextvars.Context().run(_replay, name, parsed)
 
 
-def _check(name: str, data: ClauseFile) -> str | None:
-    """Run in a fresh context, so the play never touches a live game's ids."""
-    from . import gate, run
+def _refusal(name: str, data: ClauseFile) -> str | None:
+    """The static checks, cheap enough to run at load."""
+    from . import gate
 
-    _candidate.set((name, data, None))
     try:
         if name != file_name(data.clause):
             return f"the file must be named {file_name(data.clause)}"
         for card in data.cards:
             if card.split("//")[0].split(",")[0].strip().lower() in data.clause:
                 return f"the clause names the card {card}"
-        steps = gate.read_steps(data)
+        gate.read_steps(data)
+    except Exception as error:  # fail closed
+        return f"{type(error).__name__}: {error}"
+    return None
+
+
+def _replay(name: str, data: ClauseFile) -> str | None:
+    """Run in a fresh context, so the play never touches a live game's ids."""
+    from . import run
+
+    _candidate.set((name, data, None))
+    try:
+        if refusal := _refusal(name, data):
+            return refusal
         if problem := run.play(data):
             return problem
-        for index in range(len(steps)):
+        for index in range(len(data.steps)):
             _candidate.set((name, data, index))
             if run.play(data) is None:
                 return f"step {index + 1} is not shown by the example"
@@ -92,7 +123,7 @@ def _check(name: str, data: ClauseFile) -> str | None:
 
 def _accepted(name: str, data: ClauseFile) -> bool:
     if name not in _verdicts:
-        _verdicts[name] = contextvars.Context().run(_check, name, data)
+        _verdicts[name] = contextvars.Context().run(_refusal, name, data)
         if _verdicts[name] is not None:
             _log.warning("clause file %s refused: %s", name, _verdicts[name])
     return _verdicts[name] is None
@@ -126,6 +157,8 @@ def _steps(data: ClauseFile) -> list:
 
 def source_of(card_name: str, text: str) -> str | None:
     """The `clause:<file>` label of a clause read from a file, else `None`."""
+    if not _possible(text):
+        return None
     key = normalize(card_name, text)
     for name, data in files().items():
         if data.clause == key and _accepted(name, data):
@@ -149,7 +182,7 @@ def with_fallback(kind: str, text_at: int) -> Callable:
         def reader(*args, **kwargs):
             found = read(*args, **kwargs)
             text = args[text_at] if len(args) > text_at else kwargs.get("effect_text")
-            if text is None or not _refused(found):
+            if text is None or not _refused(found) or not _possible(text):
                 return found
             event = args[1] if kind == "triggered" else None
             if (hit := _lookup(kind, normalize(args[0], text), event)) is None:
@@ -167,6 +200,8 @@ def static_builders(
     oracle_text: str, card_name: str, reads: Callable[[str], bool], source_line: Callable
 ) -> list[Callable]:
     """Layer builders for the lines of `oracle_text` the readers refuse."""
+    if not _possible(oracle_text):
+        return []
     from . import run
 
     builders = []

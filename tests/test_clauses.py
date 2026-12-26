@@ -17,7 +17,7 @@ from magic_cards_model.support import card_support
 from tests.cards import pool
 from tests.scenarios.harness import Scenario
 
-FILES = {name: data.model_dump(mode="json", by_alias=True) for name, data in loader.files().items()}
+FILES = sorted(path.name for path in loader.DIRECTORY.glob("*.json"))
 
 
 def _file(start: str) -> tuple[str, dict]:
@@ -25,15 +25,15 @@ def _file(start: str) -> tuple[str, dict]:
     return name, json.loads((loader.DIRECTORY / name).read_text())
 
 
-def test_every_clause_file_is_accepted_and_its_readers_still_refuse():
-    for path in loader.DIRECTORY.glob("*.json"):
-        data = json.loads(path.read_text())
-        assert loader.check(path.name, data) is None, path.name
-        if data["kind"] == "spell":
-            read = _ability_effect_or_notice(data["clause"])
-            assert read is None or read.__name__.endswith("_notice_only"), (
-                f"a reader reads {path.name} now: delete the file"
-            )
+@pytest.mark.parametrize("name", FILES)
+def test_every_clause_file_is_accepted_and_its_readers_still_refuse(name):
+    data = json.loads((loader.DIRECTORY / name).read_text())
+    assert loader.check(name, data) is None
+    if data["kind"] == "spell":
+        read = _ability_effect_or_notice(data["clause"])
+        assert read is None or read.__name__.endswith("_notice_only"), (
+            "a reader reads this clause now: delete the file"
+        )
 
 
 @pytest.mark.parametrize("card", ["Inevitable Betrayal", "Salt Vampire", "Luxior, Giada's Gift"])
