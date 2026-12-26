@@ -32,11 +32,17 @@ _verdicts: dict[str, str | None] = {}
 @functools.lru_cache(maxsize=16384)
 def normalize(card_name: str, text: str) -> str:
     """The key of a clause: lower case, no reminder text, no keyword lines (they
-    have no full stop, CR 702), the card's own name as "this permanent"."""
+    have no full stop, CR 702) and no alternative cost line (CR 118.9, casting
+    reads it), the card's own name as "this permanent"."""
     from ..machines.abilities import self_reference_names
+    from ..machines.cost import alternative_cost_phrase_of_line
 
     text = re.sub(r"\([^)]*\)", "", text)
-    text = " ".join(line.strip() for line in text.split("\n") if "." in line)
+    text = " ".join(
+        line.strip()
+        for line in text.split("\n")
+        if "." in line and alternative_cost_phrase_of_line(line) is None
+    )
     for name in self_reference_names(card_name, legendary=False):
         text = re.sub(rf"\b{re.escape(name)}\b", "this permanent", text)
     return " ".join(text.lower().split())
