@@ -7,7 +7,7 @@ from uuid import UUID
 
 from pydantic import ConfigDict, Field, PrivateAttr
 
-from ...models.card import Color, Layout
+from ...models.card import Color, Layout, Type
 from ...models.card_state import (
     CardState,
 )
@@ -103,6 +103,7 @@ def compute_board(
     everything else applies as usual.
     """
     counters = counters or {}
+    permanents = list(permanents)
     board: dict[UUID, Characteristics] = {}
     attachments: dict[UUID, UUID] = {}
     for state in permanents:
@@ -121,6 +122,8 @@ def compute_board(
             # Asked of the board as layers 1-3 left it: a copy or text effect
             # decides whether an object has changeling by now (CR 604.3a).
             all_effects += _changeling_effects(board)
+        if layer is Layer.POWER_TOUGHNESS:
+            board = _zero_for_missing_numbers(board, permanents)
         for sublayer in _sublayers_of(layer):
             if (
                 base_power_toughness
@@ -147,6 +150,26 @@ def compute_board(
                     board = _apply_group(phase, board, started, journal)
 
     return ComputedBoard(characteristics=board, journal=journal)
+
+
+def _zero_for_missing_numbers(
+    board: dict[UUID, Characteristics], permanents: Sequence[CardState]
+) -> dict[UUID, Characteristics]:
+    """CR 208.5: a creature with no value for its power or toughness has 0.
+
+    Only for an object whose printing is no creature (Luxior's planeswalker): a
+    printed creature without a number is a "*" whose ability went unread, and
+    0 would kill it.
+    """
+    for state in permanents:
+        chars = board[state.id]
+        if (
+            Type.CREATURE in chars.types
+            and Type.CREATURE not in state.printed_types
+            and (chars.power is None or chars.toughness is None)
+        ):
+            board[state.id] = chars.with_(power=chars.power or 0, toughness=chars.toughness or 0)
+    return board
 
 
 def copiable_characteristics(
