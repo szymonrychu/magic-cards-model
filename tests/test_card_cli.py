@@ -31,7 +31,9 @@ def test_a_changed_regex_selects_the_parsers_that_read_it_through_other_tables()
 def test_a_changed_table_names_the_rows_that_changed():
     old = 'T = {"a": 1, "b": 2}\nS = frozenset({"x", "y"})'
     new = 'T = {"a": 1, "b": 3}\nS = frozenset({"x"})'
-    assert changed_units(old, new).rows == {"T": {"b"}, "S": {"y"}}
+    changes = changed_units(old, new)
+    assert changes.rows == {"T": {"b"}, "S": {"y"}}
+    assert changes.removed == {"row 'y' of S"}
 
 
 def test_comments_and_docstrings_select_nothing_and_a_body_change_its_function():

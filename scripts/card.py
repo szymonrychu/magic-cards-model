@@ -20,7 +20,8 @@ Known gaps - a PASS does not prove these, the nightly full suite does:
     changed module-level regex or table, else "full suite needed")
   - the dispatch fingerprint covers the four effect ladders, not the static, replacement,
     trigger-condition or cost readers
-  - a changed table row is proven only if a selected card or test uses that very row
+  - a changed table row is proven only if a selected card or test uses that very row; a
+    removed row always answers "full suite needed"
   - a reader that reads the same text differently keeps its winner: only goldens and
     scenario tests of the selected cards can show it
   - `set` guesses the missing op from the verb of each sentence
@@ -108,6 +109,7 @@ class Changes:
     methods: set[str] = field(default_factory=set)
     tables: set[str] = field(default_factory=set)
     rows: dict[str, set[str]] = field(default_factory=dict)  # table -> keys of changed rows
+    removed: set[str] = field(default_factory=set)  # "row 'key' of TABLE"
     rungs_touched: set[str] = field(default_factory=set)
     unjudged: list[str] = field(default_factory=list)
 
@@ -196,6 +198,7 @@ def changed_units(old: str, new: str) -> Changes:
             was, now = _rows(a), _rows(b)
             if keys := {k for k in was.keys() | now.keys() if was.get(k) != now.get(k)}:
                 result.rows[name] = keys
+                result.removed |= {f"row {k!r} of {name}" for k in was.keys() - now.keys()}
         elif kind == "import":
             if a:  # a new import changes nothing until something uses it
                 result.tables.add(name)
@@ -728,6 +731,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
             changes.methods |= one.methods
             changes.tables |= one.tables
             changes.rows |= one.rows
+            needs_full += [f"removed {row} ({path})" for row in sorted(one.removed)]
             changes.rungs_touched |= one.rungs_touched
             cannot += [f"{why} in {path}" for why in one.unjudged]
             if not path.startswith(CORE):
