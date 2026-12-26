@@ -1,0 +1,120 @@
+name: Nightly
+
+# The full suite, the behavioural sweep and every generated file. Also run by
+# hand before a release. A red run is fixed before new cards.
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: nightly-${{ github.ref }}
+
+jobs:
+  suite:
+    uses: ./.github/workflows/suite.yml
+
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v4
+
+      - name: Sync the virtualenv
+        run: mise install && mise run install
+
+      - name: Behavioural sweep, writing the missing goldens
+        run: uv run pytest tests/test_behavioural_sweep.py --update-golden -n auto
+
+      # A new golden is committed; a changed or removed one is a behaviour change
+      # nobody reviewed.
+      - name: No existing golden changed
+        if: ${{ !cancelled() }}
+        run: |
+          git add -A tests/golden
+          git diff --cached --binary > goldens.patch
+          changed=$(git diff --cached --name-status --no-renames --diff-filter=MD -- tests/golden)
+          if [ -n "$changed" ]; then
+            echo "$changed" | head -40
+            git diff --cached --diff-filter=M -- tests/golden | head -200
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: goldens-patch
+          path: goldens.patch
+
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Its deck lists feed docs/card_coverage.
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/magic-cards-model-api
+          path: api
+
+      - uses: jdx/mise-action@v4
+
+      - name: Sync the virtualenv
+        run: mise install && mise run install
+
+      # Held to the committed baseline, before it is rewritten. Only the card
+      # ratchet decides: the guard's protected-test report is for reviewers.
+      - name: No card reads worse than the committed baseline
+        run: |
+          base=$(git log -1 --format=%H -- docs/card_coverage/support-baseline.json)
+          uv run python scripts/regression_guard.py --repo . --base "$base" --ratchet --workers 4 > "$RUNNER_TEMP/ratchet.json" || true
+          if ! jq -e '.ratchet.offenders == []' "$RUNNER_TEMP/ratchet.json"; then
+            jq '.ratchet.offenders[:40]' "$RUNNER_TEMP/ratchet.json"
+            exit 1
+          fi
+
+      - name: Regenerate docs/card_coverage
+        run: |
+          uv run python scripts/card_coverage.py --workers 4 --decks-dir api/decks
+          git add -A docs/card_coverage
+          git diff --cached --binary > coverage.patch
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-patch
+          path: coverage.patch
+
+  publish:
+    needs: [suite, sweep, coverage]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*-patch"
+          merge-multiple: true
+          path: ${{ runner.temp }}/patches
+
+      - name: Commit the generated files
+        run: |
+          for patch in "$RUNNER_TEMP"/patches/*.patch; do
+            if [ -s "$patch" ]; then git apply --index --3way "$patch"; fi
+          done
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm 'chore(generated): nightly regeneration'
+          git pull -q --rebase origin main
+          git push origin HEAD:main
