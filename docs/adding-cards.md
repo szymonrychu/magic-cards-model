@@ -110,7 +110,8 @@ the example can do, by `kind`:
 
 - With two player targets, make them different (`"targets": ["you", "opponent"]`), or a wrong
   `target:N` passes.
-- "That player" in "each player's upkeep" is not proven: the example runs only your step.
+- "That player" in "each player's upkeep" is not proven by the `until` step alone: the opponent's
+  upkeep fires too on the way, so an "each upkeep" trigger triggers twice in an example.
 - An `oracle` sentence may not use "it", "that", "they", "instead" or the like, hang on a
   condition ("if", "when", "unless", "if you do"), follow a `may`, or say "target" when the
   clause has another target.
