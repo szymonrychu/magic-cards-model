@@ -66,7 +66,7 @@ if TYPE_CHECKING:
 
 _SELF_NOUN = (
     r"this (?:creature|permanent|artifact|enchantment|card|land|aura|equipment|vehicle"
-    r"|planeswalker|spell|battle|mount|spacecraft)"
+    r"|planeswalker|spell|battle|mount|spacecraft|saga)"
 )
 _EVENT_PRONOUN = r"it|he|she|they|that creature|that permanent|that spell|that card|that land"
 _ATTACHED_TO = (
@@ -144,6 +144,25 @@ def _attached_to_of(context: "ConditionContext") -> "CardState | None":
         return None
     found = context.game.find_by_id(host)
     return found if isinstance(found, CardState) else None
+
+
+def _discarded_by_the_cost(context: "ConditionContext") -> "CardState | None":
+    """The card the source spell's additional cost discarded - "the discarded
+    card" of "As an additional cost to cast this spell, discard a card. ... If
+    the discarded card wasn't a land card, ..." (CR 118.8a, CR 601.2h). The
+    cast record keeps the cards each cost verb consumed; the card is read
+    wherever paying left it (the graveyard)."""
+    source = context.source
+    if source is None:
+        return None
+    record = context.game.cast_record_of(source)
+    if record is None:
+        return None
+    paid = zip(record.additional_cost_cards, record.additional_cost_kinds, strict=False)
+    for card_id, kind in paid:
+        if kind == "discard":
+            return context.game.find_by_id(card_id)
+    return None
 
 
 def _subject(context: "ConditionContext", phrase: str) -> "CardState | None":
@@ -264,7 +283,15 @@ def _there_are_counters_on(context: "ConditionContext", match: re.Match[str]) ->
     test = quantity_test(match.group("q"))
     if subject is None or test is None:
         return False
-    return test(_count_of(subject.counters, match.group("kind")))
+    # CR 608.2h: the ability's own source that has since changed zones (CR 400.7: a
+    # new object) is read as it last existed on the battlefield.
+    moved_on = (
+        context.source_stamp is not None
+        and subject.zone is not Zone.BATTLEFIELD
+        and subject.zone_change_stamp != context.source_stamp
+        and subject is context.source
+    )
+    return test(_count_of(_counters_of(subject, past=moved_on), match.group("kind")))
 
 
 def _mana_value_of_subject(context: "ConditionContext", subject: "CardState") -> float:
@@ -303,7 +330,10 @@ def _exiled_with(context: "ConditionContext", phrase: str) -> list["CardState"] 
     holder = _subject(context, phrase)
     if holder is None:
         return None
-    return context.game.cards_exiled_with(holder.id, holder.zone_change_stamp)
+    # CR 607.2a: the pile is the one the object had when its ability was created,
+    # even if it has left the battlefield since (CR 113.7a).
+    stamp = holder is context.source and context.source_stamp or holder.zone_change_stamp
+    return context.game.cards_exiled_with(holder.id, stamp)
 
 
 def _cards_exiled_with(context: "ConditionContext", match: re.Match[str]) -> bool:
@@ -612,14 +642,32 @@ def _qualities_hold(seen: _Seen, state: "CardState", phrase: str) -> bool:
 def _is_quality(context: "ConditionContext", match: re.Match[str]) -> bool:
     """ "it's a creature", "this permanent is an enchantment", "enchanted
     creature is a Wolf or Werewolf", "this creature is blue", "it was a
-    Human", "it wasn't a Demon", "it was historic"."""
+    Human", "it wasn't a Demon", "it was historic", and with "spell" after the
+    quality ("it's a Saga spell", Dathon's cast trigger) the event's spell."""
     subject = _subject(context, match.group("subject"))
     if subject is None:
         return False
     verb = match.group("verb").strip()
     past = verb.startswith("was") or verb == "were"
     holds = _qualities_hold(_Seen(context, subject, past=past), subject, match.group("quality"))
+    if match.group("spell") is not None:
+        # CR 112.1 / CR 601.2a: "a Saga spell" is a card that is on the stack
+        # as a spell; the same card anywhere else is no spell.
+        holds = holds and subject.zone is Zone.STACK
     return not holds if ("n't" in verb or verb.endswith(" not")) else holds
+
+
+def _discarded_card_is_quality(context: "ConditionContext", match: re.Match[str]) -> bool:
+    """ "the discarded card wasn't a land card", "the discarded card was a
+    creature card": the card the source spell's additional discard cost moved,
+    judged as it is now in the graveyard (CR 118.8a). A source with no such
+    card (no discard cost, or not a cast spell) answers False either way:
+    there is nothing to judge."""
+    discarded = _discarded_by_the_cost(context)
+    if discarded is None:
+        return False
+    holds = _qualities_hold(_Seen(context, discarded, past=True), discarded, match.group("quality"))
+    return not holds if "n't" in match.group("verb") else holds
 
 
 def _attachments(context: "ConditionContext", state: "CardState", *, past: bool) -> list:
@@ -846,6 +894,29 @@ def _shares_a_card_type_with_exiled(context: "ConditionContext", match: re.Match
     exiled = context.game.cards_exiled_with(source.id, source.zone_change_stamp)
     mine = set(_Seen(context, subject, past=False).types)
     return any(mine.intersection(card.types) for card in exiled)
+
+
+def _all_exiled_with_share_a_card_type(context: "ConditionContext", match: re.Match[str]) -> bool:
+    """ "all cards exiled with this Saga share a card type" (All Good
+    Things...): the pile of cards exiled with the holder (CR 607.2a) has one
+    card type, CR 205.2a's list, common to every card in it. An object with
+    several card types satisfies the criteria of each (CR 205.2b), so an
+    artifact creature and a creature share "creature"; three cards that
+    overlap only two at a time share nothing.
+
+    The CR does not define "share a card type" and no ruling exists yet, so
+    the edges follow the owner's decision of 2026-11-12 (T-136 decision 464,
+    `docs/automation/user-decisions.md`): no card exiled is false, a single
+    card is true, two or more are true when their card-type sets intersect."""
+    cards = _exiled_with(context, match.group("holder"))
+    if not cards:
+        return False
+    if len(cards) == 1:
+        return True
+    common = set(cards[0].types)
+    for card in cards[1:]:
+        common &= set(card.types)
+    return bool(common)
 
 
 def _attached_to_quality(context: "ConditionContext", match: re.Match[str]) -> bool:
@@ -1223,9 +1294,15 @@ READERS: tuple[ConditionReader, ...] = (
     ConditionReader(
         re.compile(
             rf"(?P<subject>{SUBJECT})(?P<verb>'s| is| was| isn't| wasn't| is not| was not| are"
-            rf"| were) (?P<quality>{_QUALITY_LIST})"
+            rf"| were) (?P<quality>{_QUALITY_LIST})(?P<spell> spell)?"
         ),
         _is_quality,
+    ),
+    ConditionReader(
+        re.compile(
+            rf"the discarded card (?P<verb>was|wasn't|is|isn't) (?P<quality>{_QUALITY_LIST}) card"
+        ),
+        _discarded_card_is_quality,
     ),
     ConditionReader(
         re.compile(
@@ -1287,6 +1364,10 @@ READERS: tuple[ConditionReader, ...] = (
     ConditionReader(
         re.compile(rf"(?P<subject>{SUBJECT}) shares a card type with the exiled card"),
         _shares_a_card_type_with_exiled,
+    ),
+    ConditionReader(
+        re.compile(rf"all (?:the )?cards exiled with (?P<holder>{SUBJECT}) share a card type"),
+        _all_exiled_with_share_a_card_type,
     ),
     ConditionReader(
         re.compile(rf"(?P<subject>{SUBJECT}) is attached to (?P<quality>{_QUALITY_LIST})"),

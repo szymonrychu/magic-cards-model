@@ -374,6 +374,14 @@ _EXILE_CARDS_FROM_OWN_GRAVEYARD_RE = re.compile(
     rf"^exiles? (?P<n>{COUNT})\s+(?:(?P<quality>[a-z]+) )?cards? from (?:your|their) graveyard$",
     re.IGNORECASE,
 )
+# "Exile a card from your hand" / "that player exiles a nonland card from their
+# hand" as a player clause - the hand twin of the graveyard clause above (All
+# Good Things..., Wrath of Khan, Ego Drain): the subject chooses their own card
+# (CR 608.2d).
+_EXILE_CARDS_FROM_OWN_HAND_RE = re.compile(
+    rf"^exiles? (?P<n>{COUNT})\s+(?:(?P<quality>[a-z]+) )?cards? from (?:your|their) hand$",
+    re.IGNORECASE,
+)
 # "Discard your hand." (Behold the Beyond, second person, addressed to the
 # caster) and "discards their hand"/"discards his or her hand" (the same
 # verb, third person - Reforge the Soul's "Each player discards their hand,
@@ -950,6 +958,27 @@ def parse_clause_effect(clause: str) -> ClauseEffect | None:
             predicate=exile_predicate,
         )
 
+    if match := _EXILE_CARDS_FROM_OWN_HAND_RE.fullmatch(clause):
+        quality_word = match.group("quality")
+        hand_predicate: Callable[[CardState], bool] | None = None
+        if quality_word is not None:
+            hand_predicate = _nonland_or_typed_card_matcher(quality_word) or _quality_matcher(
+                quality_word
+            )
+            if hand_predicate is None:
+                return None
+        hand_amount = parse_count(match.group("n"))
+        if hand_amount is None:
+            return None
+        return lambda game, player, source, source_id: _exile_cards_from_hand(
+            game,
+            player,
+            hand_amount,
+            source,
+            source_id=source_id,
+            predicate=hand_predicate,
+        )
+
     if (half_zone := parse_half_of_zone_clause(clause)) is not None:
         # EP-02 R2 T2: half the cards in a hand / half the permanents of a kind.
         return half_zone
@@ -1522,8 +1551,12 @@ _DIVIDED_DAMAGE_RE = re.compile(
 #: Scourge of Valkas' variant, "it deals X damage to each opponent, where X
 #: is the number of Dragons you control", would otherwise be silent purely
 #: for lacking a fixed digit.
+#: The `(?!if\b)` keeps a leading "If <condition>, " from being swallowed as
+#: part of the source (Dathon's "If it's a Saga spell, Dathon deals 2 damage to
+#: each opponent." is a gated clause, never an unconditional one).
 _DAMAGE_EACH_OPPONENT_RE = re.compile(
-    rf".*\bdeals? (?P<n>{AMOUNT}) damage to each opponent{where_x_pattern()}\.?$", re.IGNORECASE
+    rf"(?!if\b).*\bdeals? (?P<n>{AMOUNT}) damage to each opponent{where_x_pattern()}\.?$",
+    re.IGNORECASE,
 )
 #: "<Source> deals N damage to itself." (CR 119.3, 120.2b) - Goblin
 #: Kaboomist's own coin-flip loser. Same `.*\bdeals?` source-agnostic prefix
@@ -1713,7 +1746,8 @@ _TARGET_CANT_BE_BLOCKED_RE = re.compile(
 #: self line "This creature can't block." that `machines/combat.py`'s own
 #: blocker restriction already reads, for the rest of the turn.
 _TARGET_CANT_BLOCK_RE = re.compile(
-    r"^(?P<phrase>(?:another )?target .+?) can'?t (?P<what>attack or block|attack|block) "
+    r"^(?P<phrase>(?:another |up to (?:one|two|three) |one or two )?target .+?) "
+    r"can'?t (?P<what>attack or block|attack|block) "
     r"(?P<duration>this turn|until your next turn)\.?$",
     re.IGNORECASE,
 )
@@ -4942,7 +4976,9 @@ def _parse_mixed_clauses(text: str, *, for_spell: bool) -> list[TargetedClause] 
                 if for_spell
                 else stack_object.source_name  # type: ignore[union-attr]
             )
-            mill_then_take_from_milled_run(game, player, source, source_id_of(stack_object))
+            mill_then_take_from_milled_run(
+                game, player, source, source_id_of(stack_object), stack_object
+            )
 
         return [mill_then_take_from_milled_whole]
     counter_threshold = _parse_counter_threshold_whole_text(text, for_spell=for_spell)
@@ -5354,7 +5390,7 @@ def _parse_mixed_clauses(text: str, *, for_spell: bool) -> list[TargetedClause] 
             parsed.append(effect)
             index += consumed
             continue
-        merged = _merge_may_exile_from_graveyard_if_you_do_clauses(
+        merged = _merge_may_exile_from_own_zone_if_you_do_clauses(
             clauses, index, for_spell=for_spell
         )
         if merged is not None:
@@ -5631,6 +5667,22 @@ def _parse_mixed_clauses(text: str, *, for_spell: bool) -> list[TargetedClause] 
             continue
         # -- G1c's own multi-clause merge (CR 108.3, CR 115.6, CR 401.2/609.3) -
         merged = _merge_choose_target_then_owner_puts_it_into_library_clauses(
+            clauses, index, for_spell=for_spell
+        )
+        if merged is not None:
+            consumed, effect = merged
+            parsed.append(effect)
+            index += consumed
+            continue
+        merged = _merge_choose_targets_then_owners_shuffle_them_clauses(
+            clauses, index, for_spell=for_spell
+        )
+        if merged is not None:
+            consumed, effect = merged
+            parsed.append(effect)
+            index += consumed
+            continue
+        merged = _merge_choose_target_then_controller_may_exile_it_else_clauses(
             clauses, index, for_spell=for_spell
         )
         if merged is not None:
@@ -6614,7 +6666,9 @@ from .mana import _parse_landfall_type_then_add_mana_clause_pair  # noqa: E402
 from .merges import (  # noqa: E402
     _merge_add_any_combination_mana_with_restriction_clauses,
     _merge_choose_a_color_then_add_clauses,
+    _merge_choose_target_then_controller_may_exile_it_else_clauses,
     _merge_choose_target_then_owner_puts_it_into_library_clauses,
+    _merge_choose_targets_then_owners_shuffle_them_clauses,
     _merge_continuous_pump_keyword_clauses,
     _merge_converge_may_draw_then_discard_clauses,
     _merge_counted_if_you_do_clauses,
@@ -6649,7 +6703,7 @@ from .merges import (  # noqa: E402
     _merge_look_top_x_split_hand_graveyard_clauses,
     _merge_may_discard_if_you_do_clauses,
     _merge_may_exile_discarded_card_then_play_permission_clauses,
-    _merge_may_exile_from_graveyard_if_you_do_clauses,
+    _merge_may_exile_from_own_zone_if_you_do_clauses,
     _merge_may_exile_top_conditional_pump_then_play_clauses,
     _merge_may_then_if_you_do_clauses,
     _merge_prevent_damage_from_target_clauses,
@@ -6701,6 +6755,7 @@ from .modal import (  # noqa: E402
 from .removal import (  # noqa: E402
     _counter_unless_pays_effect,
     _exile_cards_from_graveyard,
+    _exile_cards_from_hand,
     _exile_matching_from_all_graveyards,
     _graveyard_exile_quality_matcher,
     _hand_exile_quality_matcher,

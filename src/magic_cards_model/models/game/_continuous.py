@@ -1767,6 +1767,9 @@ class ContinuousMixin:
                     ):
                         continue
                     increases.append(ManaCost.parse(f"{{{effect.amount}}}"))
+                elif effect.kind is CostModifierKind.OPPONENT_ZONE_INCREASE:
+                    if permanent.controller != caster and cast_from in effect.from_zones:
+                        increases.append(ManaCost.parse(f"{{{effect.amount}}}"))
                 elif effect.kind is CostModifierKind.TARGETING_THIS_INCREASE:
                     # Pursued Whale: "Spells your opponents cast that target
                     # this creature cost {3} more" - CR 601.2c's announced

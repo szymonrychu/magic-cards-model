@@ -37,6 +37,7 @@ from ..cost import (
     spend_restriction,
 )
 from ..decisions import Decision, DecisionKind, source_id_of
+from ..delayed import parse_anaphoric_delayed_clause
 from ..layers import (
     BASIC_LAND_TYPES,
     ContinuousEffect,
@@ -131,14 +132,28 @@ _SEARCH_HAND_SHUFFLE_RE = re.compile(
 )
 
 
+#: "If a(n) `<quality>` card was discarded this way, `<instruction>`." - the
+#: clause after a discard whose gate is the discard's own result (CR 608.2c):
+#: Reckless Handling's "If an artifact card was discarded this way, Reckless
+#: Handling deals 2 damage to each opponent." The instruction is read by the
+#: ordinary per-clause dispatcher, so it can be anything it reads.
+_IF_DISCARDED_THIS_WAY_RE = re.compile(
+    r"^if an? (?P<quality>.+?) cards? (?:was|is) discarded this way, (?P<rest>.+?)\.?$",
+    re.IGNORECASE,
+)
+
+
 def _merge_search_hand_shuffle_then_discard_random_clauses(
     clauses: list[str], index: int, *, for_spell: bool
 ) -> tuple[int, TargetedClause] | None:
     """`_SEARCH_HAND_SHUFFLE_RE` immediately followed by `_DISCARD_AT_RANDOM_
     RE`'s own "discard `<n>` card(s) at random" - Curse-Marred Demon's own
-    two clauses, and Reckless Handling's own leading pair ahead of its own
-    "if an artifact card was discarded this way" third clause, which this
-    merge leaves alone for whatever else reads it."""
+    two clauses, and Reckless Handling's three: the leading pair plus its
+    "if an artifact card was discarded this way, `<instruction>`" third clause
+    (`_IF_DISCARDED_THIS_WAY_RE`), run only when a card of that quality was
+    among those the random discard just moved. The tutored card may be the one
+    discarded, so the gate reads the discard's own result, never a snapshot of
+    the hand taken before the search."""
     if index + 1 >= len(clauses):
         return None
     search_match = _SEARCH_HAND_SHUFFLE_RE.fullmatch(clauses[index].strip())
@@ -158,6 +173,17 @@ def _merge_search_hand_shuffle_then_discard_random_clauses(
     discard_count = parse_count(discard_match.group("n")) if discard_match.group("n") else 1
     if discard_count is None:
         return None
+    gated = None
+    if index + 2 < len(clauses) and (
+        gate_match := _IF_DISCARDED_THIS_WAY_RE.fullmatch(clauses[index + 2].strip())
+    ):
+        gate_quality = _quality_matcher(gate_match.group("quality"))
+        rest_text = gate_match.group("rest").strip()
+        consequence = (
+            parse_mixed_effect_for_spell(rest_text) if for_spell else parse_mixed_effect(rest_text)
+        )
+        if gate_quality is not None and consequence is not None:
+            gated = (gate_quality, consequence)
 
     def effect(game: "Game", stack_object: "StackObject") -> None:
         player = game.controller_of(stack_object)
@@ -172,9 +198,11 @@ def _merge_search_hand_shuffle_then_discard_random_clauses(
             source=source,
             source_id=source_id,
         )
-        _discard_at_random(game, player, discard_count, source)
+        discarded = _discard_at_random(game, player, discard_count, source)
+        if gated is not None and any(gated[0](card) for card in discarded):
+            gated[1](game, stack_object)
 
-    return 2, effect
+    return (2 if gated is None else 3), effect
 
 
 #: "`<quality>` card(s)[ with mana value N or less| with mana value X or
@@ -236,11 +264,12 @@ _PUT_FROM_AMONG_LOOKED_AT_RE = re.compile(
 def _merge_look_top_put_onto_battlefield_clauses(
     clauses: list[str], index: int, *, for_spell: bool
 ) -> tuple[int, TargetedClause] | None:
-    """ "Look at the top N cards of your library. [Then you may sacrifice
-    `<restriction>`. If you do, ]`<put>` from among them onto the
+    """ "Look at/Reveal the top N cards of your library. [Then you may
+    sacrifice `<restriction>`. If you do, ]`<put>` from among them onto the
     battlefield. Put the rest on the bottom of your library in any/a random
-    order." - one anaphoric run of three or four clauses: "them"/"those
-    cards" is the looked-at set, "the rest" whatever of it was not put.
+    order | [Put ]the rest into your graveyard." - one anaphoric run of three
+    or four clauses: "them"/"those cards" is the looked-at set, "the rest"
+    whatever of it was not put.
 
     - Aang, at the Crossroads: "You may put a creature card with mana value
       4 or less from among them" - at most one, optional (CR 608.2d).
@@ -253,6 +282,15 @@ def _merge_look_top_put_onto_battlefield_clauses(
       value", the creature's last known mana value, CR 608.2h). Declining
       puts nothing and bottoms all of them.
 
+    - Hit It!: "Put a land card from among them onto the battlefield tapped
+      and the rest into your graveyard." - the rest goes to the graveyard
+      (through `Game.put_into_graveyard`, so a graveyard replacement still
+      applies), split off the put by `_CLAUSE_SEPARATOR`'s "and".
+    - Shigeki, Jukai Visionary: "Reveal the top four cards ... You may put a
+      land card from among them onto the battlefield tapped. Put the rest
+      into your graveyard." - a reveal shows every card first (CR 701.20a;
+      CR 701.20b: it does not move them).
+
     `Game.look_at_top_and_split` does the look (CR 701.20e's knowledge
     included), runs the sacrifice between the look and the choice, and asks
     only about cards the description admits - a card outside it is never a
@@ -260,6 +298,9 @@ def _merge_look_top_put_onto_battlefield_clauses(
     (CR 110.2a), so no "when you cast" trigger fires.
     """
     look_match = _LOOK_AT_TOP_N_CARDS_RE.fullmatch(clauses[index].strip())
+    revealing = look_match is None
+    if look_match is None:
+        look_match = _REVEAL_TOP_N_CARDS_RE.fullmatch(clauses[index].strip())
     if look_match is None:
         return None
     count = parse_count(look_match.group("count"))
@@ -308,12 +349,21 @@ def _merge_look_top_put_onto_battlefield_clauses(
     if description.x_bound != (offset is not None):
         # An X with no definition, or a definition with no X to define.
         return None
-    bottom = _PUT_REST_ON_BOTTOM_ANY_ORDER_RE.fullmatch(clauses[cursor + 1].strip())
-    if bottom is None:
+    rest_text = clauses[cursor + 1].strip()
+    bottom = _PUT_REST_ON_BOTTOM_ANY_ORDER_RE.fullmatch(rest_text)
+    graveyard = _THE_OTHER_INTO_A_DESTINATION_RE.fullmatch(rest_text)
+    to_graveyard = (
+        bottom is None
+        and graveyard is not None
+        and "the rest" in rest_text.lower()
+        and graveyard.group("destination").lower() == "into your graveyard"
+    )
+    if bottom is None and not to_graveyard:
         return None
-    randomised = bottom.group("random") is not None
+    randomised = bottom is not None and bottom.group("random") is not None
     tapped = put.group("tapped") is not None
     consumed = cursor + 2 - index
+    rest_label = "your graveyard" if to_graveyard else "bottom of your library"
 
     def effect(game: "Game", stack_object: "StackObject") -> None:
         player = game.controller_of(stack_object)
@@ -341,6 +391,9 @@ def _merge_look_top_put_onto_battlefield_clauses(
             if offset is not None:
                 bound["x"] = offset + sacrificed
 
+        if revealing:
+            for state in player.library[:count]:
+                game.reveal(state, source=source)
         moved, rest = game.look_at_top_and_split(
             player,
             count,
@@ -348,7 +401,7 @@ def _merge_look_top_put_onto_battlefield_clauses(
             source_id=source_id,
             prompt=f"put {put.group('n').lower()} {description.text} onto the battlefield",
             moved_label="the battlefield",
-            kept_label="bottom of your library",
+            kept_label=rest_label,
             rest_in_random_order=randomised,
             moved_amount=quantity.amount,
             moved_exact=exact,
@@ -358,6 +411,10 @@ def _merge_look_top_put_onto_battlefield_clauses(
         with game.entering_together():  # CR 603.6a: one instruction, one event
             for state in moved:
                 game.put_onto_battlefield(state, player.username, tapped=tapped)
+        if to_graveyard:
+            for state in rest:
+                game.put_into_graveyard(state)
+            return
         _put_rest_on_bottom(
             game,
             player,
@@ -998,6 +1055,13 @@ def _merge_reveal_until_n_kind_put_onto_battlefield_clauses(
     until_kind_then_put_clauses` is one: the cards that stopped the reveal
     are live objects only the caller resolving this ability holds, and "the
     rest" is everything else that same reveal showed.
+
+    A fourth clause that is a plural anaphoric delayed instruction about the
+    cards just put down (Will Riker, First in the Field's "Sacrifice those
+    lands at the beginning of your next end step.") is read with them: CR
+    603.7a creates that one ability as this resolves, about exactly the
+    permanents the put made (CR 603.7c: each by its own incarnation). A
+    fourth clause of any other shape is left to the next reader.
     """
     if index + 2 >= len(clauses):
         return None
@@ -1021,6 +1085,14 @@ def _merge_reveal_until_n_kind_put_onto_battlefield_clauses(
     if count is None:
         return None
     tapped = put_match.group("tapped") is not None
+    delayed = None
+    if index + 3 < len(clauses):
+        delayed = parse_anaphoric_delayed_clause(clauses[index + 3])
+        if delayed is not None and not delayed.plural:
+            delayed = None
+    delayed_text = clauses[index + 3].strip() if delayed is not None else ""
+    if delayed_text and not delayed_text.endswith("."):
+        delayed_text += "."
 
     def effect(game: "Game", stack_object: "StackObject") -> None:
         controller = game.controller_of(stack_object)
@@ -1028,11 +1100,29 @@ def _merge_reveal_until_n_kind_put_onto_battlefield_clauses(
         matches, remainder = _reveal_until_n_of_kind(
             game, controller, predicate, count, source=source
         )
-        for state in matches:
+        entered = [
             game.put_onto_battlefield(state, controller.username, tapped=tapped)
+            for state in matches
+        ]
         _shuffle_remainder_to_bottom(game, controller, remainder)
+        if delayed is None:
+            return
+        entered = [state for state in entered if state.zone is Zone.BATTLEFIELD]
+        if for_spell:
+            source_id: UUID | None = stack_object.id
+        else:
+            source_id = stack_object.source_id  # type: ignore[union-attr]
+        triggers = delayed.triggers_for_all(
+            entered,
+            controller=controller.username,
+            source_id=source_id,
+            source_name=source,
+            game=game,
+        )
+        for trigger in triggers or []:
+            game.create_delayed_trigger(trigger.model_copy(update={"text": delayed_text}))
 
-    return 3, effect
+    return (3 if delayed is None else 4), effect
 
 
 #: Part in Friendship's own trigger: "reveal cards from the top of your
@@ -3415,7 +3505,7 @@ _REVEAL_HAND_RE = re.compile(
 #: "two cards" (Gruesome Discovery, no quality at all), "up to two". X is not
 #: read here - nothing in this merge knows the spell's X.
 _CHOOSE_CARD_FROM_REVEALED_RE = re.compile(
-    rf"^you choose (?P<count>(?:up to )?{COUNT}) (?:(?P<quality>.+?) )?cards? from it"
+    rf"^you (?P<may>may )?choose (?P<count>(?:up to )?{COUNT}) (?:(?P<quality>.+?) )?cards? from it"
     r"(?: with mana value (?P<max_mv>\d+) or less)?$",
     re.IGNORECASE,
 )
@@ -3428,6 +3518,24 @@ _DISCARD_THAT_CARD_RE = re.compile(
 #: "exile that card" (Thought-Knot Seer, when not folded into the previous
 #: sentence) - CR 701.13a's move, straight from the revealed hand.
 _EXILE_THAT_CARD_RE = re.compile(r"^(?:then )?exile (?:that card|those cards|them)$", re.IGNORECASE)
+#: "look at target opponent's hand" (Salt Vampire, Vendilion Clique): the
+#: looking twin of `_REVEAL_HAND_RE`. Looking at a hand is not revealing it:
+#: CR 701.20e shows the cards only to the looking player, so the run below
+#: records a `Game.look` for the controller instead of a public reveal.
+_LOOK_AT_HAND_RE = re.compile(
+    r"^look at (?P<who>target (?:player|opponent))'s hand$", re.IGNORECASE
+)
+#: "If you do, that player exiles that card" / "... reveals the chosen card,
+#: puts it on the bottom of their library" - the "may choose" run's gated
+#: consequence, the chosen card moved by its owner's instruction. `verb` is
+#: the move; the optional `then_draw` clause ("draws a card") is the
+#: `_THEN_DRAWS_RE` tail the clause splitter cuts off behind ", then".
+_IF_YOU_DO_THAT_PLAYER_MOVES_RE = re.compile(
+    r"^if you do, that player (?:(?P<exile>exiles that card)"
+    r"|(?P<library>reveals the chosen card, puts it on the bottom of their library))$",
+    re.IGNORECASE,
+)
+_THEN_DRAWS_RE = re.compile(r"^(?:then )?draws? (?P<n>" + COUNT + r") cards?$", re.IGNORECASE)
 #: "you lose N life" - Thoughtseize's own optional fourth sentence.
 _YOU_LOSE_LIFE_RE = re.compile(r"^you lose (?P<life>\d+) life$", re.IGNORECASE)
 
@@ -3478,6 +3586,118 @@ def _merge_choose_target_then_owner_puts_it_into_library_clauses(
     return 2, _owner_puts_it_into_library_effect(for_spell=for_spell, depth=depth)
 
 
+#: "The owners of those cards shuffle them into their libraries." - the
+#: anaphoric second sentence of Those Old Scientists' chapter III and Turn the
+#: Earth: "those cards" are the targets the clause before it chose, and every
+#: owner (CR 108.3) shuffles their own library after the cards went in.
+_OWNERS_SHUFFLE_THOSE_CARDS_RE = re.compile(
+    r"^(?:the|their) owners(?: of those cards)? shuffle them into their libraries\.?$",
+    re.IGNORECASE,
+)
+
+
+def _merge_choose_targets_then_owners_shuffle_them_clauses(
+    clauses: list[str], index: int, *, for_spell: bool
+) -> tuple[int, TargetedClause] | None:
+    """ "(Choose )?up to N target cards in graveyards. The owners of those
+    cards shuffle them into their libraries." - the plural twin of
+    `modal._parse_choose_target_owner_shuffles_it_clause`'s "Its owner shuffles
+    it into their library", but a merge rather than a whole-text reader so a
+    rider sentence after it ("You gain 2 life.", Turn the Earth) is read by the
+    ordinary pipeline.
+
+    Each target still in the graveyard it was chosen in goes into its owner's
+    library (CR 608.2b) and each owner who received a card shuffles (CR
+    701.24a, 108.3). Unlike a controller's "shuffle target cards into your
+    library", nobody shuffles when no target is left: the shuffling is the
+    owners' act, and a target that is no longer legal is not acted on.
+    """
+    if index + 1 >= len(clauses):
+        return None
+    if _OWNERS_SHUFFLE_THOSE_CARDS_RE.fullmatch(clauses[index + 1].strip()) is None:
+        return None
+    phrase = _CHOOSE_TARGET_PREFIX_RE.sub("", clauses[index].strip())
+    if not _targets_understood(phrase, count_agnostic=True, battlefield_only=False):
+        return None
+    if "graveyard" not in phrase.lower():
+        return None  # the effect moves cards out of a graveyard only
+
+    def effect(game: "Game", stack_object: "StackObject") -> None:
+        moved = [
+            target
+            for target in game.resolve_targets(stack_object)
+            if isinstance(target, CardState) and target.zone is Zone.GRAVEYARD
+        ]
+        if moved:
+            _shuffle_targets_into_owners_libraries(game, stack_object, moved)
+
+    return 2, effect
+
+
+#: "That player may exile it." and "If they don't, `<otherwise>`." - the second
+#: and third sentences of Brazen Bluff's "Choose target noncreature spell an
+#: opponent controls. That player may exile it. If they don't, you may cast a
+#: noncreature spell from your hand without paying its mana cost."
+_THAT_PLAYER_MAY_EXILE_IT_RE = re.compile(r"^that player may exile it$", re.IGNORECASE)
+_IF_THEY_DONT_RE = re.compile(
+    r"^if (?:they|that player) (?:don'?t|doesn'?t), (?P<otherwise>.+)$", re.IGNORECASE
+)
+
+
+def _merge_choose_target_then_controller_may_exile_it_else_clauses(
+    clauses: list[str], index: int, *, for_spell: bool
+) -> tuple[int, TargetedClause] | None:
+    """ "(Choose )?target `<X>`. That player may exile it. If they don't,
+    `<otherwise>`." - the choice (CR 608.2d) belongs to the controller of the
+    target (CR 115.1, "that player"), not to the resolving spell or ability's
+    controller; if they take it, the target is exiled (the ordinary "exile
+    target `<X>`" clause, so a spell leaves the stack by CR 701.13a and a
+    permanent by the battlefield path); if they decline, `<otherwise>` runs
+    for the controller of the resolving object, with the target left alone.
+
+    A merge of three clauses: "that player" and "it" are CR 607.1 anaphora
+    back to the first clause's target, and the "if they don't" branch is only
+    meaningful beside the "may" it negates. With the target gone (CR 608.2b)
+    nobody is asked and nothing happens.
+    """
+    if index + 2 >= len(clauses):
+        return None
+    if _THAT_PLAYER_MAY_EXILE_IT_RE.fullmatch(clauses[index + 1].strip()) is None:
+        return None
+    otherwise_match = _IF_THEY_DONT_RE.fullmatch(clauses[index + 2].strip())
+    if otherwise_match is None:
+        return None
+    phrase = _CHOOSE_TARGET_PREFIX_RE.sub("", clauses[index].strip())
+    if not phrase.lower().startswith("target "):
+        return None
+    if not _targets_understood(phrase, count_agnostic=False, battlefield_only=False):
+        return None
+    exile = _parse_mixed_clause(f"Exile {phrase}", for_spell=for_spell)
+    otherwise = _parse_mixed_clause(otherwise_match.group("otherwise").strip(), for_spell=for_spell)
+    if exile is None or otherwise is None:
+        return None
+
+    def effect(game: "Game", stack_object: "StackObject") -> None:
+        target = next(
+            (t for t in game.resolve_targets(stack_object) if isinstance(t, CardState)), None
+        )
+        if target is None:
+            return  # CR 608.2b: the target is no longer legal, so nobody chooses.
+        chooser = game.controller_of(target)
+        source = stack_object.name if for_spell else stack_object.source_name  # type: ignore[union-attr]
+        if game.may(
+            chooser,
+            f"exile {target.name}",
+            source=source,
+            source_id=source_id_of(stack_object),
+        ):
+            exile(game, stack_object)
+        else:
+            otherwise(game, stack_object)
+
+    return 3, effect
+
+
 def _merge_reveal_hand_choose_discard_clauses(
     clauses: list[str], index: int, *, for_spell: bool, anaphoric_revealer: bool = False
 ) -> tuple[int, TargetedClause] | None:
@@ -3517,6 +3737,16 @@ def _merge_reveal_hand_choose_discard_clauses(
     Discovery): the chooser picks that many, or every qualifying card when
     the hand holds fewer (CR 609.3), and the consequence moves all of them.
 
+    The same run reads the "look at" shape (Salt Vampire, Vendilion Clique):
+    "look at target opponent's hand" records a CR 701.20e look for the
+    controller instead of a public reveal, "You may choose ..." asks the
+    controller `Game.may` first, and the consequence is gated ("If you do,
+    that player exiles that card" or "reveals the chosen card, puts it on the
+    bottom of their library"), with an optional ", then draws a card" tail that
+    belongs to the same gate: nothing chosen, nothing drawn. The bare "You
+    choose" pairs with the ungated consequences above and "You may choose"
+    with the gated ones, so the two never claim the same text.
+
     `anaphoric_revealer` lets the first clause say "that player reveals their
     hand" - the player a preceding sentence already targeted, which only a
     caller that has read that sentence (`_parse_condition_instead_clause`)
@@ -3525,10 +3755,14 @@ def _merge_reveal_hand_choose_discard_clauses(
     if index + 2 >= len(clauses):
         return None
     reveal_clause = clauses[index].strip()
-    reveal_match = _REVEAL_HAND_RE.fullmatch(reveal_clause)
-    if reveal_match is None:
+    looks = _LOOK_AT_HAND_RE.fullmatch(reveal_clause)
+    reveal_match = None if looks else _REVEAL_HAND_RE.fullmatch(reveal_clause)
+    if looks is not None:
+        if not _targets_understood(looks.group("who"), allow_player_targets=True):
+            return None
+    elif reveal_match is None:
         return None
-    if reveal_match.group("who").lower() == "that player":
+    elif reveal_match.group("who").lower() == "that player":
         if not anaphoric_revealer:
             return None
     elif not _targets_understood(reveal_clause.split(" reveals", 1)[0], allow_player_targets=True):
@@ -3561,16 +3795,33 @@ def _merge_reveal_hand_choose_discard_clauses(
         return max_mv is None or state.mana_value <= max_mv
 
     consequence_clause = clauses[index + 2].strip()
-    to_exile = _EXILE_THAT_CARD_RE.fullmatch(consequence_clause) is not None
-    if not to_exile and _DISCARD_THAT_CARD_RE.fullmatch(consequence_clause) is None:
+    may_choose = choose_match.group("may") is not None
+    moves = _IF_YOU_DO_THAT_PLAYER_MOVES_RE.fullmatch(consequence_clause)
+    to_library = moves is not None and moves.group("library") is not None
+    to_exile = moves is not None and moves.group("exile") is not None
+    if moves is None:
+        to_exile = _EXILE_THAT_CARD_RE.fullmatch(consequence_clause) is not None
+        if not to_exile and _DISCARD_THAT_CARD_RE.fullmatch(consequence_clause) is None:
+            return None
+    if may_choose != (moves is not None):
+        # "You may choose" pairs with the gated "If you do" consequence, and
+        # the bare "You choose" with the ungated one (Thoughtseize and kin).
         return None
     consumed = 3
+    draw_count = 0
+    if moves is not None and index + 3 < len(clauses):
+        draw_match = _THEN_DRAWS_RE.fullmatch(clauses[index + 3].strip())
+        if draw_match is not None:
+            draw_count = parse_count(draw_match.group("n")) or 0
+            if not draw_count:
+                return None
+            consumed = 4
     life_loss = 0
-    if index + 3 < len(clauses):
-        life_match = _YOU_LOSE_LIFE_RE.fullmatch(clauses[index + 3].strip())
+    if index + consumed < len(clauses):
+        life_match = _YOU_LOSE_LIFE_RE.fullmatch(clauses[index + consumed].strip())
         if life_match is not None:
             life_loss = int(life_match.group("life"))
-            consumed = 4
+            consumed += 1
 
     quality_description = (quality_text or "").strip()
     if max_mv is not None:
@@ -3587,9 +3838,20 @@ def _merge_reveal_hand_choose_discard_clauses(
         )
         if revealer is not None:
             for state in list(revealer.hand):
-                game.reveal(state, source=source)
+                if looks is None:
+                    game.reveal(state, source=source)
+                else:
+                    game.look(state, controller.username, source=source)
             candidates = [state for state in revealer.hand if matches(state)]
-            if candidates:
+            if candidates and (
+                not may_choose
+                or game.may(
+                    controller,
+                    f"choose a card from {revealer.username}'s hand?",
+                    source=source,
+                    source_id=source_id_of(stack_object),
+                )
+            ):
                 most = min(printed_count, len(candidates))
                 noun = f"{quality_description} card".strip()
                 if exact and most == 1:
@@ -3617,8 +3879,14 @@ def _merge_reveal_hand_choose_discard_clauses(
                         _grant_cast_exiled_card_permission_from_sibling_static(
                             game, stack_object, exiled
                         )
+                elif to_library:
+                    for card in chosen:
+                        game.reveal(card, source=source)
+                    game.put_cards_into_library(chosen, to_bottom=True)
                 elif chosen:
                     game.discard_cards(revealer.username, chosen, source=source)
+                if chosen and draw_count:
+                    game.draw_cards(revealer, draw_count)
         if life_loss:
             game.lose_life(controller, life_loss)
 
@@ -6338,27 +6606,29 @@ def _merge_target_then_life_equal_to_its_mana_value_clauses(
 
 #: "You may exile `<n>` [`<quality>`] cards from your graveyard. If you do,
 #: `<consequence>`." (Emeritus of Ideation's attack trigger, Aegis
-#: Sculptor's upkeep trigger). CR 118.12: the exile is a cost paid as the
-#: ability resolves, and "if you do" checks whether it was paid; CR 118.3:
-#: "A player can't pay a cost without having the necessary resources to pay
-#: it fully" - so with fewer than `<n>` such cards the question is never
-#: asked and nothing is exiled. The consequence may name the ability's own
-#: source ("this creature becomes prepared", "put a +1/+1 counter on this
-#: creature"), so it is read by `_parse_mixed_clause` when the player-clause
-#: reader cannot read it.
-_MAY_EXILE_FROM_GRAVEYARD_COST_RE = re.compile(
-    rf"^you may exile (?P<n>{COUNT}) (?:(?P<quality>[a-z]+) )?cards? from your graveyard\.?$",
+#: Sculptor's upkeep trigger) and the same pair for the hand - "You may exile
+#: a card from your hand. If you do, draw a card." (The Wrath of Khan's
+#: chapter II). CR 118.12: the exile is a cost paid as the ability resolves,
+#: and "if you do" checks whether it was paid; CR 118.3: "A player can't pay a
+#: cost without having the necessary resources to pay it fully" - so with
+#: fewer than `<n>` such cards the question is never asked and nothing is
+#: exiled. The consequence may name the ability's own source ("this creature
+#: becomes prepared", "put a +1/+1 counter on this creature"), so it is read
+#: by `_parse_mixed_clause` when the player-clause reader cannot read it.
+_MAY_EXILE_FROM_OWN_ZONE_COST_RE = re.compile(
+    rf"^you may exile (?P<n>{COUNT}) (?:(?P<quality>[a-z]+) )?cards? from your "
+    r"(?P<zone>graveyard|hand)\.?$",
     re.IGNORECASE,
 )
 
 
-def _merge_may_exile_from_graveyard_if_you_do_clauses(
+def _merge_may_exile_from_own_zone_if_you_do_clauses(
     clauses: list[str], index: int, *, for_spell: bool
 ) -> tuple[int, TargetedClause] | None:
-    """`_MAY_EXILE_FROM_GRAVEYARD_COST_RE`, then "If you do, `<clause>`"."""
+    """`_MAY_EXILE_FROM_OWN_ZONE_COST_RE`, then "If you do, `<clause>`"."""
     if index + 1 >= len(clauses):
         return None
-    cost = _MAY_EXILE_FROM_GRAVEYARD_COST_RE.fullmatch(clauses[index].strip())
+    cost = _MAY_EXILE_FROM_OWN_ZONE_COST_RE.fullmatch(clauses[index].strip())
     if cost is None:
         return None
     if_match = _IF_YOU_DO_RE.fullmatch(clauses[index + 1].strip())
@@ -6373,6 +6643,7 @@ def _merge_may_exile_from_graveyard_if_you_do_clauses(
         predicate = _nonland_or_typed_card_matcher(quality) or _quality_matcher(quality)
         if predicate is None:
             return None
+    from_hand = cost.group("zone").lower() == "hand"
     consequence_text = if_match.group("consequence").strip().rstrip(".")
     player_consequence = parse_clause_effect(consequence_text)
     object_consequence = (
@@ -6388,14 +6659,14 @@ def _merge_may_exile_from_graveyard_if_you_do_clauses(
         player = game.controller_of(stack_object)
         source = stack_object.name if for_spell else stack_object.source_name  # type: ignore[union-attr]
         source_id = source_id_of(stack_object)
-        pool = [card for card in player.graveyard if predicate is None or predicate(card)]
+        zone = player.hand if from_hand else player.graveyard
+        pool = [card for card in zone if predicate is None or predicate(card)]
         if len(pool) < count:
             return  # CR 118.3: the cost can't be paid, so it wasn't.
         if not game.may(player, prompt, source=source, source_id=source_id):
             return
-        _exile_cards_from_graveyard(
-            game, player, count, source, source_id=source_id, predicate=predicate
-        )
+        exile_cards = _exile_cards_from_hand if from_hand else _exile_cards_from_graveyard
+        exile_cards(game, player, count, source, source_id=source_id, predicate=predicate)
         game.announce_batched_events()
         if player_consequence is not None:
             player_consequence(game, player, source, source_id)
@@ -6612,6 +6883,7 @@ from .library import (  # noqa: E402
     _reveal_take_one_of_each_kind,
     _reveal_until_n_of_kind,
     _shuffle_remainder_to_bottom,
+    _shuffle_targets_into_owners_libraries,
 )
 from .life import _loses_life_unless_step  # noqa: E402
 from .mana import read_add_mana_instruction  # noqa: E402
@@ -6625,6 +6897,7 @@ from .removal import (  # noqa: E402
     _cost_sacrificed_mana_value,
     _each_player_exile_until,
     _exile_cards_from_graveyard,
+    _exile_cards_from_hand,
     _may_sacrifice_for_its_mana_value,
     _parse_exile_antecedent,
     _parse_exile_top_of_other_libraries_antecedent,

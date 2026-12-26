@@ -84,6 +84,7 @@ if TYPE_CHECKING:
 from ._chains import ABILITY_TEXT, FORWARD, MIXED_CLAUSE, MIXED_CLAUSES, SPELL_TEXT
 from ._common import (
     _SACRIFICED_MANA_VALUE_TERM,
+    ENTERS_WITH_COUNTERS_TAIL,
     AbilityEffect,
     ClauseEffect,
     Effect,
@@ -794,7 +795,7 @@ _SEARCH_MV_EQUAL_TO_SACRIFICED_RE = re.compile(
     rf"|x or less, where x is {count_pattern('at_most', article=False)}) "
     rf"{_SACRIFICED_MANA_VALUE_TERM}[,.] "
     r"put (?:that card|it) onto the battlefield"
-    rf"(?: with {count_pattern('counters')} additional \+1/\+1 counters? on it)?"
+    rf"(?:{ENTERS_WITH_COUNTERS_TAIL})?"
     r",? then shuffle\.?$",
     re.IGNORECASE,
 )
@@ -817,11 +818,9 @@ def _sacrificed_mana_value_search(text: str) -> _SacrificedManaValueSearch | Non
     Fail-closed on a quality `_search_quality_is_readable` cannot read
     (CR 608.2c: no half-run instruction).
 
-    **The +1/+1 counter is put on after the permanent has entered**, not as
-    part of the entering event: `Game.enter_the_battlefield` takes no
-    externally supplied counters, and nothing between the two moments can
-    tell the difference - CR 704.3 checks state-based actions only when a
-    player would receive priority, never mid-resolution.
+    **The counters are put on as part of the entering event** (CR 614.1c's
+    "enters with"), through the tail every search-and-put shares
+    (`ENTERS_WITH_COUNTERS_TAIL`, `counters.entering_counters`).
     """
     match = _SEARCH_MV_EQUAL_TO_SACRIFICED_RE.fullmatch(collapsed(text.strip()))
     if match is None:
@@ -841,8 +840,7 @@ def _sacrificed_mana_value_search(text: str) -> _SacrificedManaValueSearch | Non
     offset = parse_count(equal if equal is not None else match.group("at_most"), article=False)
     if offset is None:
         return None
-    counters_word = match.group("counters")
-    counters = 0 if counters_word is None else parse_count(counters_word)
+    counters = entering_counters(match)
     if counters is None:
         return None
 
@@ -863,9 +861,7 @@ def _sacrificed_mana_value_search(text: str) -> _SacrificedManaValueSearch | Non
         found = _search_library(game, player, matches, source=source, source_id=source_id)
         if found is None:
             return
-        permanent = game.put_onto_battlefield(found, player.username)
-        if counters and permanent is not None and permanent.zone is Zone.BATTLEFIELD:
-            game.add_counters(permanent, Counter.PLUS_ONE, counters)
+        game.put_onto_battlefield(found, player.username, counters=counters or None)
 
     return run
 
@@ -978,6 +974,45 @@ def _exile_cards_from_graveyard(
             cards=tuple(state.id for state in pool),
             source_id=source_id,
             exact=True,
+        )
+    )
+    assert isinstance(chosen_ids, tuple)
+    by_id = {state.id: state for state in pool}
+    exiled = game.exile_cards([by_id[card_id] for card_id in chosen_ids])
+    game.record_count(len(exiled))
+    return exiled
+
+
+def _exile_cards_from_hand(
+    game: "Game",
+    player: Player,
+    count: int,
+    source: str,
+    *,
+    source_id: str | None,
+    predicate: Callable[[CardState], bool] | None = None,
+    prompt: str | None = None,
+) -> list[CardState]:
+    """CR 608.2d: `player` exiles `count` cards of their own choice from their
+    own hand (CR 701.13a's move to the exile zone), the hand twin of
+    `_exile_cards_from_graveyard`. A hand holding fewer qualifying cards than
+    `count` exiles what is there (CR 609.3), and one holding none asks
+    nothing. Returns the cards exiled; `Game.record_count` is left at their
+    number for a later "that many"."""
+    pool = [card for card in player.hand if predicate is None or predicate(card)]
+    needed = min(count, len(pool))
+    if needed <= 0:
+        game.record_count(0)
+        return []
+    chosen_ids = game.ask(
+        Decision(
+            kind=DecisionKind.CHOOSE_CARDS,
+            player=player.username,
+            prompt=prompt or f"exile {needed} card(s) from your hand",
+            source=source,
+            amount=needed,
+            cards=tuple(state.id for state in pool),
+            source_id=source_id,
         )
     )
     assert isinstance(chosen_ids, tuple)
@@ -2543,12 +2578,15 @@ def _parse_may_exile_from_hand_becomes_plotted(text: str) -> AbilityEffect | Non
 # qualifying cards; "all" asks nothing. "Them" is the cards this instruction
 # just exiled, never the rest of the exile zone, and whatever is not put onto
 # the battlefield simply stays exiled - there is no "the rest" instruction to
-# move it. CR 609.3: a library shorter than N exiles what there is.
+# move it. CR 609.3: a library shorter than N exiles what there is. Deep
+# Space 9's "Put all permanent cards exiled this way onto the battlefield."
+# names the same cards with the other anaphor ("exiled this way") after the
+# noun instead of "from among them".
 _EXILE_TOP_N_PUT_FROM_AMONG_RE = re.compile(
     rf"^exile the top (?P<n>{COUNT}) cards of your library\.\s*"
     r"(?:(?P<may>you may )?put (?P<quantifier>any number of|all) )"
     r"(?P<quality>[a-z]+(?:(?:,| or| and/or) [a-z]+)*?) cards?"
-    r" from among them onto the battlefield(?P<tapped> tapped)?\.?$",
+    r" (?:from among them|exiled this way) onto the battlefield(?P<tapped> tapped)?\.?$",
     re.IGNORECASE,
 )
 
@@ -2615,8 +2653,13 @@ def _parse_exile_top_n_put_from_among_clause(text: str) -> AbilityEffect | None:
 #: The control clause is required, exactly as it is for the targeted shape: a
 #: bare "return him to the battlefield" names no controller, and CR 110.2a
 #: leaves that to the effect, which one regex on one sentence cannot decide.
+#:
+#: "you may exile it. If you do, return it ..." (Long River Lurker's created
+#: trigger) is the same instruction with its condition spelled out: "it" is
+#: the trigger's own referent (the event's subject, else the source), and CR
+#: 400.7j lets the return find the card the exile just moved.
 _MAY_EXILE_SELF_THEN_RETURN_RE = re.compile(
-    r"^you may exile (?P<name>[^,]+), then return (?:it|him|her|them)"
+    r"^you may exile (?P<name>it|[^,.]+)(?:, then|\. if you do,) return (?:it|him|her|them)"
     r" to the battlefield"
     r"(?P<tapped> tapped)?"
     r"(?P<transformed> transformed)?"
@@ -2656,13 +2699,16 @@ def _parse_may_exile_self_then_return_clause(text: str) -> AbilityEffect | None:
     prompt = f"exile {named}, then return {'it' if not transformed else 'it transformed'}"
 
     def effect(game: "Game", ability: AbilityOnStack) -> None:
-        source = ability.source(game)
+        if named.lower() == "it":
+            source = _referent_of_it(game, ability)
+        else:
+            source = ability.source(game)
+            # CR 201.5: the name means *this* object. A source whose name has
+            # nothing to do with the printed one is not what this sentence is
+            # about, so nothing happens rather than the wrong permanent blinking.
+            if source is not None and named.lower() not in (source.name or "").lower():
+                return
         if source is None or source.zone is not Zone.BATTLEFIELD:
-            return
-        # CR 201.5: the name means *this* object. A source whose name has
-        # nothing to do with the printed one is not what this sentence is
-        # about, so nothing happens rather than the wrong permanent blinking.
-        if named.lower() not in (source.name or "").lower():
             return
         decision = Decision(
             kind=DecisionKind.MAY,
@@ -2865,24 +2911,14 @@ def _parse_exile_cards_from_your_hand_clause(text: str) -> AbilityEffect | None:
         return None
 
     def effect(game: "Game", ability: AbilityOnStack) -> None:
-        player = game.player(ability.controller)
-        hand = list(player.hand)
-        if not hand:
-            return
-        chosen = game.ask(
-            Decision(
-                kind=DecisionKind.CHOOSE_CARDS,
-                player=player.username,
-                prompt=text.strip().rstrip(".").lower(),
-                source=ability.source_name,
-                source_id=source_id_of(ability),
-                amount=min(count, len(hand)),
-                cards=tuple(state.id for state in hand),
-            )
+        _exile_cards_from_hand(
+            game,
+            game.player(ability.controller),
+            count,
+            ability.source_name,
+            source_id=source_id_of(ability),
+            prompt=text.strip().rstrip(".").lower(),
         )
-        assert isinstance(chosen, tuple)
-        by_id = {state.id: state for state in hand}
-        game.exile_cards([by_id[card_id] for card_id in chosen])
 
     return effect
 
@@ -10685,7 +10721,7 @@ from .continuous import (  # noqa: E402
     grant_suspend,
 )
 from .control_copy import _parse_copy_that_spell_clause, _read_copy_exception_list  # noqa: E402
-from .counters import _counter_kind  # noqa: E402
+from .counters import _counter_kind, entering_counters  # noqa: E402
 from .damage import _lethal_amount_before_damage, _parse_damage_that_player_clause  # noqa: E402
 from .dispatch import (  # noqa: E402
     _ability_effect_or_notice,
@@ -10723,6 +10759,7 @@ from .text import (  # noqa: E402
     _parse_chosen_target_card_antecedent,
     _parse_referent_clause,
     _referent_color_count,
+    _referent_of_it,
     _singular_card_type,
     _strip_non_effect_preamble,
 )

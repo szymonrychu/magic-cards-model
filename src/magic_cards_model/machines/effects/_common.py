@@ -328,9 +328,21 @@ _MANA_COST_LIST = r"(?:\{[^}\s]+\})+(?:(?:,? or|,) (?:\{[^}\s]+\})+)*"
 _KEYWORD_NAME_ALTERNATION = "|".join(
     re.escape(name) for name in sorted(KEYWORD_ABILITY_NAMES, key=len, reverse=True)
 )
+_STAT_BOUND_PATTERN = r"(?:power|toughness) \d+ or (?:less|greater)"
 _HAVING_PATTERN = (
-    r"a mana ability|(?:" + _KEYWORD_NAME_ALTERNATION + r")"
+    _STAT_BOUND_PATTERN + r"|a mana ability|(?:" + _KEYWORD_NAME_ALTERNATION + r")"
     r"(?:,? or (?:" + _KEYWORD_NAME_ALTERNATION + r"))*"
+)
+
+
+#: " with a/an/`<n>` [additional] `<kind>` counter(s) on it/them" - the rider
+#: of "put it onto the battlefield" (CR 614.1c's "enters with" replacement),
+#: shared by every search whose find arrives carrying counters: Captain
+#: Jean-Luc Picard's "with seven charge counters on it" and Neoform's "with an
+#: additional +1/+1 counter on it". `counters.entering_counters` reads it.
+ENTERS_WITH_COUNTERS_TAIL = (
+    rf" with (?:an? )?(?:(?P<enter_counter_n>{COUNT}) )?(?:additional )?"
+    r"(?P<enter_counter_kind>[a-z0-9+/-]+) counters? on (?:it|them|that card|those cards)"
 )
 
 
@@ -426,6 +438,8 @@ _SEARCH_AND_PUT_RE = re.compile(
     r"(?P<reveal>, reveal (?:it|them|that card|those cards))?"
     r", put (?:it|them|that card|those cards) "
     r"(?P<dest>into your hand|into your graveyard|onto the battlefield(?P<tapped> tapped)?)"
+    # Read for any destination; `_search_and_place_for` refuses it off the battlefield.
+    rf"(?:{ENTERS_WITH_COUNTERS_TAIL})?"
     r"(?:, then shuffle)?\.?",
     re.IGNORECASE,
 )

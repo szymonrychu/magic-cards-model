@@ -1,0 +1,65 @@
+{
+ "clause": "counter target instant or sorcery spell. search its controller's graveyard, hand, and library for any number of cards with the same name as that spell and exile them. that player shuffles, then draws a card for each card exiled from their hand this way.",
+ "kind": "spell",
+ "steps": [
+  {
+   "text": "counter target instant or sorcery spell",
+   "op": "oracle"
+  },
+  {
+   "text": "search its controller's graveyard, hand, and library for any number of cards with the same name as that spell and exile them",
+   "op": "exile_same_name",
+   "spell": "target:0",
+   "as": "from_hand"
+  },
+  {
+   "text": "that player shuffles, then draws a card for each card exiled from their hand this way",
+   "op": "shuffle_then_draw_per",
+   "spell": "target:0",
+   "cards": "from_hand"
+  }
+ ],
+ "play": {
+  "opponent_casts": "Lightning Bolt",
+  "you": {
+   "battlefield": [
+    "Island",
+    "Island"
+   ]
+  },
+  "opponent": {
+   "battlefield": [
+    "Mountain"
+   ],
+   "graveyard": [
+    "Lightning Bolt"
+   ],
+   "hand": [
+    "Lightning Bolt",
+    "Forest"
+   ],
+   "library": [
+    "Lightning Bolt",
+    "Island"
+   ]
+  },
+  "expect": {
+   "opponent.exile": [
+    "Lightning Bolt",
+    "Lightning Bolt",
+    "Lightning Bolt",
+    "Lightning Bolt"
+   ],
+   "opponent.graveyard": [],
+   "opponent.hand": [
+    "Forest",
+    "Island"
+   ],
+   "opponent.library_size": 0,
+   "shuffles": 1
+  }
+ },
+ "cards": [
+  "Test of Talents"
+ ]
+}

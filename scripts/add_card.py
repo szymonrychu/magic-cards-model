@@ -4,7 +4,8 @@
     uv run python scripts/add_card.py "Birds of Paradise" "Llanowar Elves"
 
 Fetches the exact printing from Scryfall and writes it to
-src/magic_cards_model/data/printings.
+src/magic_cards_model/data/printings. A card already there is left as it is
+(Scryfall's default printing and its fields move); delete its file to refresh it.
 """
 
 import json
@@ -55,6 +56,9 @@ def main(names: list[str]) -> int:
 
     POOL.mkdir(parents=True, exist_ok=True)
     for name in names:
+        if (path := POOL / f"{slugify(name)}.json").exists():
+            print(f"{name}: already in {path.name}")
+            continue
         try:
             card = fetch(name)
         except urllib.error.HTTPError as error:

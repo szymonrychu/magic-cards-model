@@ -14,9 +14,18 @@ jobs:
   suite:
     uses: ./.github/workflows/suite.yml
 
+  # The behavioural sweep, hours of cpu: split by test id.
   sweep:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      # Keep the divisor in step with the matrix.
+      SWEEP_SHARD: ${{ matrix.shard }}/8
+      PATCH: goldens-${{ matrix.shard }}.patch
     steps:
       - uses: actions/checkout@v7
 
@@ -26,27 +35,33 @@ jobs:
         run: mise install && mise run install
 
       - name: Behavioural sweep, writing the missing goldens
-        run: uv run pytest tests/test_behavioural_sweep.py --update-golden -n auto
+        shell: bash
+        run: |
+          uv run pytest tests/test_behavioural_sweep.py --update-golden -n auto -rf 2>&1 | tee sweep.log
 
       # A new golden is committed; a changed or removed one is a behaviour change
       # nobody reviewed.
       - name: No existing golden changed
         if: ${{ !cancelled() }}
+        shell: bash
         run: |
           git add -A tests/golden
-          git diff --cached --binary > goldens.patch
-          changed=$(git diff --cached --name-status --no-renames --diff-filter=MD -- tests/golden)
-          if [ -n "$changed" ]; then
-            echo "$changed" | head -40
-            git diff --cached --diff-filter=M -- tests/golden | head -200
-            exit 1
-          fi
+          git diff --cached --binary > "$PATCH"
+          python3 scripts/golden_drift.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Failures of this shard
+        if: ${{ failure() }}
+        run: |
+          {
+            echo "### Sweep shard ${{ matrix.shard }} failures"
+            grep '^FAILED' sweep.log | cut -c1-300 || echo "no failed test: see the golden list"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: goldens-patch
-          path: goldens.patch
+          name: goldens-${{ matrix.shard }}-patch
+          path: ${{ env.PATCH }}
 
   coverage:
     runs-on: ubuntu-latest

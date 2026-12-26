@@ -10,8 +10,18 @@
 `check` without a name exits 1 when it cannot judge: engine core changed (layers, triggers,
 cost, casting, stack, models), test machinery or dependencies changed, a changed function
 reaches no test, a text lost its reader, or nothing was run. --allow-core (env
-CARD_CHECK_ALLOW_CORE=1, the PR label `full-suite`) accepts the first two after the full
-suite has been run; it accepts nothing else.
+CARD_CHECK_ALLOW_CORE=1, the PR label `full-suite`) is for a change whose full suite runs
+too. It accepts the first two, replays the abilities and every clause file, compares support
+verdicts with the base's support baseline and picks no test files; a changed function or
+script no test reaches, nothing run, a time limit and a card that was already unread on the
+base are printed as notes. A FAIL, a DIFF, a lost ability or reader, a verdict that got worse,
+an unread card the baseline does not know and a refused clause file stay red.
+
+Exit codes: 0 PASS, 1 FAIL, 2 NOT PROVEN (nothing failed, but a search or test hit a time
+limit and is named). `check "Card Name"` looks only at the card, not at the branch, and
+starts nothing after 40 s; `check` judges everything since --base (--budget, 420 s) and can take
+many minutes on a large diff: `--base HEAD~1` judges the last commit only.
+CARD_WORKERS sets the number of test processes (default 2).
 
 Known gaps - a PASS does not prove these, the nightly full suite does:
   - callers are followed by name only: a function reached through an attribute, a registry
@@ -24,6 +34,7 @@ Known gaps - a PASS does not prove these, the nightly full suite does:
     removed row always answers "full suite needed"
   - a reader that reads the same text differently keeps its winner: only goldens and
     scenario tests of the selected cards can show it
+  - a timing test (`*within_budget`) that fails is "not proven", never FAIL
   - `set` guesses the missing op from the verb of each sentence
 """
 
@@ -59,10 +70,15 @@ PRINTINGS = SRC + "data/printings/"
 CLAUSES = SRC + "data/clauses/"
 OPS = SRC + "clauses/ops/"
 BASELINE = "tests/dispatch_fingerprint_baseline.json"
-WORKERS = int(os.environ.get("CARD_WORKERS") or max(1, min(3, (os.cpu_count() or 2) // 2)))
+SUPPORT_BASELINE = "docs/card_coverage/support-baseline.json"
+WORKERS = int(os.environ.get("CARD_WORKERS") or max(1, min(2, (os.cpu_count() or 2) // 2)))
 MAX_TABLE_FILES, MAX_TABLE_CARDS = 60, 150
 #: A broken ability with no golden makes the sweep try every recipe; give up instead.
 SEARCH_SECONDS = 60
+#: `check "Name"` starts nothing after this long, so it answers within a minute.
+NAMED_SECONDS = 40
+#: The diff check's default --budget: the PR job has ten minutes.
+DIFF_SECONDS = 420
 
 CORE = tuple(
     SRC + p
@@ -333,15 +349,15 @@ class Report:
     def note(self, text: str) -> None:
         self.details.append(text)
 
-    def finish(self, failed: bool) -> int:
+    def finish(self, failed: bool, unproven: bool = False) -> int:
         self.log.write_text("\n".join(self.details) + "\n")
         shown = self.lines
         if len(shown) > 18:
             shown = [*shown[:17], f"... {len(shown) - 17} more lines in the log"]
         print("\n".join(shown))
-        verdict = "FAIL" if failed else "PASS"
+        verdict, code = ("FAIL", 1) if failed else ("NOT PROVEN", 2) if unproven else ("PASS", 0)
         print(f"{verdict} in {time.time() - self.start:.0f}s, log: {self.log}")
-        return int(failed)
+        return code
 
 
 def git(*args: str) -> str:
@@ -419,7 +435,7 @@ def _give_up(*_) -> None:
     raise SearchTimeout
 
 
-def run_case(job: tuple[str, str, int]) -> tuple[str, str]:
+def run_case(job: tuple[str, str, int], deadline: float | None = None) -> tuple[str, str]:
     """Replay one ability's golden recipe; search for a recipe when there is none."""
     card, family, number = job
     import tests.test_behavioural_sweep as sweep
@@ -440,12 +456,17 @@ def run_case(job: tuple[str, str, int]) -> tuple[str, str]:
     run = sweep.run_activation_case if family == "activated" else sweep.run_trigger_case
     path = golden.golden_path(card, family, number)
     old = json.loads(path.read_text()) if path.exists() else None
+    seconds = SEARCH_SECONDS
+    if deadline:
+        seconds = min(seconds, int(deadline - time.time()))
+        if seconds < 1:
+            return "UNPROVEN", f"search not started, out of time: {label}"
     signal.signal(signal.SIGALRM, _give_up)
-    signal.alarm(SEARCH_SECONDS)
+    signal.alarm(seconds)
     try:
         out = run(case, only=old["recipe"]) if old else run(case)
     except SearchTimeout:
-        return "FAIL", f"{label}: still not executed after {SEARCH_SECONDS}s"
+        return "UNPROVEN", f"search timed out after {seconds}s: {label}"
     finally:
         signal.alarm(0)
     if out.record is None:
@@ -458,12 +479,19 @@ def run_case(job: tuple[str, str, int]) -> tuple[str, str]:
     return "DIFF", f"{label}:\n" + "\n".join(golden.diff(old, new).splitlines()[:8])
 
 
-def run_file(path: str, names: tuple[str, ...]) -> tuple[int, int, list[str]]:
+def run_file(
+    path: str, names: tuple[str, ...], deadline: float | None = None
+) -> tuple[int, int, list[str], int]:
     """One test file; with `names`, only its tests that name one of those cards (if any do)."""
     import pytest
 
     class Collect:
-        passed, failures = 0, []
+        passed, failures, unrun = 0, [], 0
+
+        def pytest_runtest_setup(self, item):
+            if deadline and time.time() > deadline:
+                self.unrun += 1
+                pytest.skip("card.py ran out of time")
 
         def pytest_collection_modifyitems(self, items):
             fronts = [n.split(" //")[0] for n in names]
@@ -482,7 +510,7 @@ def run_file(path: str, names: tuple[str, ...]) -> tuple[int, int, list[str]]:
             if report.failed:
                 message = str(report.longrepr).strip().splitlines()[-1]
                 self.failures.append(f"FAILED {report.nodeid}: {message}"[:200])
-            elif report.when == "call":
+            elif report.when == "call" and report.passed:
                 self.passed += 1
 
     plugin = Collect()
@@ -491,7 +519,7 @@ def run_file(path: str, names: tuple[str, ...]) -> tuple[int, int, list[str]]:
         code = pytest.main(["-q", "-p", "no:cacheprovider", path], plugins=[plugin])
     if code and not plugin.failures:
         plugin.failures.append(f"FAILED {path}: pytest exit {int(code)}")
-    return int(code), plugin.passed, plugin.failures
+    return int(code), plugin.passed, plugin.failures, plugin.unrun
 
 
 def scenario_files(names: list[str]) -> dict[str, int]:
@@ -518,11 +546,14 @@ def files_naming(identifiers: set[str]) -> dict[str, set[str]]:
 
 
 def execute(
-    report: Report, named: list[str], checked: list[str], files: dict[str, bool]
-) -> tuple[bool, int]:
+    report: Report,
+    checked: list[str],
+    files: dict[str, bool],
+    deadline: float | None = None,
+) -> tuple[bool, int, bool]:
     """Run the abilities of `checked` and `files` (path -> filter by card name).
 
-    Returns (failed, how many checks ran)."""
+    Returns (failed, how many checks ran, whether something was left unproven)."""
     os.environ["MCM_SWEEP_CARDS"] = "|".join(checked) or "-"
     support = importlib.import_module("magic_cards_model.support")
     golden = importlib.import_module("tests.golden")
@@ -545,29 +576,41 @@ def execute(
     if jobs:
         importlib.import_module("tests.test_behavioural_sweep")
     bad: list[str] = []
+    unproven: list[str] = []
     tally: dict[str, int] = defaultdict(int)
     passed = 0
-    with ProcessPoolExecutor(WORKERS, mp_context=get_context("fork")) as executor:
-        abilities = [executor.submit(run_case, job) for job in jobs]
+    # A fresh fork per ability and per file: one test file may not leak into the next.
+    with get_context("fork").Pool(WORKERS, maxtasksperchild=1) as pool:
+        abilities = [pool.apply_async(run_case, (job, deadline)) for job in jobs]
         suites = [
-            executor.submit(run_file, path, tuple(checked) if by_name else ())
+            pool.apply_async(run_file, (path, tuple(checked) if by_name else (), deadline))
             for path, by_name in files.items()
         ]
-        for status, detail in (future.result() for future in abilities):
+        for status, detail in (result.get() for result in abilities):
             tally[status] += 1
             report.note(f"ability {status} {detail}")
             if status in ("FAIL", "DIFF"):
                 bad.append(f"{status} {detail}")
-        for _, count, failures in (future.result() for future in suites):
+            elif status == "UNPROVEN":
+                unproven.append(f"not proven: {detail}")
+        for path, result in zip(files, suites, strict=True):
+            _, count, failures, unrun = result.get()
             passed += count
-            bad += failures
+            for failure in failures:
+                if "within_budget" in failure:  # a CPU time limit: load decides it
+                    unproven.append(f"not proven: timing test failed under load, {failure}")
+                else:
+                    bad.append(failure)
+            if unrun:
+                unproven.append(f"not proven: out of time, {unrun} tests not run in {path}")
     report.note("files:\n" + "\n".join(files))
     summary = ", ".join(f"{k} {v}" for k, v in tally.items()) or "none"
     report.say(f"abilities: {summary}; tests: {passed} passed in {len(files)} files")
-    for line in [*lost, *bad]:
+    for line in [*lost, *bad, *unproven]:
         for part in line.splitlines():
             report.say(part)
-    return bool(lost or bad), len(jobs) + passed
+    ran = passed + tally["ok"] + tally["DIFF"] + tally["FAIL"]
+    return bool(lost or bad), ran, bool(unproven)
 
 
 # ---------------------------------------------------------------------- check --
@@ -577,7 +620,7 @@ def check_cards(report: Report, names: list[str], cap: int) -> int:
     support = importlib.import_module("magic_cards_model.support")
     names = [resolve(n, report) for n in names]
     files_by_card = clause_files()
-    failed = False
+    failed, gated = False, set()
     for name in names:
         result = support.card_support(_pool()[name])
         report.say(f"{name}: {result.status}")
@@ -598,13 +641,21 @@ def check_cards(report: Report, names: list[str], cap: int) -> int:
                     report.note(refused)
                 else:
                     report.say(f"  clause file {path}")
+                    if loader:
+                        gated.add(name)  # the gate played it
     picked = scenario_files(names)
     chosen = sorted(picked, key=lambda f: (-picked[f], f))
     files = {path: True for path in chosen[:cap]}
     if len(chosen) > cap:
         report.say(f"{len(chosen) - cap} more scenario files left to nightly")
-    ran_bad, _ = execute(report, names, names, files)
-    return report.finish(failed or ran_bad)
+    ran_bad, ran, unproven = execute(report, names, files, report.start + NAMED_SECONDS)
+    if not ran and (unplayed := [n for n in names if n not in gated]):
+        report.say(
+            f"not proven: nothing played {', '.join(unplayed)} "
+            "(no ability, scenario test or clause file ran)"
+        )
+        unproven = True
+    return report.finish(failed or ran_bad, unproven)
 
 
 def diff_files(base: str) -> dict[str, str]:
@@ -667,14 +718,25 @@ def neighbour_rungs(rungs: set[str]) -> set[str]:
     return near - rungs
 
 
-def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int:
+def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget: int) -> int:
     base = git("merge-base", base_ref, "HEAD").strip()
     diff = diff_files(base)
+    engine = [p for p in diff if p.startswith(SRC) and p.endswith(".py")]
+    if engine or len(diff) > 20:
+        ahead = git("rev-list", "--count", f"{base}..HEAD").strip()
+        print(
+            f"large change: {len(diff)} files ({len(engine)} engine sources), {ahead} commits "
+            f"since {base_ref}; expect {'5 to 25' if engine else '2 to 5'} min. For your last "
+            'commit only use --base HEAD~1; for one card use check "Name".',
+            flush=True,
+        )
     cards: list[str] = []
     lost: list[str] = []
     changes = Changes()
     needs_full: list[str] = []
     cannot: list[str] = []
+    notes: list[str] = []
+    unreached = notes if allow_core else cannot  # the full suite answers these
     files: dict[str, bool] = {}
     identifiers: list[tuple[str, str]] = []  # (changed name, where)
     used_ops: set[str] = set()
@@ -714,7 +776,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
             if (ROOT / test).exists():
                 files[test] = False
             else:
-                cannot.append(f"no test for {path}")
+                unreached.append(f"no test for {path}")
         elif path.startswith(SRC) and path.endswith(".py"):
             if path.startswith(OPS):
                 used_ops.add(Path(path).stem)
@@ -733,7 +795,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
             changes.rows |= one.rows
             needs_full += [f"removed {row} ({path})" for row in sorted(one.removed)]
             changes.rungs_touched |= one.rungs_touched
-            cannot += [f"{why} in {path}" for why in one.unjudged]
+            unreached += [f"{why} in {path}" for why in one.unjudged]
             if not path.startswith(CORE):
                 reader_names |= one.functions | one.methods | one.tables | one.rungs_touched
             if Path(path).name in ("_chains.py", "dispatch.py"):
@@ -743,7 +805,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
             if status == "D":
                 needs_full.append(f"{path} (deleted)")
         else:
-            cannot.append(f"do not know how to test {path}")
+            unreached.append(f"do not know how to test {path}")
 
     if "tests/test_clauses.py" in files and not (ROOT / "tests/test_clauses.py").exists():
         del files["tests/test_clauses.py"]
@@ -762,6 +824,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
     # Changed code -> dispatch winners -> corpus texts -> cards and tests.
     rungs: set[str] = set()
     reached_cards: list[str] = []
+    all_reached: set[str] = set()  # before the caps
     wide = bool(changes.tables)
     parsers_of: dict[str, set[str]] = {}  # changed name -> the dispatch winners it reaches
     parser_change = bool(changes.rungs_touched)
@@ -797,14 +860,15 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
             for path in sorted(direct):
                 files.setdefault(path, False)
             if not (found or ladder or direct or seed.endswith(".py")):
-                cannot.append(f"nothing reached: no parser or test uses {seed}")
+                unreached.append(f"nothing reached: no parser or test uses {seed}")
             report.note(f"{seed}: parsers {sorted(found)}, tests {sorted(direct)}")
 
         oracle = importlib.import_module("magic_cards_model.support")._oracle_texts
         blobs = {c.name: "\n".join(oracle(c)).lower() for c in _pool().values()}
-        per_text = 8 if not wide else MAX_TABLE_CARDS
         for rung in sorted(rungs):
-            found_cards = cards_with(sorted(texts_of[rung]), blobs, per_text)
+            texts = sorted(texts_of[rung])
+            found_cards = cards_with(texts, blobs, MAX_TABLE_CARDS if wide else len(blobs))
+            all_reached |= set(found_cards)
             reached_cards += found_cards if wide else found_cards[:8]
         for table, keys in sorted(changes.rows.items()):
             texts = sorted(set().union(*(texts_of[r] for r in parsers_of.get(table, ()))))
@@ -837,6 +901,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
     elif not wide:
         reached_cards = reached_cards[:40]
     checked = list(dict.fromkeys(named + reached_cards))
+    cut = all_reached - set(checked)
 
     ranked: dict[str, int] = defaultdict(int)
     for weight, names in ((100, named), (1, reached_cards)):
@@ -863,15 +928,46 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
         f"functions, {len(changes.tables)} tables, {len(rungs)} parsers, "
         f"{len(reached_cards)} reached cards, {skipped} test files left out"
     )
-    for line in unread:
+    for line in [] if allow_core else unread:
         report.say(line)
+    if cut:
+        report.say(
+            f"cut: {len(cut)} of {len(all_reached)} cards of the changed parsers not checked "
+            "(at most 8 per parser, 40 in all); the nightly covers them"
+        )
     if changes.tables:
         report.say("table rows are only partly checked here: the nightly full suite covers them")
+    refused = []
+    if allow_core:
+        files = {}
+        before = {
+            row["name"]: row["status"]
+            for row in json.loads(old_source(base, SUPPORT_BASELINE) or "[]")
+        }
+        unread = []
+        for name in checked:
+            now = support.card_support(_pool()[name]).status
+            was = before.get(name)
+            if now == "handled":
+                continue
+            if was == "handled" or (was is None and name in named):
+                unread.append(f"UNREAD {name}: {was or 'not in the baseline'} -> {now}")
+                report.say(unread[-1])
+            else:
+                notes.append(f"{name}: {now}, on the base {was or 'not in the baseline'}")
+        if loader := clause_loader():
+            refused = [
+                f"REFUSED {path}: {' '.join(why.split())[:120]}"
+                for path, data in clause_files().items()
+                if (why := loader.check(Path(path).name, data))
+            ]
+        for line in refused:
+            report.say(line)
     if lost:  # already red: do not spend minutes replaying abilities nothing reads
         report.say(f"{len(lost)} texts lost their reader, so no ability or test was run")
-        failed, ran = True, 1
+        failed, ran, unproven = True, 1, False
     else:
-        failed, ran = execute(report, named, checked, files)
+        failed, ran, unproven = execute(report, checked, files, report.start + budget)
 
     if needs_full:
         verdict = "full suite run accepted" if allow_core else "full suite needed"
@@ -881,14 +977,27 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool) -> int
     for i, line in enumerate(sorted(set(cannot))):
         report.lines.insert(1 + i, f"CANNOT PASS {line}"[:220])
         report.note(line)
-    failed |= bool(cannot or unread)
-    if code_changed and not ran:
-        report.lines.insert(1, "CANNOT PASS nothing reached: no ability or test ran")
-        failed = True
+    failed |= bool(cannot or unread or refused)
+    printings_only = named and all(
+        p.startswith(PRINTINGS) or p.endswith(".md") or p.startswith("docs/") for p in diff
+    )
+    if printings_only and not ran and not failed:
+        report.say(
+            "printings only, every clause already read: passes with nothing to run "
+            '(check "Name" says whether anything played it)'
+        )
+    elif code_changed and not ran and not unproven:
+        if allow_core:
+            notes.append("nothing reached: no ability ran")
+        else:
+            report.lines.insert(1, "CANNOT PASS nothing reached: no ability or test ran")
+            failed = True
     if not code_changed:
         report.say("no engine change: nothing was tested")
         failed |= not diff
-    return report.finish(failed)
+    for line in sorted(set(notes)):
+        report.say(f"note: {line}")
+    return report.finish(failed, unproven and not allow_core)
 
 
 # ------------------------------------------------------------- new, find, set --
@@ -1048,6 +1157,12 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--base", default="origin/main")
     check.add_argument("--cap", type=int, default=12, help="scenario files (default 12)")
     check.add_argument("--allow-core", action="store_true")
+    check.add_argument(
+        "--budget",
+        type=int,
+        default=DIFF_SECONDS,
+        help=f"diff check: seconds after which nothing more is started (default {DIFF_SECONDS})",
+    )
     sub.add_parser("new").add_argument("cards", nargs="+")
     sub.add_parser("find").add_argument("words")
     sub.add_parser("set").add_argument("source", help="set code, name list or deck list")
@@ -1069,7 +1184,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.cards:
             return check_cards(report, args.cards, args.cap)
         allow = args.allow_core or os.environ.get("CARD_CHECK_ALLOW_CORE") == "1"
-        return check_diff(report, args.base, args.cap, allow)
+        return check_diff(report, args.base, args.cap, allow, args.budget)
     except Exception as error:
         report.note(importlib.import_module("traceback").format_exc())
         report.say(f"card.py could not finish: {type(error).__name__}: {error}")

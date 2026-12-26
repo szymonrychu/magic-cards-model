@@ -17,7 +17,7 @@ from magic_cards_model.support import card_support
 from tests.cards import pool
 from tests.scenarios.harness import Scenario
 
-FILES = {name: data.model_dump(mode="json", by_alias=True) for name, data in loader.files().items()}
+FILES = sorted(path.name for path in loader.DIRECTORY.glob("*.json"))
 
 
 def _file(start: str) -> tuple[str, dict]:
@@ -25,18 +25,18 @@ def _file(start: str) -> tuple[str, dict]:
     return name, json.loads((loader.DIRECTORY / name).read_text())
 
 
-def test_every_clause_file_is_accepted_and_its_readers_still_refuse():
-    for path in loader.DIRECTORY.glob("*.json"):
-        data = json.loads(path.read_text())
-        assert loader.check(path.name, data) is None, path.name
-        if data["kind"] == "spell":
-            read = _ability_effect_or_notice(data["clause"])
-            assert read is None or read.__name__.endswith("_notice_only"), (
-                f"a reader reads {path.name} now: delete the file"
-            )
+@pytest.mark.parametrize("name", FILES)
+def test_every_clause_file_is_accepted_and_its_readers_still_refuse(name):
+    data = json.loads((loader.DIRECTORY / name).read_text())
+    assert loader.check(name, data) is None
+    if data["kind"] == "spell":
+        read = _ability_effect_or_notice(data["clause"])
+        assert read is None or read.__name__.endswith("_notice_only"), (
+            "a reader reads this clause now: delete the file"
+        )
 
 
-@pytest.mark.parametrize("card", ["Inevitable Betrayal", "Salt Vampire", "Luxior, Giada's Gift"])
+@pytest.mark.parametrize("card", ["Inevitable Betrayal", "Luxior, Giada's Gift"])
 def test_pilot_card_is_handled_by_its_clause_file(card):
     support = card_support(pool()[card])
     assert support.status == "handled"
@@ -52,7 +52,7 @@ def _other_number(data: dict) -> None:
 
 
 def _play_that_shows_nothing(data: dict) -> None:
-    data["play"].update(choices=[], expect={"opponent.hand_size": 2})
+    data["play"].update(choices=[], expect={"shuffles": 1})
 
 
 def _set(step: int, field: str, value: object):
@@ -70,12 +70,7 @@ def _set(step: int, field: str, value: object):
         ("search", _set(0, "filter", "card")),
         ("search", _set(2, "player", "you")),
         ("search", _set(2, "player", "target:1")),
-        ("when", _play_that_shows_nothing),
-        ("when", _without_step),
-        ("when", _set(3, "count", 2)),
-        ("when", _set(1, "may", False)),
-        ("when", _set(3, "if", None)),
-        ("when", _set(2, "cards", "seen")),
+        ("search", _play_that_shows_nothing),
         ("equipped", _without_step),
         ("equipped", _set(0, "modification", {"kind": "remove_type", "card_type": "artifact"})),
     ],
@@ -84,6 +79,61 @@ def test_the_gate_refuses_a_changed_file(start, change):
     name, data = _file(start)
     change(data)
     assert loader.check(name, data) is not None
+
+
+#: A triggered clause with a "may", an "if" and named results, which no file
+#: on disk has: for the checks that need no play.
+CONDITIONAL = {
+    "clause": "when this creature enters, look at target opponent's hand. you may choose a "
+    "nonland card from it. if you do, that player exiles that card, then draws a card.",
+    "kind": "triggered",
+    "when": "when this creature enters",
+    "steps": [
+        {
+            "text": "look at target opponent's hand",
+            "op": "look_at_hand",
+            "player": "target:0",
+            "as": "seen",
+        },
+        {
+            "text": "you may choose a nonland card from it",
+            "op": "choose_cards",
+            "chooser": "you",
+            "from": "seen",
+            "filter": "nonland card",
+            "may": True,
+            "as": "chosen",
+        },
+        {
+            "text": "if you do, that player exiles that card",
+            "op": "exile",
+            "if": "chosen",
+            "cards": "chosen",
+            "by": "target:0",
+        },
+        {"text": "draws a card", "op": "draw", "if": "chosen", "player": "target:0"},
+    ],
+    "play": {"expect": {"shuffles": 0}},
+    "cards": ["Salt Vampire"],
+}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        _without_step,
+        _set(3, "count", 2),
+        _set(1, "may", False),
+        _set(3, "if", None),
+        _set(2, "cards", "seen"),
+    ],
+)
+def test_the_gate_refuses_a_changed_condition_or_result(change):
+    data = json.loads(json.dumps(CONDITIONAL))
+    gate.read_steps(ClauseFile.model_validate(data))
+    change(data)
+    with pytest.raises(gate.Refused):
+        gate.read_steps(ClauseFile.model_validate(data))
 
 
 def _resolve_all(scenario) -> None:
@@ -116,25 +166,6 @@ def test_inevitable_betrayal_from_suspend_takes_a_creature_from_the_opponent():
     assert card.counter_count(Counter.TIME) == 0
     assert card.zone is Zone.GRAVEYARD
     assert (bears.zone, bears.controller, bears.owner) == (Zone.BATTLEFIELD, "alice", "bob")
-
-
-@pytest.mark.parametrize("taken", [True, False])
-def test_salt_vampire_exiles_the_chosen_card_and_its_owner_draws(taken):
-    scenario = (
-        Scenario()
-        .player("alice", hand=["Salt Vampire"], battlefield=["Swamp", "Swamp"])
-        .player("bob", hand=["Forest", "Lightning Bolt"], library=["Island"])
-        .build()
-    )
-    scenario.start_at(Step.PRECOMBAT_MAIN)
-    bolt = scenario.find("Lightning Bolt", Zone.HAND, "bob")
-    scenario.will_choose_cards(*([bolt] if taken else []))
-    scenario.cast_and_resolve("Salt Vampire", *scenario.untapped_sources("Swamp", "Swamp"))
-    _resolve_all(scenario)
-
-    hand = sorted(card.name for card in scenario.player("bob").hand)
-    assert bolt.zone is (Zone.EXILE if taken else Zone.HAND)
-    assert hand == (["Forest", "Island"] if taken else ["Forest", "Lightning Bolt"])
 
 
 def test_luxior_equips_a_planeswalker_into_a_creature():

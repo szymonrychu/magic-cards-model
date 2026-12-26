@@ -29,11 +29,13 @@ session that wrote this file.
 """
 
 from magic_cards_model.machines import Step
-from magic_cards_model.machines.abilities import TriggerEvent
+from magic_cards_model.machines.abilities import AbilityKind, TriggerEvent, parse_abilities
 from magic_cards_model.machines.decisions import DecisionKind
 from magic_cards_model.machines.effects import trigger_effect_for
+from magic_cards_model.machines.triggers import AbilityOnStack
 from magic_cards_model.models import Game, Zone
 
+from ..cards import card
 from .harness import Scenario
 
 
@@ -182,16 +184,44 @@ def test_a_disjunction_names_both_whole_descriptions():
 
 
 def test_the_unreadable_search_is_a_notice_not_a_silent_parse():
-    """ "with power 5 or greater" is not a description this engine reads (the
-    "with <keyword>" and "with a mana ability" qualifiers are - see
-    test_search_with_flash_description.py and
-    test_search_mana_ability_description.py), so the search is not run at all
-    rather than run for the wrong set of cards."""
+    """ "with base power 5 or greater" is not a description this engine reads,
+    so the search is not run at all rather than run for the wrong set of
+    cards."""
+    effect = trigger_effect_for(
+        "Moonsilver Key",
+        TriggerEvent.ENTERS_THE_BATTLEFIELD,
+        "search your library for a creature card with base power 5 or greater or a basic "
+        "land card, reveal it, put it into your hand, then shuffle.",
+    )
+    assert effect is not None
+    assert effect.__name__ == "search_description_notice_only"
+
+
+def test_a_power_bound_applies_to_the_creature_half_alone():
+    library = ["Grizzly Bears", "Serra Angel", "Craw Wurm", "Plains", "Lightning Bolt"]
+    scenario = Scenario().player("alice", library=library).player("bob").build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    wurm = scenario.find("Craw Wurm", Zone.LIBRARY, "alice")
+    scenario.will_choose_cards(wurm, username="alice", source="Moonsilver Key")
     effect = trigger_effect_for(
         "Moonsilver Key",
         TriggerEvent.ENTERS_THE_BATTLEFIELD,
         "search your library for a creature card with power 5 or greater or a basic land card, "
         "reveal it, put it into your hand, then shuffle.",
     )
-    assert effect is not None
-    assert effect.__name__ == "search_description_notice_only"
+
+    effect(
+        scenario.game,
+        AbilityOnStack(
+            kind=AbilityKind.ACTIVATED,
+            ability=parse_abilities(card("Moonsilver Key"))[0],
+            source_name="Moonsilver Key",
+            controller="alice",
+        ),
+    )
+
+    offered = {
+        scenario.game.find_by_id(card_id).name for card_id in _search_question(scenario).cards
+    }
+    assert offered == {"Craw Wurm", "Plains"}
+    assert wurm.zone is Zone.HAND
