@@ -2372,6 +2372,10 @@ class CostModifierKind(StrEnum):
     controller *is* the caster, this only when they are not
     (`Game.static_cost_modifiers_for`)."""
 
+    OPPONENT_ZONE_INCREASE = "opponent_zone_increase"
+    """"Spells your opponents cast from graveyards or from exile cost `{N}`
+    more to cast." - Aven Interrupter."""
+
     TARGETING_THIS_INCREASE = "targeting_this_increase"
     """"Spells your opponents cast that target this creature cost `{N}` more to
     cast." - Pursued Whale. Keyed on the targets announced at CR 601.2c, which
@@ -2481,6 +2485,9 @@ class CostModifierEffect(EngineModel):
 
     not_from_zone: Zone | None = None
     """`ZONE_DECREASE` only: "from anywhere other than your hand"."""
+
+    from_zones: tuple[Zone, ...] = ()
+    """`OPPONENT_ZONE_INCREASE` only: the zones the tax covers."""
 
     per_each: str | None = None
     """`TYPE_DECREASE` only: a "for each `<count>`" tail (Eluge's "for each

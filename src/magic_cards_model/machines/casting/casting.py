@@ -5597,7 +5597,7 @@ def annotate_exile(
     if card.zone is not Zone.EXILE:
         raise ValueError(f"{card.name} is in the {card.zone.value}, not in exile")
     card.exile_annotation = ExileAnnotation(
-        marker=marker, owner=owner or card.controller, turn_exiled=_turn_number(game)
+        marker=marker, owner=owner or card.controller, turn_exiled=_exile_stamp(game, marker)
     )
     return card
 
@@ -6032,13 +6032,13 @@ from ._common import (  # noqa: E402
 from .options import (  # noqa: E402
     AlternativeCostSource,
     _describe_keyword_cost,
+    _exile_stamp,
     _keyword,
     _matches_splice_quality,
     _primary_alternatives_of,
     _printed_alternative_total_cost,
     _splice_parameter,
     _spliced_rules_text,
-    _turn_number,
     beam_refusal,
     casualty_cost_phrase,
     conditional_alternative_cost_offers,

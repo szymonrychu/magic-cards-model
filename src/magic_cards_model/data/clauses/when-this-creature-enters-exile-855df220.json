@@ -1,0 +1,18 @@
+{
+  "clause": "when this creature enters, exile target spell. it becomes plotted.",
+  "kind": "triggered",
+  "when": "when this creature enters",
+  "steps": [
+    {"text": "exile target spell", "op": "exile_target", "target": "spell", "as": "exiled"},
+    {"text": "it becomes plotted", "op": "become_plotted", "cards": "exiled"}
+  ],
+  "play": {
+    "you": {"battlefield": ["Plains", "Plains", "Plains"]},
+    "opponent": {"battlefield": ["Mountain"]},
+    "opponent_casts": "Lightning Bolt",
+    "expect": {"opponent.exile": ["Lightning Bolt"], "opponent.plotted": ["Lightning Bolt"], "you.life": 20}
+  },
+  "cards": [
+    "Aven Interrupter"
+  ]
+}

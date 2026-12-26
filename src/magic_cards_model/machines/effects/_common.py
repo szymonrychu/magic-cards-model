@@ -328,8 +328,9 @@ _MANA_COST_LIST = r"(?:\{[^}\s]+\})+(?:(?:,? or|,) (?:\{[^}\s]+\})+)*"
 _KEYWORD_NAME_ALTERNATION = "|".join(
     re.escape(name) for name in sorted(KEYWORD_ABILITY_NAMES, key=len, reverse=True)
 )
+_STAT_BOUND_PATTERN = r"(?:power|toughness) \d+ or (?:less|greater)"
 _HAVING_PATTERN = (
-    r"a mana ability|(?:" + _KEYWORD_NAME_ALTERNATION + r")"
+    _STAT_BOUND_PATTERN + r"|a mana ability|(?:" + _KEYWORD_NAME_ALTERNATION + r")"
     r"(?:,? or (?:" + _KEYWORD_NAME_ALTERNATION + r"))*"
 )
 

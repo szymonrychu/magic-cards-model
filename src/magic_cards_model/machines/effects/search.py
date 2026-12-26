@@ -32,7 +32,14 @@ from ..triggers import (
 if TYPE_CHECKING:
     from ...models.game import Game, StackObject
 from ._chains import ABILITY_TEXT, FORWARD, MIXED_CLAUSE, SPELL_TEXT
-from ._common import _HAVING_PATTERN, _MANA_COST_LIST, AbilityEffect, Effect, TargetedClause
+from ._common import (
+    _HAVING_PATTERN,
+    _MANA_COST_LIST,
+    _STAT_BOUND_PATTERN,
+    AbilityEffect,
+    Effect,
+    TargetedClause,
+)
 
 
 def _search_library(
@@ -84,6 +91,20 @@ def _having_matcher(having: str) -> Callable[[CardState], bool]:
     keyword from flash, so Faithless Looting is not "a card with flash".
     """
     lowered = having.strip().lower()
+    if re.fullmatch(_STAT_BOUND_PATTERN, lowered):
+        stat, bound, _, compare = lowered.split()
+        limit, floor = int(bound), compare == "greater"
+
+        def bounded(state: CardState) -> bool:
+            # The card's own characteristics, CDAs included (CR 604.3).
+            game = state._board_source
+            if game is None:
+                value = getattr(state, f"printed_{stat}")
+            else:
+                value = getattr(game.characteristics_of(state), stat)
+            return value is not None and (value >= limit if floor else value <= limit)
+
+        return bounded
     if lowered == "a mana ability":
         return lambda state: has_mana_ability(state.card, state.up_face_name)
     wanted = {word.strip() for word in re.split(r",\s*|\s+or\s+", lowered) if word.strip()}

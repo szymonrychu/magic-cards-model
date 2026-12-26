@@ -1746,7 +1746,8 @@ _TARGET_CANT_BE_BLOCKED_RE = re.compile(
 #: self line "This creature can't block." that `machines/combat.py`'s own
 #: blocker restriction already reads, for the rest of the turn.
 _TARGET_CANT_BLOCK_RE = re.compile(
-    r"^(?P<phrase>(?:another )?target .+?) can'?t (?P<what>attack or block|attack|block) "
+    r"^(?P<phrase>(?:another |up to (?:one|two|three) |one or two )?target .+?) "
+    r"can'?t (?P<what>attack or block|attack|block) "
     r"(?P<duration>this turn|until your next turn)\.?$",
     re.IGNORECASE,
 )
