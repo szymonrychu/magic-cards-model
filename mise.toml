@@ -26,6 +26,11 @@ run = ["uv run ruff format .", "uv run ruff check --fix ."]
 description = "Run the test suite (all but the behavioural pool sweep)"
 run = "uv run pytest --ignore=tests/test_behavioural_sweep.py -n 6"
 
+# `mise run card check "Salt Vampire"`, `card check`, `card new`, `card find`, `card set`.
+[tasks.card]
+description = "Add and prove cards: card check|new|find|set (see scripts/card.py --help)"
+run = "uv run python scripts/card.py"
+
 # One CI shard of the quick suite (same scope as `test`: everything but the
 # behavioural sweep). Files are split by scripts/ci_shard.py (balanced on
 # tests/ci_weights.json); the workflow runs SHARD_COUNT of these in parallel.
