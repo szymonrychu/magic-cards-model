@@ -12,8 +12,8 @@ has, so a parent without the server hands its children the same gap.
 
     https://mcp.szymonrichert.pl/mcp
 
-Allowlisted networks only. The route that exposes it is `deploy/mcp-httproute.yaml`; see
-the bottom of this file.
+The public host asks for a login (run `/mcp` in Claude Code once); see the bottom of this
+file.
 
 ## Use it before modelling a mechanic
 
@@ -151,20 +151,8 @@ if the project grows that way.
 
 ## The route
 
-`deploy/mcp-httproute.yaml` exposes the in-cluster service
-`spellslinger-mcp-http.spellslinger-development.svc.cluster.local:8080` at
-`mcp.szymonrichert.pl` through Envoy Gateway (Gateway `envoy-gateway-system/public`).
-
-```sh
-kubectl apply -f deploy/mcp-httproute.yaml
-```
-
-It is applied by hand rather than by the `spellslinger-mcp-http` helm chart,
-which ships no route of its own. Two things to know:
-
-- **Allowlist only.** The SecurityPolicy allows `192.168.0.0/16`, `10.0.0.0/8`,
-  `172.16.0.0/12` and Anthropic's `160.79.104.0/21` and denies everything else.
-  The MCP endpoint has no authentication, so that source range is the only thing
-  keeping it off the public internet. Do not widen it without putting auth in front.
-- **DNS already works.** `*.szymonrichert.pl` resolves to the gateway on the
-  LAN and to the public IP outside it, so no new record was needed.
+any-helmfile (`helmfiles/magic/`) exposes `mcp.szymonrichert.pl` through Envoy Gateway to the
+port of `spellslinger-mcp-http` that checks an OAuth login (realm `any-stack`, client
+`spellslinger-mcp`). In-cluster clients use
+`spellslinger-mcp-http.spellslinger-development.svc.cluster.local:8080`, which has no login and
+is guarded by NetworkPolicy.

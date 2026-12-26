@@ -51,8 +51,8 @@ last 30 days.
    `docs/card_coverage/metagame.json`; note the new `as_of`).
 2. List recent real Modern tournament decks with the repo client (no MCP SDK needed).
    Outside the cluster, first run
-   `kubectl -n spellslinger-development port-forward svc/spellslinger-mcp-http 8080` in the
-   background and `export SPELLSLINGER_MCP_URL=http://localhost:8080/mcp` (also for step 1):
+   `kubectl -n spellslinger-development port-forward svc/spellslinger-mcp-http 18080:8080` in the
+   background and `export SPELLSLINGER_MCP_URL=http://localhost:18080/mcp` (also for step 1):
    ```
    uv run python -c "
    import json

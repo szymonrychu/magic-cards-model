@@ -23,7 +23,7 @@ from typing import Any, Protocol
 
 # The in-cluster Service: the public host asks for an OAuth login, which this
 # client does not do. Outside the cluster, port-forward the Service and set
-# SPELLSLINGER_MCP_URL=http://localhost:8080/mcp.
+# SPELLSLINGER_MCP_URL to the local end of the forward.
 DEFAULT_URL = os.environ.get(
     "SPELLSLINGER_MCP_URL",
     "http://spellslinger-mcp-http.spellslinger-development.svc.cluster.local:8080/mcp",
