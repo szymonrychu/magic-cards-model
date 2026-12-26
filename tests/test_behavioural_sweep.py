@@ -3955,6 +3955,10 @@ def _tapping_for_mana(case: Case, ability: TriggeredAbility) -> Iterator[Attempt
     for entered in (False, True):
         for wanted in [*extra, *_BASICS, "Wastes"]:
             yield _tap_one(case, ability, tapper, extra, wanted, entered)
+    # "Whenever this land becomes tapped" (City of Brass): tap the source itself.
+    # Last, so no recorded attempt index moves.
+    if "this " in lowered:
+        yield _tap_one(case, ability, tapper, extra, case.card, False)
 
 
 def _tap_one(
@@ -3984,7 +3988,11 @@ def _tap_one(
             source = _source(scenario, case, ability)
         scenario.start_at(Step.PRECOMBAT_MAIN)
         land = next(
-            (s for s in _mana_sources(scenario, tapper) if s.name == wanted and s is not source),
+            (
+                s
+                for s in _mana_sources(scenario, tapper)
+                if s.name == wanted and (s is not source or wanted == case.card)
+            ),
             None,
         )
         if source.attachment is not None and source.attachment.card_id is not None:
