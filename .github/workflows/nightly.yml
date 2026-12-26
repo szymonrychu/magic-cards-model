@@ -17,7 +17,7 @@ jobs:
   # The behavioural sweep, hours of cpu: split by test id.
   sweep:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
