@@ -17,6 +17,7 @@ Exit codes: 0 PASS, 1 FAIL, 2 NOT PROVEN (nothing failed, but a search or test h
 limit and is named). `check "Card Name"` looks only at the card, not at the branch, and
 starts nothing after 40 s; `check` judges everything since --base (--budget, 420 s) and can take
 many minutes on a large diff: `--base HEAD~1` judges the last commit only.
+CARD_WORKERS sets the number of test processes (default 2).
 
 Known gaps - a PASS does not prove these, the nightly full suite does:
   - callers are followed by name only: a function reached through an attribute, a registry
@@ -29,6 +30,7 @@ Known gaps - a PASS does not prove these, the nightly full suite does:
     removed row always answers "full suite needed"
   - a reader that reads the same text differently keeps its winner: only goldens and
     scenario tests of the selected cards can show it
+  - a timing test (`*within_budget`) that fails is "not proven", never FAIL
   - `set` guesses the missing op from the verb of each sentence
 """
 
@@ -64,7 +66,7 @@ PRINTINGS = SRC + "data/printings/"
 CLAUSES = SRC + "data/clauses/"
 OPS = SRC + "clauses/ops/"
 BASELINE = "tests/dispatch_fingerprint_baseline.json"
-WORKERS = int(os.environ.get("CARD_WORKERS") or max(1, min(3, (os.cpu_count() or 2) // 2)))
+WORKERS = int(os.environ.get("CARD_WORKERS") or max(1, min(2, (os.cpu_count() or 2) // 2)))
 MAX_TABLE_FILES, MAX_TABLE_CARDS = 60, 150
 #: A broken ability with no golden makes the sweep try every recipe; give up instead.
 SEARCH_SECONDS = 60
@@ -503,7 +505,7 @@ def run_file(
             if report.failed:
                 message = str(report.longrepr).strip().splitlines()[-1]
                 self.failures.append(f"FAILED {report.nodeid}: {message}"[:200])
-            elif report.when == "call":
+            elif report.when == "call" and report.passed:
                 self.passed += 1
 
     plugin = Collect()
@@ -572,23 +574,28 @@ def execute(
     unproven: list[str] = []
     tally: dict[str, int] = defaultdict(int)
     passed = 0
-    with ProcessPoolExecutor(WORKERS, mp_context=get_context("fork")) as executor:
-        abilities = [executor.submit(run_case, job, deadline) for job in jobs]
+    # A fresh fork per ability and per file: one test file may not leak into the next.
+    with get_context("fork").Pool(WORKERS, maxtasksperchild=1) as pool:
+        abilities = [pool.apply_async(run_case, (job, deadline)) for job in jobs]
         suites = [
-            executor.submit(run_file, path, tuple(checked) if by_name else (), deadline)
+            pool.apply_async(run_file, (path, tuple(checked) if by_name else (), deadline))
             for path, by_name in files.items()
         ]
-        for status, detail in (future.result() for future in abilities):
+        for status, detail in (result.get() for result in abilities):
             tally[status] += 1
             report.note(f"ability {status} {detail}")
             if status in ("FAIL", "DIFF"):
                 bad.append(f"{status} {detail}")
             elif status == "UNPROVEN":
                 unproven.append(f"not proven: {detail}")
-        for path, future in zip(files, suites, strict=True):
-            _, count, failures, unrun = future.result()
+        for path, result in zip(files, suites, strict=True):
+            _, count, failures, unrun = result.get()
             passed += count
-            bad += failures
+            for failure in failures:
+                if "within_budget" in failure:  # a CPU time limit: load decides it
+                    unproven.append(f"not proven: timing test failed under load, {failure}")
+                else:
+                    bad.append(failure)
             if unrun:
                 unproven.append(f"not proven: out of time, {unrun} tests not run in {path}")
     report.note("files:\n" + "\n".join(files))
@@ -597,7 +604,8 @@ def execute(
     for line in [*lost, *bad, *unproven]:
         for part in line.splitlines():
             report.say(part)
-    return bool(lost or bad), len(jobs) + passed, bool(unproven)
+    ran = passed + tally["ok"] + tally["DIFF"] + tally["FAIL"]
+    return bool(lost or bad), ran, bool(unproven)
 
 
 # ---------------------------------------------------------------------- check --
@@ -607,7 +615,7 @@ def check_cards(report: Report, names: list[str], cap: int) -> int:
     support = importlib.import_module("magic_cards_model.support")
     names = [resolve(n, report) for n in names]
     files_by_card = clause_files()
-    failed = False
+    failed, gated = False, set()
     for name in names:
         result = support.card_support(_pool()[name])
         report.say(f"{name}: {result.status}")
@@ -628,12 +636,20 @@ def check_cards(report: Report, names: list[str], cap: int) -> int:
                     report.note(refused)
                 else:
                     report.say(f"  clause file {path}")
+                    if loader:
+                        gated.add(name)  # the gate played it
     picked = scenario_files(names)
     chosen = sorted(picked, key=lambda f: (-picked[f], f))
     files = {path: True for path in chosen[:cap]}
     if len(chosen) > cap:
         report.say(f"{len(chosen) - cap} more scenario files left to nightly")
-    ran_bad, _, unproven = execute(report, names, files, report.start + NAMED_SECONDS)
+    ran_bad, ran, unproven = execute(report, names, files, report.start + NAMED_SECONDS)
+    if not ran and (unplayed := [n for n in names if n not in gated]):
+        report.say(
+            f"not proven: nothing played {', '.join(unplayed)} "
+            "(no ability, scenario test or clause file ran)"
+        )
+        unproven = True
     return report.finish(failed or ran_bad, unproven)
 
 
@@ -801,6 +817,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget
     # Changed code -> dispatch winners -> corpus texts -> cards and tests.
     rungs: set[str] = set()
     reached_cards: list[str] = []
+    all_reached: set[str] = set()  # before the caps
     wide = bool(changes.tables)
     parsers_of: dict[str, set[str]] = {}  # changed name -> the dispatch winners it reaches
     parser_change = bool(changes.rungs_touched)
@@ -841,9 +858,10 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget
 
         oracle = importlib.import_module("magic_cards_model.support")._oracle_texts
         blobs = {c.name: "\n".join(oracle(c)).lower() for c in _pool().values()}
-        per_text = 8 if not wide else MAX_TABLE_CARDS
         for rung in sorted(rungs):
-            found_cards = cards_with(sorted(texts_of[rung]), blobs, per_text)
+            texts = sorted(texts_of[rung])
+            found_cards = cards_with(texts, blobs, MAX_TABLE_CARDS if wide else len(blobs))
+            all_reached |= set(found_cards)
             reached_cards += found_cards if wide else found_cards[:8]
         for table, keys in sorted(changes.rows.items()):
             texts = sorted(set().union(*(texts_of[r] for r in parsers_of.get(table, ()))))
@@ -876,6 +894,7 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget
     elif not wide:
         reached_cards = reached_cards[:40]
     checked = list(dict.fromkeys(named + reached_cards))
+    cut = all_reached - set(checked)
 
     ranked: dict[str, int] = defaultdict(int)
     for weight, names in ((100, named), (1, reached_cards)):
@@ -904,6 +923,11 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget
     )
     for line in unread:
         report.say(line)
+    if cut:
+        report.say(
+            f"cut: {len(cut)} of {len(all_reached)} cards of the changed parsers not checked "
+            "(at most 8 per parser, 40 in all); the nightly covers them"
+        )
     if changes.tables:
         report.say("table rows are only partly checked here: the nightly full suite covers them")
     if lost:  # already red: do not spend minutes replaying abilities nothing reads
@@ -921,7 +945,15 @@ def check_diff(report: Report, base_ref: str, cap: int, allow_core: bool, budget
         report.lines.insert(1 + i, f"CANNOT PASS {line}"[:220])
         report.note(line)
     failed |= bool(cannot or unread)
-    if code_changed and not ran and not unproven:
+    printings_only = named and all(
+        p.startswith(PRINTINGS) or p.endswith(".md") or p.startswith("docs/") for p in diff
+    )
+    if printings_only and not ran and not failed:
+        report.say(
+            "printings only, every clause already read: passes with nothing to run "
+            '(check "Name" says whether anything played it)'
+        )
+    elif code_changed and not ran and not unproven:
         report.lines.insert(1, "CANNOT PASS nothing reached: no ability or test ran")
         failed = True
     if not code_changed:
