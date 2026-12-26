@@ -858,6 +858,8 @@ class StackPriorityMixin:
             # is there - so there is no later recheck this needs to survive
             # for, and leaving it around risks nothing but also gains nothing.
             cast_from_hand = self.cast_record(spell).origin_zone is Zone.HAND
+            # CR 608.2h: the spell's controller, gone once the card has left the stack.
+            caster = spell.controller or self.active_player.username
             # CR 702.99a: cipher's "you may exile this card encoded on a creature" is the
             # last thing the spell does, so the card is not put into the graveyard.
             from ...machines.ep02_r3_damage_cost_amounts_casts import encode_cipher
@@ -871,14 +873,14 @@ class StackPriorityMixin:
                             event=TriggerEvent.RESOLVED_INTO_GRAVEYARD,
                             subject_id=spell.id,
                             subject_name=spell.name,
-                            subject_controller=spell.controller,
+                            subject_controller=caster,
                             subject_card=spell.card,
-                            player=spell.controller,
+                            player=caster,
                         )
                     )
-                self._create_rebound_delayed_trigger(spell, cast_from_hand)
-                self._create_paradigm_delayed_trigger(spell)
-                self._resolve_epic(spell)
+                self._create_rebound_delayed_trigger(spell, caster, cast_from_hand)
+                self._create_paradigm_delayed_trigger(spell, caster)
+                self._resolve_epic(spell, caster)
             self.forget_cast_record(spell)
 
         self._before_priority()
@@ -3571,6 +3573,7 @@ class StackPriorityMixin:
                     to_exile = True
                     free_player = event.free_play_player
                     free_source = event.free_play_source
+            spell_controller = spell.controller
             self.stack.remove(spell)
             if isinstance(spell, CardState):
                 if to_library is not None:
@@ -3607,9 +3610,9 @@ class StackPriorityMixin:
                     event=TriggerEvent.SPELL_IS_COUNTERED,
                     subject_id=spell.id,
                     subject_name=spell.name,
-                    subject_controller=spell.controller,
+                    subject_controller=spell_controller,
                     subject_card=spell.card if isinstance(spell, CardState) else None,
-                    player=spell.controller,
+                    player=spell_controller,
                 )
             )
             return spell

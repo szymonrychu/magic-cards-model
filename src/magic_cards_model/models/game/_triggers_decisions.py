@@ -232,7 +232,7 @@ class TriggersDecisionsMixin:
             self.pending_triggers.append(ability)
             return ability
 
-    def _resolve_epic(self: "Game", spell: CardState) -> None:
+    def _resolve_epic(self: "Game", spell: CardState, controller: str) -> None:
         """CR 702.50a: "Epic represents two spell abilities, one of which
         creates a delayed triggered ability." As a spell with epic resolves its
         controller can't cast spells for the rest of the game (CR 702.50b), and
@@ -243,7 +243,6 @@ class TriggersDecisionsMixin:
         and does neither either (this runs only on resolution)."""
         if spell.epic_suppressed or not any(k.lower() == "epic" for k in spell.card.keywords):
             return
-        controller = spell.controller or self.active_player.username
         self.player(controller).cannot_cast_spells_for_rest_of_game = True
         self.delayed_triggers.create(
             DelayedTrigger(
@@ -271,7 +270,7 @@ class TriggersDecisionsMixin:
             )
         )
 
-    def _create_paradigm_delayed_trigger(self: "Game", spell: CardState) -> None:
+    def _create_paradigm_delayed_trigger(self: "Game", spell: CardState, controller: str) -> None:
         """CR 702.192a's own delayed trigger, the other half of Paradigm:
         "If this is the first time a spell you control with this spell's
         name has resolved this game, at the beginning of each of your
@@ -299,7 +298,6 @@ class TriggersDecisionsMixin:
         """
         if not has_paradigm(spell.card) or spell.zone is not Zone.EXILE:
             return
-        controller = spell.controller or self.active_player.username
         name = spell.name
         already_triggered = any(
             isinstance(trigger.effect, ParadigmCopyAndCast)

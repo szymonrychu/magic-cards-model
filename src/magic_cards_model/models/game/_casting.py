@@ -466,7 +466,7 @@ class CastingMixin:
         return used is not None and used.lower() == keyword.lower()
 
     def _create_rebound_delayed_trigger(
-        self: "Game", spell: CardState, cast_from_hand: bool
+        self: "Game", spell: CardState, controller: str, cast_from_hand: bool
     ) -> None:
         """CR 702.88a's own delayed trigger: "At the beginning of your next
         upkeep, you may cast this card from exile without paying its mana
@@ -486,7 +486,6 @@ class CastingMixin:
         """
         if not cast_from_hand or not has_rebound_now(spell) or spell.zone is not Zone.EXILE:
             return
-        controller = spell.controller or self.active_player.username
         self.delayed_triggers.create(
             DelayedTrigger(
                 text=(

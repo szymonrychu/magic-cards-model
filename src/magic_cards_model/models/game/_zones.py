@@ -3045,6 +3045,8 @@ class ZonesMixin:
 
             origin = card_state.zone
             was_on_battlefield = card_state in self.battlefield
+            # CR 608.2h: the move below takes the controller off the card.
+            last_controller = card_state.controller
             # CR 613.5 / CR 608.2h: the permanent's characteristics for both
             # emitters below are the computed ones - a land animated by
             # earthbend is a creature only there - snapshotted here, while it
@@ -3121,7 +3123,7 @@ class ZonesMixin:
                     self.turn_history.append(
                         TurnHistoryEntry(
                             kind="to_exile",
-                            player=left_battlefield_chars.controller or card_state.controller,
+                            player=left_battlefield_chars.controller or last_controller,
                             owner=card_state.owner,
                             object_id=card_state.id,
                             characteristics=left_battlefield_chars,
@@ -3129,7 +3131,7 @@ class ZonesMixin:
                     )
                 if event.exile_marker is not None:
                     # CR 715.3d: the controller exiled it, and may play it.
-                    annotate_exile(card_state, event.exile_marker, card_state.controller, self)
+                    annotate_exile(card_state, event.exile_marker, last_controller, self)
                 elif event.exile_link is not None:
                     # CR 607.1: exiled "with" the replacement's source.
                     card_state.exile_annotation = ExileAnnotation(
@@ -3180,7 +3182,7 @@ class ZonesMixin:
                 if Type.CREATURE in left_battlefield_chars.types:
                     self.creatures_died_this_turn += 1
                     if not is_token(card_state):
-                        died_controller = left_battlefield_chars.controller or card_state.controller
+                        died_controller = left_battlefield_chars.controller or last_controller
                         if died_controller is not None:
                             self.nontoken_creatures_died_under_control_this_turn[
                                 died_controller
@@ -3197,7 +3199,7 @@ class ZonesMixin:
                     # CR 603.10a: who controlled it as it died - layer 2
                     # (a borrowed creature, CR 613.1b), not the stored
                     # controller the zone change reset.
-                    subject_controller=(left_battlefield_chars.controller or card_state.controller),
+                    subject_controller=(left_battlefield_chars.controller or last_controller),
                     subject_card=card_state.card,
                     # CR 603.10a: dies is a look-back event - the
                     # snapshot taken above, while the permanent was still
@@ -3206,7 +3208,7 @@ class ZonesMixin:
                     # object `_take_out_of_every_zone` has already moved.
                     subject_types=left_battlefield_chars.types,
                     subject_subtypes=left_battlefield_chars.subtypes,
-                    player=card_state.controller,
+                    player=last_controller,
                     # CR 400.7e: the incarnation this move just minted
                     # (`Player.add` above already ran `CardState.move_to`,
                     # which stamped a fresh one), so a dead-self reader
@@ -3559,6 +3561,7 @@ class ZonesMixin:
             return permanent
         was_on_battlefield = permanent in self.battlefield
         graveyard_owner = self._graveyard_owner_of(permanent)
+        last_controller = permanent.controller
         if was_on_battlefield:
             self._note_left_battlefield(permanent)
             self._detach_dependents(permanent)
@@ -3576,9 +3579,9 @@ class ZonesMixin:
                     event=TriggerEvent.LEAVES_BATTLEFIELD_TO_EXILE,
                     subject_id=permanent.id,
                     subject_name=permanent.name,
-                    subject_controller=permanent.controller,
+                    subject_controller=last_controller,
                     subject_card=permanent.card,
-                    player=permanent.controller,
+                    player=last_controller,
                 )
             )
             # CR 603.6c: the generic departure, alongside the destination-
@@ -3589,9 +3592,9 @@ class ZonesMixin:
                     event=TriggerEvent.LEAVES_THE_BATTLEFIELD,
                     subject_id=permanent.id,
                     subject_name=permanent.name,
-                    subject_controller=permanent.controller,
+                    subject_controller=last_controller,
                     subject_card=permanent.card,
-                    player=permanent.controller,
+                    player=last_controller,
                 )
             )
         return permanent
@@ -3631,6 +3634,7 @@ class ZonesMixin:
             if owner is None or anteing_player != owner:
                 return False
             was_on_battlefield = card_state in self.battlefield
+            last_controller = card_state.controller
             if was_on_battlefield:
                 self._note_left_battlefield(card_state)
                 self._detach_dependents(card_state)
@@ -3647,9 +3651,9 @@ class ZonesMixin:
                         event=TriggerEvent.LEAVES_THE_BATTLEFIELD,
                         subject_id=card_state.id,
                         subject_name=card_state.name,
-                        subject_controller=card_state.controller,
+                        subject_controller=last_controller,
                         subject_card=card_state.card,
-                        player=card_state.controller,
+                        player=last_controller,
                     )
                 )
             return True
