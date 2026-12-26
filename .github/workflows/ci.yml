@@ -1,63 +1,44 @@
 name: CI
 
 on:
-  push:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
 
-env:
-  # Keep in step with the matrix `shard` list below.
-  SHARD_COUNT: "16"
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  lint:
+  # Lint plus a selection. The full suite, the sweep and the generated files are
+  # nightly.yml's; label a PR that changes the engine core `full-suite`.
+  check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: jdx/mise-action@v4
-
-      # `mise install` installs the tools pinned in mise.toml. It does NOT run
-      # the repo's own `install` task, which is what syncs the virtualenv. Both
-      # are needed: without the second, `uv run` fails to spawn tools that
-      # arrive through an extra.
-      - name: Install pinned tools
-        run: mise install
-
-      - name: Sync the virtualenv
-        run: mise run install
-
-      - name: Lint
-        run: mise run lint
-
-      - name: Shards cover every test file exactly once
-        run: mise run test:shard-check
-
-  # The quick suite is ~40k tests (hours of cpu), far past what one 20-minute job
-  # can run, so it is split by test file into SHARD_COUNT parallel jobs. Same
-  # scope as `mise run test` (everything but the behavioural sweep); nothing is
-  # skipped, and the lint job's shard check fails if a file ever falls out.
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     env:
-      SHARD_INDEX: ${{ matrix.shard }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
       UV_CACHE_DIR: ${{ github.workspace }}/.uv-cache
-      # Tests build throwaway git repos and commit in them; runners have no identity.
-      GIT_AUTHOR_NAME: ci
-      GIT_AUTHOR_EMAIL: ci@example.invalid
-      GIT_COMMITTER_NAME: ci
-      GIT_COMMITTER_EMAIL: ci@example.invalid
     steps:
-      # Full history: tests/test_split_manifests.py reads sources deleted by the
-      # split commits from git history.
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      # Label `reader`: a change to the engine's readers, which may update them.
+      - name: Card PRs leave generated and shared files alone
+        if: >-
+          github.event_name == 'pull_request'
+          && github.event.pull_request.user.login != 'github-actions[bot]'
+          && !contains(github.event.pull_request.labels.*.name, 'reader')
+        run: |
+          touched=$(git diff --name-only --no-renames "$BASE_SHA...HEAD" |
+            grep -E '^(MEMORY\.md|docs/engine-coverage\.md|docs/card_coverage/|tests/dispatch_fingerprint_baseline\.json|tests/golden/.*\.json)' |
+            grep -v '^docs/card_coverage/metagame\.json$' || true)
+          if [ -n "$touched" ]; then
+            echo "$touched" | head -40
+            echo "::error::The nightly writes these files. Drop them from the PR, or label it 'reader' if it changes a reader."
+            exit 1
+          fi
 
       - uses: jdx/mise-action@v4
 
@@ -74,5 +55,26 @@ jobs:
       - name: Sync the virtualenv
         run: mise run install
 
-      - name: Test shard ${{ matrix.shard }}
-        run: mise run test:shard
+      - name: Lint
+        run: mise run lint
+
+      # It refuses a change to the engine core unless the full suite runs too.
+      - name: Check the changed cards
+        if: github.event_name == 'pull_request' && hashFiles('scripts/card.py') != ''
+        env:
+          CARD_CHECK_ALLOW_CORE: ${{ contains(github.event.pull_request.labels.*.name, 'full-suite') && '1' || '0' }}
+        run: uv run python scripts/card.py check --base "$BASE_SHA"
+
+      - name: Smoke set, dispatch order, clause files and changed tests
+        run: |
+          {
+            cat tests/smoke_scenarios.txt
+            echo tests/test_dispatch_order.py
+            ls tests/test_clauses.py 2>/dev/null || true
+            git diff --name-only --diff-filter=AMR "$BASE_SHA...HEAD" -- 'tests/test_*.py' 'tests/**/test_*.py' |
+              grep -vE '^tests/test_(behavioural_sweep|dispatch_fingerprint)\.py$' || true
+          } | sort -u | xargs uv run pytest -n auto
+
+  suite:
+    if: contains(github.event.pull_request.labels.*.name, 'full-suite')
+    uses: ./.github/workflows/suite.yml
