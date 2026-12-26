@@ -3,6 +3,9 @@ from typing import Literal
 from ...machines.effects import dispatch
 from ..schema import Step
 
+#: A sentence that opens on, or holds, a condition on what came before.
+_CONDITIONAL = ("if ", "when ", "unless ", "otherwise", "then if ", "then when ")
+_EARLIER = ("if you do", "if you don't", "when you do")
 #: Words that point outside the sentence: the reader would lose what they name.
 _BACKWARD = {"it", "its", "that", "they", "them", "their", "those", "otherwise", "instead"}
 
@@ -24,7 +27,13 @@ class OracleSentence(Step):
 
     whole_sentence = True
 
-    def problem(self, kind: str) -> str | None:
+    def problem(self, kind: str, clause: str) -> str | None:
+        text = self.text.lower()
+        if text.startswith(_CONDITIONAL) or any(words in text for words in _EARLIER):
+            return "an oracle step cannot hang on a condition"
+        # The reader could aim at, or be handed, the other target.
+        if "target" in text and clause.count("target") > text.count("target"):
+            return "an oracle step cannot target when the clause has another target"
         if "." in self.text.rstrip("."):
             return "one sentence per oracle step"
         said = set(self.text.lower().replace(",", " ").rstrip(".").split())

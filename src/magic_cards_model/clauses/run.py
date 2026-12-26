@@ -172,11 +172,9 @@ def _target(game: Game, ref: str) -> str | CardState:
     return _find([*game.battlefield, *game.stack], ref)
 
 
-def _cast(game: Game, caster: str, name: str, targets: list[str], modes: list[int]) -> None:
+def _cast(game: Game, caster: str, name: str, targets: list[str]) -> None:
     spell = _find(game.player(caster).cards_in(Zone.HAND), name)
     casting = Casting(spell=spell, caster=caster, origin_zone=Zone.HAND, game=game)
-    if modes:
-        casting.choose_modes(modes)
     if targets or casting.targeting.requirements:
         casting.choose_targets([_target(game, ref) for ref in targets or ["opponent"]])
     payment = casting.begin_paying()
@@ -227,10 +225,10 @@ def _act(game: Game, data: ClauseFile, name: str) -> None:
     else:
         if play.opponent_casts:
             game.pass_priority("you")
-            _cast(game, "opponent", play.opponent_casts, [], [])
+            _cast(game, "opponent", play.opponent_casts, [])
             game.pass_priority("opponent")
             play = play.model_copy(update={"targets": play.targets or [play.opponent_casts]})
-        _cast(game, "you", name, play.targets, play.modes)
+        _cast(game, "you", name, play.targets)
 
 
 def _observe(game: Game, key: str) -> list[str] | int:

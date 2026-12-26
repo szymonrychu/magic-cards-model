@@ -31,8 +31,8 @@ class Step(Model):
     #: The text must be a whole sentence of the clause.
     whole_sentence: ClassVar[bool] = False
 
-    def problem(self, kind: str) -> str | None:
-        """Why this step cannot stand in a clause of `kind`, or `None`."""
+    def problem(self, kind: str, clause: str) -> str | None:
+        """Why this step cannot stand in this clause, or `None`."""
         return None
 
     def phrases(self) -> list[Phrase]:
@@ -57,8 +57,6 @@ class Play(Model):
     #: What the card targets: "you", "opponent", or a permanent's or spell's
     #: name. Left out, the opponent where a target is needed.
     targets: list[str] = []
-    #: A modal spell's chosen modes, numbered from 1.
-    modes: list[int] = []
     #: An instant the opponent casts first, left on the stack to be targeted.
     opponent_casts: str | None = None
     #: A phase trigger: no cast, the turn runs to your next such step

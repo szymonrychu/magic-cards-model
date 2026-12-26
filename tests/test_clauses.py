@@ -184,6 +184,39 @@ def _step(text: str, op: str = "oracle") -> dict:
             [_step("draw a card. you gain 3 life")],
             "one sentence",
         ),
+        (
+            "draw a card. if you do, this creature deals 3 damage to each opponent.",
+            [
+                _step("draw a card"),
+                _step("if you do, this creature deals 3 damage to each opponent"),
+            ],
+            "condition",
+        ),
+        (
+            "target player loses 2 life. target player draws a card.",
+            [_step("target player loses 2 life"), _step("target player draws a card")],
+            "another target",
+        ),
+        (
+            "look at target opponent's hand. you may choose a nonland card from it. draw a card.",
+            [
+                {
+                    **_step("look at target opponent's hand", "look_at_hand"),
+                    "player": "target:0",
+                    "as": "seen",
+                },
+                {
+                    **_step("you may choose a nonland card from it", "choose_cards"),
+                    "chooser": "you",
+                    "from": "seen",
+                    "filter": "nonland card",
+                    "may": True,
+                    "as": "chosen",
+                },
+                _step("draw a card"),
+            ],
+            "follow a may",
+        ),
     ],
 )
 def test_an_oracle_step_keeps_its_sentence_and_its_subject(clause, steps, reason):
@@ -211,18 +244,6 @@ PLAYS = {
             "opponent": {"battlefield": ["Grizzly Bears"]},
             "targets": ["Grizzly Bears"],
             "expect": {"opponent.graveyard": ["Grizzly Bears"]},
-        },
-    ),
-    "modal": (
-        "spell",
-        "Abzan Charm",
-        {
-            "you": {
-                "battlefield": ["Plains", "Swamp", "Forest"],
-                "library": ["Island", "Island"],
-            },
-            "modes": [2],
-            "expect": {"you.life": 18, "you.hand_size": 2},
         },
     ),
     "land": ("triggered", "Bojuka Bog", {"expect": {"you.battlefield": []}}),

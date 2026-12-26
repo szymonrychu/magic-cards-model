@@ -8,7 +8,7 @@ The `Step` contract, for a new file `ops/<name>.py` with one `Step` subclass:
 - `optional`: other words it may hold; never a number or scope word.
 - `refs()`: the earlier results it uses; only the latest one is accepted.
 - `run(context)`: call `Game`; return the result `as` names (a list; empty = nothing).
-- `allows_may`, `whole_sentence`, `problem(kind)`: override only if needed.
+- `allows_may`, `whole_sentence`, `problem(kind, clause)`: override only if needed.
 - A static op has `effects(source, timestamp, source_ability)` instead of `run`.
 The play must show every step: the check replays it with each one left out.
 """
