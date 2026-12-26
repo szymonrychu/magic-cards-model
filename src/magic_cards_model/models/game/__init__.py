@@ -1199,6 +1199,13 @@ class Game(
     and emits `ExtraTriggerEvent.EXPEND` for every threshold the cast crossed;
     reset where `spells_cast_this_turn` is."""
 
+    spells_cast_this_game: dict[str, int] = Field(default_factory=dict)
+    """How many spells each player has cast this game, keyed by the caster
+    (CR 601.2i: a spell becomes cast; `put_on_stack` counts it here, a copy
+    never - CR 707.10). Never reset. `put_on_stack` also stamps the running
+    number onto the spell's `CastRecord.cast_number_this_game`, which is what
+    "the first spell you've cast this game" asks of one spell."""
+
     spells_cast_this_turn: dict[str, list[CardState]] = Field(default_factory=dict)
     """Every spell each player has cast this turn, keyed by controller
     (CR 601.2a marks the casting event; `put_on_stack` records it here).
@@ -2466,6 +2473,11 @@ class Game(
     #: "Whenever it ... this turn", "those lands"/"those <type>s" delayed
     #: sacrifices and "you may exile it. If you do, return it" now resolve
     #: where an older dump resolved the same text as a no-op.
+    #: 179 (T-136 B3): `Game` gained `spells_cast_this_game` and `CastRecord`
+    #: gained `caster`/`cast_number_this_game` (CR 601.2i, "the first spell
+    #: you've cast this game"); look/reveal-top puts now send "the rest" to
+    #: the graveyard, "exiled this way" puts and "if you can't" fallbacks read,
+    #: so an older dump could resolve the same objects differently.
     #: 178 (T-136 b4): `layers.model.GrantGroup` gained `token` ("Nontoken creatures you
     #: control have ...", CR 111.1), reachable from `Game.continuous_effects` through a group
     #: quoted-ability grant; a decoded game's type-qualified grants ("Artifact creatures you
