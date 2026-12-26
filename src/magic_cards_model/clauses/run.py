@@ -124,8 +124,10 @@ def play(data: ClauseFile) -> str | None:
     for username, side in sides.items():
         player = Player(username=username, life=20)
         hand = side.hand
-        if username == "you" and data.kind in ("spell", "triggered"):
+        if username == "you" and data.kind in ("spell", "triggered") and not data.play.until:
             hand = [name, *hand]
+        elif username == "opponent" and data.play.opponent_casts:
+            hand = [data.play.opponent_casts, *hand]
         for zone, names in (
             (Zone.HAND, hand),
             (Zone.LIBRARY, side.library),
@@ -164,32 +166,71 @@ def play(data: ClauseFile) -> str | None:
     return None
 
 
+def _target(game: Game, ref: str) -> str | CardState:
+    if ref in ("you", "opponent"):
+        return ref
+    return _find([*game.battlefield, *game.stack], ref)
+
+
+def _cast(game: Game, caster: str, name: str, targets: list[str], modes: list[int]) -> None:
+    spell = _find(game.player(caster).cards_in(Zone.HAND), name)
+    casting = Casting(spell=spell, caster=caster, origin_zone=Zone.HAND, game=game)
+    if modes:
+        casting.choose_modes(modes)
+    if targets or casting.targeting.requirements:
+        casting.choose_targets([_target(game, ref) for ref in targets or ["opponent"]])
+    payment = casting.begin_paying()
+    payment.auto_tap(game.permanents_controlled_by(caster))
+    payment.pay()
+    game.put_on_stack(casting.cast(), caster)
+    game.retain_priority(caster)
+
+
+def _run_until(game: Game, step: TurnStep) -> None:
+    """Passes turns until something triggers in your next `step`."""
+    for _ in range(60):
+        game.advance(game.turn.active_player)
+        if game.turn.step is step and game.turn.active_player == "you":
+            game.put_triggers_on_stack()
+            return
+        while not game.stack_is_empty:
+            game.resolve_top()
+    raise ValueError(f"no {step.value} step reached")
+
+
 def _act(game: Game, data: ClauseFile, name: str) -> None:
-    """The real thing a player does with the card: cast, activate or equip."""
+    """The real thing a player does with the card: cast, play, activate, equip or wait."""
+    play = data.play
     mine = game.permanents_controlled_by("you")
+    targets = [_target(game, ref) for ref in play.targets]
+    if play.targets and data.kind == "triggered":
+        game.choose_trigger_targets(name, targets)
 
     def paid(payment) -> None:
         payment.auto_tap(mine)
         payment.pay()
 
     if data.kind == "static":
-        if data.play.equip is not None:
-            source, target = _find(mine, name), _find(mine, data.play.equip)
-            equip = equip_activation(game, source, target, "you")
+        if play.equip is not None:
+            equip = equip_activation(game, _find(mine, name), _find(mine, play.equip), "you")
             paid(equip.begin_paying())
             equip.activate()
+    elif play.until:
+        _run_until(game, TurnStep(play.until))
     elif data.kind == "activated":
         source = _find(mine, name)
-        paid(game.begin_activating(source, 0, "you"))
-        game.activate_ability(source, 0, "you")
+        paid(game.begin_activating(source, 0, "you", targets=targets or None))
+        game.activate_ability(source, 0, "you", targets=targets or None)
+    elif _printing(name).is_land:
+        game.play_land(_find(game.player("you").cards_in(Zone.HAND), name), "you")
+        game.put_triggers_on_stack()
     else:
-        spell = _find(game.player("you").cards_in(Zone.HAND), name)
-        casting = Casting(spell=spell, caster="you", origin_zone=Zone.HAND, game=game)
-        if casting.targeting.requirements:
-            casting.choose_targets(["opponent"])
-        paid(casting.begin_paying())
-        game.put_on_stack(casting.cast(), "you")
-        game.retain_priority("you")
+        if play.opponent_casts:
+            game.pass_priority("you")
+            _cast(game, "opponent", play.opponent_casts, [], [])
+            game.pass_priority("opponent")
+            play = play.model_copy(update={"targets": play.targets or [play.opponent_casts]})
+        _cast(game, "you", name, play.targets, play.modes)
 
 
 def _observe(game: Game, key: str) -> list[str] | int:

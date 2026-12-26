@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from magic_cards_model.clauses import gate, loader
+from magic_cards_model.clauses import gate, loader, run
 from magic_cards_model.clauses.schema import ClauseFile
 from magic_cards_model.machines import Step
 from magic_cards_model.machines.casting import MarkedExile
@@ -190,6 +190,62 @@ def test_an_oracle_step_keeps_its_sentence_and_its_subject(clause, steps, reason
     data = {"clause": clause, "kind": "spell", "steps": steps, "cards": ["Bribery"]}
     with pytest.raises(gate.Refused, match=reason):
         gate.read_steps(ClauseFile.model_validate({**data, "play": {"expect": {"shuffles": 0}}}))
+
+
+PLAYS = {
+    "spell on the stack": (
+        "spell",
+        "Counterspell",
+        {
+            "you": {"battlefield": ["Island"] * 2},
+            "opponent": {"battlefield": ["Mountain"]},
+            "opponent_casts": "Lightning Bolt",
+            "expect": {"opponent.graveyard": ["Lightning Bolt"], "you.life": 20},
+        },
+    ),
+    "creature target": (
+        "spell",
+        "Fatal Push",
+        {
+            "you": {"battlefield": ["Swamp"]},
+            "opponent": {"battlefield": ["Grizzly Bears"]},
+            "targets": ["Grizzly Bears"],
+            "expect": {"opponent.graveyard": ["Grizzly Bears"]},
+        },
+    ),
+    "modal": (
+        "spell",
+        "Abzan Charm",
+        {
+            "you": {
+                "battlefield": ["Plains", "Swamp", "Forest"],
+                "library": ["Island", "Island"],
+            },
+            "modes": [2],
+            "expect": {"you.life": 18, "you.hand_size": 2},
+        },
+    ),
+    "land": ("triggered", "Bojuka Bog", {"expect": {"you.battlefield": []}}),
+    "upkeep": (
+        "triggered",
+        "Dark Confidant",
+        {
+            "you": {"battlefield": ["Dark Confidant"], "library": ["Grizzly Bears"]},
+            "until": "upkeep",
+            "expect": {"you.life": 18, "you.hand": ["Grizzly Bears"]},
+        },
+    ),
+}
+
+
+@pytest.mark.parametrize("name", PLAYS)
+def test_the_play_block_drives(name):
+    kind, card, play = PLAYS[name]
+    text = pool()[card].front_oracle_text
+    lines = [text] if kind == "spell" else text.split("\n")
+    clause = max((loader.normalize(card, line) for line in lines), key=len)
+    data = {"clause": clause, "kind": kind, "steps": [{}], "play": play, "cards": [card]}
+    assert run.play(ClauseFile.model_validate(data)) is None
 
 
 def test_no_operation_reads_text():

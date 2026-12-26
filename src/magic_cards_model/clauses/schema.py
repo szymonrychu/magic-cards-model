@@ -54,6 +54,16 @@ class Play(Model):
     card: str | None = None
     you: Side = Side()
     opponent: Side = Side()
+    #: What the card targets: "you", "opponent", or a permanent's or spell's
+    #: name. Left out, the opponent where a target is needed.
+    targets: list[str] = []
+    #: A modal spell's chosen modes, numbered from 1.
+    modes: list[int] = []
+    #: An instant the opponent casts first, left on the stack to be targeted.
+    opponent_casts: str | None = None
+    #: A phase trigger: no cast, the turn runs to your next such step
+    #: ("upkeep", "end") with the card on your battlefield.
+    until: str | None = None
     #: Static clauses: the permanent the card is equipped to.
     equip: str | None = None
     #: Cards picked at each "choose cards" question, in order.
