@@ -8,7 +8,7 @@
   "play": {
     "you": {"battlefield": ["Luxior, Giada's Gift", "Karn, Scion of Urza", "Island"]},
     "equip": "Karn, Scion of Urza",
-    "expect": {"is_creature": ["Karn, Scion of Urza"], "is_planeswalker": []}
+    "expect": {"is_creature": ["Karn, Scion of Urza"], "is_planeswalker": [], "power:Karn, Scion of Urza": 5}
   },
   "cards": ["Luxior, Giada's Gift"]
 }

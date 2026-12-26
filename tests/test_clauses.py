@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from magic_cards_model.clauses import loader
+from magic_cards_model.clauses import gate, loader
+from magic_cards_model.clauses.schema import ClauseFile
 from magic_cards_model.machines import Step
 from magic_cards_model.machines.casting import MarkedExile
 from magic_cards_model.machines.effects.dispatch import _ability_effect_or_notice
@@ -159,6 +160,36 @@ def test_luxior_equips_a_planeswalker_into_a_creature():
     assert [card_type.value for card_type in computed.types] == ["creature"]
     loyalty = karn.counters.as_dict()["loyalty"]
     assert (computed.power, computed.toughness) == (loyalty, loyalty)
+
+
+def _step(text: str, op: str = "oracle") -> dict:
+    return {"text": text, "op": op}
+
+
+@pytest.mark.parametrize(
+    ("clause", "steps", "reason"),
+    [
+        (
+            "draw a card. that player discards a card.",
+            [_step("draw a card"), _step("that player discards a card")],
+            "point back",
+        ),
+        (
+            "each opponent discards a card and loses 2 life.",
+            [_step("each opponent discards a card"), _step("loses 2 life")],
+            "whole sentence",
+        ),
+        (
+            "draw a card. you gain 3 life.",
+            [_step("draw a card. you gain 3 life")],
+            "one sentence",
+        ),
+    ],
+)
+def test_an_oracle_step_keeps_its_sentence_and_its_subject(clause, steps, reason):
+    data = {"clause": clause, "kind": "spell", "steps": steps, "cards": ["Bribery"]}
+    with pytest.raises(gate.Refused, match=reason):
+        gate.read_steps(ClauseFile.model_validate({**data, "play": {"expect": {"shuffles": 0}}}))
 
 
 def test_no_operation_reads_text():

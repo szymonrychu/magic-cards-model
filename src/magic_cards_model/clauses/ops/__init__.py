@@ -1,6 +1,16 @@
 """One operation per file, found by scanning the package: no shared registry file.
 
 An operation takes typed arguments and calls `Game`; it never reads card text.
+
+The `Step` contract, for a new file `ops/<name>.py` with one `Step` subclass:
+- `op: Literal["<name>"]` and typed arguments; a player is `PlayerRef`.
+- `phrases()`: what its text must say, one tuple of wordings per argument value.
+- `optional`: other words it may hold; never a number or scope word.
+- `refs()`: the earlier results it uses; only the latest one is accepted.
+- `run(context)`: call `Game`; return the result `as` names (a list; empty = nothing).
+- `allows_may`, `whole_sentence`, `problem(kind)`: override only if needed.
+- A static op has `effects(source, timestamp, source_ability)` instead of `run`.
+The play must show every step: the check replays it with each one left out.
 """
 
 from importlib import import_module

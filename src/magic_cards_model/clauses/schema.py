@@ -28,6 +28,12 @@ class Step(Model):
 
     optional: ClassVar[tuple[str, ...]] = ()
     allows_may: ClassVar[bool] = False
+    #: The text must be a whole sentence of the clause.
+    whole_sentence: ClassVar[bool] = False
+
+    def problem(self, kind: str) -> str | None:
+        """Why this step cannot stand in a clause of `kind`, or `None`."""
+        return None
 
     def phrases(self) -> list[Phrase]:
         raise NotImplementedError

@@ -11,7 +11,7 @@
     "you": {"battlefield": ["Island", "Island", "Island", "Island", "Island"]},
     "opponent": {"library": ["Island", "Grizzly Bears"]},
     "choices": ["Grizzly Bears"],
-    "expect": {"you.battlefield": ["Grizzly Bears"], "opponent.library_size": 1}
+    "expect": {"you.battlefield": ["Grizzly Bears"], "opponent.library_size": 1, "shuffles": 1}
   },
   "cards": ["Inevitable Betrayal", "Bribery"]
 }

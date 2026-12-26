@@ -89,6 +89,8 @@ def read_steps(data: ClauseFile) -> list[Step]:
             raise Refused(f"{step.text!r} names a target the clause does not print")
         if (step.op == "layer") != (data.kind == "static"):
             raise Refused("static clauses take layer steps, and only they do")
+        if problem := step.problem(data.kind):
+            raise Refused(f"{step.text!r}: {problem}")
         needle = words(step.text)
         found = _find(clause, needle, at)
         if found < 0:
@@ -104,6 +106,11 @@ def read_steps(data: ClauseFile) -> list[Step]:
             raise Refused(f"{step.text!r} names the wrong earlier result")
         if step.as_:
             latest, latest_may = step.as_, step.as_ if step.may else latest_may
+        if step.whole_sentence:
+            end = found + len(needle)
+            starts = found == len(words(data.when)) or clause[found - 1] == "."
+            if not starts or clause[end : end + 1] not in ([], ["."]):
+                raise Refused(f"{step.text!r} must be a whole sentence of the clause")
         unclaimed += clause[at:found]
         at = found + len(needle)
         steps.append(step)

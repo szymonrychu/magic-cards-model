@@ -20,9 +20,10 @@ from .schema import ClauseFile
 DIRECTORY = Path(__file__).parent.parent / "data" / "clauses"
 
 _log = logging.getLogger(__name__)
-#: The file under check, the only one visible while its own play runs.
-_candidate: contextvars.ContextVar[tuple[str, ClauseFile | None] | None] = contextvars.ContextVar(
-    "clause_candidate", default=None
+#: The file under check, the only one visible while its own play runs, and the
+#: step this replay leaves out.
+_candidate: contextvars.ContextVar[tuple[str, ClauseFile, int | None] | None] = (
+    contextvars.ContextVar("clause_candidate", default=None)
 )
 _verdicts: dict[str, str | None] = {}
 
@@ -70,19 +71,20 @@ def _check(name: str, data: ClauseFile) -> str | None:
     """Run in a fresh context, so the play never touches a live game's ids."""
     from . import gate, run
 
-    _candidate.set((name, data))
+    _candidate.set((name, data, None))
     try:
         if name != file_name(data.clause):
             return f"the file must be named {file_name(data.clause)}"
         for card in data.cards:
             if card.split("//")[0].split(",")[0].strip().lower() in data.clause:
                 return f"the clause names the card {card}"
-        gate.read_steps(data)
+        steps = gate.read_steps(data)
         if problem := run.play(data):
             return problem
-        _candidate.set((name, None))  # the same play with no file at all
-        if run.play(data) is None:
-            return "the play passes without this file, so it proves nothing"
+        for index in range(len(steps)):
+            _candidate.set((name, data, index))
+            if run.play(data) is None:
+                return f"step {index + 1} is not shown by the example"
         return None
     except Exception as error:  # fail closed
         return f"{type(error).__name__}: {error}"
@@ -100,7 +102,7 @@ def _lookup(kind: str, body: str, event: object = None) -> tuple[str, ClauseFile
     from . import run
 
     if candidate := _candidate.get():
-        found = [candidate] if candidate[1] else []
+        found = [candidate[:2]]
         accepted = lambda name, data: True  # noqa: E731
     else:
         found, accepted = files().items(), _accepted
@@ -110,6 +112,16 @@ def _lookup(kind: str, body: str, event: object = None) -> tuple[str, ClauseFile
         if event is None or run.event_of(data) is event:
             return name, data
     return None
+
+
+def _steps(data: ClauseFile) -> list:
+    from . import gate, run
+
+    steps = gate.read_steps(data)
+    candidate = _candidate.get()
+    if candidate and candidate[2] is not None:
+        steps[candidate[2]] = run.Skipped(steps[candidate[2]])
+    return steps
 
 
 def source_of(card_name: str, text: str) -> str | None:
@@ -142,9 +154,9 @@ def with_fallback(kind: str, text_at: int) -> Callable:
             event = args[1] if kind == "triggered" else None
             if (hit := _lookup(kind, normalize(args[0], text), event)) is None:
                 return found
-            from . import gate, run
+            from . import run
 
-            return run.effect(gate.read_steps(hit[1]))
+            return run.effect(_steps(hit[1]))
 
         return reader
 
@@ -155,11 +167,11 @@ def static_builders(
     oracle_text: str, card_name: str, reads: Callable[[str], bool], source_line: Callable
 ) -> list[Callable]:
     """Layer builders for the lines of `oracle_text` the readers refuse."""
-    from . import gate, run
+    from . import run
 
     builders = []
     for line in oracle_text.split("\n"):
         hit = _lookup("static", normalize(card_name, line))
         if hit and not reads(line):
-            builders.append(run.builder(gate.read_steps(hit[1]), line, source_line))
+            builders.append(run.builder(_steps(hit[1]), line, source_line))
     return builders

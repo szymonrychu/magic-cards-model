@@ -33,6 +33,11 @@ class Context:
     results: dict = field(default_factory=dict)
 
     @property
+    def kind(self) -> str:
+        """Which reader ladder an oracle step uses."""
+        return "triggered" if isinstance(self.resolving, AbilityOnStack) else "spell"
+
+    @property
     def source(self) -> str:
         item = self.resolving
         return item.source_name if isinstance(item, AbilityOnStack) else item.name
@@ -91,6 +96,19 @@ def _printing(name: str) -> Card:
 
 def _find(cards: Sequence[CardState], name: str) -> CardState:
     return next(card for card in cards if card.name == name)
+
+
+class Skipped:
+    """A step left out of a replay: it does nothing and names an empty result."""
+
+    def __init__(self, step: Step) -> None:
+        self.as_, self.if_ = step.as_, step.if_
+
+    def run(self, context: Context) -> list:
+        return []
+
+    def effects(self, source, timestamp, source_ability) -> list:
+        return []
 
 
 def play(data: ClauseFile) -> str | None:
@@ -175,6 +193,18 @@ def _act(game: Game, data: ClauseFile, name: str) -> None:
 
 
 def _observe(game: Game, key: str) -> list[str] | int:
+    if key == "shuffles":
+        return game.shuffles_performed
+    if key.endswith(".life"):
+        return game.player(key.removesuffix(".life")).life
+    what, colon, name = key.partition(":")
+    if colon:
+        if what == "counters":
+            kind, _, name = name.partition(":")
+            return _find(game.battlefield, name).counters.as_dict().get(kind, 0)
+        if what in ("power", "toughness"):
+            return getattr(game.characteristics_of(_find(game.battlefield, name)), what)
+        raise ValueError(f"unknown expect key {key!r}")
     if key.startswith("is_"):
         kind = Type(key.removeprefix("is_"))
         board = game.battlefield
