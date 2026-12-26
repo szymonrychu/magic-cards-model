@@ -2,6 +2,7 @@ import functools
 import re
 from typing import TYPE_CHECKING
 
+from ...clauses.loader import with_fallback
 from ...models.card import Type
 from ...models.player import Player
 from ...models.zone import Zone
@@ -198,6 +199,7 @@ _FLASH_FOR_EXTRA_COST_SENTENCE_RE = re.compile(
 )
 
 
+@with_fallback("spell", 1)
 def effect_for(
     card_name: str, effect_text: str | None = None, *, x_value: int | None = None
 ) -> Effect | None:
@@ -652,6 +654,7 @@ ACTIVATED_EFFECTS: dict[tuple[str, int], AbilityEffect] = {
 }
 
 
+@with_fallback("triggered", 2)
 def trigger_effect_for(
     card_name: str,
     event: TriggerEvent | None,
@@ -804,6 +807,7 @@ def activation_resolution_text(effect_text: str) -> str:
     return _TRAILING_ACTIVATION_TARGET_COST_REDUCTION_RE.sub("", effect_text).strip()
 
 
+@with_fallback("activated", 2)
 def activated_effect_for(
     card_name: str,
     index: int,

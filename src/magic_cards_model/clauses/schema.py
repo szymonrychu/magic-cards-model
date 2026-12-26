@@ -1,0 +1,68 @@
+"""The shape of a clause file."""
+
+from typing import Annotated, ClassVar, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+#: "you", or the N-th target of the spell or ability.
+PlayerRef = Annotated[str, Field(pattern=r"^(you|target:\d)$")]
+
+#: One thing the text must say, in any of these wordings.
+Phrase = tuple[str, ...]
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class Step(Model):
+    """One operation. `text` is the exact words it implements: each of them must
+    be claimed by `phrases()` or listed in `optional`."""
+
+    text: str
+    as_: str | None = Field(None, alias="as")
+    if_: str | None = Field(None, alias="if")
+    may: bool = False
+
+    optional: ClassVar[tuple[str, ...]] = ()
+    allows_may: ClassVar[bool] = False
+
+    def phrases(self) -> list[Phrase]:
+        raise NotImplementedError
+
+    def refs(self) -> list[str]:
+        return []
+
+
+class Side(Model):
+    hand: list[str] = []
+    battlefield: list[str] = []
+    library: list[str] = []
+    graveyard: list[str] = []
+
+
+class Play(Model):
+    #: The card played; the file's first card when left out.
+    card: str | None = None
+    you: Side = Side()
+    opponent: Side = Side()
+    #: Static clauses: the permanent the card is equipped to.
+    equip: str | None = None
+    #: Cards picked at each "choose cards" question, in order.
+    choices: list[str] = []
+    expect: dict[str, list[str] | int] = Field(min_length=1)
+
+
+class ClauseFile(Model):
+    clause: str
+    kind: Literal["spell", "triggered", "activated", "static"]
+    when: str = ""
+    steps: list[dict] = Field(min_length=1)
+    play: Play
+    #: Example printings, for the check only; the engine never reads them.
+    cards: list[str] = Field(min_length=1)
+
+    @property
+    def body(self) -> str:
+        """What the engine hands a reader: the clause without its condition or cost."""
+        return self.clause[len(self.when) + 2 :] if self.when else self.clause

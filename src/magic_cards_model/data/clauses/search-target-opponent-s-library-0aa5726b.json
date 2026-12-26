@@ -1,0 +1,56 @@
+{
+  "clause": "search target opponent's library for a creature card and put that card onto the battlefield under your control. then that player shuffles.",
+  "kind": "spell",
+  "steps": [
+    {
+      "text": "search target opponent's library for a creature card",
+      "op": "search",
+      "library_of": "target:0",
+      "searcher": "you",
+      "filter": "creature card",
+      "as": "found"
+    },
+    {
+      "text": "put that card onto the battlefield under your control",
+      "op": "put_onto_battlefield",
+      "cards": "found",
+      "controller": "you"
+    },
+    {
+      "text": "that player shuffles",
+      "op": "shuffle",
+      "player": "target:0"
+    }
+  ],
+  "play": {
+    "card": "Bribery",
+    "you": {
+      "battlefield": [
+        "Island",
+        "Island",
+        "Island",
+        "Island",
+        "Island"
+      ]
+    },
+    "opponent": {
+      "library": [
+        "Island",
+        "Grizzly Bears"
+      ]
+    },
+    "choices": [
+      "Grizzly Bears"
+    ],
+    "expect": {
+      "you.battlefield": [
+        "Grizzly Bears"
+      ],
+      "opponent.library_size": 1
+    }
+  },
+  "cards": [
+    "Inevitable Betrayal",
+    "Bribery"
+  ]
+}

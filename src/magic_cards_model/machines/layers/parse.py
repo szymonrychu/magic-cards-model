@@ -9,6 +9,7 @@ from uuid import UUID
 from magic_cards_model.phrases import with_indefinite_article
 from magic_cards_model.text_norm import collapsed
 
+from ...clauses.loader import static_builders
 from ...data.creature_types import creature_types
 from ...data.subtypes import canonical_subtype, subtype_vocabulary
 from ...models.card import Color, Supertype, Type
@@ -13798,6 +13799,13 @@ def parsed_layer_effects(
         )
         if (builder := _parse_layer_sentence(sentence)) is not None
     ]
+    if oracle_text and card_name:
+
+        def reads(line: str) -> bool:
+            sentences = _effect_sentences(line, card_name=card_name, legendary=legendary)
+            return any(_parse_layer_sentence(sentence) for sentence in sentences)
+
+        builders += static_builders(oracle_text, card_name, reads, _source_line_for)
     if not builders:
         return None
 

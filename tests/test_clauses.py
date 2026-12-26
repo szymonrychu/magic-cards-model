@@ -1,0 +1,166 @@
+"""Clause files: every one loads, the gate refuses a changed reading, the pilot cards play."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from magic_cards_model.clauses import loader
+from magic_cards_model.machines import Step
+from magic_cards_model.machines.casting import MarkedExile
+from magic_cards_model.machines.effects.dispatch import _ability_effect_or_notice
+from magic_cards_model.machines.keywords import equip_activation
+from magic_cards_model.models import Zone
+from magic_cards_model.models.card_state import Counter
+from magic_cards_model.support import card_support
+from tests.cards import pool
+from tests.scenarios.harness import Scenario
+
+FILES = {name: data.model_dump(mode="json", by_alias=True) for name, data in loader.files().items()}
+
+
+def _file(start: str) -> tuple[str, dict]:
+    (name,) = [name for name in FILES if name.startswith(start)]
+    return name, json.loads((loader.DIRECTORY / name).read_text())
+
+
+def test_every_clause_file_is_accepted_and_its_readers_still_refuse():
+    for path in loader.DIRECTORY.glob("*.json"):
+        data = json.loads(path.read_text())
+        assert loader.check(path.name, data) is None, path.name
+        if data["kind"] == "spell":
+            read = _ability_effect_or_notice(data["clause"])
+            assert read is None or read.__name__.endswith("_notice_only"), (
+                f"a reader reads {path.name} now: delete the file"
+            )
+
+
+@pytest.mark.parametrize("card", ["Inevitable Betrayal", "Salt Vampire", "Luxior, Giada's Gift"])
+def test_pilot_card_is_handled_by_its_clause_file(card):
+    support = card_support(pool()[card])
+    assert support.status == "handled"
+    assert any(clause.source.startswith("clause:") for clause in support.clauses)
+
+
+def _without_step(data: dict) -> None:
+    del data["steps"][-1]
+
+
+def _other_number(data: dict) -> None:
+    data["play"]["expect"] = {"opponent.library_size": 7}
+
+
+def _play_that_shows_nothing(data: dict) -> None:
+    data["play"].update(choices=[], expect={"opponent.hand_size": 2})
+
+
+def _set(step: int, field: str, value: object):
+    def change(data: dict) -> None:
+        data["steps"][step][field] = value
+
+    return change
+
+
+@pytest.mark.parametrize(
+    ("start", "change"),
+    [
+        ("search", _without_step),
+        ("search", _other_number),
+        ("search", _set(0, "filter", "card")),
+        ("search", _set(2, "player", "you")),
+        ("search", _set(2, "player", "target:1")),
+        ("when", _play_that_shows_nothing),
+        ("when", _without_step),
+        ("when", _set(3, "count", 2)),
+        ("when", _set(1, "may", False)),
+        ("when", _set(3, "if", None)),
+        ("when", _set(2, "cards", "seen")),
+        ("equipped", _without_step),
+        ("equipped", _set(0, "modification", {"kind": "remove_type", "card_type": "artifact"})),
+    ],
+)
+def test_the_gate_refuses_a_changed_file(start, change):
+    name, data = _file(start)
+    change(data)
+    assert loader.check(name, data) is not None
+
+
+def _resolve_all(scenario) -> None:
+    while not scenario.game.stack_is_empty:
+        scenario.resolve_top()
+
+
+def test_inevitable_betrayal_from_suspend_takes_a_creature_from_the_opponent():
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Inevitable Betrayal"], battlefield=["Island"] * 3)
+        .player("bob", library=["Island", "Grizzly Bears"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    action = MarkedExile.suspend(
+        scenario.game, scenario.find("Inevitable Betrayal", Zone.HAND), "alice"
+    )
+    payment = action.begin_paying()
+    scenario.auto_pay(payment, username="alice")
+    action.take()
+    card = scenario.find("Inevitable Betrayal", Zone.EXILE)
+    bears = scenario.find("Grizzly Bears", Zone.LIBRARY, "bob")
+    scenario.will_choose_cards(bears)
+    while card.zone is Zone.EXILE:
+        scenario.advance()
+        _resolve_all(scenario)
+
+    assert card.counter_count(Counter.TIME) == 0
+    assert card.zone is Zone.GRAVEYARD
+    assert (bears.zone, bears.controller, bears.owner) == (Zone.BATTLEFIELD, "alice", "bob")
+
+
+@pytest.mark.parametrize("taken", [True, False])
+def test_salt_vampire_exiles_the_chosen_card_and_its_owner_draws(taken):
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Salt Vampire"], battlefield=["Swamp", "Swamp"])
+        .player("bob", hand=["Forest", "Lightning Bolt"], library=["Island"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    bolt = scenario.find("Lightning Bolt", Zone.HAND, "bob")
+    scenario.will_choose_cards(*([bolt] if taken else []))
+    scenario.cast_and_resolve("Salt Vampire", *scenario.untapped_sources("Swamp", "Swamp"))
+    _resolve_all(scenario)
+
+    hand = sorted(card.name for card in scenario.player("bob").hand)
+    assert bolt.zone is (Zone.EXILE if taken else Zone.HAND)
+    assert hand == (["Forest", "Island"] if taken else ["Forest", "Lightning Bolt"])
+
+
+def test_luxior_equips_a_planeswalker_into_a_creature():
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            battlefield=["Luxior, Giada's Gift", "Karn, Scion of Urza", "Island"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    karn = scenario.find("Karn, Scion of Urza", Zone.BATTLEFIELD)
+    luxior = scenario.find("Luxior, Giada's Gift", Zone.BATTLEFIELD)
+    activation = equip_activation(scenario.game, luxior, karn, "alice")
+    payment = activation.begin_paying()
+    scenario.auto_pay(payment, username="alice")
+    activation.activate()
+    _resolve_all(scenario)
+
+    computed = scenario.game.characteristics_of(karn)
+    assert [card_type.value for card_type in computed.types] == ["creature"]
+    loyalty = karn.counters.as_dict()["loyalty"]
+    assert (computed.power, computed.toughness) == (loyalty, loyalty)
+
+
+def test_no_operation_reads_text():
+    for path in (Path(loader.__file__).parent / "ops").glob("*.py"):
+        assert "import re\n" not in path.read_text(), path.name
