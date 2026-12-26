@@ -65,6 +65,8 @@ Rules; a file that breaks one is refused whole (`check "Name"` prints `REFUSED` 
 | `skip_next_untap` | `target: creature/land/permanent/artifact`, `opponents` | "target creature [an opponent controls] doesn't untap during its controller's next untap step" |
 | `choose_land_of_each_basic_type` | `chooser: "you"` | "choose a land of each basic land type" |
 | `destroy` | `cards` (result) | "destroy those lands" |
+| `tokens_for_controllers` | `controls` (types), `power`, `toughness`, `color`, `subtype` | "each player who controls an artifact or enchantment creates a 2/2 green bear creature token" |
+| `destroy_all` | `types` | "destroy all artifacts and enchantments" |
 | `oracle` | none | one whole sentence a reader reads alone, see known limits |
 
 `player`, `library_of`, `by`: `you` or `target:N`. No ref names "that player" meaning a spell's
