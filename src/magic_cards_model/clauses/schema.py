@@ -2,7 +2,9 @@
 
 from typing import Annotated, ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import ConfigDict, Field
+
+from ..snapshot import EngineModel
 
 #: "you", or the N-th target of the spell or ability.
 PlayerRef = Annotated[str, Field(pattern=r"^(you|target:\d)$")]
@@ -11,7 +13,7 @@ PlayerRef = Annotated[str, Field(pattern=r"^(you|target:\d)$")]
 Phrase = tuple[str, ...]
 
 
-class Model(BaseModel):
+class Model(EngineModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 

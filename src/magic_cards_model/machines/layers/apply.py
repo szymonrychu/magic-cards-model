@@ -157,15 +157,14 @@ def _zero_for_missing_numbers(
 ) -> dict[UUID, Characteristics]:
     """CR 208.5: a creature with no value for its power or toughness has 0.
 
-    Only for an object whose printing is no creature (Luxior's planeswalker): a
-    printed creature without a number is a "*" whose ability went unread, and
-    0 would kill it.
+    Only for a printed planeswalker made a creature (Luxior): elsewhere a
+    missing number is a "*" whose ability went unread, and 0 would kill it.
     """
     for state in permanents:
         chars = board[state.id]
         if (
             Type.CREATURE in chars.types
-            and Type.CREATURE not in state.printed_types
+            and Type.PLANESWALKER in state.printed_types
             and (chars.power is None or chars.toughness is None)
         ):
             board[state.id] = chars.with_(power=chars.power or 0, toughness=chars.toughness or 0)
