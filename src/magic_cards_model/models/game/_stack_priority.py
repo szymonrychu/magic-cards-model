@@ -1575,6 +1575,10 @@ class StackPriorityMixin:
                 if slot is not None:
                     break
             if slot is None:
+                # Illegal for this controller (CR 115.7a still lets it change,
+                # CR 115.7d): it keeps the next open requirement.
+                slot = fixed.pop(0) if fixed else next(iter(unbounded), None)
+            if slot is None:
                 return None
             placed.append(slot)
         return placed
