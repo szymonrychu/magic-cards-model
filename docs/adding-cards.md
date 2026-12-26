@@ -4,18 +4,24 @@ The only page to read. Skip `MEMORY.md`, `docs/engine-coverage.md` and parser fi
 
 ## Commands
 
+Setup once: `uv sync --all-extras --python 3.13`.
+
     uv run python scripts/card.py set <code|file>   # what is missing, grouped
     uv run python scripts/card.py check "Name"      # fetches the card, verdict per clause, its tests
     uv run python scripts/card.py new "Name"        # skeleton clause file per unread clause, op list
     uv run python scripts/card.py find "words"      # ops, readers and clause files matching
-    uv run python scripts/card.py check             # judges the whole diff (the PR job)
+    uv run python scripts/card.py check             # judges the diff against origin/main (the PR job)
+
+On a branch stacked on another, pass `check --base HEAD~1` (your first commit's parent), or it
+judges the parent branch's files too.
 
 ## Order of choice
 
 1. Already read: `check` says so. Commit the printing only.
 2. Unread clause, the ops can express it: a clause file.
 3. An op is missing: add one (below).
-4. Not expressible as steps (new keyword, replacement, cost, new subsystem): a reader, see below.
+4. Not expressible as steps (new keyword, replacement, cost, new subsystem): a reader, see
+   `docs/engine-layout.md`.
 
 ## Clause file
 
@@ -58,7 +64,8 @@ Rules; a file that breaks one is refused whole (`check "Name"` prints `REFUSED` 
 | `layer` (static) | `selector: "attached"`, `modification` `{kind: add_type or remove_type, card_type}` | "is a X in addition to its other types" / "isn't a X" |
 | `oracle` | none | one whole sentence a reader reads alone, see known limits |
 
-`player`, `library_of`, `by`: `you` or `target:N`. `filter`: what a search reader reads
+`player`, `library_of`, `by`: `you` or `target:N`. No ref names "that player" meaning a spell's
+or permanent's controller: that takes a new op. `filter`: what a search reader reads
 (`card`, `creature card`, `nonland card`).
 
 ## The `play` block
@@ -116,10 +123,20 @@ scanning; copy `draw.py`):
 - `op: Literal["<name>"]` and typed arguments (`PlayerRef` for a player; validate phrases such as
   a filter with an existing reader). It calls `Game` and never reads card text.
 - `phrases()`: what `text` must say, a tuple of wordings per argument value.
-- `optional`: other words it may hold, never a number or scope word. `refs()`: results it uses.
+- `optional`: other words it may hold (a "then" inside the step's text too), never a number or
+  scope word. `refs()`: results it uses.
 - `run(context)`: `context.player(ref)` is `None` for a gone target; return the list `as` names.
 - `allows_may`, `whole_sentence`, `problem(kind, clause)` only if needed; a static op has
   `effects(source, timestamp, source_ability)` instead of `run`.
+
+`Game` calls (`context.game`), in `models/game/_zones.py`:
+
+- `search_library(player, matches, searcher=, optional=, shuffle=)`: **shuffles by default**;
+  `optional=True` when a filtered search may fail to find.
+- `put_onto_battlefield(card, controller, tapped=)`; `return_to_hand(card)`; `destroy(permanent)`.
+- `draw_cards(player, n)` returns the cards; `exile_cards([...])` and
+  `discard_cards(username, [...])` take lists.
+- `ask(Decision(...))` for a choice (see `choose_cards.py`); `gain_life(player, n)`.
 
 Its test is a clause file that uses it. Name a second card that needs it, or say in the PR why it
 is general.
