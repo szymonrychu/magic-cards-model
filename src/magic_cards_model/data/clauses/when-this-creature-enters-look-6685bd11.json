@@ -3,68 +3,16 @@
   "kind": "triggered",
   "when": "when this creature enters",
   "steps": [
-    {
-      "text": "look at target opponent's hand",
-      "op": "look_at_hand",
-      "player": "target:0",
-      "as": "seen"
-    },
-    {
-      "text": "you may choose a nonland card from it",
-      "op": "choose_cards",
-      "chooser": "you",
-      "from": "seen",
-      "filter": "nonland card",
-      "may": true,
-      "as": "chosen"
-    },
-    {
-      "text": "if you do, that player exiles that card",
-      "op": "exile",
-      "if": "chosen",
-      "cards": "chosen",
-      "by": "target:0"
-    },
-    {
-      "text": "draws a card",
-      "op": "draw",
-      "if": "chosen",
-      "player": "target:0"
-    }
+    {"text": "look at target opponent's hand", "op": "look_at_hand", "player": "target:0", "as": "seen"},
+    {"text": "you may choose a nonland card from it", "op": "choose_cards", "chooser": "you", "from": "seen", "filter": "nonland card", "may": true, "as": "chosen"},
+    {"text": "if you do, that player exiles that card", "op": "exile", "if": "chosen", "cards": "chosen", "by": "target:0"},
+    {"text": "draws a card", "op": "draw", "if": "chosen", "player": "target:0"}
   ],
   "play": {
-    "you": {
-      "battlefield": [
-        "Swamp",
-        "Swamp"
-      ]
-    },
-    "opponent": {
-      "hand": [
-        "Forest",
-        "Lightning Bolt"
-      ],
-      "library": [
-        "Island"
-      ]
-    },
-    "choices": [
-      "Lightning Bolt"
-    ],
-    "expect": {
-      "opponent.exile": [
-        "Lightning Bolt"
-      ],
-      "opponent.hand": [
-        "Forest",
-        "Island"
-      ],
-      "you.battlefield": [
-        "Salt Vampire"
-      ]
-    }
+    "you": {"battlefield": ["Swamp", "Swamp"]},
+    "opponent": {"hand": ["Forest", "Lightning Bolt"], "library": ["Island"]},
+    "choices": ["Lightning Bolt"],
+    "expect": {"opponent.exile": ["Lightning Bolt"], "opponent.hand": ["Forest", "Island"], "you.battlefield": ["Salt Vampire"]}
   },
-  "cards": [
-    "Salt Vampire"
-  ]
+  "cards": ["Salt Vampire"]
 }
