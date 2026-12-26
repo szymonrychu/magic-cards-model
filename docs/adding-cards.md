@@ -29,7 +29,7 @@ judges the parent branch's files too.
 
 | Field | Meaning |
 |---|---|
-| `clause` | the printed clause, lower case, no reminder text, own name as "this permanent" |
+| `clause` | the printed clause, lower case, no reminder text or alternative cost line, own name as "this permanent" |
 | `kind` | `spell`, `triggered`, `activated`, `static` |
 | `when` | trigger condition or cost, as printed; an existing reader must read it |
 | `steps` | in printed order: `text`, `op`, arguments, optional `as`, `if`, `may` |
@@ -58,6 +58,8 @@ Rules; a file that breaks one is refused whole (`check "Name"` prints `REFUSED` 
 | `put_onto_battlefield` | `cards` (result), `controller: "you"` | "put that card onto the battlefield ..." |
 | `shuffle` | `player` | "shuffle" / "that player shuffles" |
 | `look_at_hand` | `player: "target:N"` | "look at target opponent's hand" |
+| `gain_control_of_spell` | `spell` (`spell`, `noncreature spell`, ...) | "gain control of target <spell>" |
+| `choose_new_targets` | `spells` (result) | "you may choose new targets for it" |
 | `choose_cards` | `chooser: "you"`, `from` (result), `filter` | "choose a <filter> from it" |
 | `exile` | `cards` (result), `by` | "that player exiles that card" |
 | `draw` | `player`, `count` 1-5 (default 1) | "draw a card" / "draws two cards" |
@@ -92,6 +94,7 @@ the example can do, by `kind`:
   permanent or spell. Left out: the opponent where a cast needs a target.
 - `opponent_casts`: an instant the opponent casts first (give them its lands), left on the stack
   for `card` to target.
+- `new_targets`: answers to "choose new targets", in order (`you`, `opponent` or a name).
 - No other opponent actions, no modes, no attacks.
 
 `expect` keys (card lists in any order):

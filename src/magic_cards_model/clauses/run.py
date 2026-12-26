@@ -14,7 +14,7 @@ from ..machines.keywords import equip_activation
 from ..machines.triggers import AbilityOnStack
 from ..machines.turn import Step as TurnStep
 from ..models.card import Card, Type
-from ..models.card_state import CardState
+from ..models.card_state import CardState, TargetRef
 from ..models.game import Game
 from ..models.player import Player
 from ..models.zone import Zone
@@ -156,6 +156,9 @@ def play(data: ClauseFile) -> str | None:
         picked = _find(everything, choice)
         game.decisions.add(ScriptedAnswer(kind=DecisionKind.CHOOSE_CARDS, value=(picked.id,)))
     _act(game, data, name)
+    for ref in data.play.new_targets:
+        answer = (TargetRef.coerce(_target(game, ref)),)
+        game.decisions.add(ScriptedAnswer(kind=DecisionKind.CHOOSE_TARGETS, value=answer))
     while not game.stack_is_empty:
         game.resolve_top()
     for key, wanted in data.play.expect.items():

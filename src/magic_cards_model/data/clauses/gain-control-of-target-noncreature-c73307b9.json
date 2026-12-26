@@ -1,0 +1,48 @@
+{
+  "clause": "gain control of target noncreature spell. you may choose new targets for it.",
+  "kind": "spell",
+  "cards": [
+    "Commandeer"
+  ],
+  "steps": [
+    {
+      "text": "gain control of target noncreature spell",
+      "op": "gain_control_of_spell",
+      "spell": "noncreature spell",
+      "as": "taken"
+    },
+    {
+      "text": "you may choose new targets for it",
+      "op": "choose_new_targets",
+      "spells": "taken"
+    }
+  ],
+  "play": {
+    "card": "Commandeer",
+    "you": {
+      "battlefield": [
+        "Island",
+        "Island",
+        "Island",
+        "Island",
+        "Island",
+        "Island",
+        "Island"
+      ]
+    },
+    "opponent": {
+      "battlefield": [
+        "Mountain"
+      ],
+      "hand": []
+    },
+    "opponent_casts": "Lightning Bolt",
+    "new_targets": [
+      "you"
+    ],
+    "expect": {
+      "you.life": 17,
+      "opponent.life": 20
+    }
+  }
+}
