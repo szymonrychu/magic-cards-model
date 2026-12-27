@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 60 | 24.3% |
-| Works (untested) | 130 | 52.6% |
+| Tested | 62 | 25.1% |
+| Works (untested) | 128 | 51.8% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 57 | 23.1% |
 
@@ -98,7 +98,6 @@
 | Caregiver | handled | {W}, Sacrifice a creature: Prevent the next 1 damage that would be dealt to any target this turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Carven Caryatid | handled | When this creature enters, draw a card. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Centaur Safeguard | handled | When this creature dies, you may gain 3 life. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Chord of Calling | handled | Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.) Search your | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Civic Wayfinder | handled | When this creature enters, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Clinging Darkness | handled | Enchanted creature gets -4/-1. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Conclave Equenaut | handled | Flying | machines/combat.py | Y/-/- | not_tested |
@@ -126,7 +125,6 @@
 | Duskmantle, House of Shadow | handled | {U}{B}, {T}: Target player mills a card. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Elvish Skysweeper | handled | {4}{G}, Sacrifice a creature: Destroy target creature with flying. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Ethereal Usher | handled | {U}, {T}: Target creature can't be blocked this turn. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Farseek | handled | Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Fiery Conclusion | handled | As an additional cost to cast this spell, sacrifice a creature. Fiery Conclusion deals 5 damage to target creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Fists of Ironwood | handled | When this Aura enters, create two 1/1 green Saproling creature tokens. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Flame-Kin Zealot | handled | When this creature enters, creatures you control get +1/+1 and gain haste until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -217,7 +215,7 @@
 ## Fully supported
 
 <details>
-<summary>60 cards</summary>
+<summary>62 cards</summary>
 
 - Blazing Archon
 - Boros Fury-Shield
@@ -225,6 +223,7 @@
 - Cerulean Sphinx
 - Chant of Vitu-Ghazi
 - Char
+- Chord of Calling
 - Chorus of the Conclave
 - Circu, Dimir Lobotomist
 - Cleansing Beam
@@ -238,6 +237,7 @@
 - Empty the Catacombs
 - Excruciator
 - Faith's Fetters
+- Farseek
 - Festival of the Guildpact
 - Firemane Angel
 - Flame Fusillade

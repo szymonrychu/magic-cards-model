@@ -3,60 +3,34 @@
 - Expansion: 297
 - Set code: `trk`
 - Release date: 2026-11-13
-- Cards in scope (Modern/Pioneer/Standard-legal): 311
+- Cards in scope (Modern/Pioneer/Standard-legal): 294
 
 ## Legality
 
 | Format | Legal cards |
 |---|---|
-| Modern | 311 |
-| Pioneer | 311 |
-| Standard | 311 |
+| Modern | 294 |
+| Pioneer | 294 |
+| Standard | 294 |
 
 ## Coverage
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 99 | 31.8% |
-| Works (untested) | 186 | 59.8% |
+| Tested | 111 | 37.8% |
+| Works (untested) | 182 | 61.9% |
 | Partial (unaudited) | 1 | 0.3% |
-| Not working | 25 | 8.0% |
+| Not working | 0 | 0.0% |
 
 ## Cards needing work
 
 | Card | Status | Worst clause | Reason | Legal (M/P/S) | Bucket |
 |---|---|---|---|---|---|
-| All Good Things... | silent | I, II, III — Draw two cards, then exile a card from your hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Andromedan Automatons | silent | When this creature enters, you may search your library for any number of cards named Andromedan Automatons, reveal them, put them into your hand, then shuffle. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Brazen Bluff | silent | Choose target noncreature spell an opponent controls. That player may exile it. If they don't, you may cast a noncreature spell from your hand without paying it | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Captain Jean-Luc Picard | silent | Tap seven untapped Officers you control: Search your library for a Spacecraft card, put it onto the battlefield with seven charge counters on it, then shuffle. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Conquest Mission | silent | Whenever a nontoken artifact you control enters, put a quest counter on this enchantment. Create a 1/1 colorless Borg artifact creature token. If this enchantme | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Dal R'El, Augment Orphan | silent | Landfall — Whenever a land you control enters, add {R} or {G}. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Dathon, His Heart Open | silent | {2}: Choose a counter on target enchantment you control. Put another counter of that kind on it. Activate only as a sorcery. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Deep Space 9 | silent | When Deep Space 9 enters and at the beginning of your upkeep, exile the top four cards of your library. Put all permanent cards exiled this way onto the battlef | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| First Contact | silent | Mill four cards. You may put a permanent card from among them into your hand. If this spell is the first spell you've cast this game, you gain 2 life. (To mill  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Gwyndala, the Progeny | silent | {2}: Each Equipment token you control becomes a copy of target Equipment you control until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Hit It! | silent | When this enchantment enters, look at the top five cards of your library. Put a land card from among them onto the battlefield tapped and the rest into your gra | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Jett Reno, Problem Solver | silent | Whenever Jett Reno becomes tapped, surveil 1. If her power is 4 or greater, instead draw a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Peace in Our Time | silent | At the beginning of combat on each player's turn, that player may draw a card. If they do, they can't attack this turn and you put a peace counter on this encha | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Replicator | silent | {2}, {T}: Create a tapped token that's a copy of target token you control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Support Mission | silent | Whenever a creature you control enters, put a quest counter on this enchantment. Put a +1/+1 counter on that creature. If this enchantment has five or more ques | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Temporal Conqueror | silent | When this creature enters, mill three cards. Then return a land card from your graveyard to your hand. If you can't, create a Treasure token. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| The Inner Light | silent | II — Choose target creature. Whenever it deals combat damage to a player this turn, you draw that many cards. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| The Measure of a Man | silent | III — Return the exiled card to the battlefield under its owner's control. You gain 2 life. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| The Wrath of Khan | silent | II — You may exile a card from your hand. If you do, draw a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Those Old Scientists | silent | III — Choose up to two target cards in graveyards. The owners of those cards shuffle them into their libraries. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Will Riker, First in the Field | silent | At the beginning of combat on your turn, reveal cards from the top of your library until you reveal two land cards. Put those land cards onto the battlefield an | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Dominion Infiltration | notice | Choose X target creatures your opponents control. For each of them, create a token that's a copy of that creature, except it has changeling. Those tokens gain h | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
-| Dominion Saboteur | notice | You may have this creature enter as a copy of any artifact or creature on the battlefield, except it isn't legendary. If you do, it enters with additional count | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
-| Mirror Universe Intrusion | notice | Kicker {4}{U}{B} (You may pay an additional {4}{U}{B} as you cast this spell.) Create a token that's a copy of target creature an opponent controls, except it h | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
-| Salt Vampire | notice | When this creature enters, look at target opponent's hand. You may choose a nonland card from it. If you do, that player exiles that card, then draws a card. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Overflow Submatrix | unaudited | Once during each of your turns, you may cast an artifact creature spell from your graveyard. If you cast a spell this way, that artifact creature enters with a  | a static ability no support check audits - not verified either way | Y/Y/Y | partial |
 | A Good Day to Die | handled | Target creature gets +2/+0 until end of turn. When that creature dies this turn, you draw a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Academy Instructor | handled | This creature gets +1/+0 for each Officer token you control. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Amok Time | handled | I — Target creature you control fights up to one target creature an opponent controls. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Andoria | handled | This land enters tapped. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Anthropological Mission | handled | Whenever you cast a noncreature spell, put a quest counter on this enchantment. Draw a card. Then discard a card unless this enchantment has three or more quest | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Armus, Skin of Evil | handled | At the beginning of your end step, target opponent discards two cards. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Artificial Anomaly | handled | {3}{B}, {T}, Sacrifice this land: Each opponent loses 2 life and you gain 2 life. Create a tapped Planet land token named New Planet with "{T}: Add one mana of  | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Assault Drone | handled | Artifact creatures you control get +1/+0. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -66,7 +40,6 @@
 | Bajor | handled | This land enters tapped. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Bat'leth | handled | When this Equipment enters, target creature an opponent controls gets -2/-2 until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Battle-Scarred Survivalist | handled | Whenever another creature dies, put a +1/+1 counter on this creature. This ability triggers only once each turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Beckett Mariner, Impetuous Ensign | handled | Reckless Behavior — Whenever Beckett Mariner becomes tapped, put a promotion counter on her. Then if there are three or more promotion counters on her, remove t | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Blastoneuron | handled | When this creature enters, exile target creature card with mana value 3 or less from your graveyard. Create a token that's a copy of it. That token gains haste. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Brad Boimler, Eager Ensign | handled | Whenever Brad Boimler becomes tapped, until end of turn, if one or more counters would be put on a permanent you control, that many plus one of each of those ki | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Cantankerous Captain | handled | At the beginning of combat on your turn, target creature you control gets +1/+0 until end of turn. Then that creature gains menace until end of turn if creature | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -206,9 +179,7 @@
 | Targ Wrangler | handled | At the beginning of your end step, if this creature attacked this turn, sacrifice a nonland permanent. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Tasha Yar, Out of Time | handled | When Tasha Yar dies, exile the top card of your library. Until the end of your next turn, you may play that card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Tea, Earl Grey, Hot | handled | When this artifact enters, draw a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Temporal Anomaly | handled | {3}{G}, {T}, Sacrifice this land: Mill four cards. You may put a permanent card from among them into your hand. Create a tapped Planet land token named New Plan | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Test of Conviction | handled | Choose one — • Battle Stations — Put a +1/+1 counter on each creature you control. • Begin Negotiations — Target opponent draws a card. You draw two cards. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Test of Courage | handled | Choose one — • Alter the Past — Exile target card from a graveyard. You gain 2 life. • Obliterate the Transwarp Network — Destroy target artifact or enchantment | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Test of Identity | handled | Choose one — • I Am Klingon — Target Klingon gets +1/+1 and gains double strike until end of turn. • I Am Starfleet — Discard a card. If you do, draw two cards. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Test of Loyalty | handled | Choose one — • Plain, Simple Garak — Exile target card from a graveyard. Draw a card. • Of the Obsidian Order — Return target creature card from your graveyard  | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Test of Priorities | handled | Choose one — • Power to Engines — Surveil 2, then draw a card. • Power to Life Support — Exile target creature you control. Return that card to the battlefield  | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -242,26 +213,36 @@
 ## Fully supported
 
 <details>
-<summary>99 cards</summary>
+<summary>111 cards</summary>
 
 - 70,000 Light-Years from Home
 - Adversary by Algorithm
+- All Good Things...
+- Andromedan Automatons
 - Antagonist Incorporator
-- Blood Crypt
+- Anthropological Mission
+- Beckett Mariner, Impetuous Ensign
 - Boarding Action
 - Borg Cube
 - Branching Timeline
-- Breeding Pool
+- Brazen Bluff
 - Captain Benjamin Sisko
 - Captain James T. Kirk
+- Captain Jean-Luc Picard
 - Captain Jonathan Archer
 - Captain Kathryn Janeway
 - Captain Michael Burnham
 - Captain Pike, Fullness of Time
+- Conquest Mission
 - Culber and Stamets, Star-Crossed
+- Dal R'El, Augment Orphan
+- Dathon, His Heart Open
 - De-evolve
 - Death Is Irrelevant
+- Deep Space 9
 - Deep Space Scan
+- Dominion Infiltration
+- Dominion Saboteur
 - Dominion Supervisor
 - Dr. Beverly Crusher
 - Dr. Joseph M'Benga
@@ -269,27 +250,26 @@
 - Dr. McCoy, Surly Surgeon
 - Elim Garak, Simple Tailor
 - Energize
-- Engineered Explosives
 - Ensign Pavel Chekov
 - Erica Ortegas, Plucky Pilot
 - Federation Resupply
 - Final Frontier
-- Forest
+- First Contact
 - Gabriel Lorca, Mirror Menace
 - Genesis Device
 - Georgiou, Terran Emperor
-- Godless Shrine
 - Gowron, Eager for Battle
 - Gul Dukat, Colonial Prefect
+- Gwyndala, the Progeny
 - H.M.S. Bounty, Unlikely Timeship
-- Hallowed Fountain
+- Hit It!
 - Hive Mind Coprocessor
 - Hologram Stalker
 - Hoshi Sato, Exolinguist
 - I'm a Doctor, Not a . . .
 - Infinite Diversity
-- Island
 - Jadzia Dax, Living Legacy
+- Jett Reno, Problem Solver
 - Khan, Despot by Design
 - Kira Nerys, Firebrand
 - Kobayashi Maru Scenario
@@ -299,21 +279,20 @@
 - Marooned
 - Melkotian Adjudicator
 - Miles O'Brien, Transporter Ops
-- Mountain
+- Mirror Universe Intrusion
 - Nog, Ambitious Cadet
 - Obsidian Order Operative
 - Open Communications
-- Overgrown Tomb
 - Pattern Buffer Preservation
-- Plains
+- Peace in Our Time
 - Pure Energy
 - Q, Stacking the Deck
 - Quark, Humble Proprietor
-- Reckless Impulse
+- Replicator
 - Romulan Bird-of-Prey
 - Rules of Acquisition
 - Saavik, Stoic Student
-- Sacred Foundry
+- Salt Vampire
 - Sarek, Federation Ambassador
 - Scotty, Miracle Worker
 - Seven of Nine
@@ -321,26 +300,30 @@
 - Shields Up!
 - Starfleet Academy
 - Starfleet Spanner Jockey
-- Steam Vents
-- Stomping Ground
-- Swamp
+- Support Mission
 - Sylvia Tilly, Joy of Discovery
 - Tell Me What You See
-- Temple Garden
+- Temporal Anomaly
+- Temporal Conqueror
 - Tenacious Drone
+- Test of Courage
 - The Caretaker
 - The City on the Edge of Forever
 - The Doctor, EMH
 - The Holodeck
+- The Inner Light
+- The Measure of a Man
 - The Traveler
+- The Wrath of Khan
 - There's Coffee in that Nebula
+- Those Old Scientists
 - Transporter Malfunction
 - V'Ger, the Intruder
 - Vash, Freelance Archaeologist
 - Vulcan Mind-Meld
 - Warp Speed
-- Watery Grave
 - Wesley Crusher, Starfleet Cadet
+- Will Riker, First in the Field
 - Worf, Honor-Bound Warrior
 - Worf, Intelligence Contractor
 
@@ -350,32 +333,7 @@
 
 | Mechanic (label / template) | Count | Example cards | Sets |
 |---|---|---|---|
-| Landfall | 1 | Dal R'El, Augment Orphan | trk |
-| at the beginning of combat on each player"..."t attack ~ and you put a peace counter on ~. | 1 | Peace in Our Time | trk |
-| at the beginning of combat on your turn, reveal cards from the top of your library until you reveal two land cards. put those land cards onto the battlefield an | 1 | Will Riker, First in the Field | trk |
-| choose N target creatures your opponents control. for each of them, create a token that"..."re every creature type.) | 1 | Dominion Infiltration | trk |
-| choose target creature. whenever it deals combat damage to a player ~, you draw that many cards. | 1 | The Inner Light | trk |
-| choose target noncreature spell an opponent controls. that player may exile it. if they don't, you may cast a noncreature spell from your hand without paying it | 1 | Brazen Bluff | trk |
-| choose up to two target cards in graveyards. the owners of those cards shuffle them into their libraries. | 1 | Those Old Scientists | trk |
-| draw two cards, then exile a card from your hand. | 1 | All Good Things... | trk |
-| kicker {M}{M}{M} (you may pay an additional {M}{M}{M} as you cast ~.) create a token that"..."s a copy of that creature, except it has menace. | 1 | Mirror Universe Intrusion | trk |
-| mill four cards. you may put a permanent card from among them into your hand. if ~ is the first spell you've cast ~, you gain N life. (to mill four cards, put t | 1 | First Contact | trk |
 | once during each of your turns, you may cast an artifact creature spell from your graveyard. if you cast a spell ~, that artifact creature enters with a finalit | 1 | Overflow Submatrix | trk |
-| return the exiled card to the battlefield under its owner's control. you gain N life. | 1 | The Measure of a Man | trk |
-| tap seven untapped officers you control: search your library for a spacecraft card, put it onto the battlefield with seven charge counters on it, then shuffle. | 1 | Captain Jean-Luc Picard | trk |
-| when ~ enters and at the beginning of your upkeep, exile the top four cards of your library. put all permanent cards exiled ~ onto the battlefield. | 1 | Deep Space 9 | trk |
-| when ~ enters, look at target opponent's hand. you may choose a nonland card from it. if you do, that player exiles that card, then draws a card. | 1 | Salt Vampire | trk |
-| when ~ enters, look at the top five cards of your library. put a land card from among them onto the battlefield tapped and the rest into your graveyard. | 1 | Hit It! | trk |
-| when ~ enters, mill three cards. then return a land card from your graveyard to your hand. if you can't, create a treasure token. | 1 | Temporal Conqueror | trk |
-| when ~ enters, you may search your library for any number of cards named ~, reveal them, put them into your hand, then shuffle. | 1 | Andromedan Automatons | trk |
-| whenever a creature you control enters, put a quest counter on ~. put a +N/+N counter on that creature. if ~ has five or more quest counters on it, instead put  | 1 | Support Mission | trk |
-| whenever a nontoken artifact you control enters, put a quest counter on ~. create a N/N colorless borg artifact creature token. if ~ has six or more quest count | 1 | Conquest Mission | trk |
-| whenever jett reno becomes tapped, surveil N. if her power is N or greater, instead draw a card. | 1 | Jett Reno, Problem Solver | trk |
-| you may exile a card from your hand. if you do, draw a card. | 1 | The Wrath of Khan | trk |
-| you may have ~ enter as a copy of any artifact or creature on the battlefield, except it isn't legendary. if you do, it enters with additional counters on it eq | 1 | Dominion Saboteur | trk |
-| {M}, {M}: create a tapped token that's a copy of target token you control. | 1 | Replicator | trk |
-| {M}: choose a counter on target enchantment you control. put another counter of that kind on it. activate only as a sorcery. | 1 | Dathon, His Heart Open | trk |
-| {M}: each equipment token you control becomes a copy of target equipment you control until end of turn. | 1 | Gwyndala, the Progeny | trk |
 
 ## Notes
 

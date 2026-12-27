@@ -17,27 +17,22 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 31 | 22.0% |
+| Tested | 36 | 25.5% |
 | Works (untested) | 88 | 62.4% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 22 | 15.6% |
+| Not working | 17 | 12.1% |
 
 ## Cards needing work
 
 | Card | Status | Worst clause | Reason | Legal (M/P/S) | Bucket |
 |---|---|---|---|---|---|
-| Aven Squire | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Child of Alara | silent | When Child of Alara dies, destroy all nonland permanents. They can't be regenerated. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Conflux | silent | Search your library for a white card, a blue card, a black card, a red card, and a green card. Reveal those cards, put them into your hand, then shuffle. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Cylian Sunsinger | silent | {R}{G}{W}: This creature and each other creature with the same name as it get +3/+3 until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Dragonsoul Knight | silent | {W}{U}{B}{R}{G}: Until end of turn, this creature becomes a Dragon, gets +5/+3, and gains flying and trample. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Frontline Sage | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
-| Giltspire Avenger | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Malfegor | silent | When Malfegor enters, discard your hand. Each opponent sacrifices a creature of their choice for each card discarded this way. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Nicol Bolas, Planeswalker | silent | −9: Nicol Bolas deals 7 damage to target player or planeswalker. That player or that planeswalker's controller discards seven cards, then sacrifices seven perma | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Noble Hierarch | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Paragon of the Amesha | silent | {W}{U}{B}{R}{G}: Until end of turn, this creature becomes an Angel, gets +3/+3, and gains flying and lifelink. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Rhox Bodyguard | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Rupture Spire | silent | When this land enters, sacrifice it unless you pay {1}. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Shard Convergence | silent | Search your library for a Plains card, an Island card, a Swamp card, and a Mountain card. Reveal those cards, put them into your hand, then shuffle. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Vectis Agents | silent | {U}{B}: This creature gets -2/-0 until end of turn and can't be blocked this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -140,11 +135,12 @@
 ## Fully supported
 
 <details>
-<summary>31 cards</summary>
+<summary>36 cards</summary>
 
 - Aerie Mystics
 - Ancient Ziggurat
 - Apocalypse Hydra
+- Aven Squire
 - Aven Trailblazer
 - Banefire
 - Blood Tyrant
@@ -152,16 +148,20 @@
 - Celestial Purge
 - Corrupted Roots
 - Exotic Orchard
+- Frontline Sage
+- Giltspire Avenger
 - Gleam of Resistance
 - Gwafa Hazid, Profiteer
 - Ignite Disorder
 - Magister Sphinx
 - Mark of Asylum
 - Might of Alara
+- Noble Hierarch
 - Nyxathid
 - Path to Exile
 - Progenitus
 - Reliquary Tower
+- Rhox Bodyguard
 - Skyward Eye Prophets
 - Soul's Majesty
 - Suicidal Charge
@@ -180,7 +180,6 @@
 
 | Mechanic (label / template) | Count | Example cards | Sets |
 |---|---|---|---|
-| exalted | 5 | Aven Squire, Frontline Sage, Giltspire Avenger, Noble Hierarch, Rhox Bodyguard | con |
 | destroy target artifact or enchantment. if that permanent was blue or black, draw a card. | 1 | Filigree Fracture | con |
 | destroy target creature if it has the least power or is tied for least power among creatures on the battlefield. | 1 | Wretched Banquet | con |
 | search your library for a plains card, an island card, a swamp card, and a mountain card. reveal those cards, put them into your hand, then shuffle. | 1 | Shard Convergence | con |

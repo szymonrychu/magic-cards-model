@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 87 | 32.0% |
-| Works (untested) | 113 | 41.5% |
+| Works (untested) | 114 | 41.9% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 72 | 26.5% |
+| Not working | 71 | 26.1% |
 
 ## Cards needing work
 
@@ -70,7 +70,6 @@
 | Sculpted Perfection | silent | When this enchantment enters, incubate 2. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Searing Barb | silent | Incubate | no machine in the engine executes this keyword | Y/Y/- | not_working |
 | Sheoldred // The True Scriptures | silent | III — Put all creature cards from all graveyards onto the battlefield under your control. Exile this Saga, then return it to the battlefield . | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Stasis Field | silent | Enchanted creature has base power and toughness 0/2, has defender, and loses all other abilities. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Sunder the Gateway | silent | Incubate | no machine in the engine executes this keyword | Y/Y/- | not_working |
 | Sunfall | silent | Exile all creatures. Incubate X, where X is the number of creatures exiled this way. (Create an Incubator token with X +1/+1 counters on it and "{2}: Transform  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Sword of Once and Future | silent | Whenever equipped creature deals combat damage to a player, surveil 2. Then you may cast an instant or sorcery spell with mana value 2 or less from your graveya | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -191,6 +190,7 @@
 | Shatter the Source | handled | Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.) Choose one  | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Shivan Branch-Burner | handled | Flying | machines/combat.py | Y/Y/- | not_tested |
 | Skyclave Aerialist // Skyclave Invader | handled | {4}{G/P}: Transform this creature. Activate only as a sorcery. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Stasis Field | handled | Enchanted creature has base power and toughness 0/2, has defender, and loses all other abilities. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Storm the Seedcore | handled | Distribute four +1/+1 counters among up to four target creatures you control. Creatures you control gain vigilance and trample until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Stormclaw Rager | handled | {1}, Sacrifice another creature or artifact: Put a +1/+1 counter on this creature and draw a card. Activate only as a sorcery. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Surrak and Goreclaw | handled | Other creatures you control have trample. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -324,7 +324,6 @@
 | convoke (your creatures can help cast ~. each creature you tap while casting ~ pays for {M} or one mana of that creature's color.) tap up to two target creature | 1 | Wicked Slumber | mom |
 | convoke (your creatures can help cast ~. each creature you tap while casting ~ pays for {M} or one mana of that creature's color.) you may cast sorcery spells ~ | 1 | Complete the Circuit | mom |
 | each player mills three cards. then you return up to two creature cards from your graveyard to your hand. (to mill three cards, a player puts the top three card | 1 | Unseal the Necropolis | mom |
-| enchanted creature has base power and toughness N/N, has defender, and loses all other abilities. | 1 | Stasis Field | mom |
 | exile all creatures. incubate N, where N is the number of creatures exiled ~. (create an incubator token with N +N/+N counters on it and "..." it transforms int | 1 | Sunfall | mom |
 | exile target creature. incubate N. (create an incubator token with three +N/+N counters on it and "..." it transforms into a N/N phyrexian artifact creature.) | 1 | Merciless Repurposing | mom |
 | incubate N twice, where N is the number of lands you control. (to incubate N, create an incubator token with N +N/+N counters on it and "..." it transforms into | 1 | Glistening Dawn | mom |

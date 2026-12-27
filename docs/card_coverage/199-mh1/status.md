@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 51 | 24.3% |
-| Works (untested) | 117 | 55.7% |
+| Tested | 52 | 24.8% |
+| Works (untested) | 118 | 56.2% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 42 | 20.0% |
+| Not working | 40 | 19.0% |
 
 ## Cards needing work
 
@@ -34,12 +34,10 @@
 | Cunning Evasion | silent | Whenever a creature you control becomes blocked, you may return it to its owner's hand. | this trigger's condition can never be satisfied - it never triggers | Y/-/- | not_working |
 | Face of Divinity | silent | As long as another Aura is attached to enchanted creature, it has first strike and lifelink. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Gluttonous Slug | silent | Evolve | no machine in the engine executes this keyword | Y/-/- | not_working |
-| Goblin Champion | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Goblin Oriflamme | silent | Attacking creatures you control get +1/+0. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Headless Specter | silent | Hellbent — Whenever this creature deals combat damage to a player, if you have no cards in hand, that player discards a card at random. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Igneous Elemental | silent | This spell costs {2} less to cast if there is a land card in your graveyard. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Phantasmal Form | silent | Until end of turn, up to two target creatures each have base power and toughness 3/3, gain flying, and become blue Illusions in addition to their other colors a | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Quakefoot Cyclops | silent | When this creature enters, up to two target creatures can't block this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Reap the Past | silent | Return X cards at random from your graveyard to your hand. Exile Reap the Past. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Recruit the Worthy | silent | Buyback | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Silumgar Scavenger | silent | Exploit | no machine in the engine executes this keyword | Y/-/- | not_working |
@@ -138,6 +136,7 @@
 | Planebound Accomplice | handled | {R}: You may put a planeswalker card from your hand onto the battlefield. Sacrifice it at the beginning of the next end step. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Prismatic Vista | handled | {T}, Pay 1 life, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield, then shuffle. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Putrid Goblin | handled | Persist | machines/keywords.py | Y/-/- | not_tested |
+| Quakefoot Cyclops | handled | When this creature enters, up to two target creatures can't block this turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Rain of Revelation | handled | Draw three cards, then discard a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Rank Officer | handled | When this creature enters, you may discard a card. If you do, create a 2/2 black Zombie creature token. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Ransack the Lab | handled | Look at the top three cards of your library. Put one of them into your hand and the rest into your graveyard. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -189,7 +188,7 @@
 ## Fully supported
 
 <details>
-<summary>51 cards</summary>
+<summary>52 cards</summary>
 
 - Bogardan Dragonheart
 - Changeling Outcast
@@ -209,6 +208,7 @@
 - Force of Virtue
 - Giver of Runes
 - Glacial Revelation
+- Goblin Champion
 - Goblin Engineer
 - Hogaak, Arisen Necropolis
 - Hollowhead Sliver
@@ -262,7 +262,6 @@
 | enchanted creature gets +N/+N and assigns combat damage equal to its toughness rather than its power. | 1 | Treefolk Umbra | mh1 |
 | equipped creature gets +N/+N and is every creature type. | 1 | Amorphous Axe | mh1 |
 | evolve | 1 | Gluttonous Slug | mh1 |
-| exalted | 1 | Goblin Champion | mh1 |
 | exile the top six cards of your library. you may cast up to two sorcery spells with mana value N or less from among them without paying their mana costs. put th | 1 | Collected Conjuring | mh1 |
 | exploit | 1 | Silumgar Scavenger | mh1 |
 | gain control of target creature until end of turn. untap that creature. it gains haste until end of turn. if that creature is a goat, it also gets +N/+N until e | 1 | Goatnap | mh1 |
@@ -273,7 +272,6 @@
 | until end of turn, creatures you control get +N/+N and gain all creature types. | 1 | Volatile Claws | mh1 |
 | until end of turn, up to two target creatures each have base power and toughness N/N, gain flying, and become blue illusions in addition to their other colors a | 1 | Phantasmal Form | mh1 |
 | when a ninja you control enters, you may return ~ from your graveyard to the battlefield attached to that creature. | 1 | Smoke Shroud | mh1 |
-| when ~ enters, up to two target creatures can't block ~. | 1 | Quakefoot Cyclops | mh1 |
 | when ~ enters, you may search your library for an artifact card with mana value N, reveal that card, put it into your hand, then shuffle. | 1 | Tribute Mage | mh1 |
 | whenever a creature you control becomes blocked, you may return it to its owner's hand. | 1 | Cunning Evasion | mh1 |
 | whenever a creature you control enters, you gain N life. if ~ isn't a creature, it becomes a N/N angel creature with flying in addition to its other types until | 1 | Answered Prayers | mh1 |

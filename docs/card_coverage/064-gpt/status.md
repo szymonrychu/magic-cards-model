@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 30 | 20.1% |
-| Works (untested) | 93 | 62.4% |
+| Tested | 31 | 20.8% |
+| Works (untested) | 92 | 61.7% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 26 | 17.4% |
 
@@ -112,7 +112,6 @@
 | Pillory of the Sleepless | handled | Enchanted creature can't attack or block. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Poisonbelly Ogre | handled | Whenever another creature enters, its controller loses 1 life. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Pyromatics | handled | Replicate {1}{R} (When you cast this spell, copy it for each time you paid its replicate cost. You may choose new targets for the copies.) Pyromatics deals 1 da | the engine reads this text and performs it | Y/-/- | not_tested |
-| Repeal | handled | Return target nonland permanent with mana value X to its owner's hand. Draw a card. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Restless Bones | handled | {3}{B}, {T}: Target creature gains swampwalk until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Rumbling Slum | handled | At the beginning of your upkeep, this creature deals 1 damage to each player. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Runeboggle | handled | Counter target spell unless its controller pays {1}. Draw a card. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -149,7 +148,7 @@
 ## Fully supported
 
 <details>
-<summary>30 cards</summary>
+<summary>31 cards</summary>
 
 - Agent of Masks
 - Battering Wurm
@@ -174,6 +173,7 @@
 - Petrified Wood-Kin
 - Predatory Focus
 - Rabble-Rouser
+- Repeal
 - Skarrgan Firebird
 - Skarrgan Pit-Skulk
 - Steam Vents

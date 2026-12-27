@@ -42,7 +42,6 @@
 | Kill-Suit Cultist | silent | {B}, Sacrifice this creature: The next time damage would be dealt to target creature this turn, destroy that creature instead. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Loaming Shaman | silent | When this creature enters, target player shuffles any number of target cards from their graveyard into their library. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Momir Vig, Simic Visionary | silent | Whenever you cast a blue creature spell, reveal the top card of your library. If it's a creature card, put that card into your hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Muse Vessel | silent | {3}, {T}: Target player exiles a card from their hand. Activate only as a sorcery. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Nightcreep | silent | Until end of turn, all creatures become black and all lands become Swamps. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Novijen, Heart of Progress | silent | {G}{U}, {T}: Put a +1/+1 counter on each creature that entered this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Odds // Ends | silent | Flip a coin. If it comes up heads, counter target instant or sorcery spell. If it comes up tails, copy that spell and you may choose new targets for the copy. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -65,6 +64,7 @@
 | Experiment Kraj | notice | Experiment Kraj has all activated abilities of each other creature with a +1/+1 counter on it. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Ignorant Bliss | notice | Exile all cards from your hand face down. At the beginning of the next end step, return those cards to your hand, then draw a card. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Infernal Tutor | notice | Reveal a card from your hand. Search your library for a card with the same name as that card, reveal it, put it into your hand, then shuffle. Hellbent — If you  | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
+| Muse Vessel | notice | {1}: Choose a card exiled with this artifact. You may play that card this turn. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Aquastrand Spider | handled | {G}: Target creature with a +1/+1 counter on it gains reach until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Assault Zeppelid | handled | Flying | machines/combat.py | Y/-/- | not_tested |
 | Aurora Eidolon | handled | {W}, Sacrifice this creature: Prevent the next 3 damage that would be dealt to any target this turn. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -237,7 +237,7 @@
 | whenever ~ deals damage, you gain that much life. | 1 | Paladin of Prahv | dis |
 | {M}, sacrifice ~: the next time damage would be dealt to target creature ~, destroy that creature instead. | 1 | Kill-Suit Cultist | dis |
 | {M}, {M}: tap target creature and put a +N/+N counter on it. until end of turn, that creature gains "..." | 1 | Evolution Vat | dis |
-| {M}, {M}: target player exiles a card from their hand. activate only as a sorcery. | 1 | Muse Vessel | dis |
+| {M}: choose a card exiled with ~. you may play that card ~. | 1 | Muse Vessel | dis |
 | {M}: reveal your hand and discard a card of target opponent's choice. then that player reveals their hand and discards a card of your choice. activate only as a | 1 | Rakdos Augermage | dis |
 | {M}: switch ~ power and toughness until end of turn. | 1 | Windreaver | dis |
 | {M}{M}, sacrifice ~: target player sacrifices a permanent of their choice for each blood counter on ~. | 1 | Rakdos Riteknife | dis |

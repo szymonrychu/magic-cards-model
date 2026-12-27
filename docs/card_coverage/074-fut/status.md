@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 60 | 33.7% |
-| Works (untested) | 82 | 46.1% |
+| Tested | 62 | 34.8% |
+| Works (untested) | 80 | 44.9% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 36 | 20.2% |
 
@@ -64,7 +64,6 @@
 | Sword of the Meek | notice | Whenever a 1/1 creature you control enters, you may return this card from your graveyard to the battlefield, then attach it to that creature. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Augur il-Vec | handled | Sacrifice this creature: You gain 4 life. Activate only during your upkeep. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Aven Augur | handled | Sacrifice this creature: Return up to two target creatures to their owners' hands. Activate only during your upkeep. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Barren Glory | handled | At the beginning of your upkeep, if you control no permanents other than this enchantment and have no cards in hand, you win the game. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Baru, Fist of Krosa | handled | Whenever a Forest enters, green creatures you control get +1/+1 and gain trample until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Blade of the Sixth Pride | handled |  |  | Y/-/- | not_tested |
 | Blind Phantasm | handled |  |  | Y/-/- | not_tested |
@@ -121,7 +120,6 @@
 | Ramosian Revivalist | handled | {6}, {T}: Return target Rebel permanent card with mana value 5 or less from your graveyard to the battlefield. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Reality Strobe | handled | Return target permanent to its owner's hand. Exile Reality Strobe with three time counters on it. Suspend 3—{2}{U} (Rather than cast this card from your hand, y | the engine reads this text and performs it | Y/-/- | not_tested |
 | Rift Elemental | handled | {1}{R}, Remove a time counter from a permanent you control or suspended card you own: This creature gets +2/+0 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
-| River of Tears | handled |  |  | Y/-/- | not_tested |
 | Sarcomite Myr | handled | {2}: This creature gains flying until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Second Wind | handled | {T}: Tap enchanted creature. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Shivan Sand-Mage | handled | When this creature enters, choose one — • Remove two time counters from target permanent or suspended card. • Put two time counters on target permanent with a t | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -148,13 +146,14 @@
 ## Fully supported
 
 <details>
-<summary>60 cards</summary>
+<summary>62 cards</summary>
 
 - Akroma's Memorial
 - Angel of Salvation
 - Arc Blade
 - Augur of Skulls
 - Aven Mindcensor
+- Barren Glory
 - Bloodshot Trainee
 - Boldwyr Intimidator
 - Cloud Key
@@ -195,6 +194,7 @@
 - Ravaging Riftwurm
 - Riddle of Lightning
 - Rites of Flourishing
+- River of Tears
 - Scourge of Kher Ridges
 - Sliver Legion
 - Snake Cult Initiation

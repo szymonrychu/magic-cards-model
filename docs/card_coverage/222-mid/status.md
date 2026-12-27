@@ -17,16 +17,15 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 82 | 32.9% |
-| Works (untested) | 131 | 52.6% |
+| Tested | 84 | 33.7% |
+| Works (untested) | 132 | 53.0% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 36 | 14.5% |
+| Not working | 33 | 13.3% |
 
 ## Cards needing work
 
 | Card | Status | Worst clause | Reason | Legal (M/P/S) | Bucket |
 |---|---|---|---|---|---|
-| Abandon the Post | silent | Up to two target creatures can't block this turn. Flashback {3}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.) | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Arlinn, the Pack's Hope // Arlinn, the Moon's Fury | silent | +1: Until your next turn, you may cast creature spells as though they had flash, and each creature you control enters with an additional +1/+1 counter on it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Baneblade Scoundrel // Baneclaw Marauder | silent | Whenever this creature becomes blocked, each creature blocking it gets -1/-1 until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Bereaved Survivor // Dauntless Avenger | silent | Whenever this creature attacks, return target creature card with mana value 2 or less from your graveyard to the battlefield tapped and attacking. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -36,7 +35,6 @@
 | Gisa, Glorious Resurrector | silent | At the beginning of your upkeep, put all creature cards exiled with Gisa onto the battlefield under your control. They gain decayed. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Harvesttide Sentry | silent | Coven — At the beginning of combat on your turn, if you control three or more creatures with different powers, this creature can't be blocked by creatures with  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Howl of the Hunt | silent | When this Aura enters, if enchanted creature is a Wolf or Werewolf, untap that creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Kessig Naturalist // Lord of the Ulvenwald | silent | Whenever this creature attacks, add {R} or {G}. Until end of turn, you don't lose this mana as steps and phases end. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Loyal Gryff | silent | When this creature enters, you may return another creature you control to its owner's hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Mask of Griselbrand | silent | Whenever equipped creature dies, you may pay X life, where X is its power. If you do, draw X cards. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Path to the Festival | silent | Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle. Then if there are three or more basic land types among lands | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -46,7 +44,6 @@
 | Teferi, Who Slows the Sunset | silent | +1: Choose up to one target artifact, up to one target creature, and up to one target land. Untap the chosen permanents you control. Tap the chosen permanents y | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | The Celestus | silent | {3}, {T}: If it's night, it becomes day. Otherwise, it becomes night. Activate only as a sorcery. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Tovolar, Dire Overlord // Tovolar, the Midnight Scourge | silent | At the beginning of your upkeep, if you control three or more Wolves and/or Werewolves, it becomes night. Then transform any number of Human Werewolves you cont | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Turn the Earth | silent | Choose up to three target cards in graveyards. The owners of those cards shuffle them into their libraries. You gain 2 life. Flashback {1}{G} (You may cast this | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Unnatural Growth | silent | At the beginning of each combat, double the power and toughness of each creature you control until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Village Watch // Village Reavers | silent | Wolves and Werewolves you control have haste. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Bloodline Culling | notice | Choose one — • Target creature gets -5/-5 until end of turn. • Creature tokens get -2/-2 until end of turn. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
@@ -62,6 +59,7 @@
 | Voldaren Stinger | notice | This creature has first strike as long as it's attacking. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Wake to Slaughter | notice | Choose up to two target creature cards in your graveyard. An opponent chooses one of them. Return that card to your hand. Return the other to the battlefield un | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Winterthorn Blessing | notice | Put a +1/+1 counter on up to one target creature you control. Tap up to one target creature you don't control, and that creature doesn't untap during its contro | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
+| Abandon the Post | handled | Up to two target creatures can't block this turn. Flashback {3}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.) | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Ambitious Farmhand // Seasoned Cathar | handled | When this creature enters, you may search your library for a basic Plains card, reveal it, put it into your hand, then shuffle. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Angelfire Ignition | handled | Put two +1/+1 counters on target creature. It gains vigilance, trample, lifelink, indestructible, and haste until end of turn. Flashback {2}{R}{W} (You may cast | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Arcane Infusion | handled | Look at the top four cards of your library. You may reveal an instant or sorcery card from among them and put it into your hand. Put the rest on the bottom of y | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -197,7 +195,7 @@
 ## Fully supported
 
 <details>
-<summary>82 cards</summary>
+<summary>84 cards</summary>
 
 - Adeline, Resplendent Cathar
 - Augur of Autumn
@@ -243,6 +241,7 @@
 - Intrepid Adversary
 - Jadar, Ghoulcaller of Nephalia
 - Katilda, Dawnhart Prime
+- Kessig Naturalist // Lord of the Ulvenwald
 - Lier, Disciple of the Drowned
 - Ludevic, Necrogenius // Olag, Ludevic's Hubris
 - Lunarch Veteran // Luminous Phantom
@@ -277,6 +276,7 @@
 - Sunset Revelry
 - Tainted Adversary
 - Tavern Ruffian // Tavern Smasher
+- Turn the Earth
 - Vampire Socialite
 - Vengeful Strangler // Strangling Grasp
 - Willow Geist
@@ -296,7 +296,6 @@
 | at the beginning of your upkeep, if you control three or more wolves and/or werewolves, it becomes night. then transform any number of human werewolves you cont | 1 | Tovolar, Dire Overlord // Tovolar, the Midnight Scourge | mid |
 | at the beginning of your upkeep, put all creature cards exiled with gisa onto the battlefield under your control. they gain decayed. | 1 | Gisa, Glorious Resurrector | mid |
 | at the beginning of your upkeep, you may exile a card from a graveyard. if a creature card was exiled ~, put a +N/+N counter on ~. | 1 | Deathbonnet Sprout // Deathbonnet Hulk | mid |
-| choose up to three target cards in graveyards. the owners of those cards shuffle them into their libraries. you gain N life. flashback {M}{M} (you may cast ~ fr | 1 | Turn the Earth | mid |
 | choose up to two target creature cards in your graveyard. an opponent chooses one of them. return that card to your hand. return the other to the battlefield un | 1 | Wake to Slaughter | mid |
 | destroy target artifact, enchantment, or land. if a land was destroyed ~, its controller may search their library for up to two basic land cards, put them onto  | 1 | Dire-Strain Rampage | mid |
 | destroy target creature or planeswalker. its controller investigates. (they create a clue token. it's an artifact with "...") | 1 | Fateful Absence | mid |
@@ -310,12 +309,10 @@
 | target creature gets +N/+N until end of turn. if it"..."s attacking. a creature with first strike deals combat damage before creatures without first strike.) | 1 | Stolen Vitality | mid |
 | target creature gets +N/+N until end of turn. if it's a human, instead it gets +N/+N and gains indestructible until end of turn. | 1 | Flare of Faith | mid |
 | target creature you control gets +N/+N and gains lifelink until end of turn. when that creature dies ~, create a N/N white spirit creature token with flying. | 1 | Blessed Defiance | mid |
-| up to two target creatures can't block ~. flashback {M}{M} (you may cast ~ from your graveyard for its flashback cost. then exile it.) | 1 | Abandon the Post | mid |
 | when ~ enters, create two N/N black zombie creature tokens with decayed. when you do, exile up to two target cards from graveyards. | 1 | Diregraf Horde | mid |
 | when ~ enters, if enchanted creature is a wolf or werewolf, untap that creature. | 1 | Howl of the Hunt | mid |
 | when ~ enters, you may return another creature you control to its owner's hand. | 1 | Loyal Gryff | mid |
 | whenever equipped creature dies, you may pay N life, where N is its power. if you do, draw N cards. | 1 | Mask of Griselbrand | mid |
-| whenever ~ attacks, add {M} or {M}. until end of turn, you don't lose ~ as steps and phases end. | 1 | Kessig Naturalist // Lord of the Ulvenwald | mid |
 | whenever ~ attacks, return target creature card with mana value N or less from your graveyard to the battlefield tapped and attacking. | 1 | Bereaved Survivor // Dauntless Avenger | mid |
 | whenever ~ becomes blocked, each creature blocking it gets -N/-N until end of turn. | 1 | Baneblade Scoundrel // Baneclaw Marauder | mid |
 | wolves and werewolves you control have haste. | 1 | Village Watch // Village Reavers | mid |

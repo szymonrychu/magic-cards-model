@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 80 | 29.7% |
-| Works (untested) | 148 | 55.0% |
+| Works (untested) | 150 | 55.8% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 41 | 15.2% |
+| Not working | 39 | 14.5% |
 
 ## Cards needing work
 
@@ -28,7 +28,6 @@
 |---|---|---|---|---|---|
 | Belle of the Brawl | silent | Whenever this creature attacks, other Knights you control get +1/+0 until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Blacklance Paragon | silent | When this creature enters, target Knight gains deathtouch and lifelink until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Blow Your House Down | silent | Up to three target creatures can't block this turn. Destroy any of them that are Walls. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Cauldron's Gift | silent | Adamant — If at least three black mana was spent to cast this spell, mill four cards. You may choose a creature card in your graveyard. If you do, return it to  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Clackbridge Troll | silent | At the beginning of combat on your turn, any opponent may sacrifice a creature of their choice. If a player does, tap this creature, you gain 3 life, and you dr | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Covetous Urge | silent | Target opponent reveals their hand. You choose a nonland card from that player's graveyard or hand and exile it. You may cast that card for as long as it remain | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -40,7 +39,6 @@
 | Irencrag Feat | silent | Add seven {R}. You can cast only one more spell this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Knights' Charge | silent | {6}{W}{B}, Sacrifice this enchantment: Return all Knight creature cards from your graveyard to the battlefield. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Midnight Clock | silent | When the twelfth hour counter is put on this artifact, shuffle your hand and graveyard into your library, then draw seven cards. Exile this artifact. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Mirrormade | silent | You may have this enchantment enter as a copy of any artifact or enchantment on the battlefield. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Oko, Thief of Crowns | silent | −5: Exchange control of target artifact or creature you control and target creature an opponent controls with power 3 or less. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Once Upon a Time | silent | If this spell is the first spell you've cast this game, you may cast it without paying its mana cost. Look at the top five cards of your library. You may reveal | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Once and Future | silent | Return target card from your graveyard to your hand. Put up to one other target card from your graveyard on top of your library. Exile Once and Future. Adamant  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -56,7 +54,7 @@
 | Witch's Vengeance | silent | Creatures of the creature type of your choice get -3/-3 until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Workshop Elders | silent | At the beginning of combat on your turn, you may have target noncreature artifact you control become a 0/0 artifact creature. If you do, put four +1/+1 counters | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Barge In | notice | Target attacking creature gets +2/+2 until end of turn. Each attacking non-Human creature gains trample until end of turn. | unparsed remainder: Each attacking non-Human creature gains trample until end of turn. | Y/Y/- | not_working |
-| Charming Prince | notice | When this creature enters, choose one — • Scry 2. • You gain 3 life. • Exile another target creature you own. Return it to the battlefield under your control at | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
+| Blow Your House Down | notice | Up to three target creatures can't block this turn. Destroy any of them that are Walls. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Flaxen Intruder // Welcome Home | notice | Whenever this creature deals combat damage to a player, you may sacrifice it. When you do, destroy target artifact or enchantment. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Giant Opportunity | notice | You may sacrifice two Foods. If you do, create a 7/7 green Giant creature token. Otherwise, create three Food tokens. (They're artifacts with "{2}, {T}, Sacrifi | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Insatiable Appetite | notice | You may sacrifice a Food. If you do, target creature gets +5/+5 until end of turn. Otherwise, that creature gets +3/+3 until end of turn. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
@@ -87,6 +85,7 @@
 | Castle Embereth | handled | This land enters tapped unless you control a Mountain. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Castle Garenbrig | handled | This land enters tapped unless you control a Forest. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Castle Vantress | handled | This land enters tapped unless you control an Island. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Charming Prince | handled | When this creature enters, choose one — • Scry 2. • You gain 3 life. • Exile another target creature you own. Return it to the battlefield under your control at | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Chulane, Teller of Tales | handled | Whenever you cast a creature spell, draw a card, then you may put a land card from your hand onto the battlefield. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Corridor Monitor | handled | When this creature enters, untap target artifact or creature you control. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Crashing Drawbridge | handled | {T}: Creatures you control gain haste until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -148,6 +147,7 @@
 | Maraleaf Rider | handled | Sacrifice a Food: Target creature blocks this creature this turn if able. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Merchant of the Vale // Haggle | handled | You may discard a card. If you do, draw a card. (Then exile this card. You may cast the creature later from exile.) | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Merfolk Secretkeeper // Venture Deeper | handled | Target player mills four cards. (Then exile this card. You may cast the creature later from exile.) | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Mirrormade | handled | You may have this enchantment enter as a copy of any artifact or enchantment on the battlefield. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Mistford River Turtle | handled | Whenever this creature attacks, another target attacking non-Human creature can't be blocked this turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Mystic Sanctuary | handled | This land enters tapped unless you control three or more other Islands. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Oakhame Adversary | handled | This spell costs {2} less to cast if an opponent controls a green permanent. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -329,7 +329,6 @@
 | target opponent reveals their hand. you may choose a nonland card from it. if you do, that player exiles that card. if a nonblack card is exiled ~, exile a card | 1 | Specter's Shriek | eld |
 | up to three target creatures can't block ~. destroy any of them that are walls. | 1 | Blow Your House Down | eld |
 | when the twelfth hour counter is put on ~, shuffle your hand and graveyard into your library, then draw seven cards. exile ~. | 1 | Midnight Clock | eld |
-| when ~ enters, choose one — • scry N. • you gain N life. • exile another target creature you own. return it to the battlefield under your control at the beginni | 1 | Charming Prince | eld |
 | when ~ enters, choose target human or artifact an opponent controls. for as long as ~ remains on the battlefield, gain control of that permanent, it loses all a | 1 | Opportunistic Dragon | eld |
 | when ~ enters, target knight gains deathtouch and lifelink until end of turn. | 1 | Blacklance Paragon | eld |
 | when ~ enters, you may have it deal N damage to another creature you control. if you do, draw a card. | 1 | Wicked Guardian | eld |
@@ -340,7 +339,6 @@
 | whenever ~ attacks, other knights you control get +N/+N until end of turn. | 1 | Belle of the Brawl | eld |
 | whenever ~ deals combat damage to a player, you may sacrifice it. when you do, destroy target artifact or enchantment. | 1 | Flaxen Intruder // Welcome Home | eld |
 | whenever ~ deals damage to an opponent, that player discards a card at random. if the player does, they draw a card. | 1 | Skullknocker Ogre | eld |
-| you may have ~ enter as a copy of any artifact or enchantment on the battlefield. | 1 | Mirrormade | eld |
 | you may sacrifice a food. if you do, target creature gets +N/+N until end of turn. otherwise, that creature gets +N/+N until end of turn. | 1 | Insatiable Appetite | eld |
 | you may sacrifice two foods. if you do, create a N/N green giant creature token. otherwise, create three food tokens. (they're artifacts with "...") | 1 | Giant Opportunity | eld |
 | {M}, {M}, remove a wish counter from ~: search your library for a card, put it into your hand, then shuffle. an opponent gains control of ~. activate only durin | 1 | Wishclaw Talisman | eld |

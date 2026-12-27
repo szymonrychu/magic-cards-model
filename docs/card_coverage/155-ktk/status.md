@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 38 | 16.9% |
-| Works (untested) | 164 | 72.9% |
+| Works (untested) | 165 | 73.3% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 23 | 10.2% |
+| Not working | 22 | 9.8% |
 
 ## Cards needing work
 
@@ -28,7 +28,6 @@
 |---|---|---|---|---|---|
 | Ashcloud Phoenix | silent | When this creature dies, return it to the battlefield face down under your control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Bellowing Saddlebrute | silent | Raid — When this creature enters, you lose 4 life unless you attacked this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Dragon's Eye Savants | silent | When this creature is turned face up, look at target opponent's hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Duneblast | silent | Choose up to one creature. Destroy the rest. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | End Hostilities | silent | Destroy all creatures and all permanents attached to creatures. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Force Away | silent | Return target creature to its owner's hand. Ferocious — If you control a creature with power 4 or greater, you may draw a card. If you do, discard a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -86,6 +85,7 @@
 | Dismal Backwater | handled | This land enters tapped. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Disowned Ancestor | handled | Outlast | machines/keywords.py | Y/Y/- | not_tested |
 | Dragon Throne of Tarkir | handled | Equipped creature has defender and "{2}, {T}: Other creatures you control gain trample and get +X/+X until end of turn, where X is this creature's power." | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Dragon's Eye Savants | handled | When this creature is turned face up, look at target opponent's hand. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Dragon-Style Twins | handled | Prowess | machines/keywords.py | Y/Y/- | not_tested |
 | Dragonscale Boon | handled | Put two +1/+1 counters on target creature and untap it. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Dutiful Return | handled | Return up to two target creature cards from your graveyard to your hand. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -280,7 +280,6 @@
 | tap N target creatures. ferocious — if you control a creature with power N or greater, those creatures don"..." next untap steps. | 1 | Icy Blast | ktk |
 | when you next cast an instant or sorcery spell ~, copy that spell. you may choose new targets for the copy. raid — if you attacked ~, when you next cast an inst | 1 | Howl of the Horde | ktk |
 | when ~ dies, return it to the battlefield face down under your control. | 1 | Ashcloud Phoenix | ktk |
-| when ~ is turned face up, look at target opponent's hand. | 1 | Dragon's Eye Savants | ktk |
 | whenever narset attacks, exile the top four cards of your library. until end of turn, you may cast noncreature spells from among those cards without paying thei | 1 | Narset, Enlightened Master | ktk |
 | whenever one or more cards are put into exile from your graveyard, put that many +N/+N counters on ~. | 1 | Rakshasa Vizier | ktk |
 | whenever you activate ~ outlast ability, create a N/N white warrior creature token. | 1 | Herald of Anafenza | ktk |

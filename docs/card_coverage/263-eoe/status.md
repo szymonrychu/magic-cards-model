@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 70 | 27.8% |
-| Works (untested) | 145 | 57.5% |
+| Tested | 73 | 29.0% |
+| Works (untested) | 143 | 56.7% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 37 | 14.7% |
+| Not working | 36 | 14.3% |
 
 ## Cards needing work
 
@@ -48,7 +48,6 @@
 | Requiem Monolith | silent | {T}: Until end of turn, target creature gains "Whenever this creature is dealt damage, you draw that many cards and lose that much life." That creature's contro | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Sothera, the Supervoid | silent | Whenever a creature you control dies, each opponent chooses a creature they control and exiles it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Synthesizer Labship | silent | At the beginning of combat on your turn, up to one other target artifact you control becomes an artifact creature with base power and toughness 2/2 and gains fl | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Terrapact Intimidator | silent | When this creature enters, target opponent may have you create two Lander tokens. If they don't, put two +1/+1 counters on this creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Thaumaton Torpedo | silent | {6}, {T}, Sacrifice this artifact: Destroy target nonland permanent. This ability costs {3} less to activate if you attacked with a Spacecraft this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Zero Point Ballad | silent | Destroy all creatures with toughness X or less. You lose X life. If X is 6 or more, return a creature card put into a graveyard this way to the battlefield unde | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Blade of the Swarm | notice | When this creature enters, choose one — • Put two +1/+1 counters on this creature. • Put target exiled card with warp on the bottom of its owner's library. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
@@ -98,7 +97,6 @@
 | Exalted Sunborn | handled | If one or more tokens would be created under your control, twice that many of those tokens are created instead. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Exosuit Savior | handled | When this creature enters, return up to one other target permanent you control to its owner's hand. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Flight-Deck Coordinator | handled | At the beginning of your end step, if you control two or more tapped creatures, you gain 2 life. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Frenzied Baloth | handled | This spell can't be countered. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Frontline War-Rager | handled | At the beginning of your end step, if you control two or more tapped creatures, put a +1/+1 counter on this creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Fungal Colossus | handled | This spell costs {X} less to cast, where X is the number of differently named lands you control. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Galactic Wayfarer | handled | When this creature enters, create a Lander token. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -174,7 +172,6 @@
 | Skystinger | handled | Whenever this creature blocks a creature with flying, this creature gets +5/+0 until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Slagdrill Scrapper | handled | {2}, {T}, Sacrifice another artifact or land: Draw a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Sledge-Class Seedship | handled | Whenever this Spacecraft attacks, you may put a creature card from your hand onto the battlefield. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Specimen Freighter | handled | When this Spacecraft enters, return up to two target non-Spacecraft creatures to their owners' hands. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Squire's Lightblade | handled | When this Equipment enters, attach it to target creature you control. That creature gains first strike until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Starbreach Whale | handled | When this creature enters, surveil 2. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Starfighter Pilot | handled | Whenever this creature becomes tapped, surveil 1. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -212,7 +209,7 @@
 ## Fully supported
 
 <details>
-<summary>70 cards</summary>
+<summary>73 cards</summary>
 
 - Anticausal Vestige
 - Archenemy's Charm
@@ -233,6 +230,7 @@
 - Famished Worldsire
 - Fell Gravship
 - Focus Fire
+- Frenzied Baloth
 - Gene Pollinator
 - Haliya, Guided by Light
 - Hardlight Containment
@@ -263,6 +261,7 @@
 - Seam Rip
 - Singularity Rupture
 - Space-Time Anomaly
+- Specimen Freighter
 - Starfield Shepherd
 - Starfield Vocalist
 - Sunset Saboteur
@@ -271,6 +270,7 @@
 - Syr Vondam, Sunstar Exemplar
 - Tapestry Warden
 - Terminal Velocity
+- Terrapact Intimidator
 - Terrasymbiosis
 - Territorial Bruntar
 - The Endstone
@@ -314,7 +314,6 @@
 | when ~ enters, each opponent exiles a card from their hand and may play that card for as long as it remains exiled. each spell cast ~ costs {M} more to cast. ea | 1 | Lightstall Inquisitor | eoe |
 | when ~ enters, look at the top five cards of your library. you may reveal a spacecraft card from among them and put it into your hand. put the rest on the botto | 1 | Pulsar Squadron Ace | eoe |
 | when ~ enters, sacrifice it unless you tap an untapped permanent you control. | 1 | Command Bridge | eoe |
-| when ~ enters, target opponent may have you create two lander tokens. if they don't, put two +N/+N counters on ~. | 1 | Terrapact Intimidator | eoe |
 | whenever a creature you control dies, each opponent chooses a creature they control and exiles it. | 1 | Sothera, the Supervoid | eoe |
 | whenever enchanted creature attacks, put target creature card from defending player's graveyard onto the battlefield under your control tapped and attacking. | 1 | Chorale of the Void | eoe |
 | whenever equipped creature attacks, choose up to one target creature. that creature can't be blocked ~ and has base power and toughness N/N until end of turn. | 1 | Atomic Microsizer | eoe |

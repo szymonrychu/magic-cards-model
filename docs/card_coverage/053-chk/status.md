@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 64 | 22.6% |
+| Tested | 65 | 23.0% |
 | Works (untested) | 159 | 56.2% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 60 | 21.2% |
+| Not working | 59 | 20.8% |
 
 ## Cards needing work
 
@@ -71,7 +71,6 @@
 | Thief of Hope | silent | Soulshift | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Thousand-legged Kami | silent | Soulshift | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Tide of War | silent | Whenever one or more creatures block, flip a coin. If you win the flip, each blocking creature is sacrificed by its controller. If you lose the flip, each block | the engine does not recognise this trigger's condition - it never triggers | Y/-/- | not_working |
-| Unearthly Blizzard | silent | Up to three target creatures can't block this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Vassal's Duty | silent | {1}: The next 1 damage that would be dealt to target legendary creature you control this turn is dealt to you instead. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Venerable Kumo | silent | Soulshift | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Vine Kami | silent | Soulshift | no machine in the engine executes this keyword | Y/-/- | not_working |
@@ -206,7 +205,6 @@
 | River Kaijin | handled |  |  | Y/-/- | not_tested |
 | Ronin Houndmaster | handled | Bushido | machines/keywords.py | Y/-/- | not_tested |
 | Ryusei, the Falling Star | handled | When Ryusei dies, it deals 5 damage to each creature without flying. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Sakura-Tribe Elder | handled | Sacrifice this creature: Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Samurai Enforcers | handled | Bushido | machines/keywords.py | Y/-/- | not_tested |
 | Seizan, Perverter of Truth | handled | At the beginning of each player's upkeep, that player loses 2 life and draws two cards. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Sensei's Divining Top | handled | {1}: Look at the top three cards of your library, then put them back in any order. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -236,6 +234,7 @@
 | Time of Need | handled | Search your library for a legendary creature card, reveal it, put it into your hand, then shuffle. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Tranquil Garden | handled |  |  | Y/-/- | not_tested |
 | Uncontrollable Anger | handled | Enchanted creature gets +2/+2 and attacks each combat if able. | the engine reads this text and performs it | Y/-/- | not_tested |
+| Unearthly Blizzard | handled | Up to three target creatures can't block this turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Unnatural Speed | handled | Target creature gains haste until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Untaidake, the Cloud Keeper | handled | Untaidake enters tapped. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Uyo, Silent Prophet | handled | {2}, Return two lands you control to their owner's hand: Copy target instant or sorcery spell. You may choose new targets for the copy. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -249,7 +248,7 @@
 ## Fully supported
 
 <details>
-<summary>64 cards</summary>
+<summary>65 cards</summary>
 
 - Akki Lavarunner // Tok-Tok, Volcano Born
 - Ashen-Skin Zubera
@@ -303,6 +302,7 @@
 - Oni Possession
 - Ragged Veins
 - Sachi, Daughter of Seshiro
+- Sakura-Tribe Elder
 - Samurai of the Pale Curtain
 - Shimatsu the Bloodcloaked
 - Silent-Chant Zubera
@@ -342,7 +342,6 @@
 | target opponent reveals their hand. that player exiles a card from it, then you exile a card from it. repeat ~ until all cards in that hand have been exiled. th | 1 | Struggle for Sanity | chk |
 | target permanent's controller sacrifices it. if the player does, they reveal cards from the top of their library until they reveal a permanent card that shares  | 1 | Reweave | chk |
 | untap target nonlegendary creature and gain control of it until end of turn. that creature gains haste until end of turn. | 1 | Blind with Anger | chk |
-| up to three target creatures can't block ~. | 1 | Unearthly Blizzard | chk |
 | when yosei dies, target player skips their next untap step. tap up to five target permanents that player controls. | 1 | Yosei, the Morning Star | chk |
 | when ~ has flying, flip it. | 1 | Student of Elements // Tobita, Master of Winds | chk |
 | whenever a land enters, zo-zu deals N damage to that land's controller. | 1 | Zo-Zu the Punisher | chk |

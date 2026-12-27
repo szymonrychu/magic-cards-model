@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 42 | 23.9% |
-| Works (untested) | 96 | 54.5% |
+| Tested | 44 | 25.0% |
+| Works (untested) | 98 | 55.7% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 38 | 21.6% |
+| Not working | 34 | 19.3% |
 
 ## Cards needing work
 
@@ -28,10 +28,8 @@
 |---|---|---|---|---|---|
 | Atemsis, All-Seeing | silent | Whenever Atemsis deals damage to an opponent, you may reveal your hand. If cards with at least six different mana values are revealed this way, that player lose | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Bag of Holding | silent | Whenever you discard a card, exile that card from your graveyard. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Battalion Foot Soldier | silent | When this creature enters, you may search your library for any number of cards named Battalion Foot Soldier, reveal them, put them into your hand, then shuffle. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Blood for Bones | silent | As an additional cost to cast this spell, sacrifice a creature. Return a creature card from your graveyard to the battlefield, then return another creature card | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Brought Back | silent | Choose up to two target permanent cards in your graveyard that were put there from the battlefield this turn. Return them to the battlefield tapped. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Cavalier of Thorns | silent | When this creature enters, reveal the top five cards of your library. Put a land card from among them onto the battlefield and the rest into your graveyard. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Chandra's Flame Wave | silent | Chandra's Flame Wave deals 2 damage to target player and each creature that player controls. Search your library and/or graveyard for a card named Chandra, Flam | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Chandra's Regulator | silent | Whenever you activate a loyalty ability of a Chandra planeswalker, you may pay {1}. If you do, copy that ability. You may choose new targets for the copy. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Chandra, Acolyte of Flame | silent | −2: You may cast target instant or sorcery card with mana value 3 or less from your graveyard. If that spell would be put into your graveyard, exile it instead. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -60,10 +58,8 @@
 | Yarok's Wavecrasher | silent | When this creature enters, return another creature you control to its owner's hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Elvish Reclaimer | notice | This creature gets +2/+2 as long as there are three or more land cards in your graveyard. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Legion's End | notice | Exile target creature an opponent controls with mana value 2 or less and all other creatures that player controls with the same name as that creature. Then that | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
-| Masterful Replication | notice | Choose one — • Create two 3/3 colorless Golem artifact creature tokens. • Choose target artifact you control. Each other artifact you control becomes a copy of  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Thunderkin Awakener | notice | Whenever this creature attacks, choose target Elemental creature card in your graveyard with toughness less than this creature's toughness. Return that card to  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Unchained Berserker | notice | This creature gets +2/+0 as long as it's attacking. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
-| Voracious Hydra | notice | When this creature enters, choose one — • Double the number of +1/+1 counters on this creature. • This creature fights target creature you don't control. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Aerial Assault | handled | Destroy target tapped creature. You gain 1 life for each creature you control with flying. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Agonizing Syphon | handled | Agonizing Syphon deals 3 damage to any target and you gain 3 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Ajani, Inspiring Leader | handled | +2: You gain 2 life. Put two +1/+1 counters on up to one target creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -79,6 +75,7 @@
 | Captivating Gyre | handled | Return up to three target creatures to their owners' hands. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Cavalier of Dawn | handled | When this creature enters, destroy up to one target nonland permanent. Its controller creates a 3/3 colorless Golem artifact creature token. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Cavalier of Night | handled | When this creature enters, you may sacrifice another creature. When you do, destroy target creature an opponent controls. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Cavalier of Thorns | handled | When this creature enters, reveal the top five cards of your library. Put a land card from among them onto the battlefield and the rest into your graveyard. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Celestial Messenger | handled | This creature gets +1/+1 as long as you control a Yanling planeswalker. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Chandra's Embercat | handled |  |  | Y/Y/- | not_tested |
 | Chandra, Novice Pyromancer | handled | +1: Elementals you control get +2/+0 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -156,6 +153,7 @@
 | Vengeful Warchief | handled | Whenever you lose life for the first time each turn, put a +1/+1 counter on this creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Vivien's Crocodile | handled | This creature gets +1/+1 as long as you control a Vivien planeswalker. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Vivien, Nature's Avenger | handled | +1: Put three +1/+1 counters on up to one target creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Voracious Hydra | handled | This creature enters with X +1/+1 counters on it. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Winged Words | handled | This spell costs {1} less to cast if you control a creature with flying. Draw two cards. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Woodland Champion | handled | Whenever one or more tokens you control enter, put that many +1/+1 counters on this creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Woodland Mystic | handled |  |  | Y/Y/- | not_tested |
@@ -164,7 +162,7 @@
 ## Fully supported
 
 <details>
-<summary>42 cards</summary>
+<summary>44 cards</summary>
 
 - Aether Gust
 - Agent of Treachery
@@ -172,6 +170,7 @@
 - Angel of Vitality
 - Angelic Guardian
 - Apostle of Purifying Light
+- Battalion Foot Soldier
 - Blightbeetle
 - Blood Burglar
 - Brineborn Cutthroat
@@ -191,6 +190,7 @@
 - Leyline of Abundance
 - Lotus Field
 - Loxodon Lifechanter
+- Masterful Replication
 - Mystic Forge
 - Nightpack Ambusher
 - Omnath, Locus of the Roil
@@ -215,7 +215,6 @@
 
 | Mechanic (label / template) | Count | Example cards | Sets |
 |---|---|---|---|
-| Choose one | 1 | Masterful Replication | m20 |
 | +N: each opponent gets an emblem with "..." | 1 | Chandra, Awakened Inferno | m20 |
 | +N: until your next turn, up to one target creature gets -N/-N and loses flying. | 1 | Mu Yanling, Sky Dancer | m20 |
 | +N: until your next turn, up to one target creature gets -N/-N. | 1 | Mu Yanling, Celestial Wind | m20 |
@@ -228,16 +227,13 @@
 | put target creature with power N or greater on the bottom of its owner's library. | 1 | Eternal Isolation | m20 |
 | return all nonland permanents to their owners' hands. if you return four or more nontoken permanents you control ~, you may put a permanent card from your hand  | 1 | Flood of Tears | m20 |
 | when you next cast an instant spell, cast a sorcery spell, or activate a loyalty ability ~, copy that spell or ability twice. you may choose new targets for the | 1 | Repeated Reverberation | m20 |
-| when ~ enters, choose one — • double the number of +N/+N counters on ~. • ~ fights target creature you don't control. | 1 | Voracious Hydra | m20 |
 | when ~ enters, each opponent exiles a card from their hand. | 1 | Yarok's Fenlurker | m20 |
 | when ~ enters, return another creature you control to its owner's hand. | 1 | Yarok's Wavecrasher | m20 |
-| when ~ enters, reveal the top five cards of your library. put a land card from among them onto the battlefield and the rest into your graveyard. | 1 | Cavalier of Thorns | m20 |
 | when ~ enters, you may search your library and/or graveyard for a card named ajani, inspiring leader, reveal it, and put it into your hand. if you search your l | 1 | Goldmane Griffin | m20 |
 | when ~ enters, you may search your library and/or graveyard for a card named mu yanling, celestial wind, reveal it, and put it into your hand. if you search you | 1 | Yanling's Harbinger | m20 |
 | when ~ enters, you may search your library and/or graveyard for a card named sorin, vampire lord, reveal it, and put it into your hand. if you search your libra | 1 | Sorin's Guide | m20 |
 | when ~ enters, you may search your library and/or graveyard for a card named vivien, nature's avenger, reveal it, and put it into your hand. if you search your  | 1 | Ethereal Elk | m20 |
 | when ~ enters, you may search your library for a card with the same name as another creature you control, reveal it, put it into your hand, then shuffle. | 1 | Pattern Matcher | m20 |
-| when ~ enters, you may search your library for any number of cards named ~, reveal them, put them into your hand, then shuffle. | 1 | Battalion Foot Soldier | m20 |
 | whenever another creature you control enters, ~ deals N damage to it. if a dinosaur is dealt damage ~, ~ gets +N/+N until end of turn. | 1 | Marauding Raptor | m20 |
 | whenever atemsis deals damage to an opponent, you may reveal your hand. if cards with at least six different mana values are revealed ~, that player loses the g | 1 | Atemsis, All-Seeing | m20 |
 | whenever you activate a loyalty ability of a chandra planeswalker, you may pay {M}. if you do, copy that ability. you may choose new targets for the copy. | 1 | Chandra's Regulator | m20 |

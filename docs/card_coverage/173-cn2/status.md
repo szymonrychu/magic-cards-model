@@ -17,31 +17,28 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 1 | 50.0% |
+| Tested | 2 | 100.0% |
 | Works (untested) | 0 | 0.0% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 1 | 50.0% |
+| Not working | 0 | 0.0% |
 
 ## Cards needing work
 
-| Card | Status | Worst clause | Reason | Legal (M/P/S) | Bucket |
-|---|---|---|---|---|---|
-| Recruiter of the Guard | silent | When this creature enters, you may search your library for a creature card with toughness 2 or less, reveal it, put it into your hand, then shuffle. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
+None - every card in scope is fully supported.
 
 ## Fully supported
 
 <details>
-<summary>1 cards</summary>
+<summary>2 cards</summary>
 
+- Recruiter of the Guard
 - Sanctum Prelate
 
 </details>
 
 ## Missing mechanics
 
-| Mechanic (label / template) | Count | Example cards | Sets |
-|---|---|---|---|
-| when ~ enters, you may search your library for a creature card with toughness N or less, reveal it, put it into your hand, then shuffle. | 1 | Recruiter of the Guard | cn2 |
+None.
 
 ## Notes
 

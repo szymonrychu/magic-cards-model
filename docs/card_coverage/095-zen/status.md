@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 53 | 24.1% |
+| Tested | 54 | 24.5% |
 | Works (untested) | 134 | 60.9% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 33 | 15.0% |
+| Not working | 32 | 14.5% |
 
 ## Cards needing work
 
@@ -46,7 +46,6 @@
 | Quest for Pure Flame | silent | Remove four quest counters from this enchantment and sacrifice it: If any source you control would deal damage to a permanent or player this turn, it deals doub | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Quest for the Holy Relic | silent | Remove five quest counters from this enchantment and sacrifice it: Search your library for an Equipment card, put it onto the battlefield, attach it to a creatu | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Relic Crush | silent | Destroy target artifact or enchantment and up to one other target artifact or enchantment. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Rite of Replication | silent | Kicker {5} (You may pay an additional {5} as you cast this spell.) Create a token that's a copy of target creature. If this spell was kicked, create five of tho | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Roil Elemental | silent | Landfall — Whenever a land you control enters, you may gain control of target creature for as long as you control this creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Sadistic Sacrament | silent | Kicker {7} (You may pay an additional {7} as you cast this spell.) Search target player's library for up to three cards, exile them, then that player shuffles.  | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Scythe Tiger | silent | When this creature enters, sacrifice it unless you sacrifice a land. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -197,7 +196,7 @@
 ## Fully supported
 
 <details>
-<summary>53 cards</summary>
+<summary>54 cards</summary>
 
 - Aether Figment
 - Archive Trap
@@ -238,6 +237,7 @@
 - Nissa's Chosen
 - Ondu Cleric
 - Pillarfield Ox
+- Rite of Replication
 - Scalding Tarn
 - Sea Gate Loremaster
 - Sorin Markov
@@ -267,7 +267,6 @@
 | destroy target artifact or enchantment and up to one other target artifact or enchantment. | 1 | Relic Crush | zen |
 | destroy target land. its controller discards a card. | 1 | Desecrated Earth | zen |
 | kicker {M} (you may pay an additional {M} as you cast ~.) create a N/N red elemental creature token with trample and haste. exile it at the beginning of the nex | 1 | Elemental Appeal | zen |
-| kicker {M} (you may pay an additional {M} as you cast ~.) create a token that's a copy of target creature. if ~ was kicked, create five of those tokens instead. | 1 | Rite of Replication | zen |
 | kicker {M} (you may pay an additional {M} as you cast ~.) creatures target player controls get -N/-N until end of turn. if ~ was kicked, those creatures get -N/ | 1 | Marsh Casualties | zen |
 | kicker {M} (you may pay an additional {M} as you cast ~.) search target player"..."s library for up to fifteen cards, exile them, then that player shuffles. | 1 | Sadistic Sacrament | zen |
 | kicker {M} (you may pay an additional {M} as you cast ~.) target creature can't be the target of spells or abilities your opponents control ~. if ~ was kicked,  | 1 | Vines of Vastwood | zen |

@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 23 | 12.8% |
-| Works (untested) | 135 | 75.0% |
+| Tested | 25 | 13.9% |
+| Works (untested) | 136 | 75.6% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 22 | 12.2% |
+| Not working | 19 | 10.6% |
 
 ## Cards needing work
 
@@ -38,13 +38,10 @@
 | Militia Bugler | silent | When this creature enters, look at the top four cards of your library. You may reveal a creature card with power 2 or less from among them and put it into your  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Novice Knight | silent | As long as this creature is enchanted or equipped, it can attack as though it didn't have defender. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Sarkhan's Whelp | silent | Whenever you activate an ability of a Sarkhan planeswalker, this creature deals 1 damage to any target. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/- | not_working |
-| Sarkhan, Dragonsoul | silent | +2: Sarkhan deals 1 damage to each opponent and each creature your opponents control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Sigiled Sword of Valeron | silent | Whenever equipped creature attacks, create a 2/2 white Knight creature token with vigilance that's attacking. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Skilled Animator | silent | When this creature enters, target artifact you control becomes an artifact creature with base power and toughness 5/5 for as long as this creature remains on th | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Tezzeret's Gatebreaker | silent | {5}{U}, {T}, Sacrifice this artifact: Creatures you control can't be blocked this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Tezzeret, Cruel Machinist | silent | 0: Until your next turn, target artifact you control becomes a 5/5 creature in addition to its other types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Ursine Champion | silent | {5}{G}: This creature gets +3/+3 and becomes a Bear Berserker until end of turn. Activate only once each turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Chaos Wand | notice | {4}, {T}: Target opponent exiles cards from the top of their library until they exile an instant or sorcery card. You may cast that card without paying its mana | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Cleansing Nova | notice | Choose one — • Destroy all creatures. • Destroy all artifacts and enchantments. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Declare Dominance | notice | Target creature gets +3/+3 until end of turn. All creatures able to block it this turn do so. | unparsed remainder: All creatures able to block it this turn do so. | Y/Y/- | not_working |
 | Vaevictis Asmadi, the Dire | notice | Whenever Vaevictis Asmadi attacks, for each player, choose target permanent that player controls. Those players sacrifice those permanents. Each player who sacr | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
@@ -173,6 +170,7 @@
 | Trusty Packbeast | handled | When this creature enters, return target artifact card from your graveyard to your hand. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Two-Headed Zombie | handled | Menace | machines/combat.py | Y/Y/- | not_tested |
 | Uncomfortable Chill | handled | Creatures your opponents control get -2/-0 until end of turn. Draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Ursine Champion | handled | {5}{G}: This creature gets +3/+3 and becomes a Bear Berserker until end of turn. Activate only once each turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Valiant Knight | handled | Other Knights you control get +1/+1. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Vampire Neonate | handled | {2}, {T}: Each opponent loses 1 life and you gain 1 life. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Vampire Sovereign | handled | When this creature enters, target opponent loses 3 life and you gain 3 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -187,10 +185,11 @@
 ## Fully supported
 
 <details>
-<summary>23 cards</summary>
+<summary>25 cards</summary>
 
 - Alpine Moon
 - Arisen Gorgon
+- Chaos Wand
 - Departed Deckhand
 - Doublecast
 - Ghastbark Twins
@@ -206,6 +205,7 @@
 - One with the Machine
 - Palladia-Mors, the Ruiner
 - Patient Rebuilding
+- Sarkhan, Dragonsoul
 - Sarkhan, Fireblood
 - Stitcher's Supplier
 - Suncleanser
@@ -220,7 +220,6 @@
 | Mechanic (label / template) | Count | Example cards | Sets |
 |---|---|---|---|
 | Choose one | 1 | Cleansing Nova | m19 |
-| +N: sarkhan deals N damage to each opponent and each creature your opponents control. | 1 | Sarkhan, Dragonsoul | m19 |
 | N: until your next turn, target artifact you control becomes a N/N creature in addition to its other types. | 1 | Tezzeret, Cruel Machinist | m19 |
 | as long as ~ is enchanted or equipped, it can attack as though it didn't have defender. | 1 | Novice Knight | m19 |
 | at the beginning of each end step, if ~ attacked or blocked ~, its owner shuffles it into their library. | 1 | Inferno Hellion | m19 |
@@ -235,11 +234,9 @@
 | whenever vaevictis asmadi attacks, for each player, choose target permanent that player controls. those players sacrifice those permanents. each player who sacr | 1 | Vaevictis Asmadi, the Dire | m19 |
 | whenever you activate an ability of a sarkhan planeswalker, ~ deals N damage to any target. | 1 | Sarkhan's Whelp | m19 |
 | whenever you become the target of a spell or ability an opponent controls, counter that spell or ability unless its controller pays {M}. | 1 | Amulet of Safekeeping | m19 |
-| {M}, {M}: target opponent exiles cards from the top of their library until they exile an instant or sorcery card. you may cast that card without paying its mana | 1 | Chaos Wand | m19 |
 | {M}, {M}: until end of turn, your opponents and creatures your opponents control with hexproof can be the targets of spells and abilities you control as though  | 1 | Detection Tower | m19 |
 | {M}: look at the top card of your library. if it's a land card, you may reveal it and put it into your hand. | 1 | Dryad Greenseeker | m19 |
 | {M}{M}, {M}, sacrifice ~: creatures you control can't be blocked ~. | 1 | Tezzeret's Gatebreaker | m19 |
-| {M}{M}: ~ gets +N/+N and becomes a bear berserker until end of turn. activate only once each turn. | 1 | Ursine Champion | m19 |
 | −N: destroy up to two target creatures. put up to two creature cards from graveyards onto the battlefield under your control. | 1 | Liliana, the Necromancer | m19 |
 
 ## Notes

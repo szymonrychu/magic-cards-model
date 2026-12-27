@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 70 | 26.2% |
-| Works (untested) | 142 | 53.2% |
+| Tested | 71 | 26.6% |
+| Works (untested) | 144 | 53.9% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 55 | 20.6% |
+| Not working | 52 | 19.5% |
 
 ## Cards needing work
 
@@ -28,7 +28,6 @@
 |---|---|---|---|---|---|
 | Azusa's Many Journeys // Likeness of the Seeker | silent | Whenever this creature becomes blocked, untap up to three lands you control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Banishing Slash | silent | Destroy up to one target artifact, enchantment, or tapped creature. Then if you control an artifact and an enchantment, create a 2/2 white Samurai creature toke | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Blade of the Oni | silent | Equipped creature has base power and toughness 5/5, has menace, and is a black Demon in addition to its other colors and types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Blossom Prancer | silent | When this creature enters, look at the top five cards of your library. You may reveal a creature or enchantment card from among them and put it into your hand.  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Discover the Impossible | silent | Look at the top five cards of your library. Exile one of them face down and put the rest on the bottom of your library in a random order. You may cast the exile | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Eater of Virtue | silent | As long as a card exiled with Eater of Virtue has flying, equipped creature has flying. The same is true for first strike, double strike, deathtouch, haste, hex | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -56,7 +55,6 @@
 | Replication Specialist | silent | Whenever a nontoken artifact you control enters, you may pay {1}{U}. If you do, create a token that's a copy of that artifact. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Risona, Asari Commander | silent | Whenever combat damage is dealt to you, remove an indestructible counter from Risona. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/- | not_working |
 | Scrap Welder | silent | {T}, Sacrifice an artifact with mana value X: Return target artifact card with mana value less than X from your graveyard to the battlefield. It gains haste unt | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Shigeki, Jukai Visionary | silent | {1}{G}, {T}, Return Shigeki to its owner's hand: Reveal the top four cards of your library. You may put a land card from among them onto the battlefield tapped. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Sokenzan Smelter | silent | At the beginning of combat on your turn, you may pay {1} and sacrifice an artifact. If you do, create a 3/1 red Construct artifact creature token with haste. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Spirit-Sister's Call | silent | At the beginning of your end step, choose target permanent card in your graveyard. You may sacrifice a permanent that shares a card type with the chosen card. I | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Suit Up | silent | Until end of turn, target creature or Vehicle becomes an artifact creature with base power and toughness 4/5. Draw a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -79,7 +77,6 @@
 | Reckoner Shakedown | notice | Target opponent reveals their hand. You may choose a nonland card from it. If you do, that player discards that card. If you don't, put two +1/+1 counters on a  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Regent's Authority | notice | Target creature gets +2/+2 until end of turn. If it's an enchantment creature or legendary creature, instead put a +1/+1 counter on it and it gets +1/+1 until e | unparsed remainder: If it's an enchantment creature or legendary creature, instead put a +1/+1 counter on it and it gets +1/+1 until end of turn. | Y/Y/- | not_working |
 | Storyweave | notice | Choose one — • Put two +1/+1 counters on target creature you control. • Put two lore counters on target Saga you control. The next time one or more enchantment  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
-| Teachings of the Kirin // Kirin-Touched Orochi | notice | Whenever this creature attacks, choose one — • Exile target creature card from a graveyard. When you do, create a 1/1 colorless Spirit creature token. • Exile t | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | The Kami War // O-Kagachi Made Manifest | notice | Whenever this creature attacks, defending player chooses a nonland card in your graveyard. Return that card to your hand. This creature gets +X/+0 until end of  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Acquisition Octopus | handled | Whenever this creature or equipped creature deals combat damage to a player, draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Akki Ember-Keeper | handled | Whenever a nontoken modified creature you control dies, create a 1/1 colorless Spirit creature token. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -95,6 +92,7 @@
 | Bamboo Grove Archer | handled | Channel — {4}{G}, Discard this card: Destroy target creature with flying. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Bearer of Memory | handled | {5}{G}: Put a +1/+1 counter on target enchantment creature. It gains trample until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Befriending the Moths // Imperial Moth | handled | I, II — Target creature you control gets +1/+1 and gains flying until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Blade of the Oni | handled | Equipped creature has base power and toughness 5/5, has menace, and is a black Demon in addition to its other colors and types. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Blade-Blizzard Kitsune | handled | Ninjutsu | machines/keywords.py | Y/Y/- | not_tested |
 | Born to Drive | handled | As long as enchanted permanent is a creature, it gets +1/+1 for each creature and/or Vehicle you control. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Boseiju Reaches Skyward // Branch of Boseiju | handled | I — Search your library for up to two basic Forest cards, reveal them, put them into your hand, then shuffle. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -203,6 +201,7 @@
 | Surgehacker Mech | handled | When this Vehicle enters, it deals damage equal to twice the number of Vehicles you control to target creature or planeswalker an opponent controls. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Tales of Master Seshiro // Seshiro's Living Legacy | handled | I, II — Put a +1/+1 counter on target creature or Vehicle you control. It gains vigilance until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Tamiyo's Safekeeping | handled | Target permanent you control gains hexproof and indestructible until end of turn. You gain 2 life. (A permanent with hexproof and indestructible can't be the ta | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Teachings of the Kirin // Kirin-Touched Orochi | handled | I — Mill three cards. Create a 1/1 colorless Spirit creature token. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Tempered in Solitude | handled | Whenever a creature you control attacks alone, exile the top card of your library. You may play that card this turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | The Modern Age // Vector Glider | handled | I, II — Draw a card, then discard a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | The Restoration of Eiganjo // Architect of Restoration | handled | I — Search your library for a basic Plains card, reveal it, put it into your hand, then shuffle. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -227,7 +226,7 @@
 ## Fully supported
 
 <details>
-<summary>70 cards</summary>
+<summary>71 cards</summary>
 
 - Behold the Unspeakable // Vision of the Unspeakable
 - Boon of Boseiju
@@ -284,6 +283,7 @@
 - Roaring Earth
 - Runaway Trash-Bot
 - Satoru Umezawa
+- Shigeki, Jukai Visionary
 - Silver-Fur Master
 - Simian Sling
 - Spinning Wheel Kick
@@ -319,7 +319,6 @@
 | destroy up to one target artifact, enchantment, or tapped creature. then if you control an artifact and an enchantment, create a N/N white samurai creature toke | 1 | Banishing Slash | neo |
 | each opponent sacrifices a creature of their choice unless they discard a card. | 1 | The Long Reach of Night // Animus of Night's Reach | neo |
 | each player gains control of all permanents they own. | 1 | The Fall of Lord Konda // Fragment of Konda | neo |
-| equipped creature has base power and toughness N/N, has menace, and is a black demon in addition to its other colors and types. | 1 | Blade of the Oni | neo |
 | gain control of target artifact or creature. untap it. | 1 | Invoke the Winds | neo |
 | look at the top five cards of your library. exile one of them face down and put the rest on the bottom of your library in a random order. you may cast the exile | 1 | Discover the Impossible | neo |
 | modified creatures you control can attack as though they didn't have defender. | 1 | Guardians of Oboro | neo |
@@ -346,7 +345,6 @@
 | whenever a vehicle you control attacks, choose one — • that vehicle gains first strike until end of turn. • untap ~. | 1 | Kitsune Ace | neo |
 | whenever combat damage is dealt to you, remove an indestructible counter from risona. | 1 | Risona, Asari Commander | neo |
 | whenever one or more artifacts you control leave the battlefield during your turn, create a N/N colorless construct artifact creature token. ~ triggers only onc | 1 | Oni-Cult Anvil | neo |
-| whenever ~ attacks, choose one — • exile target creature card from a graveyard. when you do, create a N/N colorless spirit creature token. • exile target noncre | 1 | Teachings of the Kirin // Kirin-Touched Orochi | neo |
 | whenever ~ attacks, defending player chooses a nonland card in your graveyard. return that card to your hand. ~ gets +N/+N until end of turn, where N is the man | 1 | The Kami War // O-Kagachi Made Manifest | neo |
 | whenever ~ becomes attached to a creature, tap that creature. | 1 | Enormous Energy Blade | neo |
 | whenever ~ becomes blocked, untap up to three lands you control. | 1 | Azusa's Many Journeys // Likeness of the Seeker | neo |
@@ -358,7 +356,6 @@
 | you gain N life. look at the top three cards of your library. exile one of them face down with a hatching counter on it, then put the rest on the bottom of your | 1 | The Dragon-Kami Reborn // Dragon-Kami's Egg | neo |
 | {M}, exile ~ and four other artifact creatures and/or vehicles you control: create mechtitan, a legendary N/N construct artifact creature token with flying, vig | 1 | Mechtitan Core | neo |
 | {M}, sacrifice an artifact with mana value N: return target artifact card with mana value less than N from your graveyard to the battlefield. it gains haste unt | 1 | Scrap Welder | neo |
-| {M}{M}, {M}, return shigeki to its owner's hand: reveal the top four cards of your library. you may put a land card from among them onto the battlefield tapped. | 1 | Shigeki, Jukai Visionary | neo |
 | {M}{M}: tatsunari and target frog you control can't be blocked ~ except by creatures with flying or reach. | 1 | Tatsunari, Toad Rider | neo |
 
 ## Notes

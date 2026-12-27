@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 69 | 26.8% |
-| Works (untested) | 139 | 54.1% |
+| Works (untested) | 140 | 54.5% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 49 | 19.1% |
+| Not working | 48 | 18.7% |
 
 ## Cards needing work
 
@@ -56,7 +56,7 @@
 | Tiamat | silent | When Tiamat enters, if you cast it, search your library for up to five Dragon cards not named Tiamat that each have different names, reveal them, put them into  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Varis, Silverymoon Ranger | silent | Whenever you complete a dungeon, create a 2/2 green Wolf creature token. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/- | not_working |
 | Vorpal Sword | silent | {5}{B}{B}{B}: Until end of turn, this Equipment gains "Whenever equipped creature deals combat damage to a player, that player loses the game." | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Werewolf Pack Leader | silent | {3}{G}: Until end of turn, this creature has base power and toughness 5/3, gains trample, and isn't a Human. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
+| Werewolf Pack Leader | silent | {3}{G}: Until end of turn, this creature has base power and toughness 5/3, gains trample, and is a Werewolf. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Wight | silent | Life Drain — Whenever a creature dealt damage by this creature this turn dies, create a tapped 2/2 black Zombie creature token and exile that card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Xanathar, Guild Kingpin | silent | At the beginning of your upkeep, choose target opponent. Until end of turn, that player can't cast spells, you may look at the top card of their library any tim | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Check for Traps | notice | Target opponent reveals their hand. You choose a nonland card from it. Exile that card. If an instant card or a card with flash is exiled this way, they lose 1  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
@@ -73,7 +73,6 @@
 | The Tarrasque | notice | The Tarrasque has haste and ward {10} as long as it was cast. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Wild Shape | notice | Choose one. Until end of turn, target creature you control has that base power and toughness, becomes that creature type, and gains that ability. • 1/3 Turtle w | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | You Come to a River | notice | Choose one — • Fight the Current — Return target nonland permanent to its owner's hand. • Find a Crossing — Target creature gets +1/+0 until end of turn and can | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
-| You Come to the Gnoll Camp | notice | Choose one — • Intimidate Them — Up to two target creatures can't block this turn. • Fend Them Off — Target creature gets +3/+1 until end of turn. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | You Find Some Prisoners | notice | Choose one — • Break Their Chains — Destroy target artifact. • Interrogate Them — Exile the top three cards of target opponent's library. Choose one of them. Un | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | +2 Mace | handled | Equipped creature gets +2/+2. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Adult Gold Dragon | handled | Flying | machines/combat.py | Y/Y/- | not_tested |
@@ -203,6 +202,7 @@
 | Wandering Troubadour | handled | At the beginning of your end step, if you had a land enter the battlefield under your control this turn, venture into the dungeon. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Westgate Regent | handled | Whenever this creature deals combat damage to a player, put that many +1/+1 counters on it. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | White Dragon | handled | Cold Breath — When this creature enters, tap target creature an opponent controls. That creature doesn't untap during its controller's next untap step. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| You Come to the Gnoll Camp | handled | Choose one — • Intimidate Them — Up to two target creatures can't block this turn. • Fend Them Off — Target creature gets +3/+1 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | You Find a Cursed Idol | handled | Choose one — • Smash It — Destroy target artifact. • Lift the Curse — Destroy target enchantment. • Steal Its Eyes — Create a Treasure token and venture into th | the engine reads this text and performs it | Y/Y/- | not_tested |
 | You Happen On a Glade | handled | Choose one — • Journey On — Search your library for up to two basic land cards, reveal them, put them into your hand, then shuffle. • Make Camp — Return target  | the engine reads this text and performs it | Y/Y/- | not_tested |
 | You Hear Something on Watch | handled | Choose one — • Rouse the Party — Creatures you control get +1/+1 until end of turn. • Set Off Traps — This spell deals 5 damage to target attacking creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -296,7 +296,7 @@
 
 | Mechanic (label / template) | Count | Example cards | Sets |
 |---|---|---|---|
-| Choose one | 3 | You Come to a River, You Come to the Gnoll Camp, You Find Some Prisoners | afr |
+| Choose one | 2 | You Come to a River, You Find Some Prisoners | afr |
 | Dark One's Own Luck | 1 | Farideh, Devil's Chosen | afr |
 | Dissolve | 1 | Gelatinous Cube | afr |
 | Drag Below | 1 | Dragon Turtle | afr |
@@ -335,7 +335,7 @@
 | whenever you complete a dungeon, create a N/N green wolf creature token. | 1 | Varis, Silverymoon Ranger | afr |
 | whenever you complete a dungeon, you may return ~ from your graveyard to your hand. | 1 | Dungeon Crawler | afr |
 | {M}, exile ~ and artifacts you control named eye of vecna and hand of vecna: create vecna, a legendary N/N black zombie god creature token with indestructible a | 1 | The Book of Vile Darkness | afr |
-| {M}{M}: until end of turn, ~ has base power and toughness N/N, gains trample, and isn't a human. | 1 | Werewolf Pack Leader | afr |
+| {M}{M}: until end of turn, ~ has base power and toughness N/N, gains trample, and is a werewolf. | 1 | Werewolf Pack Leader | afr |
 | {M}{M}{M}, {M}, exile ~: put an enlightened counter on target angel. it gains "..." activate only as a sorcery. | 1 | The Book of Exalted Deeds | afr |
 | {M}{M}{M}: double targ nar's power and toughness until end of turn. | 1 | Targ Nar, Demon-Fang Gnoll | afr |
 | {M}{M}{M}{M}: until end of turn, ~ gains "..." | 1 | Vorpal Sword | afr |

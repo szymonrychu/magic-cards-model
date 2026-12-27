@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 47 | 21.9% |
-| Works (untested) | 139 | 64.7% |
+| Tested | 48 | 22.3% |
+| Works (untested) | 138 | 64.2% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 29 | 13.5% |
 
@@ -40,7 +40,7 @@
 | Liege of the Tangle | silent | Whenever this creature deals combat damage to a player, you may choose any number of target lands you control and put an awakening counter on each of them. Each | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Myr Battlesphere | silent | Whenever this creature attacks, you may tap X untapped Myr you control. If you do, this creature gets +X/+0 until end of turn and deals X damage to the player o | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Myr Galvanizer | silent | {1}, {T}: Untap each other Myr you control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Nim Deathmantle | silent | Equipped creature gets +2/+2, has intimidate, and is a black Zombie. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
+| Nim Deathmantle | silent | Whenever a nontoken creature is put into your graveyard from the battlefield, you may pay {4}. If you do, return that card to the battlefield and attach this Eq | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Ogre Geargrabber | silent | Whenever this creature attacks, gain control of target Equipment an opponent controls until end of turn. Attach it to this creature. When you lose control of th | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Painful Quandary | silent | Whenever an opponent casts a spell, that player loses 5 life unless they discard a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Painsmith | silent | Whenever you cast an artifact spell, you may have target creature get +2/+0 and gain deathtouch until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -65,7 +65,6 @@
 | Barbed Battlegear | handled | Equipped creature gets +4/-1. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Barrage Ogre | handled | {T}, Sacrifice an artifact: This creature deals 2 damage to any target. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Bellowing Tanglewurm | handled | Other green creatures you control have intimidate. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Blackcleave Cliffs | handled | This land enters tapped unless you control two or fewer other lands. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Blackcleave Goblin | handled | Haste | machines/combat.py | Y/-/- | not_tested |
 | Blade-Tribe Berserkers | handled | Metalcraft — When this creature enters, if you control three or more artifacts, this creature gets +3/+3 and gains haste until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Bladed Pinions | handled | Equipped creature has flying and first strike. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -198,12 +197,13 @@
 ## Fully supported
 
 <details>
-<summary>47 cards</summary>
+<summary>48 cards</summary>
 
 - Arc Trail
 - Argent Sphinx
 - Asceticism
 - Assault Strobe
+- Blackcleave Cliffs
 - Carrion Call
 - Cerebral Eruption
 - Contagion Engine
@@ -258,12 +258,12 @@
 | as an additional cost to cast ~, sacrifice a creature. destroy target creature. its controller loses life equal to the number of creatures that died ~. | 1 | Flesh Allergy | som |
 | choose two target creatures. tap those creatures, then unattach all equipment from them. | 1 | Fulgent Distraction | som |
 | counter target spell that targets a permanent you control. | 1 | Turn Aside | som |
-| equipped creature gets +N/+N, has intimidate, and is a black zombie. | 1 | Nim Deathmantle | som |
 | reveal the top N cards of your library. you may put any number of permanent cards with mana value N or less from among them onto the battlefield. then put all c | 1 | Genesis Wave | som |
 | target player discards a card. if a land card is discarded ~, return ~ to its owner's hand. | 1 | Psychic Miasma | som |
 | when ~ enters, destroy all tapped creatures. | 1 | Sunblast Angel | som |
 | when ~ enters, sacrifice it unless you return an artifact you control to its owner's hand. | 1 | Glint Hawk | som |
 | whenever a creature you control dies, you may pay {M}. if you do, you gain N life. | 1 | Vigil for the Lost | som |
+| whenever a nontoken creature is put into your graveyard from the battlefield, you may pay {M}. if you do, return that card to the battlefield and attach ~ to it | 1 | Nim Deathmantle | som |
 | whenever a player casts an instant or sorcery spell that targets only a single golem, that player copies that spell for each other golem that spell could target | 1 | Precursor Golem | som |
 | whenever an artifact is put into an opponent's graveyard from the battlefield, you may draw a card. | 1 | Viridian Revel | som |
 | whenever an opponent casts a spell, that player loses N life unless they discard a card. | 1 | Painful Quandary | som |

@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 50 | 25.1% |
-| Works (untested) | 122 | 61.3% |
+| Tested | 51 | 25.6% |
+| Works (untested) | 123 | 61.8% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 27 | 13.6% |
+| Not working | 25 | 12.6% |
 
 ## Cards needing work
 
@@ -29,12 +29,10 @@
 | Coax from the Blind Eternities | silent | You may reveal an Eldrazi card you own from outside the game or choose a face-up Eldrazi card you own in exile. Put that card into your hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Conduit of Storms // Conduit of Emrakul | silent | Whenever this creature attacks, add {R} at the beginning of your next main phase this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Crop Sigil | silent | Delirium — {2}{G}, Sacrifice this enchantment: Return up to one target creature card and up to one target land card from your graveyard to your hand. Activate o | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Fogwalker | silent | When this creature enters, target creature an opponent controls doesn't untap during its controller's next untap step. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Fortune's Favor | silent | Target opponent looks at the top four cards of your library and separates them into a face-down pile and a face-up pile. Put one pile into your hand and the oth | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Geist of the Lonely Vigil | silent | Delirium — This creature can attack as though it didn't have defender as long as there are four or more card types among cards in your graveyard. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Gisela, the Broken Blade | silent | At the beginning of your end step, if you both own and control Gisela and a creature named Bruna, the Fading Light, exile them, then meld them into Brisela, Voi | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Grizzled Angler // Grisly Anglerfish | silent | {6}: Creatures your opponents control attack this turn if able. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Harmless Offering | silent | Target opponent gains control of target permanent you control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Heron's Grace Champion | silent | When this creature enters, other Humans you control get +1/+1 and gain lifelink until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Mind's Dilation | silent | Whenever an opponent casts their first spell each turn, that player exiles the top card of their library. If it's a nonland card, you may cast it without paying | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Mirrorwing Dragon | silent | Whenever a player casts an instant or sorcery spell that targets only this creature, that player copies that spell for each other creature they control that the | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -103,6 +101,7 @@
 | Falkenrath Reaver | handled |  |  | Y/Y/- | not_tested |
 | Field Creeper | handled |  |  | Y/Y/- | not_tested |
 | Fiend Binder | handled | Whenever this creature attacks, tap target creature defending player controls. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Fogwalker | handled | When this creature enters, target creature an opponent controls doesn't untap during its controller's next untap step. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Furyblade Vampire | handled | At the beginning of combat on your turn, you may discard a card. If you do, this creature gets +3/+0 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Gavony Unhallowed | handled | Whenever another creature you control dies, put a +1/+1 counter on this creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Geist of the Archives | handled | At the beginning of your upkeep, scry 1. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -179,7 +178,7 @@
 ## Fully supported
 
 <details>
-<summary>50 cards</summary>
+<summary>51 cards</summary>
 
 - Assembled Alphas
 - Blessed Alliance
@@ -203,6 +202,7 @@
 - Hanweir Battlements
 - Hanweir Garrison
 - Hanweir, the Writhing Township
+- Harmless Offering
 - Impetuous Devils
 - Imprisoned in the Moon
 - Lashweed Lurker
@@ -247,13 +247,11 @@
 | return up to one target instant card and up to one target sorcery card from your graveyard to your hand, then discard a card. exile ~. | 1 | Shreds of Sanity | emn |
 | target creature gets +N/+N until end of turn and can block any number of creatures ~. | 1 | Give No Ground | emn |
 | target opponent discards a card at random. delirium — if there are four or more card types among cards in your graveyard, that player discards two cards at rand | 1 | Whispers of Emrakul | emn |
-| target opponent gains control of target permanent you control. | 1 | Harmless Offering | emn |
 | target opponent looks at the top four cards of your library and separates them into a face-down pile and a face-up pile. put one pile into your hand and the oth | 1 | Fortune's Favor | emn |
 | target opponent loses N life and puts a card from their hand on top of their library. | 1 | Prying Questions | emn |
 | transform up to one target werewolf you control. creatures you control gain trample until end of turn. | 1 | Waxing Moon | emn |
 | when ~ enters, each other creature you control that's a wolf or a werewolf gets +N/+N until end of turn. | 1 | Spirit of the Hunt | emn |
 | when ~ enters, other humans you control get +N/+N and gain lifelink until end of turn. | 1 | Heron's Grace Champion | emn |
-| when ~ enters, target creature an opponent controls doesn"..."s next untap step. | 1 | Fogwalker | emn |
 | when ~ leaves the battlefield, the exiled card's owner may cast that card without paying its mana cost. | 1 | Spell Queller | emn |
 | whenever a player casts an instant or sorcery spell that targets only ~, that player copies that spell for each other creature they control that the spell could | 1 | Mirrorwing Dragon | emn |
 | whenever an opponent casts their first spell each turn, that player exiles the top card of their library. if it's a nonland card, you may cast it without paying | 1 | Mind's Dilation | emn |

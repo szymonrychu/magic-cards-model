@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 65 | 23.2% |
-| Works (untested) | 163 | 58.2% |
+| Tested | 66 | 23.6% |
+| Works (untested) | 164 | 58.6% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 52 | 18.6% |
+| Not working | 50 | 17.9% |
 
 ## Cards needing work
 
@@ -39,7 +39,6 @@
 | Ego Erasure | silent | Changeling (This card is every creature type.) Creatures target player controls get -2/-0 and lose all creature types until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Entangling Trap | silent | Whenever you clash, tap target creature an opponent controls. If you won, that creature doesn't untap during its controller's next untap step. | the engine does not recognise this trigger's condition - it never triggers | Y/-/- | not_working |
 | Gilt-Leaf Ambush | silent | Create two 1/1 green Elf Warrior creature tokens. Clash with an opponent. If you win, those creatures gain deathtouch until end of turn. (Each clashing player r | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Glarewielder | silent | When this creature enters, up to two target creatures can't block this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Hoarder's Greed | silent | You lose 2 life and draw two cards, then clash with an opponent. If you win, repeat this process. (Each clashing player reveals the top card of their library, t | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Horde of Notions | silent | {W}{U}{B}{R}{G}: You may play target Elemental card from your graveyard without paying its mana cost. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Howltooth Hollow | silent | {B}, {T}: You may play the exiled card without paying its mana cost if each player has no cards in hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -75,7 +74,6 @@
 | Goatnapper | notice | When this creature enters, untap target Goat and gain control of it until end of turn. It gains haste until end of turn. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Lowland Oaf | notice | {T}: Target Goblin creature you control gets +1/+0 and gains flying until end of turn. Sacrifice that creature at the beginning of the next end step. | unparsed remainder: Sacrifice that creature at the beginning of the next end step. | Y/-/- | not_working |
 | Makeshift Mannequin | notice | Return target creature card from your graveyard to the battlefield with a mannequin counter on it. For as long as that creature has a mannequin counter on it, i | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
-| Nameless Inversion | notice | Changeling (This card is every creature type.) Target creature gets +3/-3 and loses all creature types until end of turn. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Warren Pilferers | notice | When this creature enters, return target creature card from your graveyard to your hand. If that card is a Goblin card, this creature gains haste until end of t | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Whirlpool Whelm | notice | Clash with an opponent, then return target creature to its owner's hand. If you win, you may put that creature on top of its owner's library instead. (Each clas | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Adder-Staff Boggart | handled | When this creature enters, clash with an opponent. If you win, put a +1/+1 counter on this creature. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -138,6 +136,7 @@
 | Ghostly Changeling | handled | {1}{B}: This creature gets +1/+1 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Giant Harbinger | handled | When this creature enters, you may search your library for a Giant card, reveal it, then shuffle and put that card on top. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Gilt-Leaf Seer | handled | {G}, {T}: Look at the top two cards of your library, then put them back in any order. | the engine reads this text and performs it | Y/-/- | not_tested |
+| Glarewielder | handled | When this creature enters, up to two target creatures can't block this turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Glen Elendra Pranksters | handled | Whenever you cast a spell during an opponent's turn, you may return target creature you control to its owner's hand. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Glimmerdust Nap | handled | Enchanted creature doesn't untap during its controller's untap step. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Goldmeadow Stalwart | handled | As an additional cost to cast this spell, reveal a Kithkin card from your hand or pay {3}. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -245,7 +244,7 @@
 ## Fully supported
 
 <details>
-<summary>65 cards</summary>
+<summary>66 cards</summary>
 
 - Amoeboid Changeling
 - Aquitect's Will
@@ -285,6 +284,7 @@
 - Mirror Entity
 - Mosswort Bridge
 - Mulldrifter
+- Nameless Inversion
 - Nath's Buffoon
 - Nath's Elite
 - Nova Chaser
@@ -327,7 +327,6 @@
 | at the beginning of your upkeep, you may have target opponent discard a card at random. | 1 | Nath of the Gilt-Leaf | lrw |
 | changeling (~ is every creature type.) creatures target player controls get +N/+N and gain all creature types until end of turn. | 1 | Shields of Velis Vel | lrw |
 | changeling (~ is every creature type.) creatures target player controls get -N/-N and lose all creature types until end of turn. | 1 | Ego Erasure | lrw |
-| changeling (~ is every creature type.) target creature gets +N/-N and loses all creature types until end of turn. | 1 | Nameless Inversion | lrw |
 | changeling (~ is every creature type.) up to two target creatures each get +N/+N and gain all creature types until end of turn. | 1 | Blades of Velis Vel | lrw |
 | clash with an opponent, then return target creature to its owner"..."s library instead. (each clashing player reveals the top card of their library, then puts t | 1 | Whirlpool Whelm | lrw |
 | counter target non-faerie spell. if that spell is countered ~, exile it instead of putting it into its owner's graveyard. | 1 | Faerie Trickery | lrw |
@@ -348,7 +347,6 @@
 | when ~ dies, clash with an opponent. if you win, return ~ to its owner's hand. | 1 | Ringskipper | lrw |
 | when ~ enters, return target creature card from your graveyard to your hand. if that card is a goblin card, ~ gains haste until end of turn. | 1 | Warren Pilferers | lrw |
 | when ~ enters, untap target goat and gain control of it until end of turn. it gains haste until end of turn. | 1 | Goatnapper | lrw |
-| when ~ enters, up to two target creatures can't block ~. | 1 | Glarewielder | lrw |
 | whenever equipped creature dies, you may put a creature card from your hand onto the battlefield and attach ~ to it. | 1 | Deathrender | lrw |
 | whenever you activate an ability, if it isn't a mana ability, you may pay {M}. if you do, copy that ability. you may choose new targets for the copy. | 1 | Rings of Brighthearth | lrw |
 | whenever you cast a spell during an opponent's turn, you may have target creature get -N/-N until end of turn. | 1 | Dreamspoiler Witches | lrw |

@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 24 | 16.8% |
-| Works (untested) | 95 | 66.4% |
+| Works (untested) | 96 | 67.1% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 24 | 16.8% |
+| Not working | 23 | 16.1% |
 
 ## Cards needing work
 
@@ -39,7 +39,6 @@
 | Jalira, Master Polymorphist | silent | {2}{U}, {T}, Sacrifice another creature: Reveal cards from the top of your library until you reveal a nonlegendary creature card. Put that card onto the battlef | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Kurkesh, Onakke Ancient | silent | Whenever you activate an ability of an artifact, if it isn't a mana ability, you may pay {R}. If you do, copy that ability. You may choose new targets for the c | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Master of Predicaments | silent | Whenever this creature deals combat damage to a player, choose a card in your hand. That player guesses whether the card's mana value is greater than 4. If the  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Necromancer's Stockpile | silent | {1}{B}, Discard a creature card: Draw a card. If the discarded card was a Zombie card, create a tapped 2/2 black Zombie creature token. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Nissa, Worldwaker | silent | −7: Search your library for any number of basic land cards, put them onto the battlefield, then shuffle. Those lands become 4/4 Elemental creatures with trample | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Phytotitan | silent | When this creature dies, return it to the battlefield tapped under its owner's control at the beginning of their next upkeep. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Polymorphist's Jest | silent | Until end of turn, each creature target player controls loses all abilities and becomes a blue Frog with base power and toughness 1/1. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -99,6 +98,7 @@
 | Military Intelligence | handled | Whenever you attack with two or more creatures, draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Miner's Bane | handled | {2}{R}: This creature gets +1/+0 and gains trample until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Necromancer's Assistant | handled | When this creature enters, mill three cards. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Necromancer's Stockpile | handled | {1}{B}, Discard a creature card: Draw a card. If the discarded card was a Zombie card, create a tapped 2/2 black Zombie creature token. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Netcaster Spider | handled | Whenever this creature blocks a creature with flying, this creature gets +2/+0 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Nightfire Giant | handled | This creature gets +1/+1 as long as you control a Mountain. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Nimbus of the Isles | handled | Flying | machines/combat.py | Y/Y/- | not_tested |
@@ -197,7 +197,6 @@
 | whenever equipped creature dies, target opponent gains control of ~. | 1 | Avarice Amulet | m15 |
 | whenever you activate an ability of an artifact, if it isn't a mana ability, you may pay {M}. if you do, copy that ability. you may choose new targets for the c | 1 | Kurkesh, Onakke Ancient | m15 |
 | whenever ~ deals combat damage to a player, choose a card in your hand. that player guesses whether the card's mana value is greater than N. if the player guess | 1 | Master of Predicaments | m15 |
-| {M}{M}, discard a creature card: draw a card. if the discarded card was a zombie card, create a tapped N/N black zombie creature token. | 1 | Necromancer's Stockpile | m15 |
 | {M}{M}, {M}, sacrifice another creature: reveal cards from the top of your library until you reveal a nonlegendary creature card. put that card onto the battlef | 1 | Jalira, Master Polymorphist | m15 |
 | {M}{M}: prevent all damage that would be dealt to another target creature ~ by sources of the color of your choice. | 1 | Avacyn, Guardian Angel | m15 |
 | {M}{M}: until end of turn, ~ loses hexproof and gains first strike and deathtouch. | 1 | Xathrid Slyblade | m15 |

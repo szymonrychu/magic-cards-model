@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 80 | 31.4% |
-| Works (untested) | 140 | 54.9% |
+| Works (untested) | 141 | 55.3% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 35 | 13.7% |
+| Not working | 34 | 13.3% |
 
 ## Cards needing work
 
@@ -57,7 +57,6 @@
 | Zareth San, the Trickster | silent | {2}{U}{B}, Return an unblocked attacking Rogue you control to its owner's hand: Put this card from your hand onto the battlefield tapped and attacking. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Charix, the Raging Isle | notice | Spells your opponents cast that target Charix cost {2} more to cast. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Crawling Barrens | notice | {4}: Put two +1/+1 counters on this land. Then you may have it become a 0/0 Elemental creature until end of turn. It's still a land. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
-| Felidar Retreat | notice | Landfall — Whenever a land you control enters, choose one — • Create a 2/2 white Cat Beast creature token. • Put a +1/+1 counter on each creature you control. T | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Leyline Tyrant | notice | When this creature dies, you may pay any amount of {R}. When you do, it deals that much damage to any target. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Oblivion's Hunger | notice | Target creature you control gains indestructible until end of turn. Draw a card if that creature has a +1/+1 counter on it. (Damage and effects that say "destro | unparsed remainder: Draw a card if that creature has a +1/+1 counter on it. | Y/Y/- | not_working |
 | Pelakka Predation // Pelakka Caverns | notice | Target opponent reveals their hand. You choose a card from it with mana value 3 or greater. That player discards that card. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
@@ -97,6 +96,7 @@
 | Expedition Skulker | handled | This creature has deathtouch as long as you control another Rogue. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Fearless Fledgling | handled | Landfall — Whenever a land you control enters, put a +1/+1 counter on this creature. It gains flying until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Feed the Swarm | handled | Destroy target creature or enchantment an opponent controls. You lose life equal to that permanent's mana value. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Felidar Retreat | handled | Landfall — Whenever a land you control enters, choose one — • Create a 2/2 white Cat Beast creature token. • Put a +1/+1 counter on each creature you control. T | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Field Research | handled | Kicker {2}{U} (You may pay an additional {2}{U} as you cast this spell.) Draw two cards. If this spell was kicked, draw three cards instead. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Fireblade Charger | handled | As long as this creature is equipped, it has haste. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Fissure Wizard | handled | When this creature enters, you may discard a card. If you do, draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -294,7 +294,7 @@
 
 | Mechanic (label / template) | Count | Example cards | Sets |
 |---|---|---|---|
-| Landfall | 2 | Felidar Retreat, Skyclave Squid | znr |
+| Landfall | 1 | Skyclave Squid | znr |
 | +N: create a N/N white kor warrior creature token. you may attach an equipment you control to it. | 1 | Nahiri, Heir of the Ancients | znr |
 | as long as there are four or more instant and/or sorcery cards in your graveyard, ~ gets +N/+N. | 1 | Magmatic Channeler | znr |
 | at the beginning of combat on your turn, if you have a full party, choose target nonland permanent an opponent controls. until your next turn, it can"..."t be a | 1 | Linvala, Shield of Sea Gate | znr |

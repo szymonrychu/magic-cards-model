@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 65 | 25.2% |
+| Tested | 66 | 25.6% |
 | Works (untested) | 135 | 52.3% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 58 | 22.5% |
+| Not working | 57 | 22.1% |
 
 ## Cards needing work
 
@@ -76,7 +76,6 @@
 | Hazardroot Herbalist | notice | Whenever you attack, target creature you control gets +1/+0 until end of turn. If that creature is a token, it also gains deathtouch until end of turn. | unparsed remainder: If that creature is a token, it also gains deathtouch until end of turn. | Y/Y/Y | not_working |
 | Kastral, the Windcrested | notice | Whenever one or more Birds you control deal combat damage to a player, choose one — • You may put a Bird creature card from your hand or graveyard onto the batt | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Kitnap | notice | When this Aura enters, tap enchanted creature. If the gift wasn't promised, put three stun counters on it. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
-| Long River Lurker | notice | When this creature enters, target creature you control can't be blocked this turn. Whenever that creature deals combat damage this turn, you may exile it. If yo | unparsed remainder: Whenever that creature deals combat damage this turn, you may exile it. If you do, return it to the battlefield under its owner's control. | Y/Y/Y | not_working |
 | Maha, Its Feathers Night | notice | Creatures your opponents control have base toughness 1. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Parting Gust | notice | Gift a tapped Fish (You may promise an opponent a gift as you cast this spell. If you do, they create a tapped 1/1 blue Fish creature token before its other eff | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Salvation Swan | notice | Whenever this creature or another Bird you control enters, exile up to one target creature you control without flying. Return it to the battlefield under its ow | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
@@ -223,7 +222,7 @@
 ## Fully supported
 
 <details>
-<summary>65 cards</summary>
+<summary>66 cards</summary>
 
 - Alania, Divergent Storm
 - Artist's Talent
@@ -260,6 +259,7 @@
 - Jackdaw Savior
 - Keen-Eyed Curator
 - Kitsa, Otterball Elite
+- Long River Lurker
 - Longstalk Brawl
 - Lunar Convocation
 - Mind Drill Assailant
@@ -326,7 +326,6 @@
 | when ~ enters, each opponent discards two cards unless they discard a nonland card. | 1 | Bandit's Talent | blb |
 | when ~ enters, tap enchanted creature. if the gift wasn't promised, put three stun counters on it. | 1 | Kitnap | blb |
 | when ~ enters, tap up to one target creature and put three stun counters on it. if you control that creature, draw two cards. | 1 | Dreamdew Entrancer | blb |
-| when ~ enters, target creature you control can"..."s control. | 1 | Long River Lurker | blb |
 | when ~ enters, target opponent loses N life unless they sacrifice a nonland permanent of their choice or discard a card. | 1 | Thornplate Intimidator | blb |
 | when ~ enters, you may forage. if you do, draw a card. | 1 | Treetop Sentries | blb |
 | when ~ enters, you may forage. if you do, put two +N/+N counters on it. | 1 | Bushy Bodyguard | blb |

@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 74 | 30.3% |
-| Works (untested) | 124 | 50.8% |
+| Works (untested) | 125 | 51.2% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 46 | 18.9% |
+| Not working | 45 | 18.4% |
 
 ## Cards needing work
 
@@ -59,7 +59,6 @@
 | Yotia Declares War | silent | III — Up to one target artifact you control becomes an artifact creature with base power and toughness 4/4 until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Braids, Arisen Nightmare | notice | At the beginning of your end step, you may sacrifice an artifact, creature, enchantment, land, or planeswalker. If you do, each opponent may sacrifice a permane | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Choking Miasma | notice | Kicker {G} (You may pay an additional {G} as you cast this spell.) If this spell was kicked, put a +1/+1 counter on a creature you control. All creatures get -2 | unparsed remainder: If this spell was kicked, put a +1/+1 counter on a creature you control. | Y/Y/- | not_working |
-| Djinn of the Fountain | notice | Whenever you cast an instant or sorcery spell, choose one — • This creature gets +1/+1 until end of turn. • Exile this creature. Return it to the battlefield un | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Ertai Resurrected | notice | When Ertai Resurrected enters, choose up to one — • Counter target spell, activated ability, or triggered ability. Its controller draws a card. • Destroy anothe | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Golden Argosy | notice | Whenever Golden Argosy attacks, exile each creature that crewed it this turn. Return them to the battlefield tapped under their owner's control at the beginning | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | In Thrall to the Pit | notice | Kicker {2}{B} (You may pay an additional {2}{B} as you cast this spell.) Gain control of target creature until end of turn. Untap that creature. It gains haste  | unparsed remainder: Untap that creature. It gains haste until end of turn. If this spell was kicked, sacrifice that creature at the beginning of the next end step. | Y/Y/- | not_working |
@@ -100,6 +99,7 @@
 | Crystal Grotto | handled | When this land enters, scry 1. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Deathbloom Gardener | handled | Deathtouch | machines/combat.py | Y/Y/- | not_tested |
 | Destroy Evil | handled | Choose one — • Destroy target creature with toughness 4 or greater. • Destroy target enchantment. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Djinn of the Fountain | handled | Whenever you cast an instant or sorcery spell, choose one — • This creature gets +1/+1 until end of turn. • Exile this creature. Return it to the battlefield un | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Eerie Soultender | handled | When this creature enters, mill three cards. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Elas il-Kor, Sadistic Pilgrim | handled | Whenever another creature you control enters, you gain 1 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Electrostatic Infantry | handled | Whenever you cast an instant or sorcery spell, put a +1/+1 counter on this creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -314,7 +314,6 @@
 | whenever tori d'avenant attacks, all other attacking creatures you control get +N/+N until end of turn. other red attacking creatures you control gain trample u | 1 | Tori D'Avenant, Fury Rider | dmu |
 | whenever you attack with three or more creatures, you may pay {M}{M}. if you do, return ~ from your graveyard to the battlefield tapped and attacking with a +N/ | 1 | Phoenix Chick | dmu |
 | whenever you cast a spell that targets only a single artifact or creature you control, create a token that"..."s not legendary. | 1 | Vesuvan Duplimancy | dmu |
-| whenever you cast an instant or sorcery spell, choose one — • ~ gets +N/+N until end of turn. • exile ~. return it to the battlefield under its owner's control  | 1 | Djinn of the Fountain | dmu |
 | whenever ~ attacks, exile each creature that crewed it ~. return them to the battlefield tapped under their owner's control at the beginning of the next end ste | 1 | Golden Argosy | dmu |
 | whenever ~ enters or attacks, you may put a land card from a graveyard onto the battlefield tapped under your control. | 1 | Soul of Windgrace | dmu |
 | whenever ~ or another goblin you control dies, exile the top card of your library. if it's a goblin creature card, you may cast that card until the end of your  | 1 | Rundvelt Hordemaster | dmu |

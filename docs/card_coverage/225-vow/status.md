@@ -11,7 +11,7 @@
 |---|---|
 | Modern | 253 |
 | Pioneer | 253 |
-| Standard | 8 |
+| Standard | 9 |
 
 ## Coverage
 

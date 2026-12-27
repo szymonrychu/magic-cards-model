@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 82 | 32.5% |
-| Works (untested) | 134 | 53.2% |
+| Tested | 83 | 32.9% |
+| Works (untested) | 136 | 54.0% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 36 | 14.3% |
+| Not working | 33 | 13.1% |
 
 ## Cards needing work
 
@@ -28,7 +28,6 @@
 |---|---|---|---|---|---|
 | All-Out Assault | silent | When this enchantment enters, if it's your main phase, there is an additional combat phase after this phase followed by an additional main phase. When you next  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Anafenza, Unyielding Lineage | silent | Endure | no machine in the engine executes this keyword | Y/Y/Y | not_working |
-| Attuned Hunter | silent | Whenever one or more cards leave your graveyard during your turn, put a +1/+1 counter on this creature. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/Y | not_working |
 | Bloomvine Regent // Claim Territory | silent | Search your library for up to two basic Forest cards, reveal them, put one onto the battlefield tapped and the other into your hand, then shuffle. (Also shuffle | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Call the Spirit Dragons | silent | At the beginning of your upkeep, for each color, put a +1/+1 counter on a Dragon you control of that color. If you put +1/+1 counters on five Dragons this way,  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Descendant of Storms | silent | Endure | no machine in the engine executes this keyword | Y/Y/Y | not_working |
@@ -37,8 +36,6 @@
 | Embermouth Sentinel | silent | When this creature enters, you may search your library for a basic land card, reveal it, then shuffle and put that card on top. If you control a Dragon, put tha | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Gurmag Rakshasa | silent | When this creature enters, target creature an opponent controls gets -2/-2 until end of turn and target creature you control gets +2/+2 until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Herd Heirloom | silent | {T}: Until end of turn, target creature you control with power 4 or greater gains trample and "Whenever this creature deals combat damage to a player, draw a ca | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Kheru Goldkeeper | silent | Whenever one or more cards leave your graveyard during your turn, create a Treasure token. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/Y | not_working |
-| Kishla Skimmer | silent | Whenever a card leaves your graveyard during your turn, draw a card. This ability triggers only once each turn. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/Y | not_working |
 | Krotiq Nestguard | silent | {2}{G}: This creature can attack this turn as though it didn't have defender. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Lotuslight Dancers | silent | When this creature enters, search your library for a black card, a green card, and a blue card. Put those cards into your graveyard, then shuffle. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Mardu Siegebreaker | silent | Whenever this creature attacks, for each opponent, create a tapped token that's a copy of the exiled card attacking that opponent. At the beginning of your next | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
@@ -71,6 +68,7 @@
 | Ambling Stormshell | handled | Whenever this creature attacks, put three stun counters on it and draw three cards. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Arashin Sunshield | handled | When this creature enters, exile up to two target cards from a single graveyard. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Armament Dragon | handled | When this creature enters, distribute three +1/+1 counters among one, two, or three target creatures you control. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Attuned Hunter | handled | Whenever one or more cards leave your graveyard during your turn, put a +1/+1 counter on this creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Auroral Procession | handled | Return target card from your graveyard to your hand. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Awaken the Honored Dead | handled | I — Destroy target nonland permanent. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Bearer of Glory | handled | During your turn, this creature has first strike. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -118,6 +116,7 @@
 | Jeskai Devotee | handled | Flurry — Whenever you cast your second spell each turn, this creature gets +1/+1 until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Jeskai Monument | handled | When this artifact enters, search your library for a basic Island, Mountain, or Plains card, reveal it, put it into your hand, then shuffle. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Jeskai Shrinekeeper | handled | Whenever this creature deals combat damage to a player, you gain 1 life and draw a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Kheru Goldkeeper | handled | Whenever one or more cards leave your graveyard during your turn, create a Treasure token. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Kin-Tree Nurturer | handled | When this creature enters, it endures 1. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Kin-Tree Severance | handled | Exile target permanent with mana value 3 or greater. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Kishla Village | handled | This land enters tapped unless you control an Island or a Swamp. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -200,7 +199,7 @@
 ## Fully supported
 
 <details>
-<summary>82 cards</summary>
+<summary>83 cards</summary>
 
 - Aegis Sculptor
 - Agent of Kotis
@@ -240,6 +239,7 @@
 - Inevitable Defeat
 - Jeskai Revelation
 - Karakyk Guardian
+- Kishla Skimmer
 - Kotis, the Fangkeeper
 - Krumar Initiate
 - Lie in Wait
@@ -313,9 +313,6 @@
 | when ~ enters, target opponent reveals their hand. you may choose a nonland card from it. if you do, exile that card. | 1 | Severance Priest | tdm |
 | when ~ enters, you may exile a creature card from your graveyard. when you do, return target instant or sorcery card from your graveyard to your hand. | 1 | Kishla Trawlers | tdm |
 | when ~ enters, you may search your library for a basic land card, reveal it, then shuffle and put that card on top. if you control a dragon, put that card onto  | 1 | Embermouth Sentinel | tdm |
-| whenever a card leaves your graveyard during your turn, draw a card. ~ triggers only once each turn. | 1 | Kishla Skimmer | tdm |
-| whenever one or more cards leave your graveyard during your turn, create a treasure token. | 1 | Kheru Goldkeeper | tdm |
-| whenever one or more cards leave your graveyard during your turn, put a +N/+N counter on ~. | 1 | Attuned Hunter | tdm |
 | whenever ~ attacks, for each opponent, create a tapped token that's a copy of the exiled card attacking that opponent. at the beginning of your next end step, s | 1 | Mardu Siegebreaker | tdm |
 | whenever ~ attacks, you lose N life and ~ endures N. | 1 | Sinkhole Surveyor | tdm |
 | whenever ~ becomes tapped, look at the top card of your library. if it"..."t put the card into your hand, you may put it into your graveyard. | 1 | Traveling Botanist | tdm |

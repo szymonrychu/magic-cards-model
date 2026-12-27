@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 37 | 20.4% |
-| Works (untested) | 108 | 59.7% |
+| Works (untested) | 110 | 60.8% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 36 | 19.9% |
+| Not working | 34 | 18.8% |
 
 ## Cards needing work
 
@@ -35,7 +35,6 @@
 | Goblin Glory Chaser | silent | As long as this creature is renowned, it has menace. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Hixus, Prison Warden | silent | Whenever a creature deals combat damage to you, if Hixus entered this turn, exile that creature until Hixus leaves the battlefield. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Honored Hierarch | silent | As long as this creature is renowned, it has vigilance and "{T}: Add one mana of any color." | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Infectious Bloodlust | silent | Enchanted creature gets +2/+1, has haste, and attacks each combat if able. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Kytheon, Hero of Akros // Gideon, Battle-Forged | silent | +2: Up to one target creature an opponent controls attacks Gideon during its controller's next turn if able. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Liliana, Heretical Healer // Liliana, Defiant Necromancer | silent | Whenever another nontoken creature you control dies, exile Liliana, Heretical Healer, then return her to the battlefield transformed under her owner's control.  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Nissa's Pilgrimage | silent | Search your library for up to two basic Forest cards, reveal those cards, and put one onto the battlefield tapped and the rest into your hand. Then shuffle. Spe | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -56,7 +55,6 @@
 | Valeron Wardens | silent | Whenever a creature you control becomes renowned, draw a card. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/- | not_working |
 | War Horn | silent | Attacking creatures you control get +1/+0. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Willbreaker | silent | Whenever a creature an opponent controls becomes the target of a spell or ability you control, gain control of that creature for as long as you control this cre | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Demonic Pact | notice | At the beginning of your upkeep, choose one that hasn't been chosen — • This enchantment deals 4 damage to any target and you gain 4 life. • Target opponent dis | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Flameshadow Conjuring | notice | Whenever a nontoken creature you control enters, you may pay {R}. If you do, create a token that's a copy of that creature. That token gains haste. Exile it at  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Harbinger of the Tides | notice | You may cast this spell as though it had flash if you pay {2} more to cast it. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Necromantic Summons | notice | Put target creature card from a graveyard onto the battlefield under your control. Spell mastery — If there are two or more instant and/or sorcery cards in your | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
@@ -88,6 +86,7 @@
 | Consecrated by Blood | handled | Enchanted creature gets +2/+2 and has flying and "Sacrifice two other creatures: Regenerate this creature." | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Dark Petition | handled | Search your library for a card, put that card into your hand, then shuffle. Spell mastery — If there are two or more instant and/or sorcery cards in your gravey | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Deadbridge Shaman | handled | When this creature dies, target opponent discards a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Demonic Pact | handled | At the beginning of your upkeep, choose one that hasn't been chosen — • This enchantment deals 4 damage to any target and you gain 4 life. • Target opponent dis | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Despoiler of Souls | handled | This creature can't block. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Disciple of the Ring | handled | {1}, Exile an instant or sorcery card from your graveyard: Choose one — • Counter target noncreature spell unless its controller pays {2}. • This creature gets  | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Displacement Wave | handled | Return all nonland permanents with mana value X or less to their owners' hands. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -112,6 +111,7 @@
 | Herald of the Pantheon | handled | Enchantment spells you cast cost {1} less to cast. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Hitchclaw Recluse | handled | Reach | machines/combat.py | Y/Y/- | not_tested |
 | Hydrolash | handled | Attacking creatures get -2/-0 until end of turn. Draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Infectious Bloodlust | handled | Enchanted creature gets +2/+1, has haste, and attacks each combat if able. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Infernal Scarring | handled | Enchanted creature gets +2/+0 and has "When this creature dies, draw a card." | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Iroas's Champion | handled | Double strike | machines/combat.py | Y/Y/- | not_tested |
 | Jace's Sanctum | handled | Instant and sorcery spells you cast cost {1} less to cast. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -225,11 +225,9 @@
 | as long as you control five or more enchantments, each other non-aura enchantment you control is a creature in addition to its other types and has base power an | 1 | Starfield of Nyx | ori |
 | as long as ~ is renowned, it has menace. | 1 | Goblin Glory Chaser | ori |
 | as long as ~ is renowned, it has vigilance and "..." | 1 | Honored Hierarch | ori |
-| at the beginning of your upkeep, choose one that hasn't been chosen — • ~ deals N damage to any target and you gain N life. • target opponent discards two cards | 1 | Demonic Pact | ori |
 | attacking creatures you control get +N/+N. | 1 | War Horn | ori |
 | counter target instant or sorcery spell that targets you. spell mastery — if there are two or more instant and/or sorcery cards in your graveyard, you may copy  | 1 | Psychic Rebuttal | ori |
 | each player shuffles all cards from their hand and all permanents they own into their library, then draws that many cards. each player may put any number of lan | 1 | The Great Aurora | ori |
-| enchanted creature gets +N/+N, has haste, and attacks each combat if able. | 1 | Infectious Bloodlust | ori |
 | for each player, you choose from among the permanents that player controls an artifact, a creature, an enchantment, and a planeswalker. then each player sacrifi | 1 | Tragic Arrogance | ori |
 | non-elf creatures get -N/-N until end of turn. | 1 | Eyeblight Massacre | ori |
 | put target creature card from a graveyard onto the battlefield under your control. spell mastery — if there are two or more instant and/or sorcery cards in your | 1 | Necromantic Summons | ori |

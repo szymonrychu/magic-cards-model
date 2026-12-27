@@ -17,21 +17,16 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 18 | 16.8% |
+| Tested | 25 | 23.4% |
 | Works (untested) | 68 | 63.6% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 21 | 19.6% |
+| Not working | 14 | 13.1% |
 
 ## Cards needing work
 
 | Card | Status | Worst clause | Reason | Legal (M/P/S) | Bucket |
 |---|---|---|---|---|---|
-| Cathedral of War | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
-| Duskmantle Prowler | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
-| Duty-Bound Dead | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Gem of Becoming | silent | {3}, {T}, Sacrifice this artifact: Search your library for an Island card, a Swamp card, and a Mountain card. Reveal those cards, put them into your hand, then  | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Knight of Glory | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
-| Knight of Infamy | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Mindclaw Shaman | silent | When this creature enters, target opponent reveals their hand. You may cast an instant or sorcery spell from among those cards without paying its mana cost. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Mwonvuli Beast Tracker | silent | When this creature enters, search your library for a creature card with deathtouch, hexproof, reach, or trample and reveal it. Shuffle and put that card on top. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Nefarox, Overlord of Grixis | silent | Whenever Nefarox attacks alone, defending player sacrifices a creature of their choice. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -42,9 +37,7 @@
 | Ring of Thune | silent | At the beginning of your upkeep, put a +1/+1 counter on equipped creature if it's white. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Ring of Valkas | silent | At the beginning of your upkeep, put a +1/+1 counter on equipped creature if it's red. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Ring of Xathrid | silent | {2}: Regenerate equipped creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Servant of Nefarox | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Spelltwine | silent | Exile target instant or sorcery card from your graveyard and target instant or sorcery card from an opponent's graveyard. Copy those cards. Cast the copies if a | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Sublime Archangel | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Void Stalker | silent | {2}{U}, {T}: Put this creature and target creature on top of their owners' libraries, then those players shuffle their libraries. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Xathrid Gorgon | notice | {2}{B}, {T}: Put a petrification counter on target creature. It gains defender and becomes a colorless artifact in addition to its other types. Its activated ab | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Ajani's Sunstriker | handled | Lifelink | machines/combat.py | Y/-/- | not_tested |
@@ -119,21 +112,28 @@
 ## Fully supported
 
 <details>
-<summary>18 cards</summary>
+<summary>25 cards</summary>
 
 - Ajani, Caller of the Pride
 - Augur of Bolas
 - Blood Reckoning
+- Cathedral of War
 - Chandra's Fury
 - Disciple of Bolas
+- Duskmantle Prowler
+- Duty-Bound Dead
 - Elderscale Wurm
 - Encrust
 - Faith's Reward
 - Jace's Phantasm
+- Knight of Glory
+- Knight of Infamy
 - Mind Sculpt
 - Omniscience
 - Predatory Rampage
+- Servant of Nefarox
 - Slumbering Dragon
+- Sublime Archangel
 - Switcheroo
 - Thundermaw Hellkite
 - Touch of the Eternal
@@ -146,7 +146,6 @@
 
 | Mechanic (label / template) | Count | Example cards | Sets |
 |---|---|---|---|
-| exalted | 7 | Cathedral of War, Duskmantle Prowler, Duty-Bound Dead, Knight of Glory, Knight of Infamy | m13 |
 | at the beginning of your upkeep, put a +N/+N counter on equipped creature if it's blue. | 1 | Ring of Evos Isle | m13 |
 | at the beginning of your upkeep, put a +N/+N counter on equipped creature if it's green. | 1 | Ring of Kalonia | m13 |
 | at the beginning of your upkeep, put a +N/+N counter on equipped creature if it's red. | 1 | Ring of Valkas | m13 |

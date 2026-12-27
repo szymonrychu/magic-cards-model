@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 97 | 35.3% |
-| Works (untested) | 141 | 51.3% |
+| Tested | 98 | 35.6% |
+| Works (untested) | 145 | 52.7% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 37 | 13.5% |
+| Not working | 32 | 11.6% |
 
 ## Cards needing work
 
@@ -29,20 +29,16 @@
 | Armored Kincaller | silent | When this creature enters, you may reveal a Dinosaur card from your hand. If you do or if you control another Dinosaur, you gain 3 life. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Brass's Tunnel-Grinder // Tecutlan, the Searing Rift | silent | Whenever you cast a permanent spell using mana produced by Tecutlan, discover X, where X is that spell's mana value. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Cavern Stomper | silent | {3}{G}: This creature can't be blocked by creatures with power 2 or less this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Compass Gnome | silent | When this creature enters, you may search your library for a basic land card or Cave card, reveal it, then shuffle and put that card on top. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Contested Game Ball | silent | Whenever you're dealt combat damage, the attacking player gains control of this artifact and untaps it. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/Y | not_working |
 | Curator of Sun's Creation | silent | Whenever you discover, discover again for the same value. This ability triggers only once each turn. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/Y | not_working |
-| Daring Discovery | silent | Up to three target creatures can't block this turn. Discover 4. (Exile cards from the top of your library until you exile a nonland card with mana value 4 or le | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Deepfathom Echo | silent | Explore | no machine in the engine executes this keyword | Y/Y/Y | not_working |
 | Defossilize | silent | Explore | no machine in the engine executes this keyword | Y/Y/Y | not_working |
 | Glowcap Lantern | silent | Explore | no machine in the engine executes this keyword | Y/Y/Y | not_working |
 | Hunter's Blowgun | silent | Equipped creature has deathtouch during your turn. Otherwise, it has reach. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Hurl into History | silent | Counter target artifact or creature spell. Discover X, where X is that spell's mana value. (Exile cards from the top of your library until you exile a nonland c | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Jadelight Spelunker | silent | When this creature enters, it explores X times. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Kaslem's Stonetree // Kaslem's Strider | silent | When this artifact enters, look at the top six cards of your library. You may put a land card from among them onto the battlefield tapped. Put the rest on the b | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Kitesail Larcenist | silent | When this creature enters, for each player, choose up to one other target artifact or creature that player controls. For as long as this creature remains on the | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Magmatic Galleon | silent | Whenever one or more creatures your opponents control are dealt excess noncombat damage, create a Treasure token. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/Y | not_working |
-| Malcolm, Alluring Scoundrel | silent | Whenever Malcolm deals combat damage to a player, put a chorus counter on it. Draw a card, then discard a card. If there are four or more chorus counters on Mal | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Merfolk Cave-Diver | silent | Whenever a creature you control explores, this creature gets +1/+0 until end of turn and can't be blocked this turn. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/Y | not_working |
 | Nicanzil, Current Conductor | silent | Whenever a creature you control explores a land card, you may put a land card from your hand onto the battlefield tapped. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/Y | not_working |
 | Ojer Kaslem, Deepest Growth // Temple of Cultivation | silent | Whenever Ojer Kaslem deals combat damage to a player, reveal that many cards from the top of your library. You may put a creature card and/or a land card from a | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
@@ -61,7 +57,6 @@
 | Brackish Blunder | notice | Return target creature to its owner's hand. If it was tapped, create a Map token. (It's an artifact with "{1}, {T}, Sacrifice this token: Target creature you co | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Disturbed Slumber | notice | Until end of turn, target land you control becomes a 4/4 Dinosaur creature with reach and haste. It's still a land. It must be blocked this turn if able. | unparsed remainder: It must be blocked this turn if able. | Y/Y/Y | not_working |
 | Grasping Shadows // Shadows' Lair | notice | Whenever a creature you control attacks alone, it gains deathtouch and lifelink until end of turn. Put a dread counter on this enchantment. Then if there are th | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
-| Scampering Surveyor | notice | When this creature enters, search your library for a basic land card or Cave card, put it onto the battlefield tapped, then shuffle. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | The Enigma Jewel // Locus of Enlightenment | notice | Locus of Enlightenment has each activated ability of the exiled cards used to craft it. You may activate each of those abilities only once each turn. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Abuelo, Ancestral Echo | handled | {1}{W}{U}: Exile another target creature or artifact you control. Return it to the battlefield under its owner's control at the beginning of the next end step. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Abyssal Gorestalker | handled | When this creature enters, each player sacrifices two creatures of their choice. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -88,10 +83,12 @@
 | Child of the Volcano | handled | At the beginning of your end step, if you descended this turn, put a +1/+1 counter on this creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Cogwork Wrestler | handled | When this creature enters, target creature an opponent controls gets -2/-0 until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Colossadactyl | handled | Reach | machines/combat.py | Y/Y/Y | not_tested |
+| Compass Gnome | handled | When this creature enters, you may search your library for a basic land card or Cave card, reveal it, then shuffle and put that card on top. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Confounding Riddle | handled | Choose one — • Look at the top four cards of your library. Put one of them into your hand and the rest into your graveyard. • Counter target spell unless its co | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Corpses of the Lost | handled | Skeletons you control get +1/+0 and have haste. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Cosmium Blast | handled | Cosmium Blast deals 4 damage to target attacking or blocking creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Council of Echoes | handled | Descend 4 — When this creature enters, if there are four or more permanent cards in your graveyard, return up to one target nonland permanent other than this cr | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Daring Discovery | handled | Up to three target creatures can't block this turn. Discover 4. (Exile cards from the top of your library until you exile a nonland card with mana value 4 or le | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Dauntless Dismantler | handled | Artifacts your opponents control enter tapped. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Deathcap Marionette | handled | When this creature enters, you may mill two cards. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Deconstruction Hammer | handled | Equipped creature gets +1/+1 and has "{3}, {T}, Sacrifice Deconstruction Hammer: Destroy target artifact or enchantment." | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -135,6 +132,7 @@
 | Ironpaw Aspirant | handled | When this creature enters, put a +1/+1 counter on target creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Ixalli's Lorekeeper | handled |  |  | Y/Y/Y | not_tested |
 | Join the Dead | handled | Target creature gets -5/-5 until end of turn. Descend 4 — That creature gets -10/-10 until end of turn instead if there are four or more permanent cards in your | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Kaslem's Stonetree // Kaslem's Strider | handled | When this artifact enters, look at the top six cards of your library. You may put a land card from among them onto the battlefield tapped. Put the rest on the b | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Kinjalli's Dawnrunner | handled | When this creature enters, it explores. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Kutzil, Malamet Exemplar | handled | Your opponents can't cast spells during your turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Lodestone Needle // Guidestone Compass | handled | When this artifact enters, tap up to one target artifact or creature and put two stun counters on it. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -175,6 +173,7 @@
 | Sage of Days | handled | When this creature enters, look at the top three cards of your library. You may put one of those cards back on top of your library. Put the rest into your grave | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Saheeli, the Sun's Brilliance | handled | {U}{R}, {T}: Create a token that's a copy of another target creature or artifact you control, except it's an artifact in addition to its other types. It gains h | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Sanguine Evangelist | handled | When this creature enters or dies, create a 1/1 black Bat creature token with flying. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Scampering Surveyor | handled | When this creature enters, search your library for a basic land card or Cave card, put it onto the battlefield tapped, then shuffle. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Screaming Phantom | handled | Whenever this creature attacks, mill a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Seeker of Sunlight | handled | {2}{G}: This creature explores. Activate only as a sorcery. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Seismic Monstrosaur | handled | {2}{R}, Sacrifice a land: Draw a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -208,7 +207,7 @@
 ## Fully supported
 
 <details>
-<summary>97 cards</summary>
+<summary>98 cards</summary>
 
 - Abuelo's Awakening
 - Akawalli, the Seething Tower
@@ -254,6 +253,7 @@
 - Kellan, Daring Traveler // Journey On
 - Kutzil's Flanker
 - Malamet Battle Glyph
+- Malcolm, Alluring Scoundrel
 - Malicious Eclipse
 - Market Gnome
 - Master's Guide-Mural // Master's Manufactory
@@ -326,17 +326,12 @@
 | return target creature to its owner"..."s an artifact with "...") | 1 | Brackish Blunder | lci |
 | until end of turn, target artifact or creature becomes a dinosaur artifact creature with base power and toughness N/N in addition to its other types. | 1 | Relic's Roar | lci |
 | until end of turn, target land you control becomes a N/N dinosaur creature with reach and haste. it's still a land. it must be blocked ~ if able. | 1 | Disturbed Slumber | lci |
-| up to three target creatures can't block ~. discover N. (exile cards from the top of your library until you exile a nonland card with mana value N or less. cast | 1 | Daring Discovery | lci |
 | when ~ enters, for each player, choose up to one other target artifact or creature that player controls. for as long as ~ remains on the battlefield, the chosen | 1 | Kitesail Larcenist | lci |
 | when ~ enters, it explores N times. | 1 | Jadelight Spelunker | lci |
-| when ~ enters, look at the top six cards of your library. you may put a land card from among them onto the battlefield tapped. put the rest on the bottom in a r | 1 | Kaslem's Stonetree // Kaslem's Strider | lci |
-| when ~ enters, search your library for a basic land card or cave card, put it onto the battlefield tapped, then shuffle. | 1 | Scampering Surveyor | lci |
 | when ~ enters, you may reveal a dinosaur card from your hand. if you do or if you control another dinosaur, you gain N life. | 1 | Armored Kincaller | lci |
-| when ~ enters, you may search your library for a basic land card or cave card, reveal it, then shuffle and put that card on top. | 1 | Compass Gnome | lci |
 | whenever a creature you control attacks alone, it gains deathtouch and lifelink until end of turn. put a dread counter on ~. then if there are three or more dre | 1 | Grasping Shadows // Shadows' Lair | lci |
 | whenever a creature you control explores a land card, you may put a land card from your hand onto the battlefield tapped. | 1 | Nicanzil, Current Conductor | lci |
 | whenever a creature you control explores, ~ gets +N/+N until end of turn and can't be blocked ~. | 1 | Merfolk Cave-Diver | lci |
-| whenever malcolm deals combat damage to a player, put a chorus counter on it. draw a card, then discard a card. if there are four or more chorus counters on mal | 1 | Malcolm, Alluring Scoundrel | lci |
 | whenever ojer kaslem deals combat damage to a player, reveal that many cards from the top of your library. you may put a creature card and/or a land card from a | 1 | Ojer Kaslem, Deepest Growth // Temple of Cultivation | lci |
 | whenever one or more creatures your opponents control are dealt excess noncombat damage, create a treasure token. | 1 | Magmatic Galleon | lci |
 | whenever the grim captain attacks, each opponent sacrifices a nonland permanent of their choice. then you may put an exiled creature card used to craft the grim | 1 | Throne of the Grim Captain // The Grim Captain | lci |

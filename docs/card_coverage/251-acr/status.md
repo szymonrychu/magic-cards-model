@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 25 | 23.6% |
-| Works (untested) | 47 | 44.3% |
+| Works (untested) | 48 | 45.3% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 34 | 32.1% |
+| Not working | 33 | 31.1% |
 
 ## Cards needing work
 
@@ -30,7 +30,6 @@
 | Aveline de Grandpré | silent | Whenever a creature you control with deathtouch deals combat damage to a player, put that many +1/+1 counters on that creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Bayek of Siwa | silent | During your turn, other historic creatures you control have double strike. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Become Anonymous | silent | Exile target nontoken creature you own and the top two cards of your library in a face-down pile, shuffle that pile, then cloak those cards. They enter tapped.  | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Brotherhood Regalia | silent | Equipped creature has ward {2}, is an Assassin in addition to its other types, and can't be blocked. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Brotherhood Spy | silent | At the beginning of combat on your turn, if you control a legendary Assassin, this creature gets +1/+0 until end of turn and can't be blocked this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Chain Assassination | silent | Freerunning {1}{B} (You may cast this spell for its freerunning cost if you dealt combat damage to a player this turn with an Assassin or commander.) Destroy ta | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Desynchronization | silent | Return each nonland permanent that's not historic to its owner's hand. (Artifacts, legendaries, and Sagas are historic.) | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -72,6 +71,7 @@
 | Brotherhood Ambushers | handled | Freerunning | machines/casting.py | Y/-/- | not_tested |
 | Brotherhood Headquarters | handled |  |  | Y/-/- | not_tested |
 | Brotherhood Patriarch | handled | When this creature dies, each opponent loses 2 life and you gain 2 life. | the engine reads this text and performs it | Y/-/- | not_tested |
+| Brotherhood Regalia | handled | Equipped creature has ward {2}, is an Assassin in addition to its other types, and can't be blocked. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Caduceus, Staff of Hermes | handled | Equipped creature has lifelink. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Cleopatra, Exiled Pharaoh | handled | Allies — At the beginning of your end step, put a +1/+1 counter on each of up to two other target legendary creatures. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Detained by Legionnaires | handled | Enchanted creature can't attack or block. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -152,7 +152,6 @@
 | detain | 1 | Tax Collector | acr |
 | during your turn, other historic creatures you control have double strike. | 1 | Bayek of Siwa | acr |
 | each player chooses three nonland permanents they control. destroy all other nonland permanents. | 1 | Fall of the First Civilization | acr |
-| equipped creature has ward {M}, is an assassin in addition to its other types, and can't be blocked. | 1 | Brotherhood Regalia | acr |
 | exile target nontoken creature you own and the top two cards of your library in a face-down pile, shuffle that pile, then cloak those cards. they enter tapped.  | 1 | Become Anonymous | acr |
 | face-down creatures you control have menace. | 1 | Roshan, Hidden Magister | acr |
 | freerunning {M}{M} (you may cast ~ for its freerunning cost if you dealt combat damage to a player ~ with an assassin or commander.) destroy target creature. if | 1 | Chain Assassination | acr |

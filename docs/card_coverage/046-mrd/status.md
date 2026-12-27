@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 52 | 19.3% |
-| Works (untested) | 168 | 62.5% |
+| Works (untested) | 169 | 62.8% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 49 | 18.2% |
+| Not working | 48 | 17.8% |
 
 ## Cards needing work
 
@@ -60,7 +60,6 @@
 | Tel-Jilad Stylus | silent | {T}: Put target permanent you own on the bottom of your library. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Timesifter | silent | At the beginning of each upkeep, each player exiles the top card of their library. The player who exiled the card with the greatest mana value takes an extra tu | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Vulshok Battlemaster | silent | When this creature enters, attach all Equipment on the battlefield to it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Wanderguard Sentry | silent | When this creature enters, look at target opponent's hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Worldslayer | silent | Whenever equipped creature deals combat damage to a player, destroy all permanents other than this Equipment. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Wrench Mind | silent | Target player discards two cards unless they discard an artifact card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Blinding Beam | notice | Choose one — • Tap two target creatures. • Creatures don't untap during target player's next untap step. Entwine {1} (Choose both if you pay the entwine cost.) | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
@@ -239,6 +238,7 @@
 | Vulshok Berserker | handled | Haste | machines/combat.py | Y/-/- | not_tested |
 | Vulshok Gauntlets | handled | Equipped creature gets +4/+2 and doesn't untap during its controller's untap step. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Wall of Blood | handled | Pay 1 life: This creature gets +1/+1 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
+| Wanderguard Sentry | handled | When this creature enters, look at target opponent's hand. | the engine reads this text and performs it | Y/-/- | not_tested |
 | War Elemental | handled | When this creature enters, sacrifice it unless an opponent was dealt damage this turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Wizard Replica | handled | {U}, Sacrifice this creature: Counter target spell unless its controller pays {2}. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Woebearer | handled | Whenever this creature deals combat damage to a player, you may return target creature card from your graveyard to your hand. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -330,7 +330,6 @@
 | when ~ dies, target opponent puts a card from their hand on top of their library. | 1 | Chimney Imp | mrd |
 | when ~ enters, attach all equipment on the battlefield to it. | 1 | Vulshok Battlemaster | mrd |
 | when ~ enters, if you cast it from your hand, destroy all nonartifact, nonblack creatures. they can't be regenerated. | 1 | Reiver Demon | mrd |
-| when ~ enters, look at target opponent's hand. | 1 | Wanderguard Sentry | mrd |
 | when ~ enters, you may pay {M}. if you do, search your library for an equipment card with mana value N or less, put that card onto the battlefield, then shuffle | 1 | Taj-Nar Swordsmith | mrd |
 | whenever a creature dealt damage by equipped creature ~ dies, return that card to the battlefield under your control. attach ~ to that creature. | 1 | Scythe of the Wretched | mrd |
 | whenever a player casts a card, if it has the same name as one of the cards exiled with ~, you may copy the other. if you do, you may cast the copy without payi | 1 | Spellweaver Helix | mrd |

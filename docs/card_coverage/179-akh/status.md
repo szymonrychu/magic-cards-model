@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 48 | 19.9% |
+| Tested | 49 | 20.3% |
 | Works (untested) | 158 | 65.6% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 35 | 14.5% |
+| Not working | 34 | 14.1% |
 
 ## Cards needing work
 
@@ -54,7 +54,6 @@
 | Rhet-Crop Spearmaster | silent | You may exert this creature as it attacks. When you do, it gets +1/+0 and gains first strike until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Shadow of the Grave | silent | Return to your hand all cards in your graveyard that you cycled or discarded this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Synchronized Strike | silent | Untap up to two target creatures. They each get +2/+2 until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Temmet, Vizier of Naktamun | silent | At the beginning of combat on your turn, target creature token you control gets +1/+1 until end of turn and can't be blocked this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Watchers of the Dead | silent | Exile this creature: Each opponent chooses two cards in their graveyard and exiles the rest. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Hazoret's Favor | notice | At the beginning of combat on your turn, you may have target creature you control get +2/+0 and gain haste until end of turn. If you do, sacrifice it at the beg | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Shed Weakness | notice | Target creature gets +2/+2 until end of turn. You may remove a -1/-1 counter from it. | unparsed remainder: You may remove a -1/-1 counter from it. | Y/Y/- | not_working |
@@ -187,7 +186,6 @@
 | Seraph of the Suns | handled | Flying | machines/combat.py | Y/Y/- | not_tested |
 | Shadowstorm Vizier | handled | Whenever you cycle or discard a card, this creature gets +1/+1 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Shefet Monitor | handled | When you cycle this card, you may search your library for a basic land card or a Desert card, put it onto the battlefield, then shuffle. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Sheltered Thicket | handled | This land enters tapped. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Shimmerscale Drake | handled | Flying | machines/combat.py | Y/Y/- | not_tested |
 | Sixth Sense | handled | Enchanted creature has "Whenever this creature deals combat damage to a player, you may draw a card." | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Slither Blade | handled | This creature can't be blocked. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -200,6 +198,7 @@
 | Sweltering Suns | handled | Sweltering Suns deals 3 damage to each creature. Cycling {3} ({3}, Discard this card: Draw a card.) | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Tah-Crop Skirmisher | handled | Embalm | machines/keywords.py (off_zone_abilities: token_copy) | Y/Y/- | not_tested |
 | Tattered Mummy | handled | When this creature dies, each opponent loses 2 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Temmet, Vizier of Naktamun | handled | At the beginning of combat on your turn, target creature token you control gets +1/+1 until end of turn and can't be blocked this turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Those Who Serve | handled |  |  | Y/Y/- | not_tested |
 | Time to Reflect | handled | Exile target creature that blocked or was blocked by a Zombie this turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Trespasser's Curse | handled | Whenever a creature enchanted player controls enters, that player loses 1 life and you gain 1 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -223,7 +222,7 @@
 ## Fully supported
 
 <details>
-<summary>48 cards</summary>
+<summary>49 cards</summary>
 
 - Ahn-Crop Champion
 - Angel of Sanctions
@@ -261,6 +260,7 @@
 - Rhonas the Indomitable
 - Sacred Excavation
 - Sandwurm Convergence
+- Sheltered Thicket
 - Soul-Scar Mage
 - Soulstinger
 - Start // Finish
@@ -287,7 +287,6 @@
 | aftermath (cast ~ only from your graveyard. then exile it.) each opponent chooses a creature they control. you gain control of those creatures. | 1 | Rags // Riches | akh |
 | aftermath (cast ~ only from your graveyard. then exile it.) return all creature cards with power N or less from your graveyard to your hand. | 1 | Dusk // Dawn | akh |
 | aftermath (cast ~ only from your graveyard. then exile it.) up to three target lands don"..."s next untap step. | 1 | Reduce // Rubble | akh |
-| at the beginning of combat on your turn, target creature token you control gets +N/+N until end of turn and can't be blocked ~. | 1 | Temmet, Vizier of Naktamun | akh |
 | at the beginning of combat on your turn, you may have target creature you control get +N/+N and gain haste until end of turn. if you do, sacrifice it at the beg | 1 | Hazoret's Favor | akh |
 | at the beginning of enchanted player"..."t, they lose N life. | 1 | Cruel Reality | akh |
 | at the beginning of your first main phase, remove all flood counters from ~. if no counters were removed ~, put a flood counter on ~ and draw a card. otherwise, | 1 | Bounty of the Luxa | akh |

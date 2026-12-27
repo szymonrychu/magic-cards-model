@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 27 | 25.7% |
-| Works (untested) | 66 | 62.9% |
+| Tested | 29 | 27.6% |
+| Works (untested) | 65 | 61.9% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 12 | 11.4% |
+| Not working | 11 | 10.5% |
 
 ## Cards needing work
 
@@ -35,7 +35,6 @@
 | Merfolk Spy | silent | Whenever this creature deals combat damage to a player, that player reveals a card at random from their hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Necrotic Plague | silent | When enchanted creature dies, its controller chooses target creature one of their opponents controls. Return this card from its owner's graveyard to the battlef | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Redirect | silent | You may choose new targets for target spell. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Squadron Hawk | silent | When this creature enters, you may search your library for up to three cards named Squadron Hawk, reveal them, put them into your hand, then shuffle. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Steel Overseer | silent | {T}: Put a +1/+1 counter on each artifact creature you control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Wild Evocation | silent | At the beginning of each player's upkeep, that player reveals a card at random from their hand. If it's a land card, the player puts it onto the battlefield. Ot | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Air Servant | handled | {2}{U}: Tap target creature with flying. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -98,7 +97,6 @@
 | Thunder Strike | handled | Target creature gets +2/+0 and gains first strike until end of turn. (It deals combat damage before creatures without first strike.) | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Time Reversal | handled | Each player shuffles their hand and graveyard into their library, then draws seven cards. Exile Time Reversal. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Tireless Missionaries | handled | When this creature enters, you gain 3 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Viscera Seer | handled | Sacrifice a creature: Scry 1. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Volcanic Strength | handled | Enchanted creature gets +2/+2 and has mountainwalk. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Wall of Vines | handled | Reach | machines/combat.py | Y/Y/- | not_tested |
 | War Priest of Thune | handled | When this creature enters, you may destroy target enchantment. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -108,7 +106,7 @@
 ## Fully supported
 
 <details>
-<summary>27 cards</summary>
+<summary>29 cards</summary>
 
 - Aether Adept
 - Ajani's Mantra
@@ -135,8 +133,10 @@
 - Pyretic Ritual
 - Reverberate
 - Serra Ascendant
+- Squadron Hawk
 - Stormtide Leviathan
 - Vengeful Archon
+- Viscera Seer
 
 </details>
 
@@ -150,7 +150,6 @@
 | spells you control can"..."t be the targets of blue or black spells ~. | 1 | Autumn's Veil | m11 |
 | target creature becomes red until end of turn and attacks ~ if able. | 1 | Incite | m11 |
 | when enchanted creature dies, its controller chooses target creature one of their opponents controls. return ~ from its owner's graveyard to the battlefield att | 1 | Necrotic Plague | m11 |
-| when ~ enters, you may search your library for up to three cards named ~, reveal them, put them into your hand, then shuffle. | 1 | Squadron Hawk | m11 |
 | whenever ~ deals combat damage to a player, that player reveals a card at random from their hand. | 1 | Merfolk Spy | m11 |
 | you may choose new targets for target spell. | 1 | Redirect | m11 |
 | {M}, {M}: you gain N life. shuffle ~ and your graveyard into their owner's library. | 1 | Elixir of Immortality | m11 |

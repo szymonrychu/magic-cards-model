@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 62 | 25.2% |
-| Works (untested) | 145 | 58.9% |
+| Works (untested) | 146 | 59.3% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 39 | 15.9% |
+| Not working | 38 | 15.4% |
 
 ## Cards needing work
 
@@ -29,7 +29,7 @@
 | Allure of the Unknown | silent | Reveal the top six cards of your library. An opponent exiles a nonland card from among them, then you put the rest into your hand. That opponent may cast the ex | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Archon of Sun's Grace | silent | Pegasus creatures you control have lifelink. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Ashiok's Forerunner | silent | When this creature enters, you may search your library and/or graveyard for a card named Ashiok, Sculptor of Fears, reveal it, and put it into your hand. If you | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Ashiok, Nightmare Muse | silent | −3: Return target nonland permanent to its owner's hand, then that player exiles a card from their hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
+| Ashiok, Nightmare Muse | silent | −7: You may cast up to three spells from among face-up cards your opponents own from exile without paying their mana costs. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Atris, Oracle of Half-Truths | silent | When Atris enters, target opponent looks at the top three cards of your library and separates them into a face-down pile and a face-up pile. Put one pile into y | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Bronzehide Lion | silent | When this creature dies, return it to the battlefield. It's an Aura enchantment with enchant creature you control and "{G}{W}: Enchanted creature gains indestru | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Calix, Destiny's Hand | silent | −3: Exile target creature or enchantment you don't control until target enchantment you control leaves the battlefield. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -62,7 +62,6 @@
 | Purphoros, Bronze-Blooded | notice | {2}{R}: You may put a red creature card or an artifact creature card from your hand onto the battlefield. Sacrifice it at the beginning of the next end step. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Swimmer in Nightmares | notice | This creature gets +3/+0 as long as there are ten or more cards in a single graveyard. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Taranika, Akroan Veteran | notice | Whenever Taranika attacks, untap another target creature you control. Until end of turn, that creature has base power and toughness 4/4 and gains indestructible | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
-| Tectonic Giant | notice | Whenever this creature attacks or becomes the target of a spell an opponent controls, choose one — • This creature deals 3 damage to each opponent. • Exile the  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Thassa's Intervention | notice | Choose one — • Look at the top X cards of your library. Put up to two of them into your hand and the rest on the bottom of your library in a random order. • Cou | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Wings of Hubris | notice | Sacrifice this Equipment: Equipped creature can't be blocked this turn. Sacrifice it at the beginning of the next end step. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Acolyte of Affliction | handled | When this creature enters, mill two cards, then you may return a permanent card from your graveyard to your hand. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -191,6 +190,7 @@
 | Sunlit Hoplite | handled | During your turn, this creature has first strike. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Sunmane Pegasus | handled | {1}{W}: This creature gains vigilance and lifelink until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Sweet Oblivion | handled | Target player mills four cards. Escape—{3}{U}, Exile four other cards from your graveyard. (You may cast this card from your graveyard for its escape cost.) | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Tectonic Giant | handled | Whenever this creature attacks or becomes the target of a spell an opponent controls, choose one — • This creature deals 3 damage to each opponent. • Exile the  | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Terror of Mount Velus | handled | When this creature enters, creatures you control gain double strike until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Thaumaturge's Familiar | handled | When this creature enters, scry 1. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | The Binding of the Titans | handled | I — Each player mills three cards. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -317,13 +317,12 @@
 | whenever one or more cards are put into your graveyard from your library, ~ gets +N/+N until end of turn and can't be blocked ~. | 1 | Devourer of Memory | thb |
 | whenever taranika attacks, untap another target creature you control. until end of turn, that creature has base power and toughness N/N and gains indestructible | 1 | Taranika, Akroan Veteran | thb |
 | whenever you attack with three or more creatures, you may discard a card at random. if you do, draw two cards. | 1 | Gallia of the Endless Dance | thb |
-| whenever ~ attacks or becomes the target of a spell an opponent controls, choose one — • ~ deals N damage to each opponent. • exile the top two cards of your li | 1 | Tectonic Giant | thb |
 | whenever ~ becomes blocked by a creature, exile that creature until ~ leaves the battlefield. | 1 | Grasping Giant | thb |
 | {M}{M}: you may put a red creature card or an artifact creature card from your hand onto the battlefield. sacrifice it at the beginning of the next end step. | 1 | Purphoros, Bronze-Blooded | thb |
 | ~ gets +N/+N as long as there are ten or more cards in a single graveyard. | 1 | Swimmer in Nightmares | thb |
 | −N: exile target creature or enchantment you don't control until target enchantment you control leaves the battlefield. | 1 | Calix, Destiny's Hand | thb |
-| −N: return target nonland permanent to its owner's hand, then that player exiles a card from their hand. | 1 | Ashiok, Nightmare Muse | thb |
 | −N: search your library and/or graveyard for a card named sunlit hoplite and put it onto the battlefield. if you search your library ~, shuffle. | 1 | Elspeth, Undaunted Hero | thb |
+| −N: you may cast up to three spells from among face-up cards your opponents own from exile without paying their mana costs. | 1 | Ashiok, Nightmare Muse | thb |
 
 ## Notes
 

@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 64 | 24.1% |
-| Works (untested) | 150 | 56.4% |
+| Tested | 66 | 24.8% |
+| Works (untested) | 151 | 56.8% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 52 | 19.5% |
+| Not working | 49 | 18.4% |
 
 ## Cards needing work
 
@@ -29,7 +29,6 @@
 | A Tale for the Ages | silent | Enchanted creatures you control get +2/+2. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Archon of the Wild Rose | silent | Other creatures you control that are enchanted by Auras you control have base power and toughness 4/4 and have flying. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Armory Mice | silent | Celebration — This creature gets +0/+2 as long as two or more nonland permanents entered the battlefield under your control this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Bellowing Bruiser // Beat a Path | silent | Up to two target creatures can't block this turn. (Then exile this card. You may cast the creature later from exile.) | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Beseech the Mirror | silent | Bargain (You may sacrifice an artifact, enchantment, or token as you cast this spell.) Search your library for a card, exile it face down, then shuffle. If this | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Brave the Wilds | silent | Bargain (You may sacrifice an artifact, enchantment, or token as you cast this spell.) If this spell was bargained, target land you control becomes a 3/3 Elemen | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Break the Spell | silent | Destroy target enchantment. If a permanent you controlled or a token was destroyed this way, draw a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
@@ -68,9 +67,7 @@
 | Virtue of Loyalty // Ardenvale Fealty | silent | At the beginning of your end step, put a +1/+1 counter on each creature you control. Untap those creatures. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Back for Seconds | notice | Bargain (You may sacrifice an artifact, enchantment, or token as you cast this spell.) Return up to two target creature cards from your graveyard to your hand.  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Cheeky House-Mouse // Squeak By | notice | Target creature you control gets +1/+1 until end of turn. It can't be blocked by creatures with power 3 or greater this turn. | unparsed remainder: It can't be blocked by creatures with power 3 or greater this turn. | Y/Y/Y | not_working |
-| Ego Drain | notice | Target opponent reveals their hand. You choose a nonland card from it. That player discards that card. If you don't control a Faerie, exile a card from your han | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Howling Galefang | notice | This creature has haste as long as you own a card in exile that has an Adventure. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
-| Lord Skitter's Butcher | notice | When this creature enters, choose one — • Create a 1/1 black Rat creature token with "This token can't block." • You may sacrifice another creature. If you do,  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Not Dead After All | notice | Until end of turn, target creature you control gains "When this creature dies, return it to the battlefield tapped under its owner's control, then create a Wick | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Rotisserie Elemental | notice | Whenever this creature deals combat damage to a player, put a skewer counter on this creature. Then you may sacrifice it. If you do, exile the top X cards of yo | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Sentinel of Lost Lore | notice | When this creature enters, choose one or more — • Return target card you own in exile that has an Adventure to your hand. • Put target card you don't own in exi | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
@@ -85,6 +82,7 @@
 | Barrow Naughty | handled | This creature has lifelink as long as you control another Faerie. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Beanstalk Wurm // Plant Beans | handled | You may play an additional land this turn. (Then exile this card. You may cast the creature later from exile.) | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Belligerent of the Ball | handled | Celebration — At the beginning of combat on your turn, if two or more nonland permanents entered the battlefield under your control this turn, target creature y | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Bellowing Bruiser // Beat a Path | handled | Up to two target creatures can't block this turn. (Then exile this card. You may cast the creature later from exile.) | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Beluna's Gatekeeper // Entry Denied | handled | Return target creature you don't control with mana value 3 or less to its owner's hand. (Then exile this card. You may cast the creature later from exile.) | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Besotted Knight // Betroth the Beast | handled | Create a Royal Role token attached to target creature you control. (Enchanted creature gets +1/+1 and has ward {1}.) | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Bespoke Battlegarb | handled | Equipped creature gets +2/+0. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -138,6 +136,7 @@
 | Leaping Ambush | handled | Target creature gets +1/+3 and gains reach until end of turn. Untap it. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Likeness Looter | handled | {T}: Draw a card, then discard a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Living Lectern | handled | {1}, Sacrifice this creature: Draw a card. Create a Sorcerer Role token attached to up to one other target creature you control. Activate only as a sorcery. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Lord Skitter's Butcher | handled | When this creature enters, choose one — • Create a 1/1 black Rat creature token with "This token can't block." • You may sacrifice another creature. If you do,  | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Lord Skitter, Sewer King | handled | Whenever another Rat you control enters, exile up to one target card from an opponent's graveyard. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Merfolk Coralsmith | handled | {1}: This creature gets +1/-1 until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Merry Bards | handled | When this creature enters, you may pay {1}. When you do, create a Young Hero Role token attached to target creature you control. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -201,7 +200,6 @@
 | Tanglespan Lookout | handled | Whenever an Aura you control enters, draw a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Tempest Hart // Scan the Clouds | handled | Draw two cards, then discard two cards. (Then exile this card. You may cast the creature later from exile.) | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Tenacious Tomeseeker | handled | When this creature enters, if it was bargained, return target instant or sorcery card from your graveyard to your hand. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| The Princess Takes Flight | handled | I — Exile up to one target creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | The Witch's Vanity | handled | I — Destroy target creature an opponent controls with mana value 2 or less. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Threadbind Clique // Rip the Seams | handled | Destroy target tapped creature. (Then exile this card. You may cast the creature later from exile.) | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Three Blind Mice | handled | I — Create a 1/1 white Mouse creature token. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -232,7 +230,7 @@
 ## Fully supported
 
 <details>
-<summary>64 cards</summary>
+<summary>66 cards</summary>
 
 - Agatha of the Vile Cauldron
 - Agatha's Champion
@@ -251,6 +249,7 @@
 - Decadent Dragon // Expensive Taste
 - Edgewall Inn
 - Eerie Interference
+- Ego Drain
 - Elusive Otter // Grove's Bounty
 - Eriette of the Charmed Apple
 - Extraordinary Journey
@@ -293,6 +292,7 @@
 - Tangled Colony
 - The End
 - The Goose Mother
+- The Princess Takes Flight
 - Torch the Tower
 - Troublemaker Ouphe
 - Troyan, Gutsy Explorer
@@ -326,14 +326,11 @@
 | other creatures you control that are enchanted by auras you control have base power and toughness N/N and have flying. | 1 | Archon of the Wild Rose | woe |
 | sacrifice all reflections you control. | 1 | The Apprentice's Folly | woe |
 | target creature you control gets +N/+N until end of turn. it can't be blocked by creatures with power N or greater ~. | 1 | Cheeky House-Mouse // Squeak By | woe |
-| target opponent reveals their hand. you choose a nonland card from it. that player discards that card. if you don't control a faerie, exile a card from your han | 1 | Ego Drain | woe |
 | until end of turn, target creature you control gains "..." (enchanted creature gets +N/+N. when ~ is put into a graveyard, each opponent loses N life.) | 1 | Not Dead After All | woe |
 | until end of turn, target creature you control has base power and toughness N/N and gains flying and hexproof. (it can't be the target of spells or abilities yo | 1 | Water Wings | woe |
-| up to two target creatures can't block ~. (then exile ~. you may cast the creature later from exile.) | 1 | Bellowing Bruiser // Beat a Path | woe |
 | when syr armont enters, create a monster role token attached to another target creature you control. | 1 | Syr Armont, the Redeemer | woe |
 | when ~ dies, you may cast it from your graveyard as an adventure until the end of your next turn. | 1 | Mosswood Dreadknight // Dread Whispers | woe |
 | when ~ enters, choose one or more — • return target card you own in exile that has an adventure to your hand. • put target card you don"..."s library. • exile t | 1 | Sentinel of Lost Lore | woe |
-| when ~ enters, choose one — • create a N/N black rat creature token with "..." • you may sacrifice another creature. if you do, scry N, then draw a card. • crea | 1 | Lord Skitter's Butcher | woe |
 | when ~ enters, you may exile one or more creature cards from your graveyard. when you do, each other creature gets -N/-N until end of turn, where N is the numbe | 1 | Specter of Mortality | woe |
 | whenever a legendary creature you control enters, you may have ~ become a legendary equipment artifact named everflame, heroes' legacy. if you do, it gains equi | 1 | The Irencrag | woe |
 | whenever a rat you control becomes blocked, it gets +N/+N until end of turn. | 1 | Tattered Ratter | woe |

@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 55 | 25.3% |
-| Works (untested) | 131 | 60.4% |
+| Works (untested) | 132 | 60.8% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 31 | 14.3% |
+| Not working | 30 | 13.8% |
 
 ## Cards needing work
 
@@ -29,7 +29,6 @@
 | Alchemist's Refuge | silent | {G}{U}, {T}: You may cast spells this turn as though they had flash. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Angel of Glory's Rise | silent | When this creature enters, exile all Zombies, then return all Human creature cards from your graveyard to the battlefield. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Angel's Tomb | silent | Whenever a creature you control enters, you may have this artifact become a 3/3 white Angel artifact creature with flying until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Angelic Armaments | silent | Equipped creature gets +2/+2, has flying, and is a white Angel in addition to its other colors and types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Bladed Bracers | silent | As long as equipped creature is a Human or an Angel, it has vigilance. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Bruna, Light of Alabaster | silent | Whenever Bruna attacks or blocks, you may attach to it any number of Auras on the battlefield and you may put onto the battlefield attached to it any number of  | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Builder's Blessing | silent | Untapped creatures you control get +0/+2. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -60,6 +59,7 @@
 | Abundant Growth | handled | When this Aura enters, draw a card. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Alchemist's Apprentice | handled | Sacrifice this creature: Draw a card. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Amass the Components | handled | Draw three cards, then put a card from your hand on the bottom of your library. | the engine reads this text and performs it | Y/-/- | not_tested |
+| Angelic Armaments | handled | Equipped creature gets +2/+2, has flying, and is a white Angel in addition to its other colors and types. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Archwing Dragon | handled | At the beginning of the end step, return this creature to its owner's hand. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Banishing Stroke | handled | Put target artifact, creature, or enchantment on the bottom of its owner's library. Miracle {W} (You may cast this card for its miracle cost when you draw it if | the engine reads this text and performs it | Y/-/- | not_tested |
 | Banners Raised | handled | Creatures you control get +1/+0 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -265,7 +265,6 @@
 | counter target spell that targets a player. | 1 | Outwit | avr |
 | destroy target creature with flying and all equipment attached to that creature. | 1 | Eaten by Spiders | avr |
 | equipped creature gets +N/+N and can block an additional creature each combat. | 1 | Vanguard's Shield | avr |
-| equipped creature gets +N/+N, has flying, and is a white angel in addition to its other colors and types. | 1 | Angelic Armaments | avr |
 | exile the top card of your library. if it's a permanent card, you may put it onto the battlefield. if you do, repeat ~. | 1 | Primal Surge | avr |
 | for each creature, its controller sacrifices it unless they pay N life. | 1 | Killing Wave | avr |
 | return target creature card from your graveyard to the battlefield. if it's an angel, put two +N/+N counters on it. | 1 | Defy Death | avr |

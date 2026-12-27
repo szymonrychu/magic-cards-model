@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 50 | 20.4% |
+| Tested | 51 | 20.8% |
 | Works (untested) | 160 | 65.3% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 35 | 14.3% |
+| Not working | 34 | 13.9% |
 
 ## Cards needing work
 
@@ -40,7 +40,6 @@
 | Grim Captain's Call | silent | Return a Pirate card from your graveyard to your hand, then do the same for Vampire, Dinosaur, and Merfolk. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Jace's Sentinel | silent | As long as you control a Jace planeswalker, this creature gets +1/+0 and can't be blocked. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Jace, Cunning Castaway | silent | +1: Whenever one or more creatures you control deal combat damage to a player this turn, draw a card, then discard a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Legion Conquistador | silent | When this creature enters, you may search your library for any number of cards named Legion Conquistador, reveal them, put them into your hand, then shuffle. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Lurking Chupacabra | silent | Whenever a creature you control explores, target creature an opponent controls gets -2/-2 until end of turn. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/- | not_working |
 | Old-Growth Dryads | silent | When this creature enters, each opponent may search their library for a basic land card, put it onto the battlefield tapped, then shuffle. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Perilous Voyage | silent | Return target nonland permanent you don't control to its owner's hand. If its mana value was 2 or less, scry 2. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -71,7 +70,6 @@
 | Bright Reprisal | handled | Destroy target attacking creature. Draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Burning Sun's Avatar | handled | When this creature enters, it deals 3 damage to target opponent or planeswalker and 3 damage to up to one target creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Call to the Feast | handled | Create three 1/1 white Vampire creature tokens with lifelink. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Captain Lannery Storm | handled | Whenever Captain Lannery Storm attacks, create a Treasure token. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Castaway's Despair | handled | When this Aura enters, tap enchanted creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Charging Monstrosaur | handled | Haste | machines/combat.py | Y/Y/- | not_tested |
 | Chart a Course | handled | Draw two cards. Then discard a card unless you attacked this turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -131,6 +129,7 @@
 | Jade Guardian | handled | When this creature enters, put a +1/+1 counter on target Merfolk you control. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Jungle Delver | handled | {3}{G}: Put a +1/+1 counter on this creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Kinjalli's Caller | handled | Dinosaur spells you cast cost {1} less to cast. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Legion Conquistador | handled | When this creature enters, you may search your library for any number of cards named Legion Conquistador, reveal them, put them into your hand, then shuffle. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Legion's Judgment | handled | Destroy target creature with power 4 or greater. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Legion's Landing // Adanto, the First Fort | handled | When Legion's Landing enters, create a 1/1 white Vampire creature token with lifelink. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Lightning-Rig Crew | handled | {T}: This creature deals 1 damage to each opponent. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -225,7 +224,7 @@
 ## Fully supported
 
 <details>
-<summary>50 cards</summary>
+<summary>51 cards</summary>
 
 - Admiral Beckett Brass
 - Arcane Adaptation
@@ -238,6 +237,7 @@
 - Blinding Fog
 - Bloodcrazed Paladin
 - Bonded Horncrest
+- Captain Lannery Storm
 - Captivating Crew
 - Carnage Tyrant
 - Colossal Dreadmaw
@@ -310,7 +310,6 @@
 | when ~ enters, each player loses a third of their life, rounded up. | 1 | Dire Fleet Ravager | xln |
 | when ~ enters, if you cast it from your hand, destroy all non-dinosaur creatures. | 1 | Wakening Sun's Avatar | xln |
 | when ~ enters, you may search your library and/or graveyard for a card named huatli, dinosaur knight, reveal it, then put it into your hand. if you search your  | 1 | Sun-Blessed Mount | xln |
-| when ~ enters, you may search your library for any number of cards named ~, reveal them, put them into your hand, then shuffle. | 1 | Legion Conquistador | xln |
 | whenever a creature you control explores, put a +N/+N counter on ~ and you gain N life. | 1 | Wildgrowth Walker | xln |
 | whenever a creature you control explores, put a +N/+N counter on ~. | 1 | Shadowed Caravel | xln |
 | whenever a creature you control explores, target creature an opponent controls gets -N/-N until end of turn. | 1 | Lurking Chupacabra | xln |

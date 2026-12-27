@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 88 | 28.9% |
-| Works (untested) | 148 | 48.7% |
+| Works (untested) | 154 | 50.7% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 68 | 22.4% |
+| Not working | 62 | 20.4% |
 
 ## Cards needing work
 
@@ -28,7 +28,6 @@
 |---|---|---|---|---|---|
 | Ambrosia Whiteheart | silent | When Ambrosia Whiteheart enters, you may return another permanent you control to its owner's hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Beatrix, Loyal General | silent | At the beginning of combat on your turn, you may attach any number of Equipment you control to target creature you control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Black Mage's Rod | silent | Equipped creature gets +1/+0, has "Whenever you cast a noncreature spell, this creature deals 1 damage to each opponent," and is a Wizard in addition to its oth | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Choco, Seeker of Paradise | silent | Whenever one or more Birds you control attack, look at that many cards from the top of your library. You may put one of them into your hand. Then put any number | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Clive's Hideaway | silent | {2}, {T}: You may play the exiled card without paying its mana cost if you control four or more legendary creatures. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Demon Wall | silent | As long as this creature has a counter on it, it can attack as though it didn't have defender. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
@@ -46,13 +45,11 @@
 | Louisoix's Sacrifice | silent | As an additional cost to cast this spell, sacrifice a legendary creature or pay {2}. Counter target activated ability, triggered ability, or noncreature spell. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Malboro | silent | Bad Breath — When this creature enters, each opponent discards a card, loses 2 life, and exiles the top three cards of their library. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Memories Returning | silent | Reveal the top five cards of your library. Put one of them into your hand. Then choose an opponent. They put one on the bottom of your library. Then you put one | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Ninja's Blades | silent | Equipped creature gets +1/+1, is a Ninja in addition to its other types, and has "Whenever this creature deals combat damage to a player, draw a card, then disc | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Phantom Train | silent | Sacrifice another artifact or creature: Put a +1/+1 counter on this Vehicle. It becomes a Spirit artifact creature in addition to its other types until end of t | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Quistis Trepe | silent | Blue Magic — When Quistis Trepe enters, you may cast target instant or sorcery card from a graveyard, and mana of any type can be spent to cast that spell. If t | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Reach the Horizon | silent | Search your library for up to two basic land cards and/or Town cards with different names, put them onto the battlefield tapped, then shuffle. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Reno and Rude | silent | Whenever Reno and Rude deals combat damage to a player, exile the top card of that player's library. Then you may sacrifice another creature or artifact. If you | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Ride the Shoopuf | silent | {5}{G}{G}: This enchantment becomes a 7/7 Beast creature in addition to its other types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Sage's Nouliths | silent | Equipped creature gets +1/+0, has "Whenever this creature attacks, untap target attacking creature," and is a Cleric in addition to its other types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Sidequest: Catch a Fish // Cooking Campsite | silent | At the beginning of your upkeep, look at the top card of your library. If it's an artifact or creature card, you may reveal it and put it into your hand. If you | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Sin, Spira's Punishment | silent | Whenever Sin enters or attacks, exile a permanent card from your graveyard at random, then create a tapped token that's a copy of that card. If the exiled card  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Stiltzkin, Moogle Merchant | silent | {2}, {T}: Target opponent gains control of another target permanent you control. If they do, you draw a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
@@ -65,8 +62,6 @@
 | The Gold Saucer | silent | {2}, {T}: Flip a coin. If you win the flip, create a Treasure token. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | The Masamune | silent | As long as equipped creature is attacking, it has first strike and must be blocked if able. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | The Wandering Minstrel | silent | The Minstrel's Ballad — At the beginning of combat on your turn, if you control five or more Towns, create a 2/2 Elemental creature token that's all colors. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Thief's Knife | silent | Equipped creature gets +1/+1, has "Whenever this creature deals combat damage to a player, draw a card," and is a Rogue in addition to its other types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Tifa Lockhart | silent | Landfall — Whenever a land you control enters, double Tifa Lockhart's power until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Tifa's Limit Break | silent | Triple | no machine in the engine executes this keyword | Y/Y/Y | not_working |
 | Torgal, A Fine Hound | silent | Whenever you cast your first Human creature spell each turn, that creature enters with an additional +1/+1 counter on it for each Dog and/or Wolf you control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Town Greeter | silent | When this creature enters, mill four cards. You may put a land card from among them into your hand. If you put a Town card into your hand this way, you gain 2 l | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
@@ -78,7 +73,6 @@
 | Vanille, Cheerful l'Cie | silent | At the beginning of your first main phase, if you both own and control Vanille and a creature named Fang, Fearless l'Cie, you may pay {3}{B}{G}. If you do, exil | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Vincent Valentine // Galian Beast | silent | Whenever Vincent Valentine attacks, you may transform it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Vincent's Limit Break | silent | Tiered (Choose one additional cost.) Until end of turn, target creature you control gains "When this creature dies, return it to the battlefield tapped under it | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| White Mage's Staff | silent | Equipped creature gets +1/+1, has "Whenever this creature attacks, you gain 1 life," and is a Cleric in addition to its other types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Yuna, Hope of Spira | silent | During your turn, Yuna and enchantment creatures you control have trample, lifelink, and ward {2}. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Zidane, Tantalus Thief | silent | Whenever an opponent gains control of a permanent from you, you create a Treasure token. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/Y | not_working |
 | Aerith Rescue Mission | notice | Choose one — • Take the Elevator — Create three 1/1 colorless Hero creature tokens. • Take 59 Flights of Stairs — Tap up to three target creatures. Put a stun c | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
@@ -109,6 +103,7 @@
 | Bard's Bow | handled | Equipped creature gets +2/+2, has reach, and is a Bard in addition to its other types. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Baron, Airship Kingdom | handled | This land enters tapped. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Battle Menu | handled | Choose one — • Attack — Create a 2/2 white Knight creature token. • Ability — Target creature gets +0/+4 until end of turn. • Magic — Destroy target creature wi | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Black Mage's Rod | handled | Equipped creature gets +1/+0, has "Whenever you cast a noncreature spell, this creature deals 1 damage to each opponent," and is a Wizard in addition to its oth | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Black Waltz No. 3 | handled | Whenever you cast a noncreature spell, Black Waltz No. 3 deals 2 damage to each opponent. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Blitzball Shot | handled | Target creature gets +3/+3 and gains trample until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Call the Mountain Chocobo | handled | Search your library for a Mountain card, reveal it, put it into your hand, then shuffle. Create a 2/2 green Bird creature token with "Whenever a land you contro | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -176,6 +171,7 @@
 | Minwu, White Mage | handled | Whenever you gain life, put a +1/+1 counter on each Cleric you control. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Mysidian Elder | handled | When this creature enters, create a 0/1 black Wizard creature token with "Whenever you cast a noncreature spell, this token deals 1 damage to each opponent." | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Namazu Trader | handled | When this creature enters, you lose 1 life and create a Treasure token. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Ninja's Blades | handled | Equipped creature gets +1/+1, is a Ninja in addition to its other types, and has "Whenever this creature deals combat damage to a player, draw a card, then disc | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Opera Love Song | handled | Choose one — • Exile the top two cards of your library. You may play those cards until your next end step. • One or two target creatures each get +2/+0 until en | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Overkill | handled | Target creature gets -0/-9999 until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Paladin's Arms | handled | Equipped creature gets +2/+1, has ward {1}, and is a Knight in addition to its other types. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -196,6 +192,7 @@
 | Rydia's Return | handled | Choose one — • Creatures you control get +3/+3 until end of turn. • Return up to two target permanent cards from your graveyard to your hand. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Rydia, Summoner of Mist | handled | Landfall — Whenever a land you control enters, you may discard a card. If you do, draw a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Sabotender | handled | Landfall — Whenever a land you control enters, this creature deals 1 damage to each opponent. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Sage's Nouliths | handled | Equipped creature gets +1/+0, has "Whenever this creature attacks, untap target attacking creature," and is a Cleric in addition to its other types. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Sahagin | handled | Whenever you cast a noncreature spell, if at least four mana was spent to cast it, put a +1/+1 counter on this creature and it can't be blocked this turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Samurai's Katana | handled | Equipped creature gets +2/+2, has trample and haste, and is a Samurai in addition to its other types. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Sandworm | handled | When this creature enters, destroy target land. Its controller may search their library for a basic land card, put it onto the battlefield tapped, then shuffle. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -225,7 +222,9 @@
 | The Prima Vista | handled | Whenever you cast a noncreature spell, if at least four mana was spent to cast it, The Prima Vista becomes an artifact creature until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | The Regalia | handled | Whenever The Regalia attacks, reveal cards from the top of your library until you reveal a land card. Put that card onto the battlefield tapped and the rest on  | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | The Wind Crystal | handled | White spells you cast cost {1} less to cast. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Thief's Knife | handled | Equipped creature gets +1/+1, has "Whenever this creature deals combat damage to a player, draw a card," and is a Rogue in addition to its other types. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Tidus, Blitzball Star | handled | Whenever an artifact you control enters, put a +1/+1 counter on Tidus. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Tifa Lockhart | handled | Landfall — Whenever a land you control enters, double Tifa Lockhart's power until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Travel the Overworld | handled | Affinity for Towns (This spell costs {1} less to cast for each Town you control.) Draw four cards. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Treno, Dark City | handled | This land enters tapped. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Ultima Weapon | handled | Whenever equipped creature attacks, destroy target creature an opponent controls. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -237,6 +236,7 @@
 | Vector, Imperial Capital | handled | This land enters tapped. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Warrior's Sword | handled | Equipped creature gets +3/+2 and is a Warrior in addition to its other types. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | White Auracite | handled | When this artifact enters, exile target nonland permanent an opponent controls until this artifact leaves the battlefield. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| White Mage's Staff | handled | Equipped creature gets +1/+1, has "Whenever this creature attacks, you gain 1 life," and is a Cleric in addition to its other types. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Windurst, Federation Center | handled | This land enters tapped. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | World Map | handled | {1}, {T}, Sacrifice this artifact: Search your library for a basic land card, reveal it, put it into your hand, then shuffle. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Zanarkand, Ancient Metropolis // Lasting Fayth | handled | This land enters tapped. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -343,12 +343,10 @@
 
 | Mechanic (label / template) | Count | Example cards | Sets |
 |---|---|---|---|
-| equipped creature gets +N/+N, has "..." and is a cleric in addition to its other types. | 2 | Sage's Nouliths, White Mage's Staff | fin |
 | Bad Breath | 1 | Malboro | fin |
 | Blessing of Light | 1 | Venat, Heart of Hydaelyn // Hydaelyn, the Mothercrystal | fin |
 | Blue Magic | 1 | Quistis Trepe | fin |
 | Choose one | 1 | Aerith Rescue Mission | fin |
-| Landfall | 1 | Tifa Lockhart | fin |
 | Stagger | 1 | Lightning, Army of One | fin |
 | Starscourge | 1 | Ardyn, the Usurper | fin |
 | The Minstrel's Ballad | 1 | The Wandering Minstrel | fin |
@@ -369,9 +367,6 @@
 | choose target spell. surveil N, then counter the chosen spell unless its controller pays {M} for each card in your graveyard. (to surveil N, look at the top two | 1 | Swallowed by Leviathan | fin |
 | destroy all artifacts and creatures. end the turn. (exile all spells and abilities from the stack, including ~. the player whose turn it is discards down to the | 1 | Ultima | fin |
 | during your turn, yuna and enchantment creatures you control have trample, lifelink, and ward {M}. | 1 | Yuna, Hope of Spira | fin |
-| equipped creature gets +N/+N, has "..." and is a rogue in addition to its other types. | 1 | Thief's Knife | fin |
-| equipped creature gets +N/+N, has "..." and is a wizard in addition to its other types. | 1 | Black Mage's Rod | fin |
-| equipped creature gets +N/+N, is a ninja in addition to its other types, and has "..." | 1 | Ninja's Blades | fin |
 | equipped creatures you control have haste. | 1 | Firion, Wild Rose Warrior | fin |
 | gain control of target creature until end of turn. untap that creature. it gains haste until end of turn. you may attach an equipment you control to that creatu | 1 | Unexpected Request | fin |
 | return each creature that isn"..."s hand. | 1 | Summon: Leviathan | fin |

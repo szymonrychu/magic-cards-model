@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 42 | 18.0% |
-| Works (untested) | 141 | 60.5% |
+| Works (untested) | 143 | 61.4% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 50 | 21.5% |
+| Not working | 48 | 20.6% |
 
 ## Cards needing work
 
@@ -71,11 +71,9 @@
 | Butcher's Glee | notice | Target creature gets +3/+0 and gains lifelink until end of turn. Regenerate it. (Damage dealt by a creature with lifelink also causes its controller to gain tha | unparsed remainder: Regenerate it. | Y/Y/- | not_working |
 | Display of Dominance | notice | Choose one — • Destroy target blue or black noncreature permanent. • Permanents you control can't be the targets of blue or black spells your opponents control  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Mirror Mockery | notice | Whenever enchanted creature attacks, you may create a token that's a copy of that creature. Exile that token at end of combat. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
-| Ojutai Exemplars | notice | Whenever you cast a noncreature spell, choose one — • Tap target creature. • This creature gains first strike and lifelink until end of turn. • Exile this creat | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Risen Executioner | notice | You may cast this creature from your graveyard if you pay {1} more to cast it for each other creature card in your graveyard. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Self-Inflicted Wound | notice | Target opponent sacrifices a green or white creature of their choice. If that player does, they lose 2 life. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Swift Warkite | notice | When this creature enters, you may put a creature card with mana value 3 or less from your hand or graveyard onto the battlefield. That creature gains haste. Re | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
-| Taigam's Strike | notice | Target creature gets +2/+0 until end of turn and can't be blocked this turn. Rebound (If you cast this spell from your hand, exile it as it resolves. At the beg | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Aerie Bowmasters | handled | Reach | machines/combat.py | Y/Y/- | not_tested |
 | Ainok Artillerist | handled | This creature has reach as long as it has a +1/+1 counter on it. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Ainok Survivalist | handled | When this creature is turned face up, destroy target artifact or enchantment an opponent controls. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -151,6 +149,7 @@
 | Monastery Loremaster | handled | When this creature is turned face up, return target noncreature, nonland card from your graveyard to your hand. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Mystic Meditation | handled | Draw three cards. Then discard two cards unless you discard a creature card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Necromaster Dragon | handled | Whenever this creature deals combat damage to a player, you may pay {2}. If you do, create a 2/2 black Zombie creature token and each opponent mills two cards. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Ojutai Exemplars | handled | Whenever you cast a noncreature spell, choose one — • Tap target creature. • This creature gains first strike and lifelink until end of turn. • Exile this creat | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Ojutai Interceptor | handled | Flying | machines/combat.py | Y/Y/- | not_tested |
 | Ojutai Monument | handled | {4}{W}{U}: This artifact becomes a 4/4 white and blue Dragon artifact creature with flying until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Ojutai's Breath | handled | Tap target creature. It doesn't untap during its controller's next untap step. Rebound (If you cast this spell from your hand, exile it as it resolves. At the b | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -201,6 +200,7 @@
 | Sunscorch Regent | handled | Whenever an opponent casts a spell, put a +1/+1 counter on this creature and you gain 1 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Surge of Righteousness | handled | Destroy target black or red creature that's attacking or blocking. You gain 2 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Surrak, the Hunt Caller | handled | Formidable — At the beginning of combat on your turn, if creatures you control have total power 8 or greater, target creature you control gains haste until end  | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Taigam's Strike | handled | Target creature gets +2/+0 until end of turn and can't be blocked this turn. Rebound (If you cast this spell from your hand, exile it as it resolves. At the beg | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Tail Slash | handled | Target creature you control deals damage equal to its power to target creature you don't control. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Tapestry of the Ages | handled | {2}, {T}: Draw a card. Activate only if you've cast a noncreature spell this turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Territorial Roc | handled | Flying | machines/combat.py | Y/Y/- | not_tested |
@@ -287,7 +287,6 @@
 | destroy target creature with flying. bolster N. (choose a creature with the least toughness among creatures you control and put two +N/+N counters on it.) | 1 | Pinion Feast | dtk |
 | prevent all combat damage that would be dealt ~. you may look at each face-down creature that's attacking or blocking. | 1 | Revealing Wind | dtk |
 | target creature gets +N/+N and gains lifelink until end of turn. regenerate it. (damage dealt by a creature with lifelink also causes its controller to gain tha | 1 | Butcher's Glee | dtk |
-| target creature gets +N/+N until end of turn and can't be blocked ~. rebound (if you cast ~ from your hand, exile it as it resolves. at the beginning of your ne | 1 | Taigam's Strike | dtk |
 | target opponent loses N life for each attacking creature you control. you gain that much life. | 1 | Foul-Tongue Shriek | dtk |
 | target opponent sacrifices a green or white creature of their choice. if that player does, they lose N life. | 1 | Self-Inflicted Wound | dtk |
 | when sidisi exploits a creature, you may search your library for a card, put it into your hand, then shuffle. | 1 | Sidisi, Undead Vizier | dtk |
@@ -306,7 +305,6 @@
 | whenever a permanent you control is turned face up, you may return ~ from your graveyard to the battlefield face up or face down. | 1 | Deathmist Raptor | dtk |
 | whenever another nontoken creature you control enters, bolster N. | 1 | Anafenza, Kin-Tree Spirit | dtk |
 | whenever enchanted creature attacks, you may create a token that's a copy of that creature. exile that token at end of combat. | 1 | Mirror Mockery | dtk |
-| whenever you cast a noncreature spell, choose one — • tap target creature. • ~ gains first strike and lifelink until end of turn. • exile ~, then return it to t | 1 | Ojutai Exemplars | dtk |
 | whenever you cast a noncreature spell, ~ gets +N/+N until end of turn and can't be blocked ~. | 1 | Elusive Spellfist | dtk |
 | whenever ~ attacks, bolster N. | 1 | Dromoka Captain | dtk |
 | whenever ~ attacks, the next spell you cast ~ costs {M} less to cast. | 1 | Hardened Berserker | dtk |

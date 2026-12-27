@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 62 | 22.6% |
+| Tested | 63 | 23.0% |
 | Works (untested) | 157 | 57.3% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 55 | 20.1% |
+| Not working | 54 | 19.7% |
 
 ## Cards needing work
 
@@ -66,7 +66,6 @@
 | Strict Proctor | silent | Whenever a permanent entering causes a triggered ability to trigger, counter that ability unless its controller pays {2}. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/- | not_working |
 | Teachings of the Archaics | silent | If an opponent has more cards in hand than you, draw two cards. Draw three cards instead if an opponent has at least four more cards in hand than you. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Tempted by the Oriq | silent | For each opponent, gain control of up to one target creature or planeswalker that player controls with mana value 3 or less. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Test of Talents | silent | Counter target instant or sorcery spell. Search its controller's graveyard, hand, and library for any number of cards with the same name as that spell and exile | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | The Biblioplex | silent | {2}, {T}: Look at the top card of your library. If it's an instant or sorcery card, you may reveal it and put it into your hand. If you don't put the card into  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Thunderous Orator | silent | Whenever this creature attacks, it gains flying until end of turn if you control a creature with flying. The same is true for first strike, double strike, death | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Uvilda, Dean of Perfection // Nassari, Dean of Expression | silent | At the beginning of your upkeep, exile the top card of each opponent's library. Until end of turn, you may cast spells from among those exiled cards, and you ma | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -242,7 +241,7 @@
 ## Fully supported
 
 <details>
-<summary>62 cards</summary>
+<summary>63 cards</summary>
 
 - Academic Dispute
 - Bayou Groff
@@ -299,6 +298,7 @@
 - Spectacle Mage
 - Tanazir Quandrix
 - Tend the Pests
+- Test of Talents
 - Thrilling Discovery
 - Torrent Sculptor // Flamethrower Sonata
 - Valentin, Dean of the Vein // Lisette, Dean of the Root
@@ -326,7 +326,6 @@
 | choose target creature you control. each other creature you control becomes a copy of it until end of turn, except those creatures aren't legendary. | 1 | Augmenter Pugilist // Echoing Equation | stx |
 | choose target creature. when that creature dies ~, search your library for a creature card with lesser mana value, put it onto the battlefield tapped, then shuf | 1 | Rushed Rebirth | stx |
 | copy target creature spell you control, except it isn't legendary if the spell is legendary. (a copy of a creature spell becomes a token.) | 1 | Double Major | stx |
-| counter target instant or sorcery spell. search its controller's graveyard, hand, and library for any number of cards with the same name as that spell and exile | 1 | Test of Talents | stx |
 | create N tapped N/N white and black inkling creature tokens with flying. if N is N or more, destroy all noncreature, nonland permanents. | 1 | Blot Out the Sky | stx |
 | destroy target artifact or enchantment. if its mana value is N or less, create a N/N black and green pest creature token with "..." | 1 | Containment Breach | stx |
 | draw four cards. then discard two cards unless you discard an instant or sorcery card. | 1 | Practical Research | stx |

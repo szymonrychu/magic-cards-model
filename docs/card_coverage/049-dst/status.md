@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 31 | 19.1% |
+| Tested | 32 | 19.8% |
 | Works (untested) | 96 | 59.3% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 35 | 21.6% |
+| Not working | 34 | 21.0% |
 
 ## Cards needing work
 
@@ -48,7 +48,6 @@
 | Retract | silent | Return all artifacts you control to their owner's hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Scrounge | silent | Target opponent chooses an artifact card in their graveyard. Put that card onto the battlefield under your control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Stand Together | silent | Put two +1/+1 counters on target creature and two +1/+1 counters on another target creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Sundering Titan | silent | When this creature enters or leaves the battlefield, choose a land of each basic land type, then destroy those lands. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Thought Dissector | silent | {X}, {T}: Target opponent reveals cards from the top of their library until an artifact card or X cards are revealed, whichever comes first. If an artifact card | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Vex | silent | Counter target spell. That spell's controller may draw a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Vulshok War Boar | silent | When this creature enters, sacrifice it unless you sacrifice an artifact. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -161,7 +160,7 @@
 ## Fully supported
 
 <details>
-<summary>31 cards</summary>
+<summary>32 cards</summary>
 
 - Aether Snap
 - Aether Vial
@@ -187,6 +186,7 @@
 - Serum Powder
 - Shield of Kaldra
 - Shriveling Rot
+- Sundering Titan
 - Sword of Fire and Ice
 - Tanglewalker
 - Test of Faith
@@ -220,7 +220,6 @@
 | return all artifacts you control to their owner's hand. | 1 | Retract | dst |
 | target opponent chooses an artifact card in their graveyard. put that card onto the battlefield under your control. | 1 | Scrounge | dst |
 | target player reveals three cards from their hand and you choose one of them. that player discards that card. then if that player has more cards in hand than yo | 1 | Pulse of the Dross | dst |
-| when ~ enters or leaves the battlefield, choose a land of each basic land type, then destroy those lands. | 1 | Sundering Titan | dst |
 | when ~ enters, sacrifice it unless you sacrifice an artifact. | 1 | Vulshok War Boar | dst |
 | when ~ enters, target opponent puts a card from their hand on top of their library. | 1 | Chittering Rats | dst |
 | when ~ enters, you skip your next two turns. | 1 | Eater of Days | dst |

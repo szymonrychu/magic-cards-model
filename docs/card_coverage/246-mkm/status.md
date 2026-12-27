@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 80 | 29.9% |
-| Works (untested) | 113 | 42.2% |
+| Tested | 82 | 30.6% |
+| Works (untested) | 114 | 42.5% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 75 | 28.0% |
+| Not working | 72 | 26.9% |
 
 ## Cards needing work
 
@@ -38,7 +38,6 @@
 | Case of the Gorgon's Kiss | silent | Solved — This Case is a 4/4 Gorgon creature with deathtouch and lifelink in addition to its other types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Case of the Trampled Garden | silent | Solved — Whenever you attack, put a +1/+1 counter on target attacking creature. It gains trample until end of turn. | this trigger's condition can never be satisfied - it never triggers | Y/Y/Y | not_working |
 | Chalk Outline | silent | Whenever one or more creature cards leave your graveyard, create a 2/2 white and blue Detective creature token, then investigate. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/Y | not_working |
-| Coerced to Kill | silent | Enchanted creature has base power and toughness 1/1, has deathtouch, and is an Assassin in addition to its other types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Coveted Falcon | silent | When this creature is turned face up, target opponent gains control of any number of target permanents you control. Draw a card for each one they gained control | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Cryptic Coat | silent | When this Equipment enters, cloak the top card of your library, then attach this Equipment to it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Doppelgang | silent | For each of X target permanents, create X tokens that are copies of that permanent. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
@@ -64,7 +63,6 @@
 | Magnetic Snuffler | silent | When this creature enters, return target Equipment card from your graveyard to the battlefield attached to this creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | No Witnesses | silent | Each player who controls the most creatures investigates. Then destroy all creatures. (To investigate, create a Clue token. It's an artifact with "{2}, Sacrific | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Officious Interrogation | silent | This spell costs {W}{U} more to cast for each target beyond the first. Choose any number of target players. Investigate X times, where X is the total number of  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Outrageous Robbery | silent | Target opponent exiles the top X cards of their library face down. You may look at and play those cards for as long as they remain exiled. If you cast a spell t | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Polygraph Orb | silent | {2}, {T}, Collect evidence 3: Each opponent loses 3 life unless they discard a card or sacrifice a creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Public Thoroughfare | silent | When this land enters, sacrifice it unless you tap an untapped artifact or land you control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Rakdos, Patron of Chaos | silent | At the beginning of your end step, target opponent may sacrifice two nonland, nontoken permanents of their choice. If they don't, you draw two cards. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
@@ -88,7 +86,6 @@
 | Caught Red-Handed | notice | This spell can't be countered. (This includes by the ward ability.) Gain control of target creature until end of turn. Untap that creature. It gains haste until | unparsed remainder: This spell can't be countered. Untap that creature. It gains haste until end of turn. Suspect it. | Y/Y/Y | not_working |
 | Deadly Complication | notice | Choose one or both — • Destroy target creature. • Put a +1/+1 counter on target suspected creature you control. You may have it become no longer suspected. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Eliminate the Impossible | notice | Investigate. Creatures your opponents control get -2/-0 until end of turn. If any of them are suspected, they're no longer suspected. (To investigate, create a  | unparsed remainder: Investigate. If any of them are suspected, they're no longer suspected. | Y/Y/Y | not_working |
-| Gearbane Orangutan | notice | When this creature enters, choose one — • Destroy up to one target artifact. • Sacrifice an artifact. If you do, put two +1/+1 counters on this creature. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Hotshot Investigators | notice | When this creature enters, return up to one other target creature to its owner's hand. If you controlled it, investigate. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Hustle // Bustle | notice | Creatures you control get +2/+2 and gain trample until end of turn. You may turn a creature you control face up. | unparsed remainder: You may turn a creature you control face up. | Y/Y/Y | not_working |
 | Incinerator of the Guilty | notice | Whenever this creature deals combat damage to a player, you may collect evidence X. When you do, this creature deals X damage to each creature and planeswalker  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
@@ -116,6 +113,7 @@
 | Case of the Shattered Pact | handled | When this Case enters, search your library for a basic land card, reveal it, put it into your hand, then shuffle. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Cease // Desist | handled | Exile up to two target cards from a single graveyard. Target player gains 2 life and draws a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Cerebral Confiscation | handled | Choose one — • Target opponent discards two cards. • Target opponent reveals their hand. You choose a nonland card from it. That player discards that card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Coerced to Kill | handled | You control enchanted creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Cold Case Cracker | handled | When this creature dies, investigate. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Concealed Weapon | handled | Equipped creature gets +3/+0. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Cornered Crook | handled | When this creature enters, you may sacrifice an artifact. When you do, this creature deals 3 damage to any target. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -128,7 +126,6 @@
 | Defenestrated Phantom | handled | Flying | machines/combat.py | Y/Y/Y | not_tested |
 | Demand Answers | handled | As an additional cost to cast this spell, sacrifice an artifact or discard a card. Draw two cards. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Dog Walker | handled | When this creature is turned face up, create two tapped 1/1 white Dog creature tokens. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Doorkeeper Thrull | handled | Artifacts and creatures entering don't cause abilities to trigger. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Drag the Canal | handled | Create a 2/2 white and blue Detective creature token. If a creature died this turn, you gain 2 life, surveil 2, then investigate. (Create a Clue token. It's an  | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Due Diligence | handled | When this Aura enters, target creature you control other than enchanted creature gets +2/+2 and gains vigilance until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Exit Specialist | handled | This creature can't be blocked by creatures with power 3 or greater. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -142,6 +139,7 @@
 | Furtive Courier | handled | This creature can't be blocked as long as you've sacrificed an artifact this turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Gadget Technician | handled | When this creature enters or is turned face up, create a 1/1 colorless Thopter artifact creature token with flying. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Galvanize | handled | Galvanize deals 3 damage to target creature. If you've drawn two or more cards this turn, Galvanize deals 5 damage to that creature instead. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Gearbane Orangutan | handled | When this creature enters, choose one — • Destroy up to one target artifact. • Sacrifice an artifact. If you do, put two +1/+1 counters on this creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Gleaming Geardrake | handled | When this creature enters, investigate. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Glint Weaver | handled | When this creature enters, distribute three +1/+1 counters among one, two, or three target creatures, then you gain life equal to the greatest toughness among c | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Granite Witness | handled | When this creature is turned face up, you may tap or untap target creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -218,7 +216,7 @@
 ## Fully supported
 
 <details>
-<summary>80 cards</summary>
+<summary>82 cards</summary>
 
 - Absolving Lammasu
 - Aftermath Analyst
@@ -248,6 +246,7 @@
 - Deadly Cover-Up
 - Delney, Streetwise Lookout
 - Detective's Satchel
+- Doorkeeper Thrull
 - Elegant Parlor
 - Escape Tunnel
 - Essence of Antiquity
@@ -277,6 +276,7 @@
 - Mistway Spy
 - Niv-Mizzet, Guildpact
 - No More Lies
+- Outrageous Robbery
 - Person of Interest
 - Pick Your Poison
 - Pompous Gadabout
@@ -322,7 +322,6 @@
 | each player who controls the most creatures investigates. then destroy all creatures. (to investigate, create a clue token. it's an artifact with "...") | 1 | No Witnesses | mkm |
 | enchanted creature gets +N/+N and can't become suspected. | 1 | Airtight Alibi | mkm |
 | enchanted creature gets +N/+N as long as it"..."t block detectives. | 1 | Burden of Proof | mkm |
-| enchanted creature has base power and toughness N/N, has deathtouch, and is an assassin in addition to its other types. | 1 | Coerced to Kill | mkm |
 | exile target nonland card in a graveyard that was put there from anywhere ~. copy it. you may cast the copy without paying its mana cost. | 1 | Reenact the Crime | mkm |
 | for each of N target permanents, create N tokens that are copies of that permanent. | 1 | Doppelgang | mkm |
 | investigate. creatures your opponents control get -N/-N until end of turn. if any of them are suspected, they"..."s an artifact with "...") | 1 | Eliminate the Impossible | mkm |
@@ -334,10 +333,8 @@
 | return target creature card with mana value N or less from your graveyard to the battlefield. put a flying counter on it. it's a spirit in addition to its other | 1 | Call a Surprise Witness | mkm |
 | return up to one target artifact card, up to one target land card, and up to one target non-aura enchantment card from your graveyard to the battlefield. they a | 1 | Relive the Past | mkm |
 | target creature you control gets +N/+N and gains haste until end of turn. when that creature dies ~, create a N/N white and blue detective creature token. | 1 | Felonious Rage | mkm |
-| target opponent exiles the top N cards of their library face down. you may look at and play those cards for as long as they remain exiled. if you cast a spell ~ | 1 | Outrageous Robbery | mkm |
 | target opponent reveals their hand. you choose a nonland card from it. exile that card. if the card's mana value is N or less, create a N/N white and black spir | 1 | Soul Search | mkm |
 | when ~ dies, you may exile it and collect evidence N. if you do, return ~ to the battlefield tapped. | 1 | Lamplight Phoenix | mkm |
-| when ~ enters, choose one — • destroy up to one target artifact. • sacrifice an artifact. if you do, put two +N/+N counters on ~. | 1 | Gearbane Orangutan | mkm |
 | when ~ enters, cloak the top card of your library, then attach ~ to it. | 1 | Cryptic Coat | mkm |
 | when ~ enters, create a N/N white human creature token, a N/N blue merfolk creature token, and a N/N red goblin creature token. then secretly choose human, merf | 1 | A Killer Among Us | mkm |
 | when ~ enters, draw two cards. then discard two cards unless you discard an instant or sorcery card or a creature card with flying. | 1 | Steamcore Scholar | mkm |

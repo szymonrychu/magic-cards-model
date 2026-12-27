@@ -17,45 +17,33 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 40 | 17.9% |
+| Tested | 52 | 23.3% |
 | Works (untested) | 151 | 67.7% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 32 | 14.3% |
+| Not working | 20 | 9.0% |
 
 ## Cards needing work
 
 | Card | Status | Worst clause | Reason | Legal (M/P/S) | Bucket |
 |---|---|---|---|---|---|
 | Ajani Vengeant | silent | +1: Target permanent doesn't untap during its controller's next untap step. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Akrasan Squire | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
-| Angelic Benediction | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
-| Battlegrace Angel | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Brilliant Ultimatum | silent | Exile the top five cards of your library. An opponent separates those cards into two piles. You may play lands and cast spells from one of those piles. If you c | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Call to Heel | silent | Return target creature to its owner's hand. Its controller draws a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Court Archers | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Covenant of Minds | silent | Reveal the top three cards of your library. Target opponent may choose to put those cards into your hand. If they don't, put those cards into your graveyard and | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Cruel Ultimatum | silent | Target opponent sacrifices a creature of their choice, discards three cards, then loses 5 life. You return a creature card from your graveyard to your hand, dra | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Dawnray Archer | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Death Baron | silent | Skeletons you control and other Zombies you control get +1/+1 and have deathtouch. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Godsire | silent | {T}: Create an 8/8 Beast creature token that's red, green, and white. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Guardians of Akrasa | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Hindering Light | silent | Counter target spell that targets you or a permanent you control. Draw a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Kederekt Leviathan | silent | When this creature enters, return all other nonland permanents to their owners' hands. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Keeper of Progenitus | silent | Whenever a player taps a Mountain, Forest, or Plains for mana, that player adds one mana of any type that land produced. | the engine does not recognise this trigger's condition - it never triggers | Y/-/- | not_working |
 | Lush Growth | silent | Enchanted land is a Mountain, Forest, and Plains. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Mayael the Anima | silent | {3}{R}{G}{W}, {T}: Look at the top five cards of your library. You may put a creature card with power 5 or greater from among them onto the battlefield. Put the | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Minion Reflector | silent | Whenever a nontoken creature you control enters, you may pay {2}. If you do, create a token that's a copy of that creature, except it has haste and "At the begi | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Outrider of Jhess | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Prince of Thralls | silent | Whenever a permanent an opponent controls is put into a graveyard, put that card onto the battlefield under your control unless that opponent pays 3 life. | the engine does not recognise this trigger's condition - it never triggers | Y/-/- | not_working |
-| Rafiq of the Many | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Realm Razer | silent | When this creature leaves the battlefield, return the exiled cards to the battlefield tapped under their owners' control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Resounding Scream | silent | Target player discards a card at random. Cycling {5}{U}{B}{R} ({5}{U}{B}{R}, Discard this card: Draw a card.) When you cycle this card, target player discards t | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Rhox Charger | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Scourglass | silent | {T}, Sacrifice this artifact: Destroy all permanents except for artifacts and lands. Activate only during your upkeep. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Sighted-Caste Sorcerer | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
-| Sigiled Paladin | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Thoughtcutter Agent | silent | {U}{B}, {T}: Target player loses 1 life and reveals their hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Waveskimmer Aven | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Sigil Blessing | notice | Until end of turn, target creature you control gets +3/+3 and other creatures you control get +1/+1. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Windwright Mage | notice | This creature has flying as long as an artifact card is in your graveyard. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Agony Warp | handled | Target creature gets -3/-0 until end of turn. Target creature gets -0/-3 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -213,15 +201,20 @@
 ## Fully supported
 
 <details>
-<summary>40 cards</summary>
+<summary>52 cards</summary>
 
 - Ad Nauseam
+- Akrasan Squire
+- Angelic Benediction
 - Angelsong
 - Banewasp Affliction
+- Battlegrace Angel
 - Blightning
 - Bone Splinters
 - Clarion Ultimatum
+- Court Archers
 - Cradle of Vitality
+- Dawnray Archer
 - Deft Duelist
 - Empyrial Archangel
 - Esper Battlemage
@@ -230,6 +223,7 @@
 - Gather Specimens
 - Goblin Assault
 - Godtoucher
+- Guardians of Akrasa
 - Gustrider Exuberant
 - Immortal Coil
 - Invincible Hymn
@@ -237,13 +231,18 @@
 - Manaplasm
 - Mindlock Orb
 - Ooze Garden
+- Outrider of Jhess
 - Punish Ignorance
 - Qasali Ambusher
+- Rafiq of the Many
 - Relic of Progenitus
+- Rhox Charger
 - Rockcaster Platoon
 - Sacellum Godspeaker
 - Salvage Titan
 - Sedris, the Traitor King
+- Sighted-Caste Sorcerer
+- Sigiled Paladin
 - Skeletonize
 - Skill Borrower
 - Skullmulcher
@@ -254,6 +253,7 @@
 - Tezzeret the Seeker
 - Thunder-Thrash Elder
 - Vein Drinker
+- Waveskimmer Aven
 - Wild Nacatl
 
 </details>
@@ -262,7 +262,6 @@
 
 | Mechanic (label / template) | Count | Example cards | Sets |
 |---|---|---|---|
-| exalted | 12 | Akrasan Squire, Angelic Benediction, Battlegrace Angel, Court Archers, Dawnray Archer | ala |
 | +N: target permanent doesn"..."s next untap step. | 1 | Ajani Vengeant | ala |
 | counter target spell that targets you or a permanent you control. draw a card. | 1 | Hindering Light | ala |
 | enchanted land is a mountain, forest, and plains. | 1 | Lush Growth | ala |

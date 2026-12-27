@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 50 | 20.5% |
+| Tested | 51 | 20.9% |
 | Works (untested) | 150 | 61.5% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 44 | 18.0% |
+| Not working | 43 | 17.6% |
 
 ## Cards needing work
 
@@ -67,7 +67,6 @@
 | Widespread Brutality | silent | Amass Zombies 2, then the Army you amassed deals damage equal to its power to each non-Army creature. (To amass Zombies 2, put two +1/+1 counters on an Army you | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Awakening of Vitu-Ghazi | notice | Put nine +1/+1 counters on target land you control. It becomes a legendary 0/0 Elemental creature with haste named Vitu-Ghazi. It's still a land. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Planewide Celebration | notice | Choose four. You may choose the same mode more than once. • Create a 2/2 Citizen creature token that's all colors. • Return target permanent card from your grav | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
-| Spark Double | notice | You may have this creature enter as a copy of a creature or planeswalker you control, except it enters with an additional +1/+1 counter on it if it's a creature | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Teferi's Time Twist | notice | Exile target permanent you control. Return that card to the battlefield under its owner's control at the beginning of the next end step. If it enters as a creat | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Topple the Statue | notice | Tap target permanent. If it's an artifact, destroy it. Draw a card. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Ahn-Crop Invader | handled | During your turn, this creature has first strike. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -224,7 +223,7 @@
 ## Fully supported
 
 <details>
-<summary>50 cards</summary>
+<summary>51 cards</summary>
 
 - Arboreal Grazer
 - Arlinn, Voice of the Pack
@@ -268,6 +267,7 @@
 - Saheeli, Sublime Artificer
 - Solar Blaze
 - Sorin, Vengeful Bloodlord
+- Spark Double
 - Storm the Citadel
 - Tamiyo, Collector of Tales
 - Teferi, Time Raveler
@@ -316,7 +316,6 @@
 | whenever you attack with two or more non-gideon creatures, put a +N/+N counter on each of those creatures. | 1 | Gideon, the Oathsworn | war |
 | whenever you cast a noncreature spell, ~ becomes an artifact creature and gets +N/+N until end of turn. | 1 | Mizzium Tank | war |
 | you may cast up to one target instant card and/or up to one target sorcery card from your graveyard each with mana value N or less without paying their mana cos | 1 | Finale of Promise | war |
-| you may have ~ enter as a copy of a creature or planeswalker you control, except it enters with an additional +N/+N counter on it if it"..."s a planeswalker, an | 1 | Spark Double | war |
 | {M}, {M}, sacrifice ~: add two mana of different colors. | 1 | Guild Globe | war |
 | {M}, {M}, sacrifice ~: you may cast spells ~ as though they had flash. | 1 | Emergence Zone | war |
 | {M}, {M}: add two mana of different colors. spend ~ only to cast planeswalker spells. | 1 | Interplanar Beacon | war |

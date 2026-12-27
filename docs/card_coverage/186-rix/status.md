@@ -17,23 +17,21 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 53 | 29.8% |
-| Works (untested) | 98 | 55.1% |
+| Tested | 54 | 30.3% |
+| Works (untested) | 99 | 55.6% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 27 | 15.2% |
+| Not working | 25 | 14.0% |
 
 ## Cards needing work
 
 | Card | Status | Worst clause | Reason | Legal (M/P/S) | Bucket |
 |---|---|---|---|---|---|
 | Admiral's Order | silent | Raid — If you attacked this turn, you may pay {U} rather than pay this spell's mana cost. Counter target spell. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Awakened Amalgam | silent | Awakened Amalgam's power and toughness are each equal to the number of differently named lands you control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Azor, the Lawbringer | silent | When Azor enters, each opponent can't cast instant or sorcery spells during that player's next turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Captain's Hook | silent | Equipped creature gets +2/+0, has menace, and is a Pirate in addition to its other creature types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Cherished Hatchling | silent | When this creature dies, you may cast Dinosaur spells this turn as though they had flash, and whenever you cast a Dinosaur spell this turn, it gains "When this  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Crashing Tide | silent | This spell has flash as long as you control a Merfolk. Return target creature to its owner's hand. Draw a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Dire Fleet Neckbreaker | silent | Attacking Pirates you control get +2/+0. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Etali, Primal Storm | silent | Whenever Etali attacks, exile the top card of each player's library, then you may cast any number of spells from among those cards without paying their mana cos | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Fathom Fleet Boarder | silent | When this creature enters, you lose 2 life unless you control another Pirate. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Golden Guardian // Gold-Forge Garrison | silent | {2}: This creature fights another target creature you control. When this creature dies this turn, return it to the battlefield transformed under your control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Induced Amnesia | silent | When this enchantment enters, target player exiles all cards from their hand face down, then draws that many cards. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -58,6 +56,7 @@
 | Aquatic Incursion | handled | When this enchantment enters, create two 1/1 blue Merfolk creature tokens with hexproof. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Arterial Flow | handled | Each opponent discards two cards. If you control a Vampire, each opponent loses 2 life and you gain 2 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Atzocan Seer | handled | Sacrifice this creature: Return target Dinosaur card from your graveyard to your hand. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Awakened Amalgam | handled | Awakened Amalgam's power and toughness are each equal to the number of differently named lands you control. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Baffling End | handled | When this enchantment enters, exile target creature an opponent controls with mana value 3 or less. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Bombard | handled | Bombard deals 4 damage to target creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Brazen Freebooter | handled | When this creature enters, create a Treasure token. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -155,7 +154,7 @@
 ## Fully supported
 
 <details>
-<summary>53 cards</summary>
+<summary>54 cards</summary>
 
 - Angrath, Minotaur Pirate
 - Angrath, the Flame-Chained
@@ -171,6 +170,7 @@
 - Dead Man's Chest
 - Dire Fleet Daredevil
 - Enter the Unknown
+- Etali, Primal Storm
 - Flood of Recollection
 - Form of the Dinosaur
 - Ghalta, Primal Hunger
@@ -233,7 +233,6 @@
 | when ~ dies, you may cast dinosaur spells ~ as though they had flash, and whenever you cast a dinosaur spell ~, it gains "..." | 1 | Cherished Hatchling | rix |
 | when ~ enters, target player exiles all cards from their hand face down, then draws that many cards. | 1 | Induced Amnesia | rix |
 | when ~ enters, you lose N life unless you control another pirate. | 1 | Fathom Fleet Boarder | rix |
-| whenever etali attacks, exile the top card of each player's library, then you may cast any number of spells from among those cards without paying their mana cos | 1 | Etali, Primal Storm | rix |
 | whenever ~ attacks, target creature defending player controls loses all abilities and has base power and toughness N/N until end of turn. | 1 | Warkite Marauder | rix |
 | whenever ~ attacks, you may pay {M}{M}. if you do, create N N/N red elemental creature tokens that are tapped and attacking. at the beginning of the next end st | 1 | Tilonalli's Summoner | rix |
 | {M}: ~ fights another target creature you control. when ~ dies ~, return it to the battlefield transformed under your control. | 1 | Golden Guardian // Gold-Forge Garrison | rix |
@@ -241,7 +240,6 @@
 | ~ gets +N/+N as long as it's attacking. | 1 | Grasping Scoundrel | rix |
 | ~ has flash as long as you control a merfolk. return target creature to its owner's hand. draw a card. | 1 | Crashing Tide | rix |
 | ~ has flying as long as it's attacking. | 1 | Kitesail Corsair | rix |
-| ~'s power and toughness are each equal to the number of differently named lands you control. | 1 | Awakened Amalgam | rix |
 
 ## Notes
 

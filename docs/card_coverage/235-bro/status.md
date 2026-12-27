@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 58 | 22.7% |
+| Tested | 59 | 23.0% |
 | Works (untested) | 153 | 59.8% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 45 | 17.6% |
+| Not working | 44 | 17.2% |
 
 ## Cards needing work
 
@@ -31,7 +31,6 @@
 | Calamity's Wake | silent | Exile all graveyards. Players can't cast noncreature spells this turn. Exile Calamity's Wake. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Draconic Destiny | silent | Enchanted creature gets +1/+1 and has flying, haste, and "{1}: This creature gets +1/+0 until end of turn." It's a Dragon in addition to its other types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Evangel of Synthesis | silent | As long as you've drawn two or more cards this turn, this creature gets +1/+0 and has menace. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Fade from History | silent | Each player who controls an artifact or enchantment creates a 2/2 green Bear creature token. Then destroy all artifacts and enchantments. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Fateful Handoff | silent | Draw cards equal to the mana value of target artifact or creature you control. An opponent gains control of that permanent. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Heavyweight Demolisher | silent | At the beginning of your upkeep, tap this creature unless you pay {3}. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Hero of the Dunes | silent | Creatures you control with mana value 3 or less get +1/+0. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -228,7 +227,7 @@
 ## Fully supported
 
 <details>
-<summary>58 cards</summary>
+<summary>59 cards</summary>
 
 - Aeronaut Cavalry
 - Alloy Animist
@@ -245,6 +244,7 @@
 - Combat Thresher
 - Demolition Field
 - Drafna, Founder of Lat-Nam
+- Fade from History
 - Fallaji Archaeologist
 - Flow of Knowledge
 - Fog of War
@@ -308,7 +308,6 @@
 | creatures you control with mana value N or less get +N/+N. | 1 | Hero of the Dunes | bro |
 | draw cards equal to the mana value of target artifact or creature you control. an opponent gains control of that permanent. | 1 | Fateful Handoff | bro |
 | during turns other than yours, ~ costs {M} more to cast. return all nonland permanents to their owners' hands. end the turn. (exile all spells and abilities fro | 1 | Hurkyl's Final Meditation | bro |
-| each player who controls an artifact or enchantment creates a N/N green bear creature token. then destroy all artifacts and enchantments. | 1 | Fade from History | bro |
 | enchanted creature gets +N/+N and has flying, haste, and "..." it's a dragon in addition to its other types. | 1 | Draconic Destiny | bro |
 | exile all graveyards. players can't cast noncreature spells ~. exile ~. | 1 | Calamity's Wake | bro |
 | exile target nonland permanent an opponent controls and all tokens that player controls with the same name as that permanent. | 1 | Legions to Ashes | bro |

@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 52 | 27.8% |
+| Tested | 53 | 28.3% |
 | Works (untested) | 102 | 54.5% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 33 | 17.6% |
+| Not working | 32 | 17.1% |
 
 ## Cards needing work
 
@@ -43,7 +43,6 @@
 | Spider-Ham, Peter Porker | silent | Animal May-Ham — Other Spiders, Boars, Bats, Bears, Birds, Cats, Dogs, Frogs, Jackals, Lizards, Mice, Otters, Rabbits, Raccoons, Rats, Squirrels, Turtles, and W | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Spider-Man India | silent | Pavitr's Sevā — Whenever you cast a creature spell, put a +1/+1 counter on target creature you control. It gains flying until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Spinneret and Spiderling | silent | Whenever Spinneret and Spiderling deals 4 or more damage, exile the top card of your library. Until the end of your next turn, you may play that card. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/Y | not_working |
-| Stegron the Dinosaur Man | silent | Dinosaur Formula — {1}{R}, Discard this card: Until end of turn, target creature you control gets +3/+1 and becomes a Dinosaur in addition to its other types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Superior Foes of Spider-Man | silent | Whenever you cast a spell with mana value 4 or greater, you may exile the top card of your library. If you do, you may play that card until you exile another ca | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Symbiote Spider-Man | silent | Whenever this creature deals combat damage to a player, look at that many cards from the top of your library. Put one of them into your hand and the rest into y | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | The Clone Saga | silent | II — When you next cast a creature spell this turn, copy it, except the copy isn't legendary. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
@@ -139,7 +138,7 @@
 | Spider-Suit | handled | Equipped creature gets +2/+2 and is a Spider Hero in addition to its other types. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Spider-Woman, Stunning Savior | handled | Venom Blast — Artifacts and creatures your opponents control enter tapped. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Starling, Aerial Ally | handled | When Starling enters, another target creature you control gains flying until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Steel Wrecking Ball | handled | When this artifact enters, it deals 5 damage to target creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Stegron the Dinosaur Man | handled | Dinosaur Formula — {1}{R}, Discard this card: Until end of turn, target creature you control gets +3/+1 and becomes a Dinosaur in addition to its other types. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Strength of Will | handled | Until end of turn, target creature you control gains indestructible and "Whenever this creature is dealt damage, put that many +1/+1 counters on it." | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Suburban Sanctuary | handled | This land enters tapped. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Subway Train | handled | When this Vehicle enters, you may pay {G}. If you do, search your library for a basic land card, reveal it, put it into your hand, then shuffle. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -165,7 +164,7 @@
 ## Fully supported
 
 <details>
-<summary>52 cards</summary>
+<summary>53 cards</summary>
 
 - Alien Symbiosis
 - Anti-Venom, Horrifying Healer
@@ -211,6 +210,7 @@
 - Spider-UK
 - Spider-Verse
 - Spiders-Man, Heroic Horde
+- Steel Wrecking Ball
 - Superior Spider-Man
 - Swarm, Being of Bees
 - Terrific Team-Up
@@ -227,7 +227,6 @@
 | Mechanic (label / template) | Count | Example cards | Sets |
 |---|---|---|---|
 | Choose one | 1 | Heroes' Hangout | spm |
-| Dinosaur Formula | 1 | Stegron the Dinosaur Man | spm |
 | animal may-ham — other spiders, boars, bats, bears, birds, cats, dogs, frogs, jackals, lizards, mice, otters, rabbits, raccoons, rats, squirrels, turtles, and w | 1 | Spider-Ham, Peter Porker | spm |
 | at the beginning of combat on your turn, other spiders you control gain flying, first strike, trample, lifelink, and haste until end of turn. | 1 | Cosmic Spider-Man | spm |
 | at the beginning of combat on your turn, target non-equipment artifact you control becomes an artifact creature with base power and toughness N/N until end of t | 1 | Living Brain, Mechanical Marvel | spm |

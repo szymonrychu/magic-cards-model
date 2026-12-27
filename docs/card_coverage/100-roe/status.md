@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 57 | 25.9% |
+| Tested | 58 | 26.4% |
 | Works (untested) | 132 | 60.0% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 31 | 14.1% |
+| Not working | 30 | 13.6% |
 
 ## Cards needing work
 
@@ -54,7 +54,6 @@
 | World at War | silent | After the second main phase this turn, there's an additional combat phase followed by an additional main phase. At the beginning of that combat, untap all creat | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Arrogant Bloodlord | notice | Whenever this creature blocks or becomes blocked by a creature with power 1 or less, destroy this creature at end of combat. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Champion's Drake | notice | This creature gets +3/+3 as long as you control a creature with three or more level counters on it. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
-| Distortion Strike | notice | Target creature gets +1/+0 until end of turn and can't be blocked this turn. Rebound (If you cast this spell from your hand, exile it as it resolves. At the beg | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Drana, Kalastria Bloodchief | notice | {X}{B}{B}: Target creature gets -0/-X until end of turn and Drana gets +X/+0 until end of turn. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Perish the Thought | notice | Target opponent reveals their hand. You choose a card from it. That player shuffles that card into their library. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Affa Guard Hound | handled | When this creature enters, target creature gets +0/+3 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -193,7 +192,7 @@
 ## Fully supported
 
 <details>
-<summary>57 cards</summary>
+<summary>58 cards</summary>
 
 - All Is Dust
 - Ancient Stirrings
@@ -206,6 +205,7 @@
 - Contaminated Ground
 - Coralhelm Commander
 - Dawnglare Invoker
+- Distortion Strike
 - Eldrazi Temple
 - Emrakul, the Aeons Torn
 - Essence Feed
@@ -273,7 +273,6 @@
 | put target creature into its owner's library second from the top. its controller gains N life. | 1 | Oust | roe |
 | sacrifice all creatures you control, then create that many N/N red hellion creature tokens. | 1 | Hellion Eruption | roe |
 | search your library for up to four land cards with different names and reveal them. an opponent chooses two of those cards. put the chosen cards into your grave | 1 | Realms Uncharted | roe |
-| target creature gets +N/+N until end of turn and can't be blocked ~. rebound (if you cast ~ from your hand, exile it as it resolves. at the beginning of your ne | 1 | Distortion Strike | roe |
 | target creature must be blocked ~ if able. draw a card. | 1 | Irresistible Prey | roe |
 | target opponent reveals their hand. you choose a card from it. that player shuffles that card into their library. | 1 | Perish the Thought | roe |
 | when ~ enters, put a +N/+N counter on it for each card in your hand. if you do, discard your hand. | 1 | Thought Gorger | roe |

@@ -17,17 +17,16 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 6 | 30.0% |
+| Tested | 7 | 35.0% |
 | Works (untested) | 10 | 50.0% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 4 | 20.0% |
+| Not working | 3 | 15.0% |
 
 ## Cards needing work
 
 | Card | Status | Worst clause | Reason | Legal (M/P/S) | Bucket |
 |---|---|---|---|---|---|
 | Circle of Protection: Artifacts | silent | {2}: The next time an artifact source of your choice would deal damage to you this turn, prevent that damage. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Hurkyl's Recall | silent | Return all artifacts target player owns to their hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Shatterstorm | silent | Destroy all artifacts. They can't be regenerated. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Detonate | notice | Destroy target artifact with mana value X. It can't be regenerated. Detonate deals X damage to that artifact's controller. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Atog | handled | Sacrifice an artifact: This creature gets +2/+2 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -44,8 +43,9 @@
 ## Fully supported
 
 <details>
-<summary>6 cards</summary>
+<summary>7 cards</summary>
 
+- Hurkyl's Recall
 - Mishra's Factory
 - Ornithopter
 - The Rack
@@ -61,7 +61,6 @@
 |---|---|---|---|
 | destroy all artifacts. they can't be regenerated. | 1 | Shatterstorm | atq |
 | destroy target artifact with mana value N. it can"..."s controller. | 1 | Detonate | atq |
-| return all artifacts target player owns to their hand. | 1 | Hurkyl's Recall | atq |
 | {M}: the next time an artifact source of your choice would deal damage to you ~, prevent that damage. | 1 | Circle of Protection: Artifacts | atq |
 
 ## Notes

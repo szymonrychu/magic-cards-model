@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 62 | 23.9% |
-| Works (untested) | 138 | 53.3% |
+| Tested | 66 | 25.5% |
+| Works (untested) | 137 | 52.9% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 59 | 22.8% |
+| Not working | 56 | 21.6% |
 
 ## Cards needing work
 
@@ -48,7 +48,6 @@
 | Obeka, Splitter of Seconds | silent | Whenever Obeka deals combat damage to a player, you get that many additional upkeep steps after this phase. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Oko, the Ringleader | silent | −5: For each other nonland permanent you control, create a token that's a copy of that permanent. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Overzealous Muscle | silent | Whenever you commit a crime during your turn, this creature gains indestructible until end of turn. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/Y | not_working |
-| Patient Naturalist | silent | When this creature enters, mill three cards. Put a land card from among the milled cards into your hand. If you can't, create a Treasure token. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Rakdos Joins Up | silent | When Rakdos Joins Up enters, return target creature card from your graveyard to the battlefield with two additional +1/+1 counters on it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Rambling Possum | silent | Whenever this creature attacks while saddled, it gets +1/+2 until end of turn. Then you may return any number of creatures that saddled it this turn to their ow | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Rattleback Apothecary | silent | Whenever you commit a crime, target creature you control gains your choice of menace or lifelink until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
@@ -59,7 +58,6 @@
 | The Key to the Vault | silent | Whenever equipped creature deals combat damage to a player, look at that many cards from the top of your library. You may exile a nonland card from among them.  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Tinybones, the Pickpocket | silent | Whenever Tinybones deals combat damage to a player, you may cast target nonland permanent card from that player's graveyard, and mana of any type can be spent t | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Vraska, the Silencer | silent | Whenever a nontoken creature an opponent controls dies, you may pay {1}. If you do, return that card to the battlefield tapped under your control. It's a Treasu | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Aven Interrupter | notice | When this creature enters, exile target spell. It becomes plotted. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Binding Negotiation | notice | Target opponent reveals their hand. You may choose a nonland card from it. If you do, they discard it. Otherwise, you may put a face-up exiled card they own int | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Calamity, Galloping Inferno | notice | Whenever Calamity attacks while saddled, choose a nonlegendary creature that saddled it this turn and create a tapped and attacking token that's a copy of it. S | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Caught in the Crossfire | notice | Spree (Choose one or more additional costs.) + {1} — Caught in the Crossfire deals 2 damage to each outlaw creature. (Assassins, Mercenaries, Pirates, Rogues, a | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
@@ -69,7 +67,6 @@
 | Fortune, Loyal Steed | notice | Whenever Fortune attacks while saddled, at end of combat, exile it and up to one creature that saddled it this turn, then return those cards to the battlefield  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Getaway Glamer | notice | Spree (Choose one or more additional costs.) + {1} — Exile target nontoken creature. Return it to the battlefield under its owner's control at the beginning of  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Geyser Drake | notice | During turns other than yours, spells you cast cost {1} less to cast. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
-| Ghired, Mirror of the Wilds | notice | Nontoken creatures you control have "{T}: Create a token that's a copy of target token you control that entered this turn." | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Great Train Heist | notice | Spree (Choose one or more additional costs.) + {2}{R} — Untap all creatures you control. If it's your combat phase, there is an additional combat phase after th | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Kaervek, the Punisher | notice | Whenever you commit a crime, exile up to one target black card from your graveyard and copy it. You may cast the copy. If you do, you lose 2 life. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Map the Frontier | notice | Search your library for up to two basic land cards and/or Desert cards, put them onto the battlefield tapped, then shuffle. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
@@ -128,7 +125,6 @@
 | Forlorn Flats | handled | This land enters tapped. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Form a Posse | handled | Create X 1/1 red Mercenary creature tokens with "{T}: Target creature you control gets +1/+0 until end of turn. Activate only as a sorcery." | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Freestrider Lookout | handled | Whenever you commit a crime, look at the top five cards of your library. You may put a land card from among them onto the battlefield tapped. Put the rest on th | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Frontier Seeker | handled | When this creature enters, look at the top five cards of your library. You may reveal a Mount creature card or a Plains card from among them and put it into you | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Full Steam Ahead | handled | Until end of turn, each creature you control gets +2/+2 and gains trample and "This creature can't be blocked by more than one creature." | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Gila Courser | handled | Whenever this creature attacks while saddled, exile the top card of your library. Until the end of your next turn, you may play that card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Gold Pan | handled | When this Equipment enters, create a Treasure token. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -227,10 +223,11 @@
 ## Fully supported
 
 <details>
-<summary>62 cards</summary>
+<summary>66 cards</summary>
 
 - Archmage's Newt
 - Armored Armadillo
+- Aven Interrupter
 - Betrayal at the Vault
 - Bonny Pall, Clearcutter
 - Bounding Felidar
@@ -245,7 +242,9 @@
 - Final Showdown
 - Forsaken Miner
 - Freestrider Commando
+- Frontier Seeker
 - Geralf, the Fleshwright
+- Ghired, Mirror of the Wilds
 - Giant Beaver
 - Gisa, the Hellraiser
 - Gold Rush
@@ -272,6 +271,7 @@
 - Ornery Tumblewagg
 - Outcaster Greenblade
 - Outlaw Stitcher
+- Patient Naturalist
 - Pitiless Carnage
 - Prairie Dog
 - Railway Brawler
@@ -304,7 +304,6 @@
 | exile any number of creatures you control, then return them to the battlefield under their owner's control. then repeat ~ N more times. | 1 | Another Round | otj |
 | exile target creature. if it had mana value N or less, surveil N. (look at the top two cards of your library, then put any number of them into your graveyard an | 1 | Consuming Ashes | otj |
 | look at the top three cards of your library. you may exile a nonland card from among them. if you do, it becomes plotted. put the rest into your hand. (you may  | 1 | Make Your Own Luck | otj |
-| nontoken creatures you control have "..." | 1 | Ghired, Mirror of the Wilds | otj |
 | other outlaws you control have haste. | 1 | Hellspur Posse Boss | otj |
 | search your library for up to two basic land cards and/or desert cards, put them onto the battlefield tapped, then shuffle. | 1 | Map the Frontier | otj |
 | spree (choose one or more additional costs.) + {M} — copy target instant spell, sorcery spell, activated ability, or triggered ability. you may choose new targe | 1 | Return the Favor | otj |
@@ -322,10 +321,8 @@
 | when ~ becomes plotted, it deals N damage to any target. | 1 | Longhorn Sharpshooter | otj |
 | when ~ becomes plotted, target creature gets +N/+N and gains trample until end of turn. | 1 | Aloe Alchemist | otj |
 | when ~ enters, any number of target opponents each discard a card. for each of those opponents who didn't discard a card with mana value N or greater, draw a ca | 1 | Hollow Marauder | otj |
-| when ~ enters, exile target spell. it becomes plotted. | 1 | Aven Interrupter | otj |
 | when ~ enters, exile up to one target creature until ~ leaves the battlefield. | 1 | Assimilation Aegis | otj |
 | when ~ enters, if an opponent controls more lands than you, you may search your library for a plains card and put it onto the battlefield tapped. then if an opp | 1 | Claim Jumper | otj |
-| when ~ enters, mill three cards. put a land card from among the milled cards into your hand. if you can't, create a treasure token. | 1 | Patient Naturalist | otj |
 | when ~ enters, return a land you control to its owner's hand. if another desert was returned ~, surveil N. | 1 | Arid Archway | otj |
 | when ~ enters, return target creature card from your graveyard to the battlefield with two additional +N/+N counters on it. | 1 | Rakdos Joins Up | otj |
 | when ~ enters, return target permanent card with mana value N or less from your graveyard to your hand. return that card to the battlefield instead if you contr | 1 | Shepherd of the Clouds | otj |

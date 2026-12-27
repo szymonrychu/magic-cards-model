@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 53 | 23.7% |
-| Works (untested) | 125 | 55.8% |
+| Works (untested) | 126 | 56.2% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 46 | 20.5% |
+| Not working | 45 | 20.1% |
 
 ## Cards needing work
 
@@ -71,7 +71,6 @@
 | Assassin's Strike | notice | Destroy target creature. Its controller discards a card. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Grave Betrayal | notice | Whenever a creature you don't control dies, return it to the battlefield under your control with an additional +1/+1 counter on it at the beginning of the next  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Rakdos Charm | notice | Choose one — • Exile target player's graveyard. • Destroy target artifact. • Each creature deals 1 damage to its controller. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
-| Teleportal | notice | Target creature you control gets +1/+0 until end of turn and can't be blocked this turn. Overload {3}{U}{R} (You may cast this spell for its overload cost. If y | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Aerial Predation | handled | Destroy target creature with flying. You gain 2 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Annihilating Fire | handled | Annihilating Fire deals 3 damage to any target. If a creature dealt damage this way would die this turn, exile it instead. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Aquus Steed | handled | {2}{U}, {T}: Target creature gets -2/-0 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -179,6 +178,7 @@
 | Sunspire Griffin | handled | Flying | machines/combat.py | Y/Y/- | not_tested |
 | Survey the Wreckage | handled | Destroy target land. Create a 1/1 red Goblin creature token. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Swift Justice | handled | Until end of turn, target creature gets +1/+0 and gains first strike and lifelink. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Teleportal | handled | Target creature you control gets +1/+0 until end of turn and can't be blocked this turn. Overload {3}{U}{R} (You may cast this spell for its overload cost. If y | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Tenement Crasher | handled | Haste | machines/combat.py | Y/Y/- | not_tested |
 | Terrus Wurm | handled | Scavenge | machines/keywords.py (off_zone_abilities: scavenge) | Y/Y/- | not_tested |
 | Thoughtflare | handled | Draw four cards, then discard two cards. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -286,7 +286,6 @@
 | search your library for an instant card with mana value N, reveal it, and put it into your hand. then repeat ~ for instant cards with mana values N and N. then  | 1 | Firemind's Foresight | rtr |
 | search your library for up to two creature cards and reveal them. put one into your hand and the other into your graveyard. then shuffle. | 1 | Jarad's Orders | rtr |
 | shuffle all cards from your graveyard into your library. target player mills that many cards. | 1 | Psychic Spiral | rtr |
-| target creature you control gets +N/+N until end of turn and can't be blocked ~. overload {M}{M}{M} (you may cast ~ for its overload cost. if you do, change ".. | 1 | Teleportal | rtr |
 | when ~ enters, detain target nonland permanent an opponent controls. | 1 | Lyev Skyknight | rtr |
 | when ~ enters, detain up to two target creatures your opponents control. | 1 | Azorius Justiciar | rtr |
 | when ~ enters, sacrifice it unless you pay {M}. | 1 | Transguild Promenade | rtr |

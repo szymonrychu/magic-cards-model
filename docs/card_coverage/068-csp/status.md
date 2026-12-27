@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 38 | 26.6% |
+| Tested | 44 | 30.8% |
 | Works (untested) | 69 | 48.3% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 36 | 25.2% |
+| Not working | 30 | 21.0% |
 
 ## Cards needing work
 
@@ -30,7 +30,6 @@
 | Arcum Dagsson | silent | {T}: Target artifact creature's controller sacrifices it. That player may search their library for a noncreature artifact card, put it onto the battlefield, the | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Balduvian Fallen | silent | Whenever this creature's cumulative upkeep is paid, it gets +1/+0 until end of turn for each {B} or {R} spent this way. | the engine does not recognise this trigger's condition - it never triggers | Y/-/- | not_working |
 | Brooding Saurian | silent | At the beginning of each end step, each player gains control of all nontoken permanents they own. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Commandeer | silent | You may exile two blue cards from your hand rather than pay this spell's mana cost. Gain control of target noncreature spell. You may choose new targets for it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Controvert | silent | Recover | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Counterbalance | silent | Whenever an opponent casts a spell, you may reveal the top card of your library. If you do, counter that spell if it has the same mana value as the revealed car | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Darien, King of Kjeldor | silent | Whenever you're dealt damage, you may create that many 1/1 white Soldier creature tokens. | the engine does not recognise this trigger's condition - it never triggers | Y/-/- | not_working |
@@ -51,11 +50,6 @@
 | Scrying Sheets | silent | {1}{S}, {T}: Look at the top card of your library. If that card is snow, you may reveal it and put it into your hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Shape of the Wiitigo | silent | At the beginning of your upkeep, put a +1/+1 counter on enchanted creature if it attacked or blocked since your last upkeep. Otherwise, remove a +1/+1 counter f | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Sun's Bounty | silent | Recover | no machine in the engine executes this keyword | Y/-/- | not_working |
-| Surging Aether | silent | Ripple | no machine in the engine executes this keyword | Y/-/- | not_working |
-| Surging Dementia | silent | Ripple | no machine in the engine executes this keyword | Y/-/- | not_working |
-| Surging Flame | silent | Ripple | no machine in the engine executes this keyword | Y/-/- | not_working |
-| Surging Might | silent | Ripple | no machine in the engine executes this keyword | Y/-/- | not_working |
-| Surging Sentinels | silent | Ripple | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Tamanoa | silent | Whenever a noncreature source you control deals damage, you gain that much life. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Ursine Fylgja | silent | Remove a healing counter from this creature: Prevent the next 1 damage that would be dealt to this creature this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Woolly Razorback | silent | As long as this creature has an ice counter on it, prevent all combat damage it would deal and it has defender. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -135,12 +129,13 @@
 ## Fully supported
 
 <details>
-<summary>38 cards</summary>
+<summary>44 cards</summary>
 
 - Adarkar Windform
 - Allosaurus Rider
 - Balduvian Warlord
 - Braid of Fire
+- Commandeer
 - Cover of Winter
 - Diamond Faerie
 - Feast of Flesh
@@ -168,6 +163,11 @@
 - Skred
 - Soul Spike
 - Stalking Yeti
+- Surging Aether
+- Surging Dementia
+- Surging Flame
+- Surging Might
+- Surging Sentinels
 - Swift Maneuver
 - Thrumming Stone
 - Tresserhorn Skyknight
@@ -183,7 +183,6 @@
 | Mechanic (label / template) | Count | Example cards | Sets |
 |---|---|---|---|
 | recover | 7 | Controvert, Garza's Assassin, Grim Harvest, Icefall, Krovikan Rot | csp |
-| ripple | 5 | Surging Aether, Surging Dementia, Surging Flame, Surging Might, Surging Sentinels | csp |
 | Choose one | 1 | Thermal Flux | csp |
 | as long as ~ has an ice counter on it, prevent all combat damage it would deal and it has defender. | 1 | Woolly Razorback | csp |
 | at the beginning of each end step, each player gains control of all nontoken permanents they own. | 1 | Brooding Saurian | csp |
@@ -201,7 +200,6 @@
 | whenever ~ deals combat damage to a creature, destroy that creature at end of combat. | 1 | Ohran Viper | csp |
 | whenever ~ deals combat damage to a player, choose one — • that player returns a permanent they control to its owner's hand. • that player discards a card. | 1 | Blizzard Specter | csp |
 | whenever ~ deals damage, you gain that much life. | 1 | Kjeldoran Gargoyle | csp |
-| you may exile two blue cards from your hand rather than pay ~ mana cost. gain control of target noncreature spell. you may choose new targets for it. (if that s | 1 | Commandeer | csp |
 | you may exile two red cards from your hand rather than pay ~ mana cost. untap all creatures that attacked ~. after ~ phase, there is an additional combat phase  | 1 | Fury of the Horde | csp |
 | {M}, {M}, put a card exiled with ~ into its owner's graveyard: counter target spell if it has the same name as that card. | 1 | Jester's Scepter | csp |
 | {M}: target artifact creature's controller sacrifices it. that player may search their library for a noncreature artifact card, put it onto the battlefield, the | 1 | Arcum Dagsson | csp |

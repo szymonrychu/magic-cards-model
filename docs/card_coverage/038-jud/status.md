@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 5 | 25.0% |
-| Works (untested) | 11 | 55.0% |
+| Tested | 6 | 30.0% |
+| Works (untested) | 10 | 50.0% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 4 | 20.0% |
 
@@ -38,20 +38,20 @@
 | Mirari's Wake | handled | Creatures you control get +1/+1. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Ray of Revelation | handled | Destroy target enchantment. Flashback {G} (You may cast this card from your graveyard for its flashback cost. Then exile it.) | the engine reads this text and performs it | Y/-/- | not_tested |
 | Suntail Hawk | handled | Flying | machines/combat.py | Y/Y/- | not_tested |
-| Sylvan Safekeeper | handled | Sacrifice a land: Target creature you control gains shroud until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Valor | handled | As long as this card is in your graveyard and you control a Plains, creatures you control have first strike. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Wonder | handled | As long as this card is in your graveyard and you control an Island, creatures you control have flying. | the engine reads this text and performs it | Y/-/- | not_tested |
 
 ## Fully supported
 
 <details>
-<summary>5 cards</summary>
+<summary>6 cards</summary>
 
 - Ancestor's Chosen
 - Chastise
 - Lava Dart
 - Solitary Confinement
 - Sutured Ghoul
+- Sylvan Safekeeper
 
 </details>
 

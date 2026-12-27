@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 64 | 25.3% |
-| Works (untested) | 139 | 54.9% |
+| Tested | 65 | 25.7% |
+| Works (untested) | 141 | 55.7% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 50 | 19.8% |
+| Not working | 47 | 18.6% |
 
 ## Cards needing work
 
@@ -38,17 +38,14 @@
 | Cemetery Tampering | silent | At the beginning of your upkeep, you may mill three cards. Then if there are twenty or more cards in your graveyard, you may play the exiled card without paying | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Corpse Appraiser | silent | When this creature enters, exile up to one target creature card from a graveyard. If a card is put into exile this way, look at the top three cards of your libr | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Depopulate | silent | Each player who controls a multicolored creature draws a card. Then destroy all creatures. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Devilish Valet | silent | Alliance — Whenever another creature you control enters, double this creature's power until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Elspeth Resplendent | silent | +1: Choose up to one target creature. Put a +1/+1 counter and a counter from among flying, first strike, lifelink, or vigilance on it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Errant, Street Artist | silent | {1}{U}, {T}: Copy target spell you control that wasn't cast. You may choose new targets for the copy. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Fatal Grudge | silent | As an additional cost to cast this spell, sacrifice a nonland permanent. Each opponent chooses a permanent they control that shares a card type with the sacrifi | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Gathering Throng | silent | When this creature enters, you may search your library for any number of cards named Gathering Throng, reveal them, put them into your hand, then shuffle. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Graveyard Shift | silent | This spell has flash as long as there are five or more mana values among cards in your graveyard. Return target creature card from your graveyard to the battlef | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Grisly Sigil | silent | Casualty 1 (As you cast this spell, you may sacrifice a creature with power 1 or greater. When you do, copy this spell and you may choose a new target for the c | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Incriminate | silent | Choose two target creatures controlled by the same player. That player sacrifices one of them of their choice. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Jetmir, Nexus of Revels | silent | Creatures you control also get +1/+0 and have trample as long as you control six or more creatures. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Light 'Em Up | silent | Casualty 2 (As you cast this spell, you may sacrifice a creature with power 2 or greater. When you do, copy this spell and you may choose a new target for the c | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Luxior, Giada's Gift | silent | Equipped permanent isn't a planeswalker and is a creature in addition to its other types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Majestic Metamorphosis | silent | Until end of turn, target artifact or creature becomes a 4/4 Angel artifact creature and gains flying. Draw a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Meeting of the Five | silent | Exile the top ten cards of your library. You may cast spells with exactly three colors from among them this turn. Add {W}{W}{U}{U}{B}{B}{R}{R}{G}{G}. Spend this | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Mysterious Limousine | silent | Whenever this Vehicle enters or attacks, exile up to one other target creature until this Vehicle leaves the battlefield. If a creature is put into exile this w | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -116,6 +113,7 @@
 | Darling of the Masses | handled | Other Citizens you control get +1/+0. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Deal Gone Bad | handled | Target creature gets -3/-3 until end of turn. Target player mills three cards. (They put the top three cards of their library into their graveyard.) | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Demon's Due | handled | Scry 2, then draw two cards. You lose 2 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Devilish Valet | handled | Alliance — Whenever another creature you control enters, double this creature's power until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Dig Up the Body | handled | Casualty 1 (As you cast this spell, you may sacrifice a creature with power 1 or greater. When you do, copy this spell.) Mill two cards, then you may return a c | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Disciplined Duelist | handled | This creature enters with a shield counter on it. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Echo Inspector | handled | When this creature enters, it connives. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -126,6 +124,7 @@
 | Fake Your Own Death | handled | Until end of turn, target creature gets +2/+0 and gains "When this creature dies, return it to the battlefield tapped under its owner's control and you create a | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Fleetfoot Dancer | handled | Lifelink | machines/combat.py | Y/Y/- | not_tested |
 | Forge Boss | handled | Whenever you sacrifice one or more other creatures, this creature deals 2 damage to each opponent. This ability triggers only once each turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Gathering Throng | handled | When this creature enters, you may search your library for any number of cards named Gathering Throng, reveal them, put them into your hand, then shuffle. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Gilded Pinions | handled | When this Equipment enters, create a Treasure token. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Glamorous Outlaw | handled | When this creature enters, it deals 2 damage to each opponent and you scry 2. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Glittermonger | handled | {T}: Create a Treasure token. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -219,7 +218,7 @@
 ## Fully supported
 
 <details>
-<summary>64 cards</summary>
+<summary>65 cards</summary>
 
 - An Offer You Can't Refuse
 - Angel of Suffering
@@ -253,6 +252,7 @@
 - Join the Maestros
 - Lagrella, the Magpie
 - Lord Xander, the Collector
+- Luxior, Giada's Gift
 - Maestros Ascendancy
 - Maestros Diabolist
 - Mayhem Patrol
@@ -292,7 +292,7 @@
 
 | Mechanic (label / template) | Count | Example cards | Sets |
 |---|---|---|---|
-| Alliance | 4 | Devilish Valet, Rumor Gatherer, Sizzling Soloist, Venom Connoisseur | snc |
+| Alliance | 3 | Rumor Gatherer, Sizzling Soloist, Venom Connoisseur | snc |
 | Choose one | 1 | Extract the Truth | snc |
 | +N: choose up to one target creature. put a +N/+N counter and a counter from among flying, first strike, lifelink, or vigilance on it. | 1 | Elspeth Resplendent | snc |
 | as an additional cost to cast ~, sacrifice a nonland permanent. each opponent chooses a permanent they control that shares a card type with the sacrificed perma | 1 | Fatal Grudge | snc |
@@ -310,7 +310,6 @@
 | creatures you control also get +N/+N and have trample as long as you control six or more creatures. | 1 | Jetmir, Nexus of Revels | snc |
 | draw two cards, then look at the top card of each player's library. | 1 | Case the Joint | snc |
 | each player who controls a multicolored creature draws a card. then destroy all creatures. | 1 | Depopulate | snc |
-| equipped permanent isn't a planeswalker and is a creature in addition to its other types. | 1 | Luxior, Giada's Gift | snc |
 | exile the top ten cards of your library. you may cast spells with exactly three colors from among them ~. add {M}{M}{M}{M}{M}{M}{M}{M}{M}{M}. spend ~ only to ca | 1 | Meeting of the Five | snc |
 | put a +N/+N counter on target creature. it phases out. (treat it and anything attached to it as though they don"..."s next turn.) | 1 | Slip Out the Back | snc |
 | until end of turn, target artifact or creature becomes a N/N angel artifact creature and gains flying. draw a card. | 1 | Majestic Metamorphosis | snc |
@@ -320,7 +319,6 @@
 | when ~ enters, it connives. when it connives ~, return up to one target nonland permanent to its owner's hand. | 1 | Psychic Pickpocket | snc |
 | when ~ enters, it connives. when it connives ~, return up to one target spell to its owner's hand. | 1 | Obscura Interceptor | snc |
 | when ~ enters, return target creature card with mana value N or less from your graveyard to the battlefield. that creature can't attack or block for as long as  | 1 | Extraction Specialist | snc |
-| when ~ enters, you may search your library for any number of cards named ~, reveal them, put them into your hand, then shuffle. | 1 | Gathering Throng | snc |
 | whenever you attack with one or more creatures, create that many N/N green and white citizen creature tokens. then if you control ten or more creatures, you may | 1 | Rabble Rousing | snc |
 | whenever you attack, target attacking creature connives N, where N is the number of attacking creatures. | 1 | Raffine, Scheming Seer | snc |
 | whenever you cast a multicolored spell, create a treasure token. then you may pay {M}{M}{M}{M}{M}. if you do, you may play the exiled card without paying its ma | 1 | Widespread Thieving | snc |

@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 75 | 26.7% |
+| Tested | 76 | 27.0% |
 | Works (untested) | 147 | 52.3% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 59 | 21.0% |
+| Not working | 58 | 20.6% |
 
 ## Cards needing work
 
@@ -36,7 +36,6 @@
 | Display of Power | silent | This spell can't be copied. Copy any number of target instant and/or sorcery spells. You may choose new targets for the copies. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Doors of Durin | silent | Whenever you attack, scry 2, then you may reveal the top card of your library. If a creature card is revealed this way, put it onto the battlefield tapped and a | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Elven Farsight | silent | Scry 3, then you may reveal the top card of your library. If a creature card is revealed this way, draw a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Entish Restoration | silent | Sacrifice a land. Search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle. If you control a creature with power 4 | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Fall of Cair Andros | silent | Whenever a creature an opponent controls is dealt excess noncombat damage, amass Orcs X, where X is that excess damage. | the engine does not recognise this trigger's condition - it never triggers | Y/-/- | not_working |
 | Fall of Gil-galad | silent | III — Until end of turn, target creature you control gains "When this creature dies, draw two cards." Then that creature fights up to one other target creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Faramir, Prince of Ithilien | silent | At the beginning of your end step, choose an opponent. At the beginning of that player's next end step, you draw a card if they didn't attack you that turn. Oth | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -117,6 +116,7 @@
 | Elvish Mariner | handled | Whenever this creature attacks, scry 1. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Enraged Huorn | handled | When this creature enters, the Ring tempts you. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Ent-Draught Basin | handled | {X}, {T}: Put a +1/+1 counter on target creature with power X. Activate only as a sorcery. | the engine reads this text and performs it | Y/-/- | not_tested |
+| Entish Restoration | handled | Sacrifice a land. Search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle. If you control a creature with power 4 | the engine reads this text and performs it | Y/-/- | not_tested |
 | Erebor Flamesmith | handled | Whenever you cast an instant or sorcery spell, this creature deals 1 damage to each opponent. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Erkenbrand, Lord of Westfold | handled | Whenever Erkenbrand or another Human you control enters, creatures you control get +1/+0 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Errand-Rider of Gondor | handled | When this creature enters, draw a card. Then if you don't control a legendary creature, put a card from your hand on the bottom of your library. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -191,7 +191,6 @@
 | Rohirrim Lancer | handled | When this creature dies, the Ring tempts you. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Rush the Room | handled | Target creature gets +1/+0 and gains first strike until end of turn. If it's a Goblin or Orc, it also gains haste until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Sam's Desperate Rescue | handled | Return target creature card from your graveyard to your hand. The Ring tempts you. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Samwise Gamgee | handled | Whenever another nontoken creature you control enters, create a Food token. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Saradoc, Master of Buckland | handled | Whenever Saradoc or another nontoken creature you control with power 2 or less enters, create a 1/1 white Halfling creature token. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Saruman the White | handled | Whenever you cast your second spell each turn, amass Orcs 2. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Saruman's Trickery | handled | Counter target spell. Amass Orcs 1. (Put a +1/+1 counter on an Army you control. It's also an Orc. If you don't control an Army, create a 0/0 black Orc Army cre | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -236,7 +235,7 @@
 ## Fully supported
 
 <details>
-<summary>75 cards</summary>
+<summary>76 cards</summary>
 
 - Arwen, Mortal Queen
 - Bag End Porter
@@ -295,6 +294,7 @@
 - Riders of the Mark
 - Rise of the Witch-king
 - Rivendell
+- Samwise Gamgee
 - Shagrat, Loot Bearer
 - Sharkey, Tyrant of the Shire
 - Smite the Deathless
@@ -337,7 +337,6 @@
 | note a creature type that hasn't been noted for ~. when you next cast a creature spell of that type ~, that creature enters with an additional +N/+N counter on  | 1 | Long List of the Ents | ltr |
 | put a +N/+N counter on each creature you control. they gain vigilance until end of turn. the ring tempts you. | 1 | Now for Wrath, Now for Ruin! | ltr |
 | return target spell or nonland permanent an opponent controls to its owner's hand. you may cast an instant or sorcery spell with equal or lesser mana value from | 1 | Press the Enemy | ltr |
-| sacrifice a land. search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle. if you control a creature with power N | 1 | Entish Restoration | ltr |
 | scry N, then you may reveal the top card of your library. if a creature card is revealed ~, draw a card. | 1 | Elven Farsight | ltr |
 | the ring tempts you, then each player mills cards equal to your ring-bearer's power. | 1 | One Ring to Rule Them All | ltr |
 | the ring tempts you. search your library for a card that shares a color with a legendary creature you control, reveal it, put it into your hand, then shuffle. | 1 | Ringsight | ltr |

@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 47 | 20.3% |
+| Tested | 48 | 20.7% |
 | Works (untested) | 142 | 61.2% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 43 | 18.5% |
+| Not working | 42 | 18.1% |
 
 ## Cards needing work
 
@@ -41,7 +41,6 @@
 | Domri Rade | silent | +1: Look at the top card of your library. If it's a creature card, you may reveal it and put it into your hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Duskmantle Guildmage | silent | {1}{U}{B}: Whenever a card is put into an opponent's graveyard from anywhere this turn, that player loses 1 life. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Elusive Krasis | silent | Evolve | no machine in the engine executes this keyword | Y/Y/- | not_working |
-| Enter the Infinite | silent | Draw cards equal to the number of cards in your library, then put a card from your hand on top of your library. You have no maximum hand size until your next tu | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Experiment One | silent | Remove two +1/+1 counters from this creature: Regenerate it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Fathom Mage | silent | Evolve | no machine in the engine executes this keyword | Y/Y/- | not_working |
 | Frontline Medic | silent | Sacrifice this creature: Counter target spell with {X} in its mana cost unless its controller pays {3}. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -215,7 +214,7 @@
 ## Fully supported
 
 <details>
-<summary>47 cards</summary>
+<summary>48 cards</summary>
 
 - Aerial Maneuver
 - Agoraphobia
@@ -232,6 +231,7 @@
 - Devour Flesh
 - Dimir Guildgate
 - Duskmantle Seer
+- Enter the Infinite
 - Executioner's Swing
 - Gideon, Champion of Justice
 - Glaring Spotlight
@@ -279,7 +279,6 @@
 | creatures blocking or blocked by ~ have lifelink. | 1 | Alms Beast | gtc |
 | creatures you control have haste and attack each combat if able. | 1 | Hellraiser Goblin | gtc |
 | discard two cards: ~ controller sacrifices it, then draws two cards. only your opponents may activate ~. | 1 | Soul Ransom | gtc |
-| draw cards equal to the number of cards in your library, then put a card from your hand on top of your library. you have no maximum hand size until your next tu | 1 | Enter the Infinite | gtc |
 | each opponent reveals cards from the top of their library until they reveal N land cards, then puts all cards revealed ~ into their graveyard. N can't be N. | 1 | Mind Grind | gtc |
 | each other creature you control enters with a number of additional +N/+N counters on it equal to ~ power and as a mutant in addition to its other types. | 1 | Master Biomancer | gtc |
 | lands you control are the chosen type in addition to their other types. | 1 | Realmwright | gtc |

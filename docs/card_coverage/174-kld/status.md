@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 52 | 21.1% |
+| Tested | 53 | 21.5% |
 | Works (untested) | 166 | 67.5% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 28 | 11.4% |
+| Not working | 27 | 11.0% |
 
 ## Cards needing work
 
@@ -29,7 +29,6 @@
 | Aetherborn Marauder | silent | When this creature enters, move any number of +1/+1 counters from other permanents you control onto this creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Aethersquall Ancient | silent | Pay eight {E}: Return all other creatures to their owners' hands. Activate only as a sorcery. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Aetherworks Marvel | silent | Whenever a permanent you control is put into a graveyard, you get {E} . | the engine does not recognise this trigger's condition - it never triggers | Y/Y/- | not_working |
-| Animation Module | silent | {3}, {T}: Choose a counter on target permanent or player. Give that permanent or player another counter of that kind. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Aviary Mechanic | silent | When this creature enters, you may return another permanent you control to its owner's hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Cataclysmic Gearhulk | silent | When this creature enters, each player chooses an artifact, a creature, an enchantment, and a planeswalker from among the nonland permanents they control, then  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Confiscation Coup | silent | Choose target artifact or creature. You get {E}{E}{E}{E} (four energy counters), then you may pay an amount of {E} equal to that permanent's mana value. If you  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -224,10 +223,11 @@
 ## Fully supported
 
 <details>
-<summary>52 cards</summary>
+<summary>53 cards</summary>
 
 - Aetherstorm Roc
 - Angel of Invention
+- Animation Module
 - Armorcraft Judge
 - Blooming Marsh
 - Blossoming Defense
@@ -310,7 +310,6 @@
 | whenever ~ crews a vehicle, that vehicle gets +N/+N until end of turn. | 1 | Veteran Motorist | kld |
 | whenever ~ deals combat damage to a player, you get that many {M} . | 1 | Empyreal Voyager | kld |
 | {M}, pay {M}: tap target creature or planeswalker. its activated abilities can't be activated ~. | 1 | Deadlock Trap | kld |
-| {M}, {M}: choose a counter on target permanent or player. give that permanent or player another counter of that kind. | 1 | Animation Module | kld |
 | {M}{M}: target creature you control can't be blocked by creatures with power N or less ~. | 1 | Ghirapur Guide | kld |
 | −N: reveal the top two cards of your library. put all land cards from among them onto the battlefield and the rest into your hand. | 1 | Nissa, Nature's Artisan | kld |
 

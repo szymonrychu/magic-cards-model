@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 57 | 23.8% |
-| Works (untested) | 154 | 64.4% |
+| Works (untested) | 155 | 64.9% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 28 | 11.7% |
+| Not working | 27 | 11.3% |
 
 ## Cards needing work
 
@@ -46,7 +46,6 @@
 | Manor Gargoyle | silent | {1}: Until end of turn, this creature loses defender and gains flying. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Memory's Journey | silent | Target player shuffles up to three target cards from their graveyard into their library. Flashback {G} (You may cast this card from your graveyard for its flash | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Moldgraf Monstrosity | silent | When this creature dies, exile it, then return two creature cards at random from your graveyard to the battlefield. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Nightbird's Clutches | silent | Up to two target creatures can't block this turn. Flashback {3}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.) | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Runechanter's Pike | silent | Equipped creature has first strike and gets +X/+0, where X is the number of instant and sorcery cards in your graveyard. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Runic Repetition | silent | Return target exiled card with flashback you own to your hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Victim of Night | silent | Destroy target non-Vampire, non-Werewolf, non-Zombie creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -150,6 +149,7 @@
 | Nephalia Drownyard | handled | {1}{U}{B}, {T}: Target player mills three cards. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Night Revelers | handled | This creature has haste as long as an opponent controls a Human. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Night Terrors | handled | Target player reveals their hand. You choose a nonland card from it. Exile that card. | the engine reads this text and performs it | Y/-/- | not_tested |
+| Nightbird's Clutches | handled | Up to two target creatures can't block this turn. Flashback {3}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.) | the engine reads this text and performs it | Y/-/- | not_tested |
 | Olivia Voldaren | handled | {1}{R}: Olivia Voldaren deals 1 damage to another target creature. That creature becomes a Vampire in addition to its other types. Put a +1/+1 counter on Olivia | the engine reads this text and performs it | Y/-/- | not_tested |
 | One-Eyed Scarecrow | handled | Creatures with flying your opponents control get -1/-0. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Pitchburn Devils | handled | When this creature dies, it deals 3 damage to any target. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -295,7 +295,6 @@
 | sacrifice ~: regenerate all werewolf creatures you control. | 1 | Full Moon's Rise | isd |
 | search your library for a basic land card, reveal it, put it into your hand, then shuffle. morbid — you may put that card onto the battlefield instead of puttin | 1 | Caravan Vigil | isd |
 | target player shuffles up to three target cards from their graveyard into their library. flashback {M} (you may cast ~ from your graveyard for its flashback cos | 1 | Memory's Journey | isd |
-| up to two target creatures can't block ~. flashback {M}{M} (you may cast ~ from your graveyard for its flashback cost. then exile it.) | 1 | Nightbird's Clutches | isd |
 | when ~ dies, exile it, then return two creature cards at random from your graveyard to the battlefield. | 1 | Moldgraf Monstrosity | isd |
 | when ~ dies, you may search your library for a curse card, put it onto the battlefield attached to target player, then shuffle. | 1 | Bitterheart Witch | isd |
 | when ~ enters, destroy all curses attached to you. | 1 | Witchbane Orb | isd |

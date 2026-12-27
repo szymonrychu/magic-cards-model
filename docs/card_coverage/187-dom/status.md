@@ -18,15 +18,14 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 60 | 26.1% |
-| Works (untested) | 133 | 57.8% |
+| Works (untested) | 136 | 59.1% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 37 | 16.1% |
+| Not working | 34 | 14.8% |
 
 ## Cards needing work
 
 | Card | Status | Worst clause | Reason | Legal (M/P/S) | Bucket |
 |---|---|---|---|---|---|
-| Deep Freeze | silent | Enchanted creature has base power and toughness 0/4, has defender, loses all other abilities, and is a blue Wall in addition to its other colors and types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Drudge Sentinel | silent | {3}: Tap this creature. It gains indestructible until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Fall of the Thran | silent | II, III — Each player returns two land cards from their graveyard to the battlefield. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Final Parting | silent | Search your library for two cards. Put one into your hand and the other into your graveyard. Then shuffle. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -41,10 +40,8 @@
 | Kwende, Pride of Femeref | silent | Creatures you control with first strike have double strike. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Navigator's Compass | silent | {T}: Until end of turn, target land you control becomes the basic land type of your choice in addition to its other types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Niambi, Faithful Healer | silent | When Niambi enters, you may search your library and/or graveyard for a card named Teferi, Timebender, reveal it, and put it into your hand. If you search your l | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| On Serra's Wings | silent | Enchanted creature is legendary, gets +1/+1, and has flying, vigilance, and lifelink. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Phyrexian Scriptures | silent | III — Exile all opponents' graveyards. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Primevals' Glorious Rebirth | silent | (You may cast a legendary sorcery only if you control a legendary creature or planeswalker.) Return all legendary permanent cards from your graveyard to the bat | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Seismic Shift | silent | Destroy target land. Up to two target creatures can't block this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Settle the Score | silent | Exile target creature. Put two loyalty counters on a planeswalker you control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Slinn Voda, the Rising Deep | silent | When Slinn Voda enters, if it was kicked, return all creatures to their owners' hands except for Merfolk, Krakens, Leviathans, Octopuses, and Serpents. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Song of Freyalise | silent | I, II — Until your next turn, creatures you control gain "{T}: Add one mana of any color." | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -94,6 +91,7 @@
 | Daring Archaeologist | handled | When this creature enters, you may return target artifact card from your graveyard to your hand. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Dark Bargain | handled | Look at the top three cards of your library. Put two of them into your hand and the other into your graveyard. Dark Bargain deals 2 damage to you. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Deathbloom Thallid | handled | When this creature dies, create a 1/1 green Saproling creature token. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Deep Freeze | handled | Enchanted creature has base power and toughness 0/4, has defender, loses all other abilities, and is a blue Wall in addition to its other colors and types. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Demonic Vigor | handled | Enchanted creature gets +1/+1. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Diligent Excavator | handled | Whenever you cast a historic spell, target player mills two cards. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Divest | handled | Target player reveals their hand. You choose an artifact or creature card from it. That player discards that card. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -145,6 +143,7 @@
 | Mishra's Self-Replicator | handled | Whenever you cast a historic spell, you may pay {1}. If you do, create a token that's a copy of this creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Multani, Yavimaya's Avatar | handled | Multani gets +1/+1 for each land you control and each land card in your graveyard. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Naru Meha, Master Wizard | handled | When Naru Meha enters, copy target instant or sorcery spell you control. You may choose new targets for the copy. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| On Serra's Wings | handled | Enchanted creature is legendary, gets +1/+1, and has flying, vigilance, and lifelink. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Orcish Vandal | handled | {T}, Sacrifice an artifact: This creature deals 2 damage to any target. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Pardic Wanderer | handled | Trample | machines/combat.py | Y/Y/- | not_tested |
 | Pegasus Courser | handled | Whenever this creature attacks, another target attacking creature gains flying until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -157,6 +156,7 @@
 | Sanctum Spirit | handled | Discard a historic card: This creature gains indestructible until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Saproling Migration | handled | Kicker {4} (You may pay an additional {4} as you cast this spell.) Create two 1/1 green Saproling creature tokens. If this spell was kicked, create four of thos | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Seal Away | handled | When this enchantment enters, exile target tapped creature an opponent controls until this enchantment leaves the battlefield. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Seismic Shift | handled | Destroy target land. Up to two target creatures can't block this turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Sergeant-at-Arms | handled | When this creature enters, if it was kicked, create two 1/1 white Soldier creature tokens. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Serra Disciple | handled | Whenever you cast a historic spell, this creature gets +1/+1 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Shivan Fire | handled | Kicker {4} (You may pay an additional {4} as you cast this spell.) Shivan Fire deals 2 damage to target creature. If this spell was kicked, it deals 4 damage in | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -279,10 +279,7 @@
 | at the beginning of combat on your turn, create a token that"..."t legendary. that token gains haste. | 1 | Helm of the Host | dom |
 | counter target noncreature spell. untap up to three lands. | 1 | Unwind | dom |
 | creatures you control with first strike have double strike. | 1 | Kwende, Pride of Femeref | dom |
-| destroy target land. up to two target creatures can't block ~. | 1 | Seismic Shift | dom |
 | each player returns two land cards from their graveyard to the battlefield. | 1 | Fall of the Thran | dom |
-| enchanted creature has base power and toughness N/N, has defender, loses all other abilities, and is a blue wall in addition to its other colors and types. | 1 | Deep Freeze | dom |
-| enchanted creature is legendary, gets +N/+N, and has flying, vigilance, and lifelink. | 1 | On Serra's Wings | dom |
 | exile all opponents' graveyards. | 1 | Phyrexian Scriptures | dom |
 | exile target creature. put two loyalty counters on a planeswalker you control. | 1 | Settle the Score | dom |
 | kicker {M} (you may pay an additional {M} as you cast ~.) untap target creature. it gets +N/+N until end of turn. if ~ was kicked, that creature gets +N/+N unti | 1 | Gift of Growth | dom |

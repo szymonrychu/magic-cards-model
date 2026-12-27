@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 30 | 20.3% |
+| Tested | 31 | 20.9% |
 | Works (untested) | 67 | 45.3% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 51 | 34.5% |
+| Not working | 50 | 33.8% |
 
 ## Cards needing work
 
@@ -75,7 +75,6 @@
 | Wolf-Skull Shaman | silent | Kinship — At the beginning of your upkeep, you may look at the top card of your library. If it shares a creature type with this creature, you may reveal it. If  | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Pack's Disdain | notice | Choose a creature type. Target creature gets -1/-1 until end of turn for each permanent of the chosen type you control. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Redeem the Lost | notice | Target creature you control gains protection from the color of your choice until end of turn. Clash with an opponent. If you win, return Redeem the Lost to its  | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
-| Vendilion Clique | notice | When Vendilion Clique enters, look at target player's hand. You may choose a nonland card from it. If you do, that player reveals the chosen card, puts it on th | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Vengeful Firebrand | notice | This creature has haste as long as a Warrior card is in your graveyard. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Ambassador Oak | handled | When this creature enters, create a 1/1 green Elf Warrior creature token. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Ballyrush Banneret | handled | Kithkin spells and Soldier spells you cast cost {1} less to cast. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -148,7 +147,7 @@
 ## Fully supported
 
 <details>
-<summary>30 cards</summary>
+<summary>31 cards</summary>
 
 - Battletide Alchemist
 - Bramblewood Paragon
@@ -179,6 +178,7 @@
 - Stenchskipper
 - Sunflare Shaman
 - Thieves' Fortune
+- Vendilion Clique
 - Weight of Conscience
 
 </details>
@@ -210,7 +210,6 @@
 | when target creature dies ~, return that card to the battlefield under its owner's control. | 1 | Graceful Reprieve | mor |
 | when ~ enters, each opponent may search their library for a creature card and put it onto the battlefield. then each player who searched their library ~ shuffle | 1 | Boldwyr Heavyweights | mor |
 | when ~ enters, if its prowl cost was paid, search target opponent's library for three cards and exile them. then that player shuffles. | 1 | Earwig Squad | mor |
-| when ~ enters, look at target player's hand. you may choose a nonland card from it. if you do, that player reveals the chosen card, puts it on the bottom of the | 1 | Vendilion Clique | mor |
 | when ~ enters, put a +N/+N counter on each other shaman creature you control. | 1 | Rage Forger | mor |
 | when ~ leaves the battlefield, choose an opponent. if that player has more cards in hand than you, draw cards equal to the difference. | 1 | Slithermuse | mor |
 | whenever a creature you control becomes blocked, it gets +N/+N until end of turn. | 1 | Unstoppable Ash | mor |

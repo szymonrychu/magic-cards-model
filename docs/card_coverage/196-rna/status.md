@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 54 | 22.6% |
+| Tested | 55 | 23.0% |
 | Works (untested) | 158 | 66.1% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 27 | 11.3% |
+| Not working | 26 | 10.9% |
 
 ## Cards needing work
 
@@ -50,7 +50,6 @@
 | Code of Constraint | notice | Target creature gets -4/-0 until end of turn. Draw a card. Addendum — If you cast this spell during your main phase, tap that creature and it doesn't untap duri | unparsed remainder: Draw a card. Addendum — If you cast this spell during your main phase, tap that creature and it doesn't untap during its controller's next untap step. | Y/Y/- | not_working |
 | Deputy of Detention | notice | When this creature enters, exile target nonland permanent an opponent controls and all other nonland permanents that player controls with the same name as that  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Mirror March | notice | Whenever a nontoken creature you control enters, flip a coin until you lose a flip. For each flip you won, create a token that's a copy of that creature. Those  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
-| Open the Gates | notice | Search your library for a basic land card or Gate card, reveal it, put it into your hand, then shuffle. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Sphinx of Foresight | notice | You may reveal this card from your opening hand. If you do, scry 3 at the beginning of your first upkeep. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Tithe Taker | notice | During your turn, spells your opponents cast cost {1} more to cast and abilities your opponents activate cost {1} more to activate unless they're mana abilities | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Aeromunculus | handled | {2}{G}{U}: Adapt 1. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -215,7 +214,7 @@
 ## Fully supported
 
 <details>
-<summary>54 cards</summary>
+<summary>55 cards</summary>
 
 - Angel of Grace
 - Awaken the Erstwhile
@@ -246,6 +245,7 @@
 - Lumbering Battlement
 - Ministrant of Obligation
 - Nikya of the Old Ways
+- Open the Gates
 - Persistent Petitioners
 - Prime Speaker Vannifar
 - Pteramander
@@ -285,7 +285,6 @@
 | gain control of N target creatures and/or planeswalkers. | 1 | Mass Manipulation | rna |
 | instant and sorcery spells you control have deathtouch. | 1 | Pestilent Spirit | rna |
 | put up to one target tapped creature on top of its owner's library. you may search your library and/or graveyard for a card named dovin, architect of law, revea | 1 | Dovin's Dismissal | rna |
-| search your library for a basic land card or gate card, reveal it, put it into your hand, then shuffle. | 1 | Open the Gates | rna |
 | target creature gets -N/-N until end of turn. draw a card. addendum — if you cast ~ during your main phase, tap that creature and it doesn"..."s next untap step | 1 | Code of Constraint | rna |
 | when rakdos enters, flip a coin for each creature that isn't a demon, devil, or imp. destroy each creature whose coin comes up tails. | 1 | Rakdos, the Showstopper | rna |
 | when ~ enters, exile target nonland permanent an opponent controls and all other nonland permanents that player controls with the same name as that permanent un | 1 | Deputy of Detention | rna |

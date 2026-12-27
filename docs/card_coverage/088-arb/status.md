@@ -17,23 +17,21 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 30 | 21.0% |
+| Tested | 34 | 23.8% |
 | Works (untested) | 83 | 58.0% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 30 | 21.0% |
+| Not working | 26 | 18.2% |
 
 ## Cards needing work
 
 | Card | Status | Worst clause | Reason | Legal (M/P/S) | Bucket |
 |---|---|---|---|---|---|
-| Ardent Plea | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Bant Sureblade | silent | As long as you control another multicolored permanent, this creature gets +1/+1 and has first strike. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Crystallization | silent | When enchanted creature becomes the target of a spell or ability, exile that creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Double Negative | silent | Counter up to two target spells. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Dragon Broodmother | silent | At the beginning of each upkeep, create a 1/1 red and green Dragon creature token with flying and devour 2. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Drastic Revelation | silent | Discard your hand. Draw seven cards, then discard three cards at random. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Esper Stormblade | silent | As long as you control another multicolored permanent, this creature gets +1/+1 and has flying. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Ethercaste Knight | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Fight to the Death | silent | Destroy all blocking creatures and all blocked creatures. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Finest Hour | silent | Whenever a creature you control attacks alone, if it's the first combat phase of the turn, untap that creature. After this phase, there is an additional combat  | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Giant Ambush Beetle | silent | When this creature enters, you may have target creature block it this turn if able. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -44,10 +42,8 @@
 | Karrthus, Tyrant of Jund | silent | When Karrthus enters, gain control of all Dragons, then untap all Dragons. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Naya Hushblade | silent | As long as you control another multicolored permanent, this creature gets +1/+1 and has shroud. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Nulltread Gargantuan | silent | When this creature enters, put a creature you control on top of its owner's library. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Qasali Pridemage | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Sanity Gnawers | silent | When this creature enters, target player discards a card at random. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Sen Triplets | silent | At the beginning of your upkeep, choose target opponent. This turn, that player can't cast spells or activate abilities and plays with their hand revealed. You  | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Sigiled Behemoth | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
 | Skyclaw Thrash | silent | Whenever this creature attacks, flip a coin. If you win the flip, this creature gets +1/+1 and gains flying until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Soulquake | silent | Return all creatures on the battlefield and all creature cards in graveyards to their owners' hands. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Sovereigns of Lost Alara | silent | Whenever a creature you control attacks alone, you may search your library for an Aura card that could enchant that creature, put it onto the battlefield attach | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -143,13 +139,15 @@
 ## Fully supported
 
 <details>
-<summary>30 cards</summary>
+<summary>34 cards</summary>
 
 - Anathemancer
 - Architects of Will
+- Ardent Plea
 - Arsenal Thresher
 - Bloodbraid Elf
 - Dragon Appeasement
+- Ethercaste Knight
 - Ethersworn Shieldmage
 - Fieldmist Borderpost
 - Firewild Borderpost
@@ -166,8 +164,10 @@
 - Necromancer's Covenant
 - Predatory Advantage
 - Putrid Leech
+- Qasali Pridemage
 - Sages of the Anima
 - Sigil Captain
+- Sigiled Behemoth
 - Singe-Mind Ogre
 - Spellbound Dragon
 - Spellbreaker Behemoth
@@ -182,7 +182,6 @@
 
 | Mechanic (label / template) | Count | Example cards | Sets |
 |---|---|---|---|
-| exalted | 4 | Ardent Plea, Ethercaste Knight, Qasali Pridemage, Sigiled Behemoth | arb |
 | as long as you control another multicolored permanent, ~ gets +N/+N and has deathtouch. | 1 | Grixis Grimblade | arb |
 | as long as you control another multicolored permanent, ~ gets +N/+N and has first strike. | 1 | Bant Sureblade | arb |
 | as long as you control another multicolored permanent, ~ gets +N/+N and has flying. | 1 | Esper Stormblade | arb |

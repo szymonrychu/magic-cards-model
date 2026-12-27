@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 67 | 26.6% |
+| Tested | 68 | 27.0% |
 | Works (untested) | 125 | 49.6% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 60 | 23.8% |
+| Not working | 59 | 23.4% |
 
 ## Cards needing work
 
@@ -44,7 +44,6 @@
 | Green Sun's Twilight | silent | Reveal the top X plus one cards of your library. Choose a creature card and/or a land card from among them. Put those cards into your hand and the rest on the b | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Hexgold Hoverwings | silent | Creatures you control that are equipped get +1/+0. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Ichor Synthesizer | silent | As long as this creature has four or more oil counters on it, it gets +2/+0 and can't be blocked. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Ichormoon Gauntlet | silent | Whenever you cast a noncreature spell, choose a counter on target permanent. Put an additional counter of that kind on that permanent. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Indoctrination Attendant | silent | When this creature enters, you may return another permanent you control to its owner's hand. If you do, create a 1/1 colorless Phyrexian Mite artifact creature  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Jace, the Perfected Mind | silent | +1: Until your next turn, up to one target creature gets -3/-0. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Kaya, Intangible Slayer | silent | 0: You draw two cards. Then each opponent may scry 1. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -215,7 +214,7 @@
 ## Fully supported
 
 <details>
-<summary>67 cards</summary>
+<summary>68 cards</summary>
 
 - Ambulatory Edifice
 - Annihilating Glare
@@ -243,6 +242,7 @@
 - Graaz, Unstoppable Juggernaut
 - Hazardous Blast
 - Hexgold Slash
+- Ichormoon Gauntlet
 - Infectious Bite
 - Infectious Inquiry
 - Jor Kadeen, First Goldwarden
@@ -332,7 +332,6 @@
 | whenever another artifact you control enters, ~ becomes a N/N phyrexian eye artifact creature until end of turn. | 1 | Eye of Malcator | one |
 | whenever another nontoken creature you control dies, you may pay N life and exile it. if you do, create a token that"..."s N/N and has toxic N. | 1 | Kinzu of the Bleak Coven | one |
 | whenever kemba or another cat you control enters, attach up to one target equipment you control to that creature. | 1 | Kemba, Kha Enduring | one |
-| whenever you cast a noncreature spell, choose a counter on target permanent. put an additional counter of that kind on that permanent. | 1 | Ichormoon Gauntlet | one |
 | whenever you proliferate, choose one — • if you don't control a creature named the hollow sentinel, create the hollow sentinel, a legendary N/N colorless phyrex | 1 | Venser, Corpse Puppet | one |
 | whenever you proliferate, draw a card. | 1 | Ezuri, Stalker of Spheres | one |
 | whenever you proliferate, each opponent loses N life and you gain N life. | 1 | Scheming Aspirant | one |

@@ -10,8 +10,8 @@
 | Format | Legal cards |
 |---|---|
 | Modern | 162 |
-| Pioneer | 3 |
-| Standard | 0 |
+| Pioneer | 4 |
+| Standard | 1 |
 
 ## Coverage
 

@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 79 | 30.6% |
-| Works (untested) | 145 | 56.2% |
+| Tested | 83 | 32.2% |
+| Works (untested) | 143 | 55.4% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 34 | 13.2% |
+| Not working | 32 | 12.4% |
 
 ## Cards needing work
 
@@ -39,8 +39,6 @@
 | Garth One-Eye | silent | {T}: Choose a card name that hasn't been chosen from among Disenchant, Braingeyser, Terror, Shivan Dragon, Regrowth, and Black Lotus. Create a copy of the card  | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Geyadrone Dihada | silent | −7: Gain control of each permanent with a corruption counter on it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Glimpse of Tomorrow | silent | Suspend 3—{R}{R} Shuffle all permanents you own into your library, then reveal that many cards from the top of your library. Put all non-Aura permanent cards re | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Ignoble Hierarch | silent | Exalted | no machine in the engine executes this keyword | Y/-/- | not_working |
-| Inevitable Betrayal | silent | Suspend 3—{1}{U}{U} (Rather than cast this card from your hand, pay {1}{U}{U} and exile it with three time counters on it. At the beginning of your upkeep, remo | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Landscaper Colos | silent | When this creature enters, put target card from an opponent's graveyard on the bottom of their library. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Loathsome Curator | silent | When this creature exploits a creature, destroy target creature you don't control with mana value 3 or less. | the engine does not recognise this trigger's condition - it never triggers | Y/-/- | not_working |
 | Lonis, Cryptozoologist | silent | {T}, Sacrifice X Clues: Target opponent reveals the top X cards of their library. You may put a nonland permanent card with mana value X or less from among them | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -133,7 +131,6 @@
 | Lose Focus | handled | Replicate {U} (When you cast this spell, copy it for each time you paid its replicate cost. You may choose new targets for the copies.) Counter target spell unl | the engine reads this text and performs it | Y/-/- | not_tested |
 | Marble Gargoyle | handled | {W}: This creature gets +0/+1 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Mental Journey | handled | Draw three cards. Basic landcycling {1}{U} ({1}{U}, Discard this card: Search your library for a basic land card, reveal it, put it into your hand, then shuffle | the engine reads this text and performs it | Y/-/- | not_tested |
-| Mine Collapse | handled | If it's your turn, you may sacrifice a Mountain rather than pay this spell's mana cost. Mine Collapse deals 5 damage to target creature or planeswalker. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Mistvault Bridge | handled | This land enters tapped. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Moderation | handled | You can't cast more than one spell each turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Monoskelion | handled | This creature enters with a +1/+1 counter on it. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -189,7 +186,6 @@
 | Terminal Agony | handled | Destroy target creature. Madness {B}{R} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyar | the engine reads this text and performs it | Y/-/- | not_tested |
 | Terramorph | handled | Search your library for a basic land card, put it onto the battlefield, then shuffle. Rebound (If you cast this spell from your hand, exile it as it resolves. A | the engine reads this text and performs it | Y/-/- | not_tested |
 | Thornglint Bridge | handled | This land enters tapped. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Thought Monitor | handled | When this creature enters, draw two cards. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Thraben Watcher | handled | Other nontoken creatures you control get +1/+1 and have vigilance. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Timeless Dragon | handled | Flying | machines/combat.py | Y/-/- | not_tested |
 | Timeless Witness | handled | When this creature enters, return target card from your graveyard to your hand. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -209,7 +205,7 @@
 ## Fully supported
 
 <details>
-<summary>79 cards</summary>
+<summary>83 cards</summary>
 
 - Abiding Grace
 - Academy Manufactor
@@ -250,10 +246,13 @@
 - Grief
 - Grist, the Hunger Tide
 - Harmonic Prodigy
+- Ignoble Hierarch
+- Inevitable Betrayal
 - Kaleidoscorch
 - Legion Vanguard
 - Lucid Dreams
 - Master of Death
+- Mine Collapse
 - Murktide Regent
 - Necrogoyf
 - Obsidian Charmaw
@@ -280,6 +279,7 @@
 - Sweep the Skies
 - Territorial Kavu
 - The Underworld Cookbook
+- Thought Monitor
 - Thrasta, Tempest's Roar
 - Tireless Provisioner
 - Tizerus Charger
@@ -303,13 +303,11 @@
 | discard a card: switch ~ power and toughness until end of turn. | 1 | Aeromoeba | mh2 |
 | discard a card: you may cast a creature spell from your graveyard ~. activate only once each turn. | 1 | Chainer, Nightmare Adept | mh2 |
 | evolve | 1 | Scurry Oak | mh2 |
-| exalted | 1 | Ignoble Hierarch | mh2 |
 | exile the top card of your library. during your next turn, you may play that card. storm (when you cast ~, copy it for each spell cast before it ~.) | 1 | Galvanic Relay | mh2 |
 | gain control of target spell that targets only a single permanent or player. copy it, then reselect the targets at random for the spell and the copy. the new ta | 1 | Chef's Kiss | mh2 |
 | search your library for a nonlegendary card, put that card into your graveyard, then shuffle. | 1 | Unmarked Grave | mh2 |
 | suspend N—{M} until end of turn, you may play lands and cast spells from your graveyard. if a card would be put into your graveyard from anywhere ~, exile that  | 1 | Gaea's Will | mh2 |
 | suspend N—{M}{M} shuffle all permanents you own into your library, then reveal that many cards from the top of your library. put all non-aura permanent cards re | 1 | Glimpse of Tomorrow | mh2 |
-| suspend N—{M}{M}{M} (rather than cast ~ from your hand, pay {M}{M}{M} and exile it with three time counters on it. at the beginning of your upkeep, remove a tim | 1 | Inevitable Betrayal | mh2 |
 | target opponent reveals their hand. you choose a card from it. that player discards that card, then discards a card at random. | 1 | Tourach's Canticle | mh2 |
 | target permanent gains hexproof and indestructible until end of turn. if it's an artifact creature, it gets +N/+N until end of turn. | 1 | Blacksmith's Skill | mh2 |
 | when a creature is put into an opponent's graveyard from the battlefield, exile ~. | 1 | Magus of the Bridge | mh2 |

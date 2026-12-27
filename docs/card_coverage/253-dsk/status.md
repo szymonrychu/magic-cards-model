@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 69 | 26.0% |
-| Works (untested) | 118 | 44.5% |
+| Tested | 70 | 26.4% |
+| Works (untested) | 119 | 44.9% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 78 | 29.4% |
+| Not working | 76 | 28.7% |
 
 ## Cards needing work
 
@@ -98,12 +98,10 @@
 | Possessed Goat | notice | {3}, Discard a card: Put three +1/+1 counters on this creature and it becomes a black Demon in addition to its other colors and types. Activate only once. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Razorkin Needlehead | notice | This creature has first strike during your turn. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Saw | notice | Whenever equipped creature attacks, you may sacrifice a permanent other than that creature or this Equipment. If you do, draw a card. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
-| Silent Hallcreeper | notice | Whenever this creature deals combat damage to a player, choose one that hasn't been chosen — • Put two +1/+1 counters on this creature. • Draw a card. • This cr | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Split Up | notice | Choose one — • Destroy all tapped creatures. • Destroy all untapped creatures. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | The Jolly Balloon Man | notice | {1}, {T}: Create a token that's a copy of another target creature you control, except it's a 1/1 red Balloon creature in addition to its other colors and types  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Toby, Beastie Befriender | notice | As long as you control four or more creature tokens, creature tokens you control have flying. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Turn Inside Out | notice | Target creature gets +3/+0 until end of turn. When it dies this turn, manifest dread. (Look at the top two cards of your library. Put one onto the battlefield f | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
-| Untimely Malfunction | notice | Choose one — • Destroy target artifact. • Change the target of target spell or ability with a single target. • One or two target creatures can't block this turn | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Abandoned Campground | handled | This land enters tapped unless a player has 13 or less life. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Altanak, the Thrice-Called | handled | Whenever Altanak becomes the target of a spell or ability an opponent controls, draw a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Appendage Amalgam | handled | Whenever this creature attacks, surveil 1. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -196,6 +194,7 @@
 | Shepherding Spirits | handled | Flying | machines/combat.py | Y/Y/Y | not_tested |
 | Shrewd Storyteller | handled | Survival — At the beginning of your second main phase, if this creature is tapped, put a +1/+1 counter on target creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Shroudstomper | handled | Whenever this creature enters or attacks, each opponent loses 2 life. You gain 2 life and draw a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Silent Hallcreeper | handled | This creature can't be blocked. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Slavering Branchsnapper | handled | Landcycling | machines/keywords.py | Y/Y/Y | not_tested |
 | Spectral Snatcher | handled | Landcycling | machines/keywords.py | Y/Y/Y | not_tested |
 | Spineseeker Centipede | handled | When this creature enters, search your library for a basic land card, reveal it, put it into your hand, then shuffle. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -226,7 +225,7 @@
 ## Fully supported
 
 <details>
-<summary>69 cards</summary>
+<summary>70 cards</summary>
 
 - Abhorrent Oculus
 - Arabella, Abandoned Doll
@@ -292,6 +291,7 @@
 - Unholy Annex // Ritual Chamber
 - Unidentified Hovership
 - Unstoppable Slasher
+- Untimely Malfunction
 - Unwanted Remake
 - Valgavoth, Terror Eater
 - Violent Urge
@@ -308,8 +308,8 @@
 | Survival | 4 | Acrobatic Cheerleader, Glimmer Seeker, Reluctant Role Model, Rip, Spawn Hunter | dsk |
 | when ~ enters, manifest dread, then attach ~ to that creature. | 4 | Conductive Machete, Cursed Windbreaker, Dissection Tools, Killer's Mask | dsk |
 | Delirium | 3 | Fear of Burning Alive, Let's Play a Game, Omnivorous Flytrap | dsk |
-| Choose one | 2 | Split Up, Untimely Malfunction | dsk |
 | when ~ enters, create a N/N white glimmer enchantment creature token. | 2 | Glimmerlight, Tunnel Surveyor | dsk |
+| Choose one | 1 | Split Up | dsk |
 | as an additional cost to cast ~, choose a creature you control or reveal a creature card from your hand. ~ deals damage equal to the power of the creature you c | 1 | Monstrous Emergence | dsk |
 | as long as there are three or more cards exiled with ~, it gets +N/+N and has hexproof. | 1 | Veteran Survivor | dsk |
 | as long as you control four or more creature tokens, creature tokens you control have flying. | 1 | Toby, Beastie Befriender | dsk |
@@ -349,7 +349,6 @@
 | whenever you turn a permanent face up, put a +N/+N counter on it. | 1 | Growing Dread | dsk |
 | whenever ~ attacks, target creature defending player controls gets -N/-N and loses flying until your next turn. | 1 | Fear of Falling | dsk |
 | whenever ~ attacks, you may have it get +N/+N until end of turn. if you do, sacrifice it at the beginning of the next end step. | 1 | Attack-in-the-Box | dsk |
-| whenever ~ deals combat damage to a player, choose one that hasn't been chosen — • put two +N/+N counters on ~. • draw a card. • ~ becomes a copy of another tar | 1 | Silent Hallcreeper | dsk |
 | whenever ~ deals combat damage to a player, unlock a locked door of up to one target room you control. | 1 | Ghostly Keybearer | dsk |
 | {M}, discard a card: put three +N/+N counters on ~ and it becomes a black demon in addition to its other colors and types. activate only once. | 1 | Possessed Goat | dsk |
 | {M}, {M}, sacrifice ~: lock or unlock a door of target room you control. activate only as a sorcery. | 1 | Keys to the House | dsk |

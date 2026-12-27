@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 43 | 27.9% |
-| Works (untested) | 89 | 57.8% |
+| Works (untested) | 90 | 58.4% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 22 | 14.3% |
+| Not working | 21 | 13.6% |
 
 ## Cards needing work
 
@@ -36,7 +36,6 @@
 | Helvault | silent | When Helvault is put into a graveyard from the battlefield, return all cards exiled with it to the battlefield under their owners' control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Increasing Ambition | silent | Search your library for a card and put that card into your hand. If this spell was cast from a graveyard, instead search your library for two cards and put thos | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Lost in the Woods | silent | Whenever a creature attacks you or a planeswalker you control, reveal the top card of your library. If it's a Forest card, remove that creature from combat. The | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Markov Warlord | silent | When this creature enters, up to two target creatures can't block this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Scorch the Fields | silent | Destroy target land. Scorch the Fields deals 1 damage to each Human creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Sorin, Lord of Innistrad | silent | −6: Destroy up to three target creatures and/or other planeswalkers. Return each card put into a graveyard this way to the battlefield under your control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Tracker's Instincts | silent | Reveal the top four cards of your library. Put a creature card from among them into your hand and the rest into your graveyard. Flashback {2}{U} (You may cast t | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -95,6 +94,7 @@
 | Lambholt Elder // Silverpelt Werewolf | handled | At the beginning of each upkeep, if no spells were cast last turn, transform this creature. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Lingering Souls | handled | Create two 1/1 white Spirit creature tokens with flying. Flashback {1}{B} (You may cast this card from your graveyard for its flashback cost. Then exile it.) | the engine reads this text and performs it | Y/-/- | not_tested |
 | Markov Blademaster | handled | Whenever this creature deals combat damage to a player, put a +1/+1 counter on it. | the engine reads this text and performs it | Y/-/- | not_tested |
+| Markov Warlord | handled | When this creature enters, up to two target creatures can't block this turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Midnight Guard | handled | Whenever another creature enters, untap this creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Mikaeus, the Unhallowed | handled | Whenever a Human deals damage to you, destroy it. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Mondronen Shaman // Tovolar's Magehunter | handled | At the beginning of each upkeep, if no spells were cast last turn, transform this creature. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -206,7 +206,6 @@
 | target permanent you control gains protection from the color of your choice until end of turn. fateful hour — if you have N or less life, instead you and each p | 1 | Faith's Shield | dka |
 | when ~ dies, return it to the battlefield transformed under your control at the beginning of the next end step. | 1 | Loyal Cathar // Unhallowed Cathar | dka |
 | when ~ dies, target opponent discards a card at random. | 1 | Black Cat | dka |
-| when ~ enters, up to two target creatures can't block ~. | 1 | Markov Warlord | dka |
 | when ~ is put into a graveyard from the battlefield, return all cards exiled with it to the battlefield under their owners' control. | 1 | Helvault | dka |
 | whenever a creature attacks you or a planeswalker you control, reveal the top card of your library. if it's a forest card, remove that creature from combat. the | 1 | Lost in the Woods | dka |
 | whenever enchanted player casts an instant or sorcery spell, each other player may copy that spell and may choose new targets for the copy they control. | 1 | Curse of Echoes | dka |

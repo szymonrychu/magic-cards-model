@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 68 | 26.6% |
-| Works (untested) | 149 | 58.2% |
+| Works (untested) | 150 | 58.6% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 39 | 15.2% |
+| Not working | 38 | 14.8% |
 
 ## Cards needing work
 
@@ -55,7 +55,6 @@
 | Transit Mage | silent | When this creature enters, you may search your library for an artifact card with mana value 4 or 5, reveal it, put it into your hand, then shuffle. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Valor's Flagship | silent | When you cycle this card, create X 1/1 colorless Pilot creature tokens with "This token saddles Mounts and crews Vehicles as though its power were 2 greater." | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Voyager Glidecar | silent | Tap three other untapped creatures you control: Until end of turn, this Vehicle becomes an artifact creature and gains flying. Put a +1/+1 counter on it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
-| Waxen Shapethief | silent | You may have this creature enter as a copy of an artifact or creature you control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Winter, Cursed Rider | silent | Exhaust — {2}{U}{B}, {T}, Exile X artifact cards from your graveyard: Each other nonartifact creature gets -X/-X until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Brightglass Gearhulk | notice | When this creature enters, you may search your library for up to two artifact, creature, and/or enchantment cards with mana value 1 or less, reveal them, put th | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Crash and Burn | notice | Choose one — • Destroy target Vehicle. • Crash and Burn deals 6 damage to target creature or planeswalker. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
@@ -208,6 +207,7 @@
 | Voyage Home | handled | Affinity for artifacts (This spell costs {1} less to cast for each artifact you control.) You draw three cards and gain 3 life. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Voyager Quickwelder | handled | Artifact spells you cast cost {1} less to cast. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Walking Sarcophagus | handled | Max speed — This creature gets +1/+2. | the engine reads this text and performs it | Y/Y/Y | not_tested |
+| Waxen Shapethief | handled | You may have this creature enter as a copy of an artifact or creature you control. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Webstrike Elite | handled | When you cycle this card, destroy up to one target artifact or enchantment with mana value X. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Willowrush Verge | handled |  |  | Y/Y/Y | not_tested |
 | Wreck Remover | handled | Whenever this creature enters or attacks, exile up to one target card from a graveyard. You gain 1 life. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -328,7 +328,6 @@
 | whenever you attack, target attacking creature gets +N/+N until end of turn. when that creature dies ~, surveil N. | 1 | Grim Javelineer | dft |
 | whenever ~ saddles a mount or crews a vehicle during your main phase, that mount or vehicle gains flying until end of turn. | 1 | Canyon Vaulter | dft |
 | whenever ~ saddles a mount or crews a vehicle during your main phase, that mount or vehicle gets +N/+N and gains trample until end of turn. | 1 | Reckless Velocitaur | dft |
-| you may have ~ enter as a copy of an artifact or creature you control. | 1 | Waxen Shapethief | dft |
 | {M}, sacrifice ~: it deals N damage to each player who doesn't have max speed. | 1 | Outpace Oblivion | dft |
 | {M}, {M}: target mount you control becomes saddled until end of turn. activate only as a sorcery. | 1 | Guidelight Matrix | dft |
 | {M}, {M}: when you next activate an exhaust ability that isn't a mana ability ~, copy it. you may choose new targets for the copy. | 1 | Pit Automaton | dft |

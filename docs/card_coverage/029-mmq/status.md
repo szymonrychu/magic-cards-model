@@ -17,16 +17,15 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 11 | 23.9% |
+| Tested | 12 | 26.1% |
 | Works (untested) | 26 | 56.5% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 9 | 19.6% |
+| Not working | 8 | 17.4% |
 
 ## Cards needing work
 
 | Card | Status | Worst clause | Reason | Legal (M/P/S) | Bucket |
 |---|---|---|---|---|---|
-| Bribery | silent | Search target opponent's library for a creature card and put that card onto the battlefield under your control. Then that player shuffles. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Cowardice | silent | Whenever a creature becomes the target of a spell or ability, return that creature to its owner's hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Hunted Wumpus | silent | When this creature enters, each other player may put a creature card from their hand onto the battlefield. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Natural Affinity | silent | All lands become 2/2 creatures until end of turn. They're still lands. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -65,9 +64,10 @@
 ## Fully supported
 
 <details>
-<summary>11 cards</summary>
+<summary>12 cards</summary>
 
 - Arrest
+- Bribery
 - Cho-Manno, Revolutionary
 - Cloud Sprite
 - Conspiracy
@@ -88,7 +88,6 @@
 | all lands become N/N creatures until end of turn. they're still lands. | 1 | Natural Affinity | mmq |
 | at the beginning of your upkeep, if ~ is the only creature card in your graveyard, you may return ~ to the battlefield. | 1 | Nether Spirit | mmq |
 | exile all nontoken permanents. starting with you, each player chooses one of the exiled cards and puts it onto the battlefield tapped under their control. repea | 1 | Thieves' Auction | mmq |
-| search target opponent's library for a creature card and put that card onto the battlefield under your control. then that player shuffles. | 1 | Bribery | mmq |
 | when ~ enters, each other player may put a creature card from their hand onto the battlefield. | 1 | Hunted Wumpus | mmq |
 | whenever a creature becomes the target of a spell or ability, return that creature to its owner's hand. | 1 | Cowardice | mmq |
 | whenever a creature you control deals combat damage, you gain that much life. | 1 | Noble Purpose | mmq |

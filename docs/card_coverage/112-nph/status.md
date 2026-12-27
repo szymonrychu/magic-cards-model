@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 45 | 27.8% |
-| Works (untested) | 90 | 55.6% |
+| Works (untested) | 91 | 56.2% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 27 | 16.7% |
+| Not working | 26 | 16.0% |
 
 ## Cards needing work
 
@@ -32,11 +32,10 @@
 | Due Respect | silent | Permanents enter tapped this turn. Draw a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Gremlin Mine | silent | {1}, {T}, Sacrifice this artifact: Remove up to four charge counters from target noncreature artifact. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Isolation Cell | silent | Whenever an opponent casts a creature spell, that player loses 2 life unless they pay {2}. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Karn Liberated | silent | +4: Target player exiles a card from their hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
+| Karn Liberated | silent | −14: Restart the game, leaving in exile all non-Aura permanent cards exiled with Karn. Then put those cards onto the battlefield under your control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Life's Finale | silent | Destroy all creatures, then search target opponent's library for up to three creature cards and put them into their graveyard. Then that player shuffles. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Omen Machine | silent | At the beginning of each player's draw step, that player exiles the top card of their library. If it's a land card, the player puts it onto the battlefield. Oth | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Parasitic Implant | silent | At the beginning of your upkeep, enchanted creature's controller sacrifices it and you create a 1/1 colorless Phyrexian Myr artifact creature token. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Phyrexian Metamorph | silent | You may have this creature enter as a copy of any artifact or creature on the battlefield, except it's an artifact in addition to its other types. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Phyrexian Obliterator | silent | Whenever a source deals damage to this creature, that source's controller sacrifices that many permanents of their choice. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Praetor's Grasp | silent | Search target opponent's library for a card and exile it face down. Then that player shuffles. You may play that card for as long as it remains exiled. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Psychic Surgery | silent | Whenever an opponent shuffles their library, you may look at the top two cards of that library. You may exile one of those cards. Then put the rest on top of th | the engine does not recognise this trigger's condition - it never triggers | Y/-/- | not_working |
@@ -105,6 +104,7 @@
 | Ogre Menial | handled | {R}: This creature gets +1/+0 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Pestilent Souleater | handled | {B/P}: This creature gains infect until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Phyrexia's Core | handled | {1}, {T}, Sacrifice an artifact: You gain 1 life. | the engine reads this text and performs it | Y/-/- | not_tested |
+| Phyrexian Metamorph | handled | You may have this creature enter as a copy of any artifact or creature on the battlefield, except it's an artifact in addition to its other types. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Pith Driller | handled | When this creature enters, put a -1/-1 counter on target creature. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Porcelain Legionnaire | handled | First strike | machines/combat.py | Y/-/- | not_tested |
 | Priest of Urabrask | handled | When this creature enters, add {R}{R}{R}. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -203,7 +203,6 @@
 |---|---|---|---|
 | ({M} can be paid with either {M} or N life.) nonartifact creatures can't block ~. | 1 | Ruthless Invasion | nph |
 | ({M} can be paid with either {M} or N life.) target artifact or creature you control gains protection from artifacts or from the color of your choice until end  | 1 | Apostle's Blessing | nph |
-| +N: target player exiles a card from their hand. | 1 | Karn Liberated | nph |
 | as an additional cost to cast ~, sacrifice a creature. all creatures get -N/-N until end of turn, where N is the sacrificed creature's power. | 1 | Ichor Explosion | nph |
 | at the beginning of each player"..."s a land card, the player puts it onto the battlefield. otherwise, the player casts it without paying its mana cost if able. | 1 | Omen Machine | nph |
 | at the beginning of your upkeep, enchanted creature's controller sacrifices it and you create a N/N colorless phyrexian myr artifact creature token. | 1 | Parasitic Implant | nph |
@@ -222,12 +221,12 @@
 | whenever an opponent casts a creature spell, that player loses N life unless they pay {M}. | 1 | Isolation Cell | nph |
 | whenever an opponent casts a spell, counter it unless that player pays {M}. | 1 | Chancellor of the Annex | nph |
 | whenever an opponent shuffles their library, you may look at the top two cards of that library. you may exile one of those cards. then put the rest on top of th | 1 | Psychic Surgery | nph |
-| you may have ~ enter as a copy of any artifact or creature on the battlefield, except it's an artifact in addition to its other types. | 1 | Phyrexian Metamorph | nph |
 | you may reveal ~ from your opening hand. if you do, at the beginning of your first main phase of the game, add {M}. | 1 | Chancellor of the Tangle | nph |
 | {M}, {M}, sacrifice ~: remove up to four charge counters from target noncreature artifact. | 1 | Gremlin Mine | nph |
 | {M}, {M}: two target players exchange life totals. | 1 | Soul Conduit | nph |
 | ~ gets +N/+y, where N is the exiled creature card's power and y is its toughness. | 1 | Phyrexian Ingester | nph |
 | ~ has infect as long as an opponent is poisoned. | 1 | Viridian Betrayers | nph |
+| −N: restart the game, leaving in exile all non-aura permanent cards exiled with karn. then put those cards onto the battlefield under your control. | 1 | Karn Liberated | nph |
 
 ## Notes
 

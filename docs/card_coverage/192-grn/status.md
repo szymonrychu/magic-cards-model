@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 46 | 19.7% |
+| Tested | 47 | 20.2% |
 | Works (untested) | 154 | 66.1% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 33 | 14.2% |
+| Not working | 32 | 13.7% |
 
 ## Cards needing work
 
@@ -53,7 +53,6 @@
 | Trostani Discordant | silent | At the beginning of your end step, each player gains control of all creatures they own. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Venerated Loxodon | silent | When this creature enters, put a +1/+1 counter on each creature that convoked it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Circuitous Route | notice | Search your library for up to two basic land cards and/or Gate cards, put them onto the battlefield tapped, then shuffle. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
-| District Guide | notice | When this creature enters, you may search your library for a basic land card or Gate card, reveal it, put it into your hand, then shuffle. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Dream Eater | notice | When this creature enters, surveil 4. When you do, you may return target nonland permanent an opponent controls to its owner's hand. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Etrata, the Silencer | notice | Whenever Etrata deals combat damage to a player, exile target creature that player controls and put a hit counter on that card. That player loses the game if th | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Find // Finality | notice | You may put two +1/+1 counters on a creature you control. Then all creatures get -4/-4 until end of turn. | unparsed remainder: You may put two +1/+1 counters on a creature you control. | Y/Y/- | not_working |
@@ -217,7 +216,7 @@
 ## Fully supported
 
 <details>
-<summary>46 cards</summary>
+<summary>47 cards</summary>
 
 - Affectionate Indrik
 - Arclight Phoenix
@@ -231,6 +230,7 @@
 - Crackling Drake
 - Deafening Clarion
 - Discovery // Dispersal
+- District Guide
 - Divine Visitation
 - Enhanced Surveillance
 - Erratic Cyclops
@@ -294,7 +294,6 @@
 | when ~ enters, put a +N/+N counter on each creature that convoked it. | 1 | Venerated Loxodon | grn |
 | when ~ enters, sacrifice it unless you pay {M}. | 1 | Gateway Plaza | grn |
 | when ~ enters, surveil N. when you do, you may return target nonland permanent an opponent controls to its owner's hand. | 1 | Dream Eater | grn |
-| when ~ enters, you may search your library for a basic land card or gate card, reveal it, put it into your hand, then shuffle. | 1 | District Guide | grn |
 | whenever etrata deals combat damage to a player, exile target creature that player controls and put a hit counter on that card. that player loses the game if th | 1 | Etrata, the Silencer | grn |
 | whenever you cast an instant or sorcery spell that targets only ~, if you control one or more other creatures that spell could target, choose one of those creat | 1 | Beamsplitter Mage | grn |
 | whenever you cast an instant or sorcery spell, copy it for each other instant and sorcery spell you've cast before it ~. you may choose new targets for the copi | 1 | Thousand-Year Storm | grn |
