@@ -73,6 +73,7 @@ Three of the rules above are only half here, because the other half belongs to
   Season's token half watches.
 """
 
+import re
 from collections.abc import Callable, Iterable, Sequence
 from typing import TYPE_CHECKING, Any, Literal
 from uuid import NAMESPACE_OID, UUID, uuid5
@@ -996,17 +997,37 @@ def _type_line_with_added_creature_type(type_line: str, subtype: str) -> str:
     for Rebuild the City's own "3/3 creatures", which names no subtype at
     all - CR 707.9b's Creature type is still added, only the subtype half
     is skipped, and `""` is deliberately never written to `right_words`,
-    or every land copy would carry a stray empty subtype token.
+    or every land copy would carry a stray empty subtype token. Each half of a
+    split type line takes both.
     """
-    left, _, right = type_line.partition("\u2014")
-    left_words = left.split()
-    if "Creature" not in left_words:
-        left_words.append("Creature")
-    right_words = right.split()
-    if subtype and subtype not in right_words:
-        right_words.append(subtype)
-    new_left = " ".join(left_words)
-    return f"{new_left} \u2014 {' '.join(right_words)}" if right_words else new_left
+    halves = []
+    for half in type_line.split(" // "):
+        left, _, right = half.partition("\u2014")
+        left_words = left.split()
+        if "Creature" not in left_words:
+            left_words.append("Creature")
+        right_words = right.split()
+        if subtype and subtype not in right_words:
+            right_words.append(subtype)
+        new_left = " ".join(left_words)
+        halves.append(f"{new_left} \u2014 {' '.join(right_words)}" if right_words else new_left)
+    return " // ".join(halves)
+
+
+def _text_without_size_abilities(name: str, text: str | None) -> str | None:
+    """`text` without the characteristic-defining abilities that set the object's
+    own power or toughness (Tarmogoyf's), which a copy effect that provides
+    those values does not copy (CR 707.9d). An ability word before it
+    ("Domain \u2014 ...", CR 207.2c) is no part of the ability."""
+    from ..machines.abilities import _ABILITY_WORD, self_reference_names
+
+    own = "|".join([r"this \w+", *(re.escape(n) for n in self_reference_names(name))])
+    defines_size = re.compile(
+        rf"(?:{own})['\u2019]s (?:power|toughness) .*equal to ", re.IGNORECASE
+    )
+    return text and "\n".join(
+        line for line in text.split("\n") if not defines_size.match(_ABILITY_WORD.sub("", line))
+    )
 
 
 def _type_line_with_added_card_type(type_line: str, card_type: str) -> str:
@@ -1216,6 +1237,42 @@ def token_copy_of(
                 update["type_line"] = _type_line_with_added_creature_type(
                     copiable.type_line, added_creature_type
                 )
+            sized = power is not None and toughness is not None
+            if sized:
+                update["oracle_text"] = _text_without_size_abilities(
+                    copiable.name, copiable.oracle_text
+                )
+            if copiable.card_faces and (
+                power is not None or toughness is not None or added_creature_type is not None
+            ):
+                # CR 707.8a: the copy effect modifies each face of a double-faced token.
+                update["card_faces"] = [
+                    face.model_copy(
+                        update={
+                            **({"power": str(power)} if power is not None else {}),
+                            **({"toughness": str(toughness)} if toughness is not None else {}),
+                            **(
+                                {
+                                    "oracle_text": _text_without_size_abilities(
+                                        face.name, face.oracle_text
+                                    )
+                                }
+                                if sized
+                                else {}
+                            ),
+                            **(
+                                {
+                                    "type_line": _type_line_with_added_creature_type(
+                                        face.type_line, added_creature_type
+                                    )
+                                }
+                                if added_creature_type is not None and face.type_line
+                                else {}
+                            ),
+                        }
+                    )
+                    for face in copiable.card_faces
+                ]
             if added_card_type is not None:
                 update["type_line"] = _type_line_with_added_card_type(
                     update.get("type_line", copiable.type_line), added_card_type
@@ -1260,7 +1317,7 @@ def token_copy_of(
                             ),
                         }
                     )
-                    for face in copiable.card_faces
+                    for face in update.get("card_faces", copiable.card_faces)
                 ]
             if not_legendary:
                 update["type_line"] = " // ".join(
@@ -1278,6 +1335,12 @@ def token_copy_of(
                         else face
                         for face in update.get("card_faces", copiable.card_faces)
                     ]
+            if copiable.layout in (Layout.ADVENTURE, Layout.PREPARE) and "card_faces" in update:
+                # CR 715.1, CR 722: the second face is the inset spell, not the
+                # permanent; the exceptions leave it as printed.
+                permanent, inset = update["card_faces"][0], copiable.card_faces[1]
+                update["card_faces"] = [permanent, inset]
+                update["type_line"] = f"{permanent.type_line} // {inset.type_line}"
             new_card_id = uuid5(
                 NAMESPACE_OID,
                 f"{_TOKEN_CARD_ID_PREFIX}:{copiable.id}:pt:{power}/{toughness}:type:{added_creature_type}"

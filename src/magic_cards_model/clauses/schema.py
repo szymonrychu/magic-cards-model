@@ -54,6 +54,8 @@ class Play(Model):
     card: str | None = None
     you: Side = Side()
     opponent: Side = Side()
+    #: Permanents that are tapped when the example starts.
+    tapped: list[str] = []
     #: What the card targets: "you", "opponent", or a permanent's or spell's
     #: name. Left out, the opponent where a target is needed.
     targets: list[str] = []
