@@ -3,7 +3,7 @@ from collections.abc import Mapping
 from enum import StrEnum
 from typing import Any
 
-from pydantic import ConfigDict
+from pydantic import ConfigDict, Field
 
 from ...models.card import Card, Type
 from ...models.card_state import CardState, ExileMarker, prototype_of
@@ -196,7 +196,7 @@ class KeywordCastOption(EngineModel):
     "if you or one of your teammates has cast another spell this turn",
     checked by `why_not` against `Game.spells_cast_this_turn` - another
     spell, so the one being cast never counts itself."""
-    hand_only: bool = False
+    hand_only: bool = Field(default=False, repr=False)
     """The printed words name the hand - warp's "You may cast this card from
     your hand by paying [cost]" (CR 702.185a). Every other alternative cost of
     a card usually cast from the hand applies wherever it may be cast from."""
