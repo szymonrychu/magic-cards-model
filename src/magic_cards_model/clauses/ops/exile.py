@@ -13,7 +13,10 @@ class ExileCards(Step):
         return [self.cards]
 
     def phrases(self):
-        return [subject(self.by, "exile", "exiles"), ("that card", "those cards")]
+        return [
+            subject(self.by, "exile", "exiles"),
+            ("that card", "those cards", "the chosen cards"),
+        ]
 
     def run(self, context):
         return context.game.exile_cards(context.results[self.cards])

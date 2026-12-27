@@ -27,3 +27,27 @@ def card_matcher(phrase: str):
     if not found:
         raise ValueError(f"no reader for the card filter {phrase!r}")
     return found[0]
+
+
+def choose_one(context, cards, filter: str, verb: str = "choose", *, optional: bool = False):
+    """One of `cards` that `filter` matches, chosen by "you" as the effect resolves
+    (CR 608.2d): a list of it, empty when nothing matches or "may" was declined."""
+    from ...machines.decisions import Decision, DecisionKind
+
+    matches = card_matcher(filter)
+    found = {card.id: card for card in cards if matches(card)}
+    if not found:
+        return []
+    chosen = context.game.ask(
+        Decision(
+            kind=DecisionKind.CHOOSE_CARDS,
+            player=context.you.username,
+            prompt=f"{verb} {a(filter)[filter[0] in 'aeiou']}",
+            source=context.source,
+            source_id=context.source_id,
+            amount=1,
+            exact=not optional,
+            cards=tuple(found),
+        )
+    )
+    return [found[card_id] for card_id in chosen]
