@@ -2670,6 +2670,15 @@ class PlayPermission(EngineModel):
     source_name: str = ""
     """The card whose ability handed this out, for the error message."""
     rule: str = "CR 601.3"
+
+    @property
+    def allows_alternative_cost(self) -> bool:
+        """Whether an alternative cost may still be chosen under this grant
+        (CR 118.9a, only one). Not when the grant already replaces the mana
+        cost, nor when it is flashback or harmonize, which are alternative
+        costs even when equal to the mana cost (CR 702.34a, 702.180a)."""
+        return self.pays_mana_cost and not (self.flashback or self.harmonize)
+
     cost_increase: ManaCost | None = None
     """"A spell cast this way costs {N} more to cast." - Elite Spellbinder's
     and Invasion of Gobakhan's own rider on this exact permission shape (CR

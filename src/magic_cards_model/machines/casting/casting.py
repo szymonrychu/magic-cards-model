@@ -2951,6 +2951,13 @@ class Casting(EngineModel):
         self._enter_modes()
         if option.source is AlternativeCostSource.PRINTED and self.origin_zone is not Zone.HAND:
             self._claim_play_permission()
+            granted = self.permission_used
+            if granted is not None and not granted.allows_alternative_cost:
+                self.permission_used = None
+                raise ValueError(
+                    f"{self.spell.name} is cast from the {self.origin_zone.value} under "
+                    f"{granted.source_name}, which takes no other alternative cost (CR 118.9a)"
+                )
         if option.source is AlternativeCostSource.STATIC:
             self.free_cast_source = option.source_name
             if option.once_per_turn_key is not None:

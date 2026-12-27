@@ -293,7 +293,7 @@ class KeywordCastOption(EngineModel):
         from .permissions import usable_play_permission
 
         permission = usable_play_permission(game, spell, caster)
-        return permission is not None and permission.pays_mana_cost
+        return permission is not None and permission.allows_alternative_cost
 
     def why_not(
         self,

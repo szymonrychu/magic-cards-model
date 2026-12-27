@@ -1131,7 +1131,7 @@ def _cast_actions(
             )
 
     permitted = None if zone is Zone.HAND else usable_play_permission(game, card, player)
-    if zone is Zone.HAND or (permitted is not None and permitted.pays_mana_cost):
+    if zone is Zone.HAND or (permitted is not None and permitted.allows_alternative_cost):
         for alternative in game.alternative_costs_for(card, player):
             if alternative.source in (
                 AlternativeCostSource.KEYWORD,
