@@ -1,0 +1,41 @@
+{
+ "clause": "0: untap target artifact or creature. if it's an artifact creature, put a +1/+1 counter on it.",
+ "kind": "activated",
+ "when": "0",
+ "steps": [
+  {
+   "text": "untap target artifact or creature",
+   "op": "oracle"
+  },
+  {
+   "text": "if it's an artifact creature, put a +1/+1 counter on it",
+   "op": "counters_on_target",
+   "if_types": [
+    "artifact",
+    "creature"
+   ],
+   "counter": "+1/+1"
+  }
+ ],
+ "play": {
+  "you": {
+   "battlefield": [
+    "Tezzeret, Cruel Captain",
+    "Ornithopter"
+   ]
+  },
+  "targets": [
+   "Ornithopter"
+  ],
+  "expect": {
+   "counters:+1/+1:Ornithopter": 1,
+   "tapped": []
+  },
+  "tapped": [
+   "Ornithopter"
+  ]
+ },
+ "cards": [
+  "Tezzeret, Cruel Captain"
+ ]
+}
