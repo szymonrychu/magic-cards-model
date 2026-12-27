@@ -41,7 +41,7 @@ Rules; a file that breaks one is refused whole (`check "Name"` prints `REFUSED` 
 - Keyed by clause text, never by card: the clause may not name a card in `cards`.
 - Every word belongs to a step's `text` (only "then", "and" and periods may be left), and every
   word of a `text` is accounted for by an argument of its op.
-- `may` (only `choose_cards`) needs "you may"; `if` names the result of the latest `may` ("if you
+- `may` (only `choose_cards` and `exile_from_hand`) needs "you may"; `if` names the result of the latest `may` ("if you
   do") and holds to the end of its sentence.
 - `as` names a result; a later step may use only the latest one.
 - `target:N` is the N-th **player** target, from 0; other targets do not count. In "destroy target
@@ -60,7 +60,10 @@ Rules; a file that breaks one is refused whole (`check "Name"` prints `REFUSED` 
 | `look_at_hand` | `player: "target:N"` | "look at target opponent's hand" |
 | `reveal_hand` | `player` | "target opponent reveals their hand" |
 | `choose_from_graveyard` | `chooser: "you"`, `graveyard_of`, `filter`, `with` (result; both are the new result) | "choose a <filter> from their graveyard" |
+| `exile_from_hand` | `filter` | "[you may] exile a <filter> from your hand" |
 | `discard_at_random` | `player`, `count` 1-3 (default 1), `delirium` 1-3 (the count with delirium) | "target opponent discards a card at random" |
+| `copy_token` | `cards` (result), `power`, `toughness`, `subtype` | "create a token that's a copy of the exiled card, except it's a 3/3 golem artifact creature in addition to its other types" |
+| `counters_on_target` | `if_types`, `counter`, `count` 1-3 (default 1) | "if it's an artifact creature, put a +1/+1 counter on it" |
 | `gain_control_of_spell` | `spell` (`spell`, `noncreature spell`, ...) | "gain control of target <spell>" |
 | `choose_new_targets` | `spells` (result) | "you may choose new targets for it" |
 | `choose_cards` | `chooser: "you"`, `from` (result), `filter` | "choose a <filter> from it" |
@@ -96,10 +99,11 @@ the example can do, by `kind`:
 
 - `spell`, `triggered`: `card` is added to your hand, cast (a land is played) and the stack
   resolves. So triggers that this causes, such as "when this enters".
-- Phase triggers: `until` (`upkeep`, `end_step`). No cast: turns pass to your next such step, so put
+- Phase triggers: `until` (`upkeep`, `beginning_of_combat`, `end_step`). No cast: turns pass to your next such step, so put
   `card` in `you.battlefield`, and library cards on both sides for the draws.
 - `activated`: `card` is on `you.battlefield`; its first activated ability is used.
 - `static`: put `card` and the `equip` permanent on `you.battlefield`; it is equipped.
+- `tapped`: names of permanents that start tapped.
 - `targets`: what the card or ability targets, in order: `you`, `opponent`, or the name of a
   permanent or spell. Left out: the opponent where a cast needs a target.
 - `opponent_casts`: an instant the opponent casts first (give them its lands), left on the stack
@@ -116,6 +120,7 @@ the example can do, by `kind`:
 | `you.life`, `opponent.life` | number |
 | `you.plotted`, `opponent.plotted` | names of their plotted cards in exile |
 | `shuffles` | shuffles in the game |
+| `tapped` | names of all tapped permanents |
 | `skips_next_untap` | names of permanents that stay tapped at their next untap step |
 | `power:<Name>`, `toughness:<Name>` | number, on the battlefield |
 | `counters:<kind>:<Name>`, such as `counters:+1/+1:Grizzly Bears` | number |
