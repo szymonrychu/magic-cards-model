@@ -2,9 +2,8 @@ from typing import Literal
 
 from pydantic import Field, field_validator
 
-from ...machines.decisions import Decision, DecisionKind
 from ..schema import Step
-from ._words import a, card_matcher
+from ._words import a, card_matcher, choose_one
 
 
 class ChooseCards(Step):
@@ -31,20 +30,5 @@ class ChooseCards(Step):
         return [("choose",), a(self.filter), ("from it", "from among them")]
 
     def run(self, context):
-        matches = card_matcher(self.filter)
-        cards = {card.id: card for card in context.results[self.from_] if matches(card)}
-        if not cards:
-            return []
-        chosen = context.game.ask(
-            Decision(
-                kind=DecisionKind.CHOOSE_CARDS,
-                player=context.you.username,
-                prompt=f"choose a {self.filter}",
-                source=context.source,
-                source_id=context.source_id,
-                amount=1,
-                exact=not self.may,
-                cards=tuple(cards),
-            )
-        )
-        return [cards[card_id] for card_id in chosen]
+        cards = context.results[self.from_]
+        return choose_one(context, cards, self.filter, optional=self.may)

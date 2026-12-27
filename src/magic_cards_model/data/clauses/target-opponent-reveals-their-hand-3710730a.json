@@ -1,0 +1,67 @@
+{
+ "clause": "target opponent reveals their hand. you choose an artifact or creature card from it, then choose an artifact or creature card from their graveyard. exile the chosen cards.",
+ "kind": "spell",
+ "steps": [
+  {
+   "text": "target opponent reveals their hand",
+   "op": "reveal_hand",
+   "player": "target:0",
+   "as": "seen"
+  },
+  {
+   "text": "you choose an artifact or creature card from it",
+   "op": "choose_cards",
+   "chooser": "you",
+   "from": "seen",
+   "filter": "artifact or creature card",
+   "as": "one"
+  },
+  {
+   "text": "choose an artifact or creature card from their graveyard",
+   "op": "choose_from_graveyard",
+   "chooser": "you",
+   "graveyard_of": "target:0",
+   "filter": "artifact or creature card",
+   "with": "one",
+   "as": "both"
+  },
+  {
+   "text": "exile the chosen cards",
+   "op": "exile",
+   "cards": "both",
+   "by": "you"
+  }
+ ],
+ "play": {
+  "you": {
+   "battlefield": [
+    "Swamp"
+   ]
+  },
+  "opponent": {
+   "hand": [
+    "Forest",
+    "Grizzly Bears"
+   ],
+   "graveyard": [
+    "Ornithopter",
+    "Island"
+   ]
+  },
+  "expect": {
+   "opponent.exile": [
+    "Grizzly Bears",
+    "Ornithopter"
+   ],
+   "opponent.hand": [
+    "Forest"
+   ],
+   "opponent.graveyard": [
+    "Island"
+   ]
+  }
+ },
+ "cards": [
+  "Dreams of Steel and Oil"
+ ]
+}
