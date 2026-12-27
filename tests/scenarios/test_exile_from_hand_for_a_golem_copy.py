@@ -47,6 +47,8 @@ def _token(scenario):
         ("Ravenous Demon", {"Demon", "Golem"}),
         ("Bonecrusher Giant", {"Giant", "Golem"}),
         ("Tarmogoyf", {"Lhurgoyf", "Golem"}),
+        ("Territorial Kavu", {"Kavu", "Golem"}),
+        ("Nishoba Brawler", {"Cat", "Warrior", "Golem"}),
     ],
 )
 def test_the_token_is_a_three_three_golem_artifact_creature_too(name, subtypes):
@@ -57,6 +59,15 @@ def test_the_token_is_a_three_three_golem_artifact_creature_too(name, subtypes):
     assert set(has.subtypes) == subtypes
     assert (has.power, has.toughness) == (3, 3)
     assert [card.name for card in scenario.game.shared_zones[Zone.EXILE]] == [name]
+
+
+def test_the_exceptions_leave_the_adventure_half_as_printed():
+    scenario = _combat(["Bonecrusher Giant"], "Bonecrusher Giant")
+    card = _token(scenario)[0].card
+    creature, adventure = card.card_faces
+    assert creature.type_line == "Artifact Creature \u2014 Giant Golem"
+    assert adventure.type_line == "Instant \u2014 Adventure"
+    assert card.type_line == f"{creature.type_line} // {adventure.type_line}"
 
 
 def test_the_copys_own_enters_ability_triggers():

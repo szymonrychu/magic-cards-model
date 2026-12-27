@@ -1017,14 +1017,17 @@ def _type_line_with_added_creature_type(type_line: str, subtype: str) -> str:
 def _text_without_size_abilities(name: str, text: str | None) -> str | None:
     """`text` without the characteristic-defining abilities that set the object's
     own power or toughness (Tarmogoyf's), which a copy effect that provides
-    those values does not copy (CR 707.9d)."""
-    from ..machines.abilities import self_reference_names
+    those values does not copy (CR 707.9d). An ability word before it
+    ("Domain \u2014 ...", CR 207.2c) is no part of the ability."""
+    from ..machines.abilities import _ABILITY_WORD, self_reference_names
 
     own = "|".join(re.escape(n) for n in ("this creature", *self_reference_names(name)))
     defines_size = re.compile(
         rf"(?:{own})['\u2019]s (?:power|toughness) .*equal to ", re.IGNORECASE
     )
-    return text and "\n".join(line for line in text.split("\n") if not defines_size.match(line))
+    return text and "\n".join(
+        line for line in text.split("\n") if not defines_size.match(_ABILITY_WORD.sub("", line))
+    )
 
 
 def _type_line_with_added_card_type(type_line: str, card_type: str) -> str:
@@ -1332,6 +1335,12 @@ def token_copy_of(
                         else face
                         for face in update.get("card_faces", copiable.card_faces)
                     ]
+            if copiable.layout is Layout.ADVENTURE and "card_faces" in update:
+                # CR 715.1: the second face is the inset Adventure, not the
+                # permanent; the exceptions leave it as printed.
+                creature, adventure = update["card_faces"][0], copiable.card_faces[1]
+                update["card_faces"] = [creature, adventure]
+                update["type_line"] = f"{creature.type_line} // {adventure.type_line}"
             new_card_id = uuid5(
                 NAMESPACE_OID,
                 f"{_TOKEN_CARD_ID_PREFIX}:{copiable.id}:pt:{power}/{toughness}:type:{added_creature_type}"
