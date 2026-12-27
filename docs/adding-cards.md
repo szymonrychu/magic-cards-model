@@ -58,10 +58,13 @@ Rules; a file that breaks one is refused whole (`check "Name"` prints `REFUSED` 
 | `put_onto_battlefield` | `cards` (result), `controller: "you"` | "put that card onto the battlefield ..." |
 | `shuffle` | `player` | "shuffle" / "that player shuffles" |
 | `look_at_hand` | `player: "target:N"` | "look at target opponent's hand" |
+| `reveal_hand` | `player` | "target opponent reveals their hand" |
+| `choose_from_graveyard` | `chooser: "you"`, `graveyard_of`, `filter`, `with` (result; both are the new result) | "choose a <filter> from their graveyard" |
+| `discard_at_random` | `player`, `count` 1-3 (default 1), `delirium` 1-3 (the count with delirium) | "target opponent discards a card at random" |
 | `gain_control_of_spell` | `spell` (`spell`, `noncreature spell`, ...) | "gain control of target <spell>" |
 | `choose_new_targets` | `spells` (result) | "you may choose new targets for it" |
 | `choose_cards` | `chooser: "you"`, `from` (result), `filter` | "choose a <filter> from it" |
-| `exile` | `cards` (result), `by` | "that player exiles that card" |
+| `exile` | `cards` (result), `by` | "that player exiles that card" / "exile the chosen cards" |
 | `draw` | `player`, `count` 1-5 (default 1) | "draw a card" / "draws two cards" |
 | `exile_target` | `target: "spell"` | "exile target spell" |
 | `become_plotted` | `cards` (result) | "it becomes plotted" |
