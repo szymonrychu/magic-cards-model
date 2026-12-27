@@ -49,6 +49,7 @@ def _token(scenario):
         ("Tarmogoyf", {"Lhurgoyf", "Golem"}),
         ("Territorial Kavu", {"Kavu", "Golem"}),
         ("Nishoba Brawler", {"Cat", "Warrior", "Golem"}),
+        ("Lumbering Worldwagon", {"Vehicle", "Golem"}),
     ],
 )
 def test_the_token_is_a_three_three_golem_artifact_creature_too(name, subtypes):
@@ -61,13 +62,24 @@ def test_the_token_is_a_three_three_golem_artifact_creature_too(name, subtypes):
     assert [card.name for card in scenario.game.shared_zones[Zone.EXILE]] == [name]
 
 
-def test_the_exceptions_leave_the_adventure_half_as_printed():
-    scenario = _combat(["Bonecrusher Giant"], "Bonecrusher Giant")
+@pytest.mark.parametrize(
+    ("name", "creature_line", "inset_line"),
+    [
+        (
+            "Bonecrusher Giant",
+            "Artifact Creature \u2014 Giant Golem",
+            "Instant \u2014 Adventure",
+        ),
+        ("Theorix Metamage", "Artifact Creature \u2014 Shade Wizard Golem", "Sorcery"),
+    ],
+)
+def test_the_exceptions_leave_the_inset_spell_as_printed(name, creature_line, inset_line):
+    scenario = _combat([name], name)
     card = _token(scenario)[0].card
-    creature, adventure = card.card_faces
-    assert creature.type_line == "Artifact Creature \u2014 Giant Golem"
-    assert adventure.type_line == "Instant \u2014 Adventure"
-    assert card.type_line == f"{creature.type_line} // {adventure.type_line}"
+    creature, inset = card.card_faces
+    assert creature.type_line == creature_line
+    assert (inset.type_line, inset.power, inset.toughness) == (inset_line, None, None)
+    assert card.type_line == f"{creature_line} // {inset_line}"
 
 
 def test_the_copys_own_enters_ability_triggers():

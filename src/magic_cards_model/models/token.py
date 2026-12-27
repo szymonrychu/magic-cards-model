@@ -1021,7 +1021,7 @@ def _text_without_size_abilities(name: str, text: str | None) -> str | None:
     ("Domain \u2014 ...", CR 207.2c) is no part of the ability."""
     from ..machines.abilities import _ABILITY_WORD, self_reference_names
 
-    own = "|".join(re.escape(n) for n in ("this creature", *self_reference_names(name)))
+    own = "|".join([r"this \w+", *(re.escape(n) for n in self_reference_names(name))])
     defines_size = re.compile(
         rf"(?:{own})['\u2019]s (?:power|toughness) .*equal to ", re.IGNORECASE
     )
@@ -1335,12 +1335,12 @@ def token_copy_of(
                         else face
                         for face in update.get("card_faces", copiable.card_faces)
                     ]
-            if copiable.layout is Layout.ADVENTURE and "card_faces" in update:
-                # CR 715.1: the second face is the inset Adventure, not the
+            if copiable.layout in (Layout.ADVENTURE, Layout.PREPARE) and "card_faces" in update:
+                # CR 715.1, CR 722: the second face is the inset spell, not the
                 # permanent; the exceptions leave it as printed.
-                creature, adventure = update["card_faces"][0], copiable.card_faces[1]
-                update["card_faces"] = [creature, adventure]
-                update["type_line"] = f"{creature.type_line} // {adventure.type_line}"
+                permanent, inset = update["card_faces"][0], copiable.card_faces[1]
+                update["card_faces"] = [permanent, inset]
+                update["type_line"] = f"{permanent.type_line} // {inset.type_line}"
             new_card_id = uuid5(
                 NAMESPACE_OID,
                 f"{_TOKEN_CARD_ID_PREFIX}:{copiable.id}:pt:{power}/{toughness}:type:{added_creature_type}"
