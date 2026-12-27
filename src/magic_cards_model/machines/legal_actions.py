@@ -120,6 +120,7 @@ from .casting import (
     optional_additional_costs,
     play_permissions_on,
     splice_candidates,
+    usable_play_permission,
     why_cannot_cast_a_land,
     why_cannot_cast_from,
     why_cannot_cast_now,
@@ -146,6 +147,7 @@ from .cost import (
     pay_life_cost,
     plan_mana_payment,
     spend_restriction,
+    spent_by_cost,
 )
 from .decisions import (
     Decision,
@@ -388,6 +390,9 @@ def _cost_affordability(
     and reporting how a cost that is not going to be paid would have been paid
     is a plan for something that never happens. `Action.pays_with`'s two gates
     are exactly this and the "has a mana cost at all" one below."""
+    # The same sources `CostPayment.auto_tap` leaves alone for this cost.
+    if spent := spent_by_cost(total.components):
+        candidate_scan = [row for row in candidate_scan if row[0].id not in spent]
     status, reason, plan = _mana_affordability(game, payer, total.mana, spend, candidate_scan)
     reasons = [reason] if reason else []
     for component in total.components:
@@ -1039,7 +1044,7 @@ def _cast_actions(
         for granted in granted_cast_options(game, card, player, zone)
     )
     for _source_name, option in keyword_options:
-        if option.zone is not zone:
+        if option.zone is not zone and not option.reaches_permitted_cast(card, player, zone, game):
             continue
         if option.why_not(card, player, game, origin=zone) is not None:
             continue
@@ -1125,7 +1130,8 @@ def _cast_actions(
                 )
             )
 
-    if zone is Zone.HAND:
+    permitted = None if zone is Zone.HAND else usable_play_permission(game, card, player)
+    if zone is Zone.HAND or (permitted is not None and permitted.allows_alternative_cost):
         for alternative in game.alternative_costs_for(card, player):
             if alternative.source in (
                 AlternativeCostSource.KEYWORD,
@@ -1139,6 +1145,9 @@ def _cast_actions(
                 # actually carries one (a hand card practically never does -
                 # a `PlayPermission` exists to reach a card the rules would
                 # not otherwise let this player cast from where it sits).
+                continue
+            # A grant like Omniscience's is for spells cast from the hand.
+            if zone is not Zone.HAND and alternative.source is not AlternativeCostSource.PRINTED:
                 continue
             if not alternative.available:
                 continue

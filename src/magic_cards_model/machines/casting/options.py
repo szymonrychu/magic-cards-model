@@ -196,6 +196,10 @@ class KeywordCastOption(EngineModel):
     "if you or one of your teammates has cast another spell this turn",
     checked by `why_not` against `Game.spells_cast_this_turn` - another
     spell, so the one being cast never counts itself."""
+    hand_only: bool = False
+    """The printed words name the hand - warp's "You may cast this card from
+    your hand by paying [cost]" (CR 702.185a). Every other alternative cost of
+    a card usually cast from the hand applies wherever it may be cast from."""
     understood: bool = True
     """False when the keyword's printed cost could not be read into something
     payable. The option is still reported, so a sweep can see the gap."""
@@ -278,6 +282,19 @@ class KeywordCastOption(EngineModel):
     to cast those spells" (Draugr Necromancer). Carried to the payment as
     `ManaSpend.snow_any_color`."""
 
+    def reaches_permitted_cast(self, spell: CardState, caster: str, where: Zone, game: Any) -> bool:
+        """CR 118.9: an alternative cost printed on the card may be paid when an
+        effect lets it be cast from elsewhere, unless that effect already
+        replaces the mana cost itself (CR 118.9a, one alternative cost)."""
+        if where is Zone.HAND or self.zone is not Zone.HAND or game is None:
+            return False
+        if self.pays_mana_cost or self.hand_only:
+            return False
+        from .permissions import usable_play_permission
+
+        permission = usable_play_permission(game, spell, caster)
+        return permission is not None and permission.allows_alternative_cost
+
     def why_not(
         self,
         spell: CardState,
@@ -307,7 +324,7 @@ class KeywordCastOption(EngineModel):
         where = origin if origin is not None else spell.zone
         if not self.understood:
             return f"{spell.name}'s {self.keyword} cost could not be read, so it cannot be paid"
-        if where is not self.zone:
+        if where is not self.zone and not self.reaches_permitted_cast(spell, caster, where, game):
             return (
                 f"{self.keyword} casts {spell.name} from the {self.zone.value}, "
                 f"but it is in the {where.value} ({self.rule})"
@@ -1120,6 +1137,7 @@ def _option_from_keyword(ability: KeywordAbility) -> KeywordCastOption | None:
             zone=Zone.HAND,
             cost=cost,
             pays_mana_cost=False,
+            hand_only=True,
             understood=cost is not None,
         )
 

@@ -36,6 +36,7 @@ condition, and the mana actually paid.
 
 from magic_cards_model.machines import Step
 from magic_cards_model.machines.casting import keyword_cast_options
+from magic_cards_model.machines.legal_actions import legal_actions
 from magic_cards_model.models import Zone
 from magic_cards_model.models.mana import ManaCost
 from tests.cards import card
@@ -250,3 +251,38 @@ def test_rix_maadi_reveler_cast_for_spectacle_pays_its_own_cost_and_resolves():
     scenario.resolve_top()
 
     assert reveler.zone is Zone.BATTLEFIELD
+
+
+def test_spectacle_is_paid_for_a_card_cast_from_exile():
+    """CR 702.137a functions on the stack and names no zone, so a card Ragavan
+    exiled may be cast for its spectacle cost (CR 118.9)."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", battlefield=["Ragavan, Nimble Pilferer", "Mountain"], library=["Island"])
+        .player("bob", library=[STAGE, "Island"])
+        .build()
+    )
+    ragavan = scenario.creature("Ragavan, Nimble Pilferer", "alice")
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    scenario.attack_with(ragavan, defending="bob")
+    scenario.no_blocks()
+    scenario.combat_damage()
+    scenario.game.put_triggers_on_stack()
+    scenario.pass_until_resolved()
+    stage = scenario.find(STAGE, Zone.EXILE)
+    scenario.start_at(Step.POSTCOMBAT_MAIN)
+
+    (action,) = [
+        a
+        for a in legal_actions(scenario.game, "alice")
+        if a.card_id == stage.id and a.keyword == "Spectacle"
+    ]
+    assert action.mana_cost == "{R}"
+
+    (mountain,) = scenario.untapped_sources("Mountain")
+    scenario.game.cast(
+        stage, "alice", alternative_cost=action.alternative_cost, mana_sources=[mountain]
+    )
+    assert mountain.tapped
+    assert [item.name for item in scenario.game.stack] == [STAGE]
