@@ -1,0 +1,40 @@
+{
+ "clause": "target opponent discards a card at random. delirium \u2014 if there are four or more card types among cards in your graveyard, that player discards two cards at random instead.",
+ "kind": "spell",
+ "steps": [
+  {
+   "text": "target opponent discards a card at random. delirium if there are four or more card types among cards in your graveyard, that player discards two cards at random instead",
+   "op": "discard_at_random",
+   "player": "target:0",
+   "count": 1,
+   "delirium": 2
+  }
+ ],
+ "play": {
+  "you": {
+   "battlefield": [
+    "Swamp",
+    "Swamp"
+   ],
+   "graveyard": [
+    "Ornithopter",
+    "Island",
+    "Lightning Bolt"
+   ]
+  },
+  "opponent": {
+   "hand": [
+    "Island",
+    "Island",
+    "Island"
+   ]
+  },
+  "expect": {
+   "opponent.hand_size": 1,
+   "opponent.graveyard_size": 2
+  }
+ },
+ "cards": [
+  "Whispers of Emrakul"
+ ]
+}
