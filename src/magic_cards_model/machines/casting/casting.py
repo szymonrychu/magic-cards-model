@@ -2249,6 +2249,10 @@ class Casting(EngineModel):
             ),
         )
         self._enter_modes()
+        if option.zone is Zone.HAND and self.origin_zone is not Zone.HAND:
+            # The permission is still what allows the cast (CR 601.3); the
+            # keyword only says what is paid under it.
+            self._claim_play_permission()
         self.keyword_used = option.keyword
         self.keyword_normal_face_only = option.normal_face_only
         self.keyword_face_only = option.face_only
@@ -2547,6 +2551,12 @@ class Casting(EngineModel):
             # "no cost at all" distinct from "some other cost".
             self.choose_alternative_cost(TotalCost())
         return self.step
+
+    def _claim_play_permission(self) -> None:
+        with self._as_of_the_proposal():
+            self.permission_used = usable_play_permission(
+                self.game, self._as_announced, self.caster
+            )
 
     def _claim_zone_permission_if_unannounced(self) -> None:
         """CR 601.2b's announcement, made at CR 601.2f for a caller that never
@@ -2939,6 +2949,8 @@ class Casting(EngineModel):
 
         cost = option.cost.model_copy(deep=True) if option.cost is not None else TotalCost()
         self._enter_modes()
+        if option.source is AlternativeCostSource.PRINTED and self.origin_zone is not Zone.HAND:
+            self._claim_play_permission()
         if option.source is AlternativeCostSource.STATIC:
             self.free_cast_source = option.source_name
             if option.once_per_turn_key is not None:

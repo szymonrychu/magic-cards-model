@@ -227,3 +227,28 @@ def test_an_illegal_attach_answer_still_leaves_the_monk_created_and_completes_re
         scenario.resolve_top()
     assert monk.zone is Zone.BATTLEFIELD
     assert scenario.player("bob").life == bob_life_before - 6 - 1, "two Bolts and Impact Tremors"
+
+
+def test_a_flashback_recast_of_the_first_spell_is_the_second_spell():
+    """CR 400.7: the card cast again from the graveyard is a new object, so it
+    is its caster's second spell and not the first one over again."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Lava Dart"],
+            battlefield=["Cori-Steel Cutter", "Mountain", "Mountain"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.will_take_the_may(False)
+    first, second = scenario.untapped_sources("Mountain", "Mountain")
+    dart = scenario.cast_and_resolve("Lava Dart", first, targets=["bob"])
+
+    scenario.game.cast(dart, "alice", keyword="Flashback", targets=["bob"], choosing=[second])
+    while scenario.game.stack:
+        scenario.resolve_top()
+
+    assert scenario.battlefield_names().count("Monk Token") == 1

@@ -1358,6 +1358,13 @@ class CostComponent(EngineModel):
 
         self.paid = True
 
+    def forget_payment(self) -> None:
+        """Mark unpaid after `CostPayment` has reverted what paying changed."""
+        self.paid = False
+        self._undo = []
+        self._reveals_recorded = []
+        self._exerted_recorded = []
+
     def unpay(self, game: Any) -> None:
         """Put back exactly what paying took, in reverse order (CR 733.1).
 

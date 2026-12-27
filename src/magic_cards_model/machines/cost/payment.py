@@ -70,6 +70,7 @@ from ..triggers import (
     triggered_mana_recipient,
 )
 from .components import CostComponent, CostStep, CostSubstitution, TotalCost
+from .reversal import GameState
 
 
 @dataclass(frozen=True)
@@ -1007,6 +1008,18 @@ def _one_spend_clause(phrase: str, chosen_type: str | None) -> SpendClause | Non
         # CR 702.24a's cost, not a spell or an ability: no quality to read.
         return SpendClause(purpose=SpendPurpose.PAY_CUMULATIVE_UPKEEP)
     return None
+
+
+def spent_by_cost(components: Iterable["CostComponent"]) -> frozenset[UUID]:
+    """The permanents a cost itself taps or sacrifices, which automatic payment
+    never activates for that same cost's mana: a tapped one cannot then pay
+    {T} (CR 118.3), and one given up is left for the player to tap by hand."""
+    return frozenset(
+        card.id
+        for component in components
+        if component.kind in (ComponentKind.TAP, ComponentKind.SACRIFICE)
+        for card in component.cards
+    )
 
 
 def free_tap_mana_abilities(
@@ -3351,6 +3364,11 @@ class CostPayment(EngineModel):
     survive a dump/decode round trip; a payment is never persisted
     mid-activation."""
 
+    _before: GameState | None = PrivateAttr(default=None)
+    """The game as it stood before this payment's first step, for CR 734.1.
+    Live objects, so like `_tapped_sources` it does not survive a dump/decode
+    round trip; `_undo_everything` then unpays step by step."""
+
     _tapped_sources: dict[UUID, CardState] = PrivateAttr(default={})
     """The live objects behind `tapped_for_mana`'s ids, for the one case that
     still needs them by reference: a `CostPayment` used with no `game` at all
@@ -3706,6 +3724,7 @@ class CostPayment(EngineModel):
                     f"{source.name} cannot be tapped to add {made}: {'; '.join(refusals)}"
                 )
             raise ValueError(f"{source.name} cannot be tapped to add {made}")
+        self._remember_game()
         self._transition(CostStep.TAPPING)
 
         source.tap()
@@ -3835,6 +3854,7 @@ class CostPayment(EngineModel):
                 f"{source.name}'s ability {index} ({ability.text}) is not a mana ability "
                 "(CR 605.1a), so it cannot be activated while paying a cost (CR 605.3a)"
             )
+        self._remember_game()
         player = game.player(self.payer)
         own_pool = _copy_pool(player.mana_pool)
         key = game._activation_key(source, index)  # noqa: SLF001
@@ -3951,7 +3971,8 @@ class CostPayment(EngineModel):
         no execution at all, which is what makes the two unable to disagree.
         """
         self._require_open()
-        sources = list(sources)
+        spent = spent_by_cost(self.components)
+        sources = [source for source in sources if source.id not in spent]
         plan = _solve_auto_tap(
             self,
             sources,
@@ -4097,6 +4118,8 @@ class CostPayment(EngineModel):
 
         # A pool that falls short leaves the machine untouched, so the caller
         # can tap another source and try again.
+        if components:
+            self._remember_game()
         floating = dict(self.pool.floating)
         snow = dict(self.pool.snow)
         restricted = [entry.model_copy(deep=True) for entry in self.pool.restricted]
@@ -4344,7 +4367,21 @@ class CostPayment(EngineModel):
         pool.restricted = [entry.model_copy(deep=True) for entry in self._preexisting.restricted]
         pool.retained = [entry.model_copy(deep=True) for entry in self._preexisting.retained]
 
+    def _remember_game(self) -> None:
+        if self._before is None and self.game is not None:
+            self._before = GameState(self.game)
+
     def _undo_everything(self) -> None:
+        if self._before is not None:
+            # CR 734.1: the whole game as it was, which covers the taps, the
+            # nested activations and the components alike.
+            self._before.restore()
+            self._before = None
+            for component in self.components:
+                component.forget_payment()
+            self._nested = []
+            self.tapped_for_mana = []
+            self.triggers_caused = []
         self._undo_nested_activations()
         for component in reversed(self.components):
             component.unpay(self.game)

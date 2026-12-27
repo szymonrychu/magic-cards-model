@@ -390,6 +390,15 @@ class StackPriorityMixin:
         self._carry_cast_record(card_state, stamp_before)
         if card_state not in self.stack:
             self.stack.append(card_state)
+        # CR 400.7: a card cast again is a new object, so the record of its
+        # earlier cast this turn keeps the old one under an id of its own.
+        for casts in self.spells_cast_this_turn.values():
+            casts[:] = [
+                earlier.model_copy(update={"id": new_id()})
+                if earlier.id == card_state.id
+                else earlier
+                for earlier in casts
+            ]
         self.spells_cast_this_turn.setdefault(controller, []).append(card_state)
         cast_number = self.spells_cast_this_game.get(controller, 0) + 1
         self.spells_cast_this_game[controller] = cast_number
