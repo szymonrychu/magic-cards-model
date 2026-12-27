@@ -161,6 +161,8 @@ def play(data: ClauseFile) -> str | None:
             state.bind_to_game(game)
             game.battlefield.append(state)
     game.untap_step()
+    for permanent in data.play.tapped:
+        _find(game.battlefield, permanent).tapped = True
     game.turn.advance_to(TurnStep.PRECOMBAT_MAIN)
     game.sync_priority_with_step()
     everything = [c for p in game.players for zone in p.zones.values() for c in zone]
@@ -254,6 +256,8 @@ def _observe(game: Game, key: str) -> list[str] | int:
     if key.endswith(".life"):
         return game.player(key.removesuffix(".life")).life
     what, colon, name = key.partition(":")
+    if key == "tapped":
+        return sorted(c.name for c in game.battlefield if c.tapped)
     if key == "skips_next_untap":
         return sorted(c.name for c in game.battlefield if c.exerted)
     if colon:

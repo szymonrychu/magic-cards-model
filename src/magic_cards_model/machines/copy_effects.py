@@ -1018,11 +1018,16 @@ def _parse_exile_then_become_its_copy_clause(text: str) -> AbilityEffect | None:
 #: "it"/"that permanent" the instruction's own target. Layer 4 adds the
 #: creature type and subtypes (CR 205.1b), sublayer 7b sets the base P/T
 #: (CR 613.4b), layer 6 grants any keywords (CR 613.1f).
+#:
+#: "... it becomes a 0/0 Robot artifact creature." (Tezzeret, Cruel Captain's
+#: emblem) needs no "in addition": becoming an "artifact creature" keeps every
+#: prior card type and subtype but the creature types, which are replaced (CR 205.1b).
 _IF_NOT_A_CREATURE_BECOMES_RE = re.compile(
-    r"^(?P<first>.+?\.)\s*if (?P<ref>it|the token|that (?:permanent|artifact|token)) isn'?t a "
-    r"creature, it becomes an? (?P<power>\d+)/(?P<toughness>\d+) "
-    r"(?P<subtypes>(?:[A-Z][\w'-]* )*)creature(?: with (?P<keywords>[a-z][a-z ,]*?))? "
-    r"in addition to its other types(?P<until_eot> until end of turn)?\.?$",
+    r"^(?P<first>.+?\.)\s*if (?P<ref>it|the token|that (?:permanent|artifact|token))"
+    r"(?: isn'?t|'s not) a creature, it becomes an? (?P<power>\d+)/(?P<toughness>\d+) "
+    r"(?P<subtypes>(?:[A-Z][\w'-]* )*?)(?P<artifact>artifact )?creature"
+    r"(?: with (?P<keywords>[a-z][a-z ,]*?))?(?P<in_addition> in addition to its other types)?"
+    r"(?P<until_eot> until end of turn)?\.?$",
     re.IGNORECASE | re.DOTALL,
 )
 
@@ -1031,11 +1036,12 @@ def _if_not_a_creature_rider(
     text: str, first_reader: Callable[[str], object]
 ) -> Callable[[Game, StackObject], None] | None:
     match = _IF_NOT_A_CREATURE_BECOMES_RE.fullmatch(collapsed(text))
-    if match is None:
+    if match is None or not (match.group("artifact") or match.group("in_addition")):
         return None
 
     from .layers import (
         AddSubtype,
+        SetCreatureTypes,
         _creature_type_words,
         _split_and_validate_keywords,
         add_type,
@@ -1057,6 +1063,11 @@ def _if_not_a_creature_rider(
     )
     if subtypes is None or keywords is None:
         return None
+    if match.group("in_addition"):
+        typed = [AddSubtype(subtype=subtype) for subtype in subtypes]
+    else:
+        typed = [SetCreatureTypes(subtypes=tuple(subtypes))] if subtypes else []
+    gained = [Type.ARTIFACT, Type.CREATURE] if match.group("artifact") else [Type.CREATURE]
     power, toughness = int(match.group("power")), int(match.group("toughness"))
     about_the_token = match.group("ref").lower() == "the token"
     duration = Duration.UNTIL_END_OF_TURN if match.group("until_eot") else Duration.INDEFINITE
@@ -1083,8 +1094,8 @@ def _if_not_a_creature_rider(
             timestamp = store.tick()
             selector = only_this_incarnation(referent, referent.zone_change_stamp)
             parts: list[tuple[Layer, PTSublayer | None, object]] = [
-                (Layer.TYPE, None, add_type(Type.CREATURE)),
-                *((Layer.TYPE, None, AddSubtype(subtype=subtype)) for subtype in subtypes),
+                *((Layer.TYPE, None, add_type(card_type)) for card_type in gained),
+                *((Layer.TYPE, None, modification) for modification in typed),
                 *((Layer.ABILITY, None, grant_ability(keyword)) for keyword in keywords),
                 (Layer.POWER_TOUGHNESS, PTSublayer.SET, set_power_toughness(power, toughness)),
             ]
