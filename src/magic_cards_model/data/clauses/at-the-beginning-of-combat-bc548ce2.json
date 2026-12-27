@@ -1,0 +1,65 @@
+{
+ "clause": "at the beginning of combat on your turn, draw a card. then you may exile an artifact or creature card from your hand. if you do, create a token that's a copy of the exiled card, except it's a 3/3 golem artifact creature in addition to its other types.",
+ "kind": "triggered",
+ "when": "at the beginning of combat on your turn",
+ "steps": [
+  {
+   "text": "draw a card",
+   "op": "draw",
+   "player": "you"
+  },
+  {
+   "text": "you may exile an artifact or creature card from your hand",
+   "op": "exile_from_hand",
+   "filter": "artifact or creature card",
+   "may": true,
+   "as": "exiled"
+  },
+  {
+   "text": "if you do, create a token that's a copy of the exiled card, except it's a 3/3 golem artifact creature in addition to its other types",
+   "op": "copy_token",
+   "if": "exiled",
+   "cards": "exiled",
+   "power": 3,
+   "toughness": 3,
+   "subtype": "Golem"
+  }
+ ],
+ "play": {
+  "you": {
+   "battlefield": [
+    "Nexus of Becoming"
+   ],
+   "hand": [
+    "Grizzly Bears"
+   ],
+   "library": [
+    "Island"
+   ]
+  },
+  "until": "beginning_of_combat",
+  "choices": [
+   "Grizzly Bears"
+  ],
+  "expect": {
+   "you.hand": [
+    "Island"
+   ],
+   "you.exile": [
+    "Grizzly Bears"
+   ],
+   "you.battlefield": [
+    "Grizzly Bears",
+    "Nexus of Becoming"
+   ],
+   "power:Grizzly Bears": 3,
+   "is_artifact": [
+    "Grizzly Bears",
+    "Nexus of Becoming"
+   ]
+  }
+ },
+ "cards": [
+  "Nexus of Becoming"
+ ]
+}
