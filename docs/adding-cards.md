@@ -63,7 +63,7 @@ Rules; a file that breaks one is refused whole (`check "Name"` prints `REFUSED` 
 | `exile_from_hand` | `filter` | "[you may] exile a <filter> from your hand" |
 | `discard_at_random` | `player`, `count` 1-3 (default 1), `delirium` 1-3 (the count with delirium) | "target opponent discards a card at random" |
 | `copy_token` | `cards` (result), `power`, `toughness`, `subtype` | "create a token that's a copy of the exiled card, except it's a 3/3 golem artifact creature in addition to its other types" |
-| `counters_on_target` | `if_types`, `counter`, `count` 1-3 (default 1) | "if it's an artifact creature, put a +1/+1 counter on it" |
+| `counters_on_target` | `if_types`, `counter`, `count` 1-3 (default 1) | "if it's an artifact creature, put a +1/+1 counter on it" (also in Shields Up! and Angelic Intervention) |
 | `gain_control_of_spell` | `spell` (`spell`, `noncreature spell`, ...) | "gain control of target <spell>" |
 | `choose_new_targets` | `spells` (result) | "you may choose new targets for it" |
 | `choose_cards` | `chooser: "you"`, `from` (result), `filter` | "choose a <filter> from it" |

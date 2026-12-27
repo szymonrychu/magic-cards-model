@@ -73,7 +73,6 @@ Three of the rules above are only half here, because the other half belongs to
   Season's token half watches.
 """
 
-import re
 from collections.abc import Callable, Iterable, Sequence
 from typing import TYPE_CHECKING, Any, Literal
 from uuid import NAMESPACE_OID, UUID, uuid5
@@ -81,7 +80,7 @@ from uuid import NAMESPACE_OID, UUID, uuid5
 from pydantic import ConfigDict
 
 from ..snapshot import EngineModel
-from .card import Card, Color, Layout, Legalities, Legality, Rarity, Supertype, Type
+from .card import Card, CardFace, Color, Layout, Legalities, Legality, Rarity, Supertype, Type
 from .card_state import CardState, CounterKind
 from .zone import Zone
 
@@ -997,34 +996,45 @@ def _type_line_with_added_creature_type(type_line: str, subtype: str) -> str:
     for Rebuild the City's own "3/3 creatures", which names no subtype at
     all - CR 707.9b's Creature type is still added, only the subtype half
     is skipped, and `""` is deliberately never written to `right_words`,
-    or every land copy would carry a stray empty subtype token. Each half of a
-    split type line takes both.
+    or every land copy would carry a stray empty subtype token.
     """
-    halves = []
-    for half in type_line.split(" // "):
-        left, _, right = half.partition("\u2014")
-        left_words = left.split()
-        if "Creature" not in left_words:
-            left_words.append("Creature")
-        right_words = right.split()
-        if subtype and subtype not in right_words:
-            right_words.append(subtype)
-        new_left = " ".join(left_words)
-        halves.append(f"{new_left} \u2014 {' '.join(right_words)}" if right_words else new_left)
-    return " // ".join(halves)
+    left, _, right = type_line.partition("\u2014")
+    left_words = left.split()
+    if "Creature" not in left_words:
+        left_words.append("Creature")
+    right_words = right.split()
+    if subtype and subtype not in right_words:
+        right_words.append(subtype)
+    new_left = " ".join(left_words)
+    return f"{new_left} \u2014 {' '.join(right_words)}" if right_words else new_left
 
 
-def _text_without_size_abilities(name: str, text: str | None) -> str | None:
-    """`text` without the characteristic-defining abilities that set the object's
-    own power or toughness (Tarmogoyf's), which a copy effect that provides
-    those values does not copy (CR 707.9d)."""
-    from ..machines.abilities import self_reference_names
+def _text_without_size_abilities(card: Card, part: Card | CardFace) -> str | None:
+    """`part`'s text without the characteristic-defining abilities that set the
+    object's own power or toughness (Tarmogoyf's), which a copy effect that
+    provides those values does not copy (CR 707.9d). `part` is `card` or one of
+    its faces. The abilities are the ones the layer engine places in sublayer 7a
+    (CR 613.4a), so no wording is read here a second time."""
+    from ..machines.layers import Layer, Sublayer, effects_for
 
-    own = "|".join(re.escape(n) for n in ("this creature", *self_reference_names(name)))
-    defines_size = re.compile(
-        rf"(?:{own})['\u2019]s (?:power|toughness) .*equal to ", re.IGNORECASE
+    if not part.oracle_text:
+        return part.oracle_text
+    alone = card.model_copy(
+        update={
+            "name": part.name,
+            "type_line": part.type_line or card.type_line,
+            "oracle_text": part.oracle_text,
+            "layout": Layout.NORMAL,
+            "card_faces": None,
+        }
     )
-    return text and "\n".join(line for line in text.split("\n") if not defines_size.match(line))
+    defining = {
+        effect.source_ability
+        for effect in effects_for(CardState(card=alone, zone=Zone.BATTLEFIELD), 0, static_only=True)
+        if effect.layer is Layer.POWER_TOUGHNESS
+        and effect.sublayer is Sublayer.CHARACTERISTIC_DEFINING
+    }
+    return "\n".join(line for line in part.oracle_text.split("\n") if line.strip() not in defining)
 
 
 def _type_line_with_added_card_type(type_line: str, card_type: str) -> str:
@@ -1033,19 +1043,15 @@ def _type_line_with_added_card_type(type_line: str, card_type: str) -> str:
     in addition to its other types". The card type goes after any supertype
     (CR 205.4a's basic, legendary, ongoing, snow and world) and before the other
     card types, the order a printed "Legendary Artifact Creature" reads in;
-    a type line already carrying it is returned unchanged. Each half of a
-    split type line takes it."""
-    halves = []
-    for half in type_line.split(" // "):
-        left, dash, right = half.partition("\u2014")
-        words = left.split()
-        if card_type not in words:
-            supertypes = ("Legendary", "Basic", "Ongoing", "Snow", "World")
-            at = next((i for i, word in enumerate(words) if word not in supertypes), len(words))
-            words.insert(at, card_type)
-        new_left = " ".join(words)
-        halves.append(f"{new_left} {dash}{right}" if dash else new_left)
-    return " // ".join(halves)
+    a type line already carrying it is returned unchanged."""
+    left, dash, right = type_line.partition("\u2014")
+    words = left.split()
+    if card_type not in words:
+        supertypes = ("Legendary", "Basic", "Ongoing", "Snow", "World")
+        at = next((i for i, word in enumerate(words) if word not in supertypes), len(words))
+        words.insert(at, card_type)
+    new_left = " ".join(words)
+    return f"{new_left} {dash}{right}" if dash else new_left
 
 
 def _type_line_with_creature_types(type_line: str, creature_types: Sequence[str]) -> str:
@@ -1222,116 +1228,54 @@ def token_copy_of(
             or creature_types is not None
             or no_mana_cost
         ):
-            update: dict[str, Any] = {}
+
+            def excepted_type_line(type_line: str) -> str:
+                if added_creature_type is not None:
+                    type_line = _type_line_with_added_creature_type(type_line, added_creature_type)
+                if added_card_type is not None:
+                    type_line = _type_line_with_added_card_type(type_line, added_card_type)
+                if creature_types is not None:
+                    type_line = _type_line_with_creature_types(type_line, creature_types)
+                return _type_line_without_legendary(type_line) if not_legendary else type_line
+
+            def excepted(part: Card | CardFace) -> dict[str, Any]:
+                changed: dict[str, Any] = {}
+                if power is not None:
+                    changed["power"] = str(power)
+                if toughness is not None:
+                    changed["toughness"] = str(toughness)
+                if power is not None and toughness is not None:
+                    changed["oracle_text"] = _text_without_size_abilities(copiable, part)
+                if colors is not None:
+                    changed["colors"] = list(colors)
+                return changed
+
+            # Each face takes the exceptions (CR 707.8a), but not an inset Adventure or
+            # prepare spell: those are characteristics of a spell only (CR 716.2, 723.2).
+            faces = copiable.card_faces or []
+            halves = copiable.type_line.split(" // ")
+            inset = copiable.layout in (Layout.ADVENTURE, Layout.PREPARE)
+            changing = 1 if inset else max(len(halves), len(faces))
+            update = excepted(copiable)
+            update["type_line"] = " // ".join(
+                [*map(excepted_type_line, halves[:changing]), *halves[changing:]]
+            )
+            if faces:
+                update["card_faces"] = [
+                    *(
+                        face.model_copy(
+                            update={
+                                **excepted(face),
+                                "type_line": face.type_line and excepted_type_line(face.type_line),
+                            }
+                        )
+                        for face in faces[:changing]
+                    ),
+                    *faces[changing:],
+                ]
             if no_mana_cost:
                 update["mana_cost"] = ""
                 update["cmc"] = 0.0
-            if power is not None:
-                update["power"] = str(power)
-            if toughness is not None:
-                update["toughness"] = str(toughness)
-            if added_creature_type is not None:
-                update["type_line"] = _type_line_with_added_creature_type(
-                    copiable.type_line, added_creature_type
-                )
-            sized = power is not None and toughness is not None
-            if sized:
-                update["oracle_text"] = _text_without_size_abilities(
-                    copiable.name, copiable.oracle_text
-                )
-            if copiable.card_faces and (
-                power is not None or toughness is not None or added_creature_type is not None
-            ):
-                # CR 707.8a: the copy effect modifies each face of a double-faced token.
-                update["card_faces"] = [
-                    face.model_copy(
-                        update={
-                            **({"power": str(power)} if power is not None else {}),
-                            **({"toughness": str(toughness)} if toughness is not None else {}),
-                            **(
-                                {
-                                    "oracle_text": _text_without_size_abilities(
-                                        face.name, face.oracle_text
-                                    )
-                                }
-                                if sized
-                                else {}
-                            ),
-                            **(
-                                {
-                                    "type_line": _type_line_with_added_creature_type(
-                                        face.type_line, added_creature_type
-                                    )
-                                }
-                                if added_creature_type is not None and face.type_line
-                                else {}
-                            ),
-                        }
-                    )
-                    for face in copiable.card_faces
-                ]
-            if added_card_type is not None:
-                update["type_line"] = _type_line_with_added_card_type(
-                    update.get("type_line", copiable.type_line), added_card_type
-                )
-                if copiable.card_faces:
-                    # Each face's own type line is what a double-faced
-                    # original reads its characteristics off (CR 712.8d).
-                    update["card_faces"] = [
-                        face.model_copy(
-                            update={
-                                "type_line": _type_line_with_added_card_type(
-                                    face.type_line, added_card_type
-                                )
-                            }
-                        )
-                        if face.type_line
-                        else face
-                        for face in update.get("card_faces", copiable.card_faces)
-                    ]
-            if creature_types is not None:
-                update["type_line"] = _type_line_with_creature_types(
-                    update.get("type_line", copiable.type_line), creature_types
-                )
-            if colors is not None:
-                update["colors"] = list(colors)
-            if copiable.card_faces and (colors is not None or creature_types is not None):
-                # A double-faced original reads its characteristics off the
-                # face that is up (CR 712.8d), so each face takes the
-                # replacing exception too.
-                update["card_faces"] = [
-                    face.model_copy(
-                        update={
-                            **({"colors": list(colors)} if colors is not None else {}),
-                            **(
-                                {
-                                    "type_line": _type_line_with_creature_types(
-                                        face.type_line, creature_types
-                                    )
-                                }
-                                if creature_types is not None and face.type_line
-                                else {}
-                            ),
-                        }
-                    )
-                    for face in update.get("card_faces", copiable.card_faces)
-                ]
-            if not_legendary:
-                update["type_line"] = " // ".join(
-                    _type_line_without_legendary(half)
-                    for half in update.get("type_line", copiable.type_line).split(" // ")
-                )
-                if copiable.card_faces:
-                    # A double-faced original's own face type lines are what
-                    # its characteristics read (CR 712.8d), so each loses it.
-                    update["card_faces"] = [
-                        face.model_copy(
-                            update={"type_line": _type_line_without_legendary(face.type_line)}
-                        )
-                        if face.type_line
-                        else face
-                        for face in update.get("card_faces", copiable.card_faces)
-                    ]
             new_card_id = uuid5(
                 NAMESPACE_OID,
                 f"{_TOKEN_CARD_ID_PREFIX}:{copiable.id}:pt:{power}/{toughness}:type:{added_creature_type}"

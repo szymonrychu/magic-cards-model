@@ -7,6 +7,7 @@ CR 707.9d (an ability that defines the replaced size is not copied).
 
 import pytest
 
+from magic_cards_model.data.printing_pool import resolve_printing
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from magic_cards_model.models.card import Type
@@ -47,6 +48,8 @@ def _token(scenario):
         ("Ravenous Demon", {"Demon", "Golem"}),
         ("Bonecrusher Giant", {"Giant", "Golem"}),
         ("Tarmogoyf", {"Lhurgoyf", "Golem"}),
+        ("Territorial Kavu", {"Kavu", "Golem"}),
+        ("Lumbering Worldwagon", {"Vehicle", "Golem"}),
     ],
 )
 def test_the_token_is_a_three_three_golem_artifact_creature_too(name, subtypes):
@@ -57,6 +60,29 @@ def test_the_token_is_a_three_three_golem_artifact_creature_too(name, subtypes):
     assert set(has.subtypes) == subtypes
     assert (has.power, has.toughness) == (3, 3)
     assert [card.name for card in scenario.game.shared_zones[Zone.EXILE]] == [name]
+
+
+def test_only_the_size_ability_is_left_out_of_the_copy():
+    _, has = _token(_combat(["Territorial Kavu"], "Territorial Kavu"))
+    printed = resolve_printing("Territorial Kavu").oracle_text.split("\n")
+    assert list(has.abilities) == [line for line in printed if not line.startswith("Domain")]
+
+
+def test_an_adventure_keeps_its_printed_characteristics():
+    # CR 716.2: they are those of a spell, not of the permanent the token copies.
+    token, _ = _token(_combat(["Bonecrusher Giant"], "Bonecrusher Giant"))
+    assert token.card.card_faces[1] == resolve_printing("Bonecrusher Giant").card_faces[1]
+    assert token.card.type_line == (
+        "Artifact Creature \u2014 Giant Golem // Instant \u2014 Adventure"
+    )
+
+
+def test_both_faces_of_a_double_faced_card_change():
+    token, _ = _token(_combat(["Ravenous Demon"], "Ravenous Demon"))
+    token.transform()
+    assert token.name == "Archdemon of Greed"
+    assert (token.power, token.toughness) == (3, 3)
+    assert "Golem" in token.subtypes
 
 
 def test_the_copys_own_enters_ability_triggers():
