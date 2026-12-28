@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING
 
 from magic_cards_model.text_norm import collapsed
 
-from ..models.card_state import CardState
+from ..models.card_state import CardState, Zone
 from .objects_as_costs import power_of
 
 if TYPE_CHECKING:
@@ -81,10 +81,12 @@ def _abilities(game: "Game", creature: CardState) -> tuple[str, ...]:
 
 
 def _toughness_of(game: "Game", creature: CardState) -> int:
-    try:
-        return game.characteristics_of(creature).numeric_toughness
-    except (KeyError, AttributeError):
-        return creature.toughness or 0
+    if creature.zone is Zone.BATTLEFIELD:
+        try:
+            return game.characteristics_of(creature).numeric_toughness
+        except (KeyError, AttributeError):
+            pass
+    return creature.last_known_power_toughness()[1] or 0  # CR 608.2h
 
 
 def contribution(game: "Game", creature: CardState, kind: str) -> int:

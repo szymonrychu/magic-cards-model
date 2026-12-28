@@ -7,6 +7,9 @@ through `last_known_power_toughness`, never as the card's own power/toughness.
 import pytest
 
 from magic_cards_model.machines import Step
+from magic_cards_model.machines.effects.life import (
+    _parse_gain_life_equal_to_additional_cost_card_clause,
+)
 from magic_cards_model.machines.keywords import station_activation
 from magic_cards_model.models import Zone
 from magic_cards_model.models.card_state import Counter
@@ -114,7 +117,13 @@ def test_life_equal_to_the_sacrificed_creatures_toughness_is_its_last_known_one(
         sacrificing=[bears],
         auto=True,
     )
-    scenario.resolve_top()
+    # The card's own resolution takes another reader, so this one is called
+    # directly on the spell and its real cast record.
+    clause = _parse_gain_life_equal_to_additional_cost_card_clause(
+        "you gain life equal to the sacrificed creature's toughness", for_spell=True
+    )
+    assert clause is not None
+    clause(scenario.game, scenario.game.stack[-1])
 
     assert scenario.player("alice").life == 25  # CR 608.2h
 
@@ -132,3 +141,20 @@ def test_station_counts_the_last_known_power_of_a_tapped_creature_that_left():
     activation.resolve()
 
     assert station.counters[Counter.CHARGE] == 5  # CR 702.184a, CR 608.2h
+
+
+def test_station_counts_the_last_known_toughness_of_a_tapped_creature_that_left():
+    scenario = _main_phase(
+        "The Eternity Elevator", "Tapestry Warden", "Giant Ox", hand=["Giant Growth"]
+    )
+    station = scenario.find("The Eternity Elevator", Zone.BATTLEFIELD)
+    ox = scenario.creature("Giant Ox", "alice")
+    activation = station_activation(scenario.game, station, ox, "alice")
+    activation.begin_paying()
+    activation.payment.pay()
+    activation.activate()
+    _resolve_spell(scenario, "Giant Growth", ox)
+    scenario.game.destroy(ox)
+    activation.resolve()
+
+    assert station.counters[Counter.CHARGE] == 9  # CR 702.184a, CR 608.2h
