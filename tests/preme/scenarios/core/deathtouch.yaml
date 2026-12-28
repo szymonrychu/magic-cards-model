@@ -1,0 +1,22 @@
+topic: Deathtouch
+scenarios:
+  - id: any-damage-destroys
+    intent: >
+      Thornweald Archer (2/1, deathtouch) blocks Fire Elemental (5/4). Its 2 damage is far
+      short of the Elemental's toughness, but deathtouch destroys it. The Archer dies too.
+    cites: { rules: [702.2b, 704.5h] }
+    setup:
+      alice:
+        battlefield:
+          - elemental: Fire Elemental
+      bob:
+        battlefield:
+          - archer: Thornweald Archer
+    steps:
+      - attack: [elemental]
+      - block: { archer: elemental }
+      - pass_until: combat_damage
+      - expect:
+          elemental: { zone: graveyard }
+          archer: { zone: graveyard }
+          bob: { life: 20 }

@@ -1,0 +1,55 @@
+topic: Planeswalker and emblem interactions
+scenarios:
+  - id: loyalty-activation-memory-persists-across-imprisoned-in-the-moon
+    intent: >
+      Alice activates Ajani, Caller of the Pride's +1 ability (4 to 5 loyalty). Bob flashes
+      Imprisoned in the Moon (via High Fae Trickster) onto Ajani, turning him into a colorless
+      Legendary land that retains its 5 loyalty counters and loses its loyalty abilities. Alice
+      destroys Imprisoned in the Moon the same turn with Disenchant: Ajani reverts to a
+      planeswalker with 5 loyalty counters, yet because he is still the same permanent (never
+      changed zones), activating any loyalty ability of Ajani again this turn is illegal (CR
+      306.5d, 606.3). On Alice's next turn, Ajani activates -3 normally. Catches engines that
+      drop loyalty counters or reset per-turn loyalty activation memory when a planeswalker
+      temporarily loses the planeswalker card type.
+    cites: { rules: [306.5d, 606.3, 606.4] }
+    setup:
+      alice:
+        battlefield:
+          - ajani: Ajani, Caller of the Pride
+          - cub: Bear Cub
+          - { card: Plains, count: 2 }
+        hand:
+          - disenchant: Disenchant
+      bob:
+        battlefield:
+          - trickster: High Fae Trickster
+          - { card: Island, count: 3 }
+        hand:
+          - moon: Imprisoned in the Moon
+    steps:
+      - activate: { card: ajani, line: 1, targets: [cub] }
+      - pass_until: stack_empty
+      - expect:
+          ajani: { counters: { loyalty: 5 } }
+          cub: { counters: { "+1/+1": 1 }, power: 3, toughness: 3 }
+      - pass: alice
+      - cast: { card: moon, targets: [ajani] }
+      - pass_until: stack_empty
+      - expect:
+          moon: { zone: battlefield, attached_to: ajani }
+          ajani: { types: [Land], supertypes: [Legendary], subtypes: [], colors: [], counters: { loyalty: 5 } }
+      - illegal: { activate: { card: ajani, line: 2, targets: [cub] } }
+      - cast: { card: disenchant, targets: [moon] }
+      - pass_until: stack_empty
+      - expect:
+          moon: { zone: graveyard }
+          ajani: { types: [Planeswalker], subtypes: [Ajani], counters: { loyalty: 5 } }
+      - illegal: { activate: { card: ajani, line: 1, targets: [] } }
+      - illegal: { activate: { card: ajani, line: 2, targets: [cub] } }
+      - pass_until: precombat_main
+      - pass_until: precombat_main
+      - activate: { card: ajani, line: 2, targets: [cub] }
+      - pass_until: stack_empty
+      - expect:
+          ajani: { counters: { loyalty: 2 } }
+          cub: { has: [flying, double strike] }

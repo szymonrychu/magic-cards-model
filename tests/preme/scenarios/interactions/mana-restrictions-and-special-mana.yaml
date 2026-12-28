@@ -1,0 +1,34 @@
+topic: Mana spending restrictions, riders, persistence, and mana abilities
+scenarios:
+  - id: vizier-any-type-does-not-override-giada-angel-restriction
+    intent: >
+      Vizier of the Menagerie's "LOCAL-card-94b70aebb2c24dc3e5be9c25-8-54" lets mana pay
+      off-color symbols without removing spending restrictions (CR 106.6, 118.14, 609.4b). With
+      two Dragonlord's Servants reducing Taurean Mauler ({2}{R}, Changeling = Dragon and Angel)
+      to {R} and no lands, Giada's Angel-only {W} still cannot cast Savannah Lions (catching an
+      engine where "any type" wipes restrictions), yet legally pays {R} for Taurean Mauler
+      (catching an engine that blocks restricted mana from being spent off-color).
+    cites: { rules: [106.6, 118.14, 601.2f, 609.4b, 702.73a] }
+    setup:
+      alice:
+        battlefield:
+          - vizier: Vizier of the Menagerie
+          - giada: Giada, Font of Hope
+          - servant_a: "Dragonlord's Servant"
+          - servant_b: "Dragonlord's Servant"
+        hand:
+          - lions: Savannah Lions
+          - mauler: Taurean Mauler
+      bob: {}
+    steps:
+      - activate: { card: giada, line: 3 }
+      - expect:
+          alice: { mana_pool: { W: 1 } }
+      - illegal: { cast: { card: lions } }
+      - expect:
+          lions: { zone: hand }
+      - cast: { card: mauler }
+      - pass_until: stack_empty
+      - expect:
+          mauler: { zone: battlefield, counters: { "+1/+1": 1 }, power: 3, toughness: 3 }
+          alice: { mana_pool: {} }

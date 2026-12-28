@@ -1,0 +1,64 @@
+topic: Animated permanents
+scenarios:
+  - id: animated-permanent-summoning-sickness-depends-on-control-since-turn-start
+    intent: >
+      Summoning sickness checks how long the controller has continuously controlled the permanent,
+      not how long it has been a creature (CR 302.6, 508.1a, 602.5a). Both Soulstone Sanctuaries
+      become 3/3 vigilant creatures this turn: sanctuary_old (controlled since turn start) can
+      attack and activate {T}: Add {C} immediately, while sanctuary_new (played this turn) can do
+      neither until Alice's next turn.
+    cites:
+      rulings: [a1c81324, f64bbd14]
+      rules: [302.6, 508.1a, 602.5a, 611.2a]
+    setup:
+      alice:
+        battlefield:
+          - sanctuary_old: Soulstone Sanctuary
+          - p1: Plains
+          - p2: Plains
+          - p3: Plains
+          - p4: Plains
+          - p5: Plains
+          - p6: Plains
+          - p7: Plains
+          - p8: Plains
+        hand:
+          - sanctuary_new: Soulstone Sanctuary
+      bob: {}
+    steps:
+      - play_land: sanctuary_new
+      - activate: { card: sanctuary_old, line: 2, pay: [p1, p2, p3, p4] }
+      - pass_until: stack_empty
+      - activate: { card: sanctuary_new, line: 2, pay: [p5, p6, p7, p8] }
+      - pass_until: stack_empty
+      - expect:
+          sanctuary_old: { types: [Land, Creature], power: 3, toughness: 3, tapped: false }
+          sanctuary_new: { types: [Land, Creature], power: 3, toughness: 3, tapped: false }
+      - illegal: { activate: { card: sanctuary_new, line: 1 } }
+      - illegal: { attack: [sanctuary_new] }
+      - attack: [sanctuary_old]
+      - expect:
+          sanctuary_old: { tapped: false }
+      - activate: { card: sanctuary_old, line: 1 }
+      - expect:
+          alice: { mana_pool: { C: 1 } }
+          sanctuary_old: { tapped: true }
+          sanctuary_new: { tapped: false }
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 17 }
+      - pass_until: precombat_main
+      - pass_until: precombat_main
+      - expect:
+          sanctuary_old: { types: [Land, Creature], tapped: false }
+          sanctuary_new: { types: [Land, Creature], tapped: false }
+      - attack: [sanctuary_new]
+      - expect:
+          sanctuary_new: { tapped: false }
+      - activate: { card: sanctuary_new, line: 1 }
+      - expect:
+          alice: { mana_pool: { C: 1 } }
+          sanctuary_new: { tapped: true }
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 14 }

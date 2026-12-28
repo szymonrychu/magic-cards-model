@@ -1,0 +1,20 @@
+topic: Double strike
+scenarios:
+  - id: double-strike-deals-damage-in-both-steps
+    intent: >
+      An unblocked Raging Redcap (1/2, double strike) deals 1 combat damage in the first-strike
+      step and 1 more in the regular combat damage step.
+    cites: { rules: [702.4b, 510.4] }
+    setup:
+      alice:
+        battlefield:
+          - redcap: Raging Redcap
+      bob: {}
+    steps:
+      - attack: [redcap]
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 19 }
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 18 }

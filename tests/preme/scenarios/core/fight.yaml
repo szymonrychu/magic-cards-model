@@ -1,0 +1,24 @@
+topic: Fight
+scenarios:
+  - id: both-creatures-deal-damage-equal-to-power
+    intent: >
+      Bushwhack's second mode makes Highborn Vampire (4/3) fight Bob's Bear Cub (2/2). LOCAL-card-d4c4fb5ef19ed63bdab62ed9-85-95
+      LOCAL-card-d4c4fb5ef19ed63bdab62ed9-96-134: the Cub takes 4 and dies, while the Vampire takes 2
+      and survives with 2 damage marked.
+    cites: { rules: [701.14a] }
+    setup:
+      alice:
+        battlefield:
+          - vampire: Highborn Vampire
+          - Forest
+        hand:
+          - bushwhack: Bushwhack
+      bob:
+        battlefield:
+          - cub: Bear Cub
+    steps:
+      - cast: { card: bushwhack, mode: 2, targets: [vampire, cub] }
+      - pass_until: stack_empty
+      - expect:
+          cub: { zone: graveyard }
+          vampire: { zone: battlefield, damage: 2 }

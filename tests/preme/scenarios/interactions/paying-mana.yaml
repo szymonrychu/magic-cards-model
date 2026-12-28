@@ -1,0 +1,26 @@
+topic: Paying mana costs with dual lands and any-one-color sources
+scenarios:
+  - id: auto-pay-two-duals-cove-then-sands
+    intent: >
+      Automatic payment for Kitesail Corsair ({1}{U}) with Tranquil Cove ({W} or {U}) listed
+      before Blossoming Sands ({G} or {W}) must tap Tranquil Cove for its second color {U} and
+      Blossoming Sands for {1} (CR 107.4a, 107.4b, 601.2g, 601.2h, 608.2d). Catches a wrong
+      engine that commits each land to its first color ({W} and {G}) or greedily assigns the
+      first land (Tranquil Cove) to {1} without backtracking, refusing a cast the lands can pay.
+    cites: { rules: [107.4a, 107.4b, 118.3a, 601.2g, 601.2h, 605.3a, 605.3b, 608.2d] }
+    setup:
+      alice:
+        battlefield:
+          - cove: Tranquil Cove
+          - sands: Blossoming Sands
+        hand:
+          - corsair: Kitesail Corsair
+      bob: {}
+    steps:
+      - cast: { card: corsair }
+      - pass_until: stack_empty
+      - expect:
+          corsair: { zone: battlefield, controller: alice }
+          cove: { tapped: true }
+          sands: { tapped: true }
+          stack: []

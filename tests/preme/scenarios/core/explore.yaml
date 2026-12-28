@@ -1,0 +1,55 @@
+topic: Explore and Map tokens
+scenarios:
+  - id: explore-land-reveals-moves-to-hand-no-counter-and-triggers
+    intent: >
+      When Brazen Buccaneers explores and reveals a land card (Plains), that card is revealed to
+      all players and put into Alice's hand without putting a +1/+1 counter on Brazen Buccaneers
+      (CR 701.44a, 701.20a, ruling 90df66ed). Putting a card into hand this way is not drawing
+      (Clinquant Skymage does not trigger, CR 121.1), and completing the explore triggers Merfolk
+      Cave-Diver (CR 701.44b), giving it +1/+0 and making it unblockable this turn.
+    cites:
+      rulings: [90df66ed]
+      rules: [701.44a, 701.44b, 701.20a, 401.2, 402.3, 121.1, 603.2, 603.3]
+    setup:
+      alice:
+        battlefield:
+          - diver: Merfolk Cave-Diver
+          - skymage: Clinquant Skymage
+          - m1: Mountain
+          - m2: Mountain
+          - m3: Mountain
+          - m4: Mountain
+        hand:
+          - buccaneers: Brazen Buccaneers
+        library:
+          - land_top: Plains
+          - next_card: Bear Cub
+      bob:
+        battlefield:
+          - turtle: Aegis Turtle
+    steps:
+      - cast: { card: buccaneers, pay: [m1, m2, m3, m4] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          buccaneers: { zone: battlefield, power: 2, toughness: 2, counters: {} }
+          stack: [{ trigger: buccaneers }]
+      - pass: alice
+      - pass: bob
+      - expect:
+          land_top: { zone: hand, visible_to: [alice], shown_to: [alice, bob] }
+          next_card: { zone: library, visible_to: [], shown_to: [] }
+          buccaneers: { counters: {}, power: 2, toughness: 2 }
+          skymage: { counters: {}, power: 1, toughness: 1 }
+          alice: { library: { top: [next_card] }, hand: { count: 1, includes: [land_top] } }
+          stack: [{ trigger: diver }]
+      - pass: alice
+      - pass: bob
+      - expect:
+          stack: []
+          diver: { power: 3, toughness: 4 }
+      - attack: [diver]
+      - illegal: { block: { turtle: diver } }
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 17 }

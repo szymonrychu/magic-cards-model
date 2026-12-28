@@ -1,0 +1,38 @@
+topic: Descend
+scenarios:
+  - id: descend-4-triggers-at-four-permanent-cards-across-types
+    intent: >
+      A "Descend 4" ability checks whether you have at least four permanent cards—artifact,
+      creature, enchantment, land, or planeswalker cards (CR 110.4a)—in your graveyard (CR 207.2c,
+      603.4; rulings a8b9e036, e76519b9). With a creature, artifact, enchantment, and land card in
+      Alice's graveyard, attacking with Malamet Veteran triggers line 2, putting a +1/+1 counter on
+      it before combat damage so it deals 6 damage to Bob instead of 5.
+    cites:
+      rulings: [a8b9e036, e76519b9]
+      rules: [110.4, 110.4a, 207.2c, 508.1m, 508.2, 603.2, 603.4]
+    setup:
+      alice:
+        battlefield:
+          - veteran: Malamet Veteran
+        graveyard:
+          - cub: Bear Cub
+          - pick: Goldvein Pick
+          - anthem: Anthem of Champions
+          - plains: Plains
+      bob: {}
+    steps:
+      - attack: [veteran]
+        choices:
+          alice:
+            trigger_targets: [{ trigger: veteran, targets: [veteran] }]
+      - expect:
+          stack: [{ trigger: veteran }]
+          veteran: { counters: {}, power: 5, toughness: 4 }
+      - pass: alice
+      - pass: bob
+      - expect:
+          stack: []
+          veteran: { counters: { "+1/+1": 1 }, power: 6, toughness: 5 }
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 14 }

@@ -1,0 +1,53 @@
+topic: Triggered ability timing and stack interactions
+scenarios:
+  - id: ovika-cast-trigger-tokens-receive-overrun-buff-and-trample
+    intent: >
+      Alice casts Overrun (mana value 5) while controlling Ovika, Enigma Goliath. Ovika's cast
+      trigger goes on the stack above Overrun (CR 601.2i, 603.2, 603.3) and resolves first,
+      creating five 1/1 Phyrexian Goblin tokens with haste until end of turn. Overrun then resolves
+      and locks in Alice's creatures (CR 611.2c), which now include all five tokens, making each a
+      4/4 with haste and trample (and Ovika 9/9 with flying and trample). Attacking with one token
+      into Bob's Bear Cub deals 2 excess trample damage. Catches engines that resolve cast triggers
+      after the triggering spell or lock in Overrun's affected creatures at cast time.
+    cites: { rules: [601.2i, 603.2, 603.3, 611.2c] }
+    setup:
+      alice:
+        battlefield:
+          - ovika: Ovika, Enigma Goliath
+          - { card: Forest, count: 5 }
+        hand:
+          - overrun: Overrun
+      bob:
+        battlefield:
+          - cub: Bear Cub
+    steps:
+      - cast: { card: overrun }
+      - expect:
+          stack: [{ trigger: ovika, line: 3 }, { spell: overrun }]
+          alice: { battlefield: { tokens: [] } }
+      - pass: alice
+      - pass: bob
+      - expect:
+          stack: [{ spell: overrun }]
+          alice: { battlefield: { tokens: [{ name: Phyrexian Goblin Token, count: 5 }] } }
+          bind_any:
+            goblin: { token: true, name: Phyrexian Goblin Token, controller: alice }
+      - expect:
+          goblin: { power: 1, toughness: 1, has: [haste], lacks: [trample] }
+          ovika: { power: 6, toughness: 6, lacks: [trample] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          stack: []
+          ovika: { power: 9, toughness: 9, has: [flying, trample] }
+          goblin: { power: 4, toughness: 4, has: [haste, trample] }
+      - attack: [goblin]
+      - block: { cub: goblin }
+      - pass_until: combat_damage
+        choices:
+          alice:
+            damage: { goblin: { cub: 2, bob: 2 } }
+      - expect:
+          cub: { zone: graveyard }
+          goblin: { zone: battlefield, damage: 2 }
+          bob: { life: 18 }

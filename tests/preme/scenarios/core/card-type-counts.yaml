@@ -1,0 +1,46 @@
+topic: Card-type counts in graveyards (CDAs)
+scenarios:
+  - id: counts-distinct-card-types-not-card-count-and-empty-graveyards-give-zero-one
+    intent: >
+      Tarmogoyf's CDA counts distinct card types among cards in all graveyards, not the total
+      number of cards (CR 205.2a, 208.2a, 604.3, 613.4a). With empty graveyards Tarmogoyf is 0/1
+      (surviving SBA 704.5f). Casting one Burst Lightning grows it to 1/2; a second Burst Lightning
+      in Alice's graveyard and a third in Bob's graveyard keep it at 1/2 (still only 1 type,
+      Instant); casting Boltwave adds Sorcery and grows it to 2/3.
+    cites: { rules: [205.2a, 208.2a, 604.3, 604.3a, 613.4a] }
+    setup:
+      alice:
+        battlefield:
+          - goyf: Tarmogoyf
+          - m1: Mountain
+          - m2: Mountain
+          - m3: Mountain
+        hand:
+          - bolt_a: Burst Lightning
+          - bolt_b: Burst Lightning
+          - boltwave: Boltwave
+      bob:
+        battlefield:
+          - bm1: Mountain
+        hand:
+          - bolt_c: Burst Lightning
+    steps:
+      - expect:
+          goyf: { zone: battlefield, power: 0, toughness: 1 }
+      - cast: { card: bolt_a, targets: [bob], pay: [m1] }
+      - pass_until: stack_empty
+      - expect:
+          goyf: { power: 1, toughness: 2 }
+      - cast: { card: bolt_b, targets: [bob], pay: [m2] }
+      - pass_until: stack_empty
+      - expect:
+          goyf: { power: 1, toughness: 2 }           # two Instants in Alice's graveyard = 1 type
+      - pass: alice
+      - cast: { card: bolt_c, targets: [alice], pay: [bm1] }
+      - pass_until: stack_empty
+      - expect:
+          goyf: { power: 1, toughness: 2 }           # Instants in both graveyards still = 1 type
+      - cast: { card: boltwave, pay: [m3] }
+      - pass_until: stack_empty
+      - expect:
+          goyf: { power: 2, toughness: 3 }           # Instant + Sorcery = 2 types

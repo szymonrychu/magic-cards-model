@@ -1,0 +1,58 @@
+topic: Non-targeting object choices across zones
+scenarios:
+  - id: choice-made-on-resolution-not-when-triggered
+    intent: >
+      Fleetfoot Panther's enters trigger does not target, so the creature to return is chosen only
+      as the trigger resolves (CR 115.10, 115.10a, 608.2d, ruling ac5f85c3). When Bob responds by
+      destroying Alice's Bear Cub with Burst Lightning, the trigger still resolves, refuses red
+      Swab Goblin, and can return Progenitus despite protection from everything (CR 702.16j).
+    cites:
+      rulings: [ac5f85c3]
+      rules: [115.10, 115.10a, 603.3, 608.2d, 702.16b, 702.16j]
+    setup:
+      alice:
+        battlefield:
+          - cub: Bear Cub
+          - progenitus: Progenitus
+          - goblin: Swab Goblin
+          - f1: Forest
+          - p1: Plains
+          - p2: Plains
+        hand:
+          - panther: Fleetfoot Panther
+      bob:
+        battlefield:
+          - bob_cub: Bear Cub
+          - m1: Mountain
+        hand:
+          - bolt: Burst Lightning
+    steps:
+      - cast: { card: panther, pay: [f1, p1, p2] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          panther: { zone: battlefield }
+          cub: { zone: battlefield }
+          progenitus: { zone: battlefield }
+          stack: [{ trigger: panther }]
+          priority: alice
+      - pass: alice
+      - cast: { card: bolt, targets: [cub], pay: [m1] }
+      - pass: bob
+      - pass: alice
+      - expect:
+          cub: { zone: graveyard }
+          stack: [{ trigger: panther }]
+          priority: alice
+      - pass: alice
+      - pass: bob
+        choices:
+          alice:
+            illegal: { return: [goblin] }
+            return: [progenitus]
+      - expect:
+          stack: []
+          progenitus: { zone: hand, owner: alice }
+          panther: { zone: battlefield }
+          goblin: { zone: battlefield }
+          bob_cub: { zone: battlefield }

@@ -1,0 +1,39 @@
+topic: Optional ETB cost, reveal, and return replacement effects
+scenarios:
+  - id: shockland-pay-two-life-enters-untapped-decline-enters-tapped
+    intent: >
+      Breeding Pool's optional ETB payment is a replacement effect that does not use the stack
+      (CR 614.1c, 614.12a, 119.4). Paying 2 life puts Breeding Pool onto the battlefield untapped
+      at 18 life so it can immediately tap for {G} to cast Llanowar Elves. On Bob's turn, declining
+      Blood Crypt's payment leaves Bob at 20 life and puts Blood Crypt onto the battlefield tapped
+      so it cannot cast Burst Lightning.
+    cites: { rules: [119.4, 305.6, 605.1a, 614.1c, 614.12, 614.12a] }
+    setup:
+      alice:
+        hand:
+          - pool: Breeding Pool
+          - elves: Llanowar Elves
+      bob:
+        hand:
+          - crypt: Blood Crypt
+          - bolt: Burst Lightning
+    steps:
+      - play_land: pool
+        choices: { alice: { pay_cost: true } }
+      - expect:
+          stack: []
+          alice: { life: 18 }
+          pool: { zone: battlefield, tapped: false }
+      - cast: { card: elves, pay: [pool] }
+      - pass_until: stack_empty
+      - expect:
+          elves: { zone: battlefield }
+          pool: { tapped: true }
+      - pass_until: precombat_main
+      - play_land: crypt
+        choices: { bob: { pay_cost: false } }
+      - expect:
+          stack: []
+          bob: { life: 20 }
+          crypt: { zone: battlefield, tapped: true }
+      - illegal: { cast: { card: bolt, targets: [alice], pay: [crypt] } }

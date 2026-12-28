@@ -1,0 +1,63 @@
+topic: Dash
+scenarios:
+  - id: dash-pays-dash-cost-keeps-mv-grants-haste-and-returns-at-end-step
+    intent: >
+      Casting Mardu Scout ({R}{R}, Dash {1}{R}) with using: dash pays {1}{R} (payable with one
+      Mountain and one Plains even though {R}{R} is not), gives it haste so it can attack
+      immediately (CR 702.109a, 302.6), and sets up a delayed trigger to return the Scout to
+      Alice as the next end step starts. Casting Warbringer ({3}{R}, MV 4, Dash {2}{R}) for its
+      dash cost keeps its mana value at 4 on the stack (CR 118.9c, 202.3) and lets it activate
+      Fishing Pole's {T} ability immediately via haste.
+    cites:
+      rules: [702.109a, 118.9, 118.9c, 202.3, 302.6, 513.1, 601.2b, 601.2f, 603.7a]
+    setup:
+      alice:
+        battlefield:
+          - pole: Fishing Pole
+          - m1: Mountain
+          - p1: Plains
+          - m2: Mountain
+          - p2: Plains
+          - p3: Plains
+          - p4: Plains
+          - p5: Plains
+          - p6: Plains
+        hand:
+          - scout: Mardu Scout
+          - warbringer: Warbringer
+      bob: {}
+    steps:
+      - illegal: { cast: { card: scout, pay: [m1, p1] } }       # {R}{R} cannot be paid with {W}{R}
+      - cast: { card: scout, using: dash, pay: [m1, p1] }
+      - expect:
+          scout: { zone: stack, mana_value: 2 }
+      - pass_until: stack_empty
+      - expect:
+          scout: { zone: battlefield, controller: alice, has: [haste] }
+      - cast: { card: warbringer, using: dash, pay: [m2, p2, p3] }
+      - expect:
+          warbringer: { zone: stack, mana_value: 4 }
+      - pass_until: stack_empty
+      - expect:
+          warbringer: { zone: battlefield, controller: alice, has: [haste] }
+      - activate: { card: pole, line: 3, targets: [warbringer], pay: [p4, p5] }
+      - pass_until: stack_empty
+      - activate: { card: warbringer, from: pole, line: 1, pay: [p6] }  # haste allows {T} immediately
+      - pass_until: stack_empty
+      - expect:
+          warbringer: { tapped: true }
+          pole: { tapped: true, counters: { bait: 1 } }
+      - attack: [scout]                                         # haste allows attacking immediately
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 17 }
+      - pass_until: end
+        choices:
+          alice:
+            trigger_order: [scout, warbringer]
+      - expect:
+          stack: [{ trigger: scout }, { trigger: warbringer }]
+      - pass_until: stack_empty
+      - expect:
+          scout: { zone: hand }
+          warbringer: { zone: hand }

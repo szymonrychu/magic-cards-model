@@ -1,0 +1,17 @@
+topic: Total cost of a spell
+scenarios:
+  - id: kicker-is-added-to-the-total
+    intent: With four Mountains, Alice can cast Burst Lightning but not kick it ({R} plus {4}).
+    cites: { rulings: [2e80da41], rules: [601.2f] }
+    setup:
+      alice:
+        battlefield:
+          - { card: Mountain, count: 4 }
+        hand:
+          - bolt: Burst Lightning
+      bob: {}
+    steps:
+      - illegal: { cast: { card: bolt, targets: [bob], kicked: true } }
+      - cast: { card: bolt, targets: [bob] }
+      - expect:
+          stack: [{ spell: bolt }]

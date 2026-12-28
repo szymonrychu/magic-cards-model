@@ -1,0 +1,41 @@
+topic: Crew
+scenarios:
+  - id: crew-requires-other-untapped-controlled-creatures-meeting-power
+    intent: >
+      Crew 3 requires tapping untapped creatures Alice controls with total power 3 or greater
+      (CR 702.122a). Tapping Bear Cub alone (power 2, even with Llanowar Elves available), Aegis
+      Turtle (power 0), an already-tapped Fire Elemental, Bob's Highborn Vampire, or a noncreature
+      Plains are all refused. Tapping Bear Cub and Llanowar Elves (total power 3) turns
+      Cultivator's Caravan into a 5/5 Artifact Creature until end of turn, reverting at cleanup.
+    cites: { rules: [702.122a, 118.3, 602.2, 301.7b, 514.2] }
+    setup:
+      alice:
+        battlefield:
+          - caravan: Cultivator's Caravan
+          - cub: Bear Cub
+          - elves: Llanowar Elves
+          - turtle: Aegis Turtle
+          - tapped_elem: { card: Fire Elemental, tapped: true }
+          - plains: Plains
+      bob:
+        battlefield:
+          - bob_vampire: Highborn Vampire
+    steps:
+      - illegal: { activate: { card: caravan, line: 2, tap: [cub] } }
+      - illegal: { activate: { card: caravan, line: 2, tap: [turtle] } }
+      - illegal: { activate: { card: caravan, line: 2, tap: [tapped_elem] } }
+      - illegal: { activate: { card: caravan, line: 2, tap: [bob_vampire] } }
+      - illegal: { activate: { card: caravan, line: 2, tap: [plains] } }
+      - expect:
+          caravan: { types: [Artifact] }
+          cub: { tapped: false }
+          elves: { tapped: false }
+      - activate: { card: caravan, line: 2, tap: [cub, elves] }
+      - pass_until: stack_empty
+      - expect:
+          cub: { tapped: true }
+          elves: { tapped: true }
+          caravan: { types: [Artifact, Creature], subtypes: [Vehicle], power: 5, toughness: 5 }
+      - pass_until: upkeep
+      - expect:
+          caravan: { types: [Artifact], subtypes: [Vehicle] }

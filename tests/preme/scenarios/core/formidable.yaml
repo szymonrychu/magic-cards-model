@@ -1,0 +1,52 @@
+topic: Formidable
+scenarios:
+  - id: intervening-if-triggered-formidable-checks-threshold-at-trigger-time
+    intent: >
+      Surrak, the Hunt Caller's formidable ability has an intervening-if clause (CR 603.4). With
+      Surrak (5/4) and Bear Cub (2/2), Alice has total power 7; Bob's Fire Elemental (5/4) does
+      not count, so Surrak does not trigger at beginning of combat, and pumping Bear Cub with
+      Giant Growth afterward does not retroactively trigger it. On Alice's next turn, casting
+      Llanowar Elves (1/1) brings her total power to exactly 8, so Surrak triggers and gives the
+      summoning-sick Elves haste, allowing it to tap for {G} (CR 702.10c).
+    cites:
+      rulings: [c1a0db6d, 1a2ca5c3]
+      rules: [207.2c, 302.6, 603.4, 702.10c]
+    setup:
+      alice:
+        battlefield:
+          - surrak: Surrak, the Hunt Caller
+          - cub: Bear Cub
+          - f1: Forest
+          - f2: Forest
+        hand:
+          - growth: Giant Growth
+          - elves: Llanowar Elves
+      bob:
+        battlefield:
+          - elem: Fire Elemental
+    steps:
+      - pass_until: beginning_of_combat
+      - expect:
+          stack: []
+      - cast: { card: growth, targets: [cub], pay: [f1] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          cub: { power: 5, toughness: 5 }
+          stack: []
+      - pass_until: precombat_main
+      - pass_until: precombat_main
+      - cast: { card: elves, pay: [f2] }
+      - pass_until: stack_empty
+      - illegal: { activate: { card: elves, line: 1 } }
+      - pass_until: beginning_of_combat
+        choices: { alice: { trigger_targets: [{ trigger: surrak, targets: [elves] }] } }
+      - expect:
+          stack: [{ trigger: surrak }]
+      - pass_until: stack_empty
+      - expect:
+          elves: { has: [haste] }
+      - activate: { card: elves, line: 1 }
+      - expect:
+          elves: { tapped: true }
+          alice: { mana_pool: { G: 1 } }

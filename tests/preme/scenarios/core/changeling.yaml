@@ -1,0 +1,38 @@
+topic: Changeling
+scenarios:
+  - id: changeling-has-every-creature-type-and-no-noncreature-subtypes
+    intent: >
+      Three Tree Mascot's changeling gives it every creature type (CR 702.73a, 205.3m) — not just
+      Shapeshifter — and no noncreature subtypes such as Aura, Equipment, Forest, or Lesson. On
+      the battlefield, Elvish Archdruid (+1/+1 to other Elves, adds {G} per Elf), Death Baron
+      (+1/+1 and deathtouch to Skeletons and other Zombies), and Adaptive Automaton naming
+      Brushwagg all apply to it, making it a 5/4 with deathtouch and producing {G}{G} from
+      Elvish Archdruid.
+    cites:
+      rulings: [d11994f1, 6df85aaf]
+      rules: [702.73a, 205.3m, 604.3, 604.3a]
+    setup:
+      alice:
+        battlefield:
+          - mascot: Three Tree Mascot
+          - archdruid: Elvish Archdruid
+          - baron: Death Baron
+          - { card: Plains, count: 3 }
+        hand:
+          - automaton: Adaptive Automaton
+      bob: {}
+    steps:
+      - cast: { card: automaton }
+      - pass_until: stack_empty
+        choices: { alice: { creature_type: Brushwagg } }
+      - expect:
+          mascot:
+            has: [changeling, deathtouch]
+            subtypes:
+              includes: [Shapeshifter, Kithkin, Goblin, Merfolk, Brushwagg, Elf, Dwarf, Sliver, Goat, Coward, Zombie]
+              excludes: [Aura, Equipment, Forest, Plains, Arcane, Lesson]
+            power: 5
+            toughness: 4
+      - activate: { card: archdruid, line: 2 }
+      - expect:
+          alice: { mana_pool: { G: 2 } }

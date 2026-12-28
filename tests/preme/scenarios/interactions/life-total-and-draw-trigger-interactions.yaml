@@ -1,0 +1,67 @@
+topic: Life total, life gain, and draw trigger interactions
+scenarios:
+  - id: damage-vs-direct-life-loss-and-ward-payment-with-niv-mizzet-conqueror-and-tyrant
+    intent: >
+      Noncombat damage causes loss of life (CR 119.2, 120.3a), whereas direct life loss (CR 119.3)
+      and paying life (CR 119.4) are NOT damage. With Niv-Mizzet, Visionary, Bloodthirsty
+      Conqueror, and Twinflame Tyrant on board: Boltwave doubles to 6 noncombat damage and
+      triggers BOTH Niv-Mizzet (draw 6) and Conqueror (gain 6); Exsanguinate (X=1) is NOT doubled
+      and triggers ONLY Conqueror (not Niv-Mizzet); and Bob paying Sire of Seven Deaths's 7-life
+      ward cost is NOT doubled and triggers ONLY Conqueror (not Niv-Mizzet). Catches engines
+      equating damage with life loss or failing to treat life payment as life loss.
+    cites: { rules: [119.2, 119.3, 119.4, 120.3a, 614.1a, 702.21a] }
+    setup:
+      alice:
+        battlefield:
+          - niv: Niv-Mizzet, Visionary
+          - conqueror: Bloodthirsty Conqueror
+          - tyrant: Twinflame Tyrant
+          - sire: Sire of Seven Deaths
+          - m1: Mountain
+          - s1: Swamp
+          - s2: Swamp
+          - s3: Swamp
+        hand:
+          - boltwave: Boltwave
+          - exsanguinate: Exsanguinate
+      bob:
+        life: 30
+        battlefield:
+          - Swamp
+        hand:
+          - stab: Stab
+    steps:
+      - cast: { card: boltwave, pay: [m1] }
+      - pass: alice
+      - pass: bob
+        choices: { alice: { trigger_order: [niv, conqueror] } }
+      - expect:
+          bob: { life: 24 }                   # 3 doubled to 6
+          stack: [{ trigger: niv }, { trigger: conqueror }]
+      - pass_until: stack_empty
+      - expect:
+          alice: { life: 26, hand: { count: 7 } }   # Exsanguinate + 6 drawn cards
+      - cast: { card: exsanguinate, x: 1, pay: [s1, s2, s3] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          bob: { life: 23 }                   # 1 life loss, NOT doubled
+          alice: { life: 27, hand: { count: 6 } }
+          stack: [{ trigger: conqueror }]     # Niv-Mizzet did NOT trigger
+      - pass_until: stack_empty
+      - expect:
+          alice: { life: 28, hand: { count: 6 } }
+      - pass: alice
+      - cast: { card: stab, targets: [sire] }
+      - expect:
+          stack: [{ trigger: sire, line: 4 }, { spell: stab }]
+      - pass: bob
+      - pass: alice
+        choices: { bob: { pay_cost: true } }  # Bob pays 7 life (NOT doubled)
+      - expect:
+          bob: { life: 16 }
+          stack: [{ trigger: conqueror }, { spell: stab }]  # Conqueror triggered, NOT Niv-Mizzet
+      - pass_until: stack_empty
+      - expect:
+          alice: { life: 35, hand: { count: 6 } }
+          sire: { power: 5, toughness: 5 }

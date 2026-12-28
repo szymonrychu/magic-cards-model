@@ -1,0 +1,40 @@
+topic: Protection, hexproof, ward, and nontargeting effects
+scenarios:
+  - id: bolt-bend-redirecting-opponents-spell-onto-ward-creature-triggers-ward
+    intent: >
+      Alice taps her only Swamp to cast Stab on Bob's Bear Cub. Bob casts Bolt Bend to redirect
+      Stab onto Bob's own Tolarian Terror (ward {2}). Because Alice still controls Stab, Tolarian
+      Terror becomes the target of an opponent's spell (CR 115.7a, 702.21a), triggering ward above
+      Stab on the stack. With no mana to pay {2}, Stab is countered and both creatures survive at
+      full size. Catches engines that check ward only when a spell is initially cast (CR 601.2c).
+    cites: { rules: [115.7a, 701.6a, 702.21a] }
+    setup:
+      alice:
+        battlefield:
+          - Swamp
+        hand:
+          - stab: Stab
+      bob:
+        battlefield:
+          - cub: Bear Cub
+          - terror: Tolarian Terror
+          - Mountain
+        hand:
+          - bend: Bolt Bend
+    steps:
+      - cast: { card: stab, targets: [cub] }
+      - pass: alice
+      - cast: { card: bend, targets: [stab] }
+      - pass: bob
+      - pass: alice
+        choices:
+          bob:
+            new_targets: [terror]
+      - expect:
+          bend: { zone: graveyard }
+          stack: [{ trigger: terror }, { spell: stab }]
+      - pass_until: stack_empty
+      - expect:
+          stab: { zone: graveyard }
+          cub: { zone: battlefield, power: 2, toughness: 2 }
+          terror: { zone: battlefield, power: 5, toughness: 5 }

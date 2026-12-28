@@ -1,0 +1,68 @@
+topic: Ending the turn and cleanup
+scenarios:
+  - id: time-stop-during-end-step-exiles-one-shot-delayed-trigger-permanently-but-not-recurring-trigger
+    intent: >
+      Alice exiles Bear Cub with Charming Prince (creating a one-shot delayed trigger for the
+      beginning of the next end step, CR 603.7b) and creates an Electroduplicate token copy of
+      Savannah Lions ("LOCAL-card-12f81ce2385a695ffd510a1a-90-144"). During Alice's
+      end step, with both triggers on the stack, Bob casts Time Stop, exiling both triggers
+      (CR 725.1b). At Bob's end step, the recurring token trigger fires again and sacrifices the
+      token, whereas Charming Prince's one-shot delayed trigger never fires again and Bear Cub
+      remains exiled permanently. Catches engines that treat one-shot delayed triggers and
+      recurring end-step triggers identically.
+    cites: { rules: [513.1, 603.3b, 603.7b, 725.1, 725.1b, 725.1d] }
+    setup:
+      alice:
+        battlefield:
+          - cub: Bear Cub
+          - lions: Savannah Lions
+          - p1: Plains
+          - p2: Plains
+          - m1: Mountain
+          - m2: Mountain
+          - m3: Mountain
+        hand:
+          - prince: Charming Prince
+          - dup: Electroduplicate
+      bob:
+        battlefield:
+          - { card: Island, count: 6 }
+        hand:
+          - time_stop: Time Stop
+    steps:
+      - cast: { card: prince, pay: [p1, p2] }
+      - pass_until: stack_empty
+        choices:
+          alice:
+            trigger_targets: [{ trigger: prince, mode: 3, targets: [cub] }]
+      - expect:
+          cub: { zone: exile }
+      - cast: { card: dup, targets: [lions], pay: [m1, m2, m3] }
+      - pass_until: stack_empty
+      - expect:
+          bind:
+            lions_copy: { token: true, name: Savannah Lions, controller: alice }
+      - pass_until: end
+        choices:
+          alice:
+            trigger_order: [prince, lions_copy]
+      - expect:
+          stack: [{ trigger: prince }, { trigger: lions_copy }]
+      - pass: alice
+      - cast: { card: time_stop }
+      - pass: bob
+      - pass: alice
+      - expect:
+          priority: bob
+          time_stop: { zone: exile }
+          stack: []
+          cub: { zone: exile }
+          lions_copy: { zone: battlefield }
+      - pass_until: end
+      - expect:
+          stack: [{ trigger: lions_copy }]
+          cub: { zone: exile }
+      - pass_until: stack_empty
+      - expect:
+          cub: { zone: exile }
+          alice: { battlefield: { tokens: [] } }

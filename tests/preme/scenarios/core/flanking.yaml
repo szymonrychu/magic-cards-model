@@ -1,0 +1,35 @@
+topic: Flanking
+scenarios:
+  - id: flanking-triggers-when-blocked-by-nonflanking-before-combat-damage
+    intent: >
+      When attacking Benalish Cavalry (2/2, flanking) is blocked by Bear Cub (2/2, without
+      flanking), flanking triggers during declare blockers before combat damage (CR 702.25a,
+      509.1i, 509.2, 509.2a, 509.3d). Resolving the trigger shrinks Bear Cub to 1/1, so Benalish
+      Cavalry kills Bear Cub and survives with 1 damage instead of trading.
+    cites: { rules: [702.25a, 509.1i, 509.2, 509.2a, 509.3d] }
+    setup:
+      alice:
+        battlefield:
+          - cavalry: Benalish Cavalry
+      bob:
+        battlefield:
+          - cub: Bear Cub
+    steps:
+      - expect:
+          cavalry: { has: [flanking] }
+          cub: { lacks: [flanking] }
+      - attack: [cavalry]
+      - block: { cub: cavalry }
+      - expect:
+          priority: alice
+          stack: [{ trigger: cavalry }]
+          cub: { power: 2, toughness: 2 }
+      - pass_until: stack_empty
+      - expect:
+          cub: { power: 1, toughness: 1 }
+          cavalry: { power: 2, toughness: 2 }
+      - pass_until: combat_damage
+      - expect:
+          cub: { zone: graveyard }
+          cavalry: { zone: battlefield, damage: 1 }
+          bob: { life: 20 }

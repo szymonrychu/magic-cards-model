@@ -1,0 +1,44 @@
+topic: Cast triggers
+scenarios:
+  - id: second-spell-counts-permanent-itself-and-spells-cast-before-it
+    intent: >
+      Spells cast earlier in the turn before a flurry permanent enters the battlefield still count
+      toward the second spell each turn (CR 207.2c, 601.2i). When Alice casts Jeskai Devotee as her
+      first spell of the turn and then casts Burst Lightning, Burst Lightning is her second spell,
+      triggering Jeskai Devotee's flurry ability above Burst Lightning on the stack.
+    note: >
+      Uses Jeskai Devotee (no card file yet) because 0 supported cards in scenarios/cards/ have
+      flurry or a "LOCAL-card-0826ed070e9d5266dd29cc76-32-54" trigger.
+    cites:
+      rulings: [f92b9063, 234cd7d8]
+      rules: [207.2c, 405.5, 601.2i, 603.2, 603.3]
+    setup:
+      alice:
+        battlefield:
+          - m1: Mountain
+          - m2: Mountain
+          - m3: Mountain
+        hand:
+          - devotee: Jeskai Devotee
+          - bolt: Burst Lightning
+      bob: {}
+    steps:
+      - cast: { card: devotee, pay: [m1, m2] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          devotee: { zone: battlefield, power: 2, toughness: 2 }
+          stack: []
+      - cast: { card: bolt, targets: [bob], pay: [m3] }
+      - expect:
+          stack: [{ trigger: devotee }, { spell: bolt }]
+      - pass: alice
+      - pass: bob
+      - expect:
+          devotee: { power: 3, toughness: 3 }
+          bob: { life: 20 }
+          stack: [{ spell: bolt }]
+      - pass_until: stack_empty
+      - expect:
+          bob: { life: 18 }
+          devotee: { power: 3, toughness: 3 }

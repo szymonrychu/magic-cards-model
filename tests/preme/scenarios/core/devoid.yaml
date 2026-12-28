@@ -1,0 +1,68 @@
+topic: Devoid
+scenarios:
+  - id: devoid-is-colorless-in-every-zone
+    intent: >
+      Devoid is a characteristic-defining ability that functions in every zone (CR 702.114a, 604.3,
+      113.6a). Blinding Drone ({1}{U}) has no colors (colors: []) in hand, library, graveyard,
+      exile, on the stack, and on the battlefield. On the stack it does not trigger Bob's Mold
+      Adder and cannot be targeted by Gainsay ("LOCAL-card-ca843f0b4d21a9db551d13dd-0-25"), whereas Alice's
+      non-devoid Aegis Turtle ({U}) triggers Mold Adder and is countered by Gainsay.
+    cites:
+      rulings: [053cd296, d39ad9f2, d79d6106]
+      rules: [702.114a, 604.3, 604.3a, 105.2, 105.2c, 113.6a, 601.2c]
+    setup:
+      alice:
+        battlefield:
+          - i1: Island
+          - i2: Island
+          - i3: Island
+        hand:
+          - drone_hand: Blinding Drone
+          - turtle: Aegis Turtle
+        library:
+          - drone_lib: Blinding Drone
+        graveyard:
+          - drone_gy: Blinding Drone
+        exile:
+          - drone_exile: Blinding Drone
+      bob:
+        battlefield:
+          - adder: Mold Adder
+          - bi1: Island
+          - bi2: Island
+        hand:
+          - gainsay: Gainsay
+    steps:
+      - expect:
+          drone_hand: { zone: hand, colors: [], has: [devoid] }
+          drone_lib: { zone: library, colors: [], has: [devoid] }
+          drone_gy: { zone: graveyard, colors: [], has: [devoid] }
+          drone_exile: { zone: exile, colors: [], has: [devoid] }
+      - cast: { card: drone_hand, pay: [i1, i2] }
+      - expect:
+          stack: [{ spell: drone_hand }]
+          drone_hand: { zone: stack, colors: [], has: [devoid] }
+          priority: alice
+      - pass: alice
+      - illegal: { cast: { card: gainsay, targets: [drone_hand], pay: [bi1, bi2] } }
+      - pass: bob
+      - expect:
+          drone_hand: { zone: battlefield, colors: [], has: [devoid] }
+          adder: { counters: {}, power: 1, toughness: 1 }
+          stack: []
+      - cast: { card: turtle, pay: [i3] }
+      - expect:
+          stack: [{ trigger: adder }, { spell: turtle }]
+          turtle: { zone: stack, colors: [blue] }
+      - pass: alice
+      - pass: bob
+        choices: { bob: { may: true } }
+      - expect:
+          adder: { counters: { "+1/+1": 1 }, power: 2, toughness: 2 }
+          stack: [{ spell: turtle }]
+      - pass: alice
+      - cast: { card: gainsay, targets: [turtle], pay: [bi1, bi2] }
+      - pass_until: stack_empty
+      - expect:
+          turtle: { zone: graveyard }
+          gainsay: { zone: graveyard }

@@ -1,0 +1,89 @@
+topic: Combined spell costs and casting permissions
+scenarios:
+  - id: omniscience-kicker-and-stacked-reductions
+    intent: >
+      Casting kicked Rite of Replication from hand via Omniscience while controlling Archmage of
+      Runes and Mocking Sprite starts from alternative cost {0}, adds kicker {5}, and subtracts
+      {2} in cost reductions for a total cost of {3} (CR 118.9d, 601.2f). Two Plains are not
+      enough (catching an engine where Omniscience waives kicker); playing a third Plains casts
+      it with no blue mana (catching an engine that skips reductions under Omniscience or applies
+      reductions before kicker), keeping mana value 4 on the stack, drawing a card, and making
+      five Bear Cub token copies.
+    cites: { rules: [118.8d, 118.9c, 118.9d, 202.3, 601.2b, 601.2f, 702.33a] }
+    setup:
+      alice:
+        battlefield:
+          - omniscience: Omniscience
+          - archmage: Archmage of Runes
+          - sprite: Mocking Sprite
+          - p1: Plains
+          - p2: Plains
+        hand:
+          - p3: Plains
+          - rite: Rite of Replication
+      bob:
+        battlefield:
+          - cub: Bear Cub
+    steps:
+      - illegal: { cast: { card: rite, targets: [cub], kicked: true, using: without_paying } }
+      - play_land: p3
+      - cast: { card: rite, targets: [cub], kicked: true, using: without_paying, pay: [p1, p2, p3] }
+      - expect:
+          stack: [{ trigger: archmage }, { spell: rite }]
+          rite: { zone: stack, mana_value: 4 }
+          p1: { tapped: true }
+          p2: { tapped: true }
+          p3: { tapped: true }
+      - pass_until: stack_empty
+      - expect:
+          rite: { zone: graveyard }
+          alice:
+            hand: { count: 1 }
+            battlefield: { tokens: [{ name: Bear Cub, count: 5 }] }
+
+  - id: flashback-kicker-and-stacked-reductions
+    intent: >
+      Sphinx of Forgotten Lore grants flashback {1}{U} to Into the Roil while Archmage of Runes
+      and Mocking Sprite reduce instant spells by {2}. Casting Into the Roil kicked via flashback
+      computes {1}{U} + {1}{U} - {2} = {U}{U} (CR 118.9d, 601.2f, 118.7a). One Island and one
+      Plains fail (generic reductions cannot reduce colored {U}); after playing a second Island in
+      postcombat main, two Islands cast it leaving Plains untapped (catching an engine that
+      refuses kicker with flashback or fails to apply the second {1} reduction to kicker),
+      bouncing Bear Cub, drawing two cards, and exiling Into the Roil.
+    cites: { rules: [118.7a, 118.9d, 202.3, 601.2b, 601.2f, 702.33a, 702.34a] }
+    setup:
+      alice:
+        battlefield:
+          - sphinx: Sphinx of Forgotten Lore
+          - archmage: Archmage of Runes
+          - sprite: Mocking Sprite
+          - i1: Island
+          - plains: Plains
+        hand:
+          - i2: Island
+        graveyard:
+          - roil: Into the Roil
+      bob:
+        battlefield:
+          - cub: Bear Cub
+    steps:
+      - attack: [sphinx]
+        choices:
+          alice:
+            trigger_targets: [{ trigger: sphinx, targets: [roil] }]
+      - pass_until: stack_empty
+      - illegal: { cast: { card: roil, targets: [cub], kicked: true, using: flashback } }
+      - pass_until: postcombat_main
+      - play_land: i2
+      - cast: { card: roil, targets: [cub], kicked: true, using: flashback, pay: [i1, i2] }
+      - expect:
+          stack: [{ trigger: archmage }, { spell: roil }]
+          roil: { zone: stack, mana_value: 2 }
+          i1: { tapped: true }
+          i2: { tapped: true }
+          plains: { tapped: false }
+      - pass_until: stack_empty
+      - expect:
+          cub: { zone: hand, owner: bob }
+          roil: { zone: exile }
+          alice: { hand: { count: 2 } }

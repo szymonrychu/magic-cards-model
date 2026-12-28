@@ -1,0 +1,120 @@
+topic: Adventure
+scenarios:
+  - id: off-stack-characteristics-in-hand-library-exile-and-normal-cast
+    intent: >
+      In hand, library, exile, battlefield, and on the stack when cast normally, an adventurer
+      card has only its normal characteristics (CR 716.1, 716.2, 716.4, 202.3, 202.3a).
+      Micromancer cannot find Rimrock Knight // Boulder Rush in the library even though Boulder
+      Rush is an Instant with mana value 1; casting Rimrock Knight normally puts a red Creature
+      spell of mana value 2 on the stack that Negate cannot target; and Duress cannot choose
+      Mosswood Dreadknight // Dread Whispers from Alice's hand, though it can choose the Artifact
+      Ghost Lantern // Bind Spirit.
+    cites:
+      rulings: [fe8e39c7, 0ad635e5, 60f25774, aaf5e954, e8386018, c4f91ddf]
+      rules: [716.1, 716.2, 716.4, 202.3, 202.3a]
+    setup:
+      alice:
+        battlefield:
+          - i1: Island
+          - i2: Island
+          - i3: Island
+          - i4: Island
+          - m1: Mountain
+          - m2: Mountain
+        hand:
+          - knight_hand: Rimrock Knight // Boulder Rush
+          - lantern_hand: Ghost Lantern // Bind Spirit
+          - dreadknight_hand: Mosswood Dreadknight // Dread Whispers
+          - micromancer: Micromancer
+        library:
+          - knight_lib: Rimrock Knight // Boulder Rush
+          - bolt_lib: Burst Lightning
+        filler: 0
+        exile:
+          - midgar_ex: Midgar, City of Mako // Reactor Raid
+          - dreadknight_ex: Mosswood Dreadknight // Dread Whispers
+      bob:
+        battlefield:
+          - b_i1: Island
+          - b_i2: Island
+          - b_s1: Swamp
+        hand:
+          - negate: Negate
+          - duress: Duress
+    steps:
+      - expect:
+          knight_hand:
+            name: Rimrock Knight
+            types: [Creature]
+            subtypes: [Dwarf, Knight]
+            colors: [red]
+            mana_value: 2
+          lantern_hand:
+            name: Ghost Lantern
+            types: [Artifact]
+            subtypes: [Equipment]
+            colors: [black]
+            mana_value: 1
+          knight_lib:
+            name: Rimrock Knight
+            types: [Creature]
+            subtypes: [Dwarf, Knight]
+            colors: [red]
+            mana_value: 2
+          midgar_ex:
+            name: "Midgar, City of Mako"
+            types: [Land]
+            subtypes: [Town]
+            colors: []
+            mana_value: 0
+          dreadknight_ex:
+            name: Mosswood Dreadknight
+            types: [Creature]
+            subtypes: [Human, Knight]
+            colors: [green]
+            mana_value: 2
+      - cast: { card: micromancer, pay: [i1, i2, i3, i4] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          stack: [{ trigger: micromancer }]
+      - pass_until: stack_empty
+        choices:
+          alice:
+            illegal: { search: [knight_lib] }
+            search: [bolt_lib]
+      - expect:
+          bolt_lib: { zone: hand }
+          knight_lib: { zone: library }
+      - cast: { card: knight_hand, pay: [m1, m2] }
+      - expect:
+          knight_hand:
+            zone: stack
+            name: Rimrock Knight
+            types: [Creature]
+            subtypes: [Dwarf, Knight]
+            colors: [red]
+            mana_value: 2
+      - pass: alice
+      - illegal: { cast: { card: negate, targets: [knight_hand], pay: [b_i1, b_i2] } }
+      - pass: bob
+      - expect:
+          knight_hand:
+            zone: battlefield
+            name: Rimrock Knight
+            types: [Creature]
+            subtypes: [Dwarf, Knight]
+            colors: [red]
+            mana_value: 2
+            power: 3
+            toughness: 1
+      - pass_until: precombat_main
+      - cast: { card: duress, targets: [alice], pay: [b_s1] }
+      - pass_until: stack_empty
+        choices:
+          bob:
+            illegal: { choose: [dreadknight_hand] }
+            choose: [lantern_hand]
+      - expect:
+          lantern_hand: { zone: graveyard }
+          dreadknight_hand: { zone: hand }

@@ -1,0 +1,66 @@
+topic: Foretell
+scenarios:
+  - id: foretell-special-action-from-hand-face-down-in-response-and-zone-limits
+    intent: >
+      Foretell functions only from hand on a card that has foretell and requires {2} (CR 116.2h,
+      702.143a): Bear Cub, a graveyard Augury Raven, an exiled Augury Raven, and paying only {1}
+      are all refused. During Alice's upkeep with Bob's Burst Lightning on the stack, Alice takes
+      the foretell special action: it does not use the stack, does not trigger Contemplation,
+      retains Alice's priority, and exiles Augury Raven face down visible only to Alice
+      (CR 702.143b, 406.3). It cannot be cast on the same turn or on Bob's turn, and casts face up
+      for {1}{U} on Alice's next main phase (CR 406.3a).
+    cites:
+      rulings: [bdbc1c41, 865e47b0, 0722106c, 51c29ce1, eddaacc6]
+      rules: [116.2h, 117.1c, 302.1, 406.3, 406.3a, 601.3, 702.143a, 702.143b]
+    setup:
+      turn: { active: alice, step: upkeep }
+      alice:
+        battlefield:
+          - contemplation: Contemplation
+          - i1: Island
+          - i2: Island
+          - i3: Island
+          - i4: Island
+        hand:
+          - raven: Augury Raven
+          - cub: Bear Cub
+        graveyard:
+          - gy_raven: Augury Raven
+        exile:
+          - ex_raven: Augury Raven
+      bob:
+        battlefield:
+          - m1: Mountain
+        hand:
+          - bolt: Burst Lightning
+    steps:
+      - illegal: { special: { card: cub, action: foretell, pay: [i1, i2] } }
+      - illegal: { special: { card: gy_raven, action: foretell, pay: [i1, i2] } }
+      - illegal: { special: { card: ex_raven, action: foretell, pay: [i1, i2] } }
+      - illegal: { special: { card: raven, action: foretell, pay: [i1] } }
+      - pass: alice
+      - cast: { card: bolt, targets: [alice], pay: [m1] }
+      - pass: bob
+      - special: { card: raven, action: foretell, pay: [i1, i2] }
+      - expect:
+          priority: alice
+          stack: [{ spell: bolt }]
+          alice: { life: 20 }
+          raven: { zone: exile, face_down: true, visible_to: [alice], shown_to: [] }
+      - pass_until: stack_empty
+      - expect:
+          alice: { life: 18 }
+      - pass_until: precombat_main
+      - illegal: { cast: { card: raven, using: foretell, pay: [i3, i4] } }
+      - pass_until: precombat_main
+      - pass: bob
+      - illegal: { cast: { card: raven, using: foretell, pay: [i3, i4] } }
+      - pass_until: precombat_main
+      - cast: { card: raven, using: foretell, pay: [i1, i2] }
+      - expect:
+          raven: { zone: stack, face_down: false, visible_to: [alice, bob] }
+          stack: [{ trigger: contemplation }, { spell: raven }]
+      - pass_until: stack_empty
+      - expect:
+          raven: { zone: battlefield, controller: alice, power: 3, toughness: 3, has: [flying] }
+          alice: { life: 19 }

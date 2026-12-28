@@ -1,0 +1,75 @@
+topic: Each-player discard, return, exile, and simultaneous zone-change choices
+scenarios:
+  - id: bob-turn-alices-serum-raker-hidden-discard-and-apnap-caress
+    intent: >-
+      Both players are at 2 life with Liliana's Caress on each side. On Bob's
+      turn, Bob kills Alice's Serum Raker with Burst Lightning, putting Alice's
+      each-player discard death trigger on the stack. Under CR 101.4 and 101.4a,
+      active player Bob chooses a hidden card first without revealing it (and
+      cannot choose zero cards), nonactive player Alice chooses second without
+      revealing (and cannot name Bob's card), and both cards enter their owners'
+      graveyards simultaneously with neither player's kept or discarded cards
+      ever revealed beforehand; both Liliana's Caress triggers stack in APNAP
+      order with Alice's on top, killing Bob at 0 life while Alice stays at 2.
+      Catches Order (asking trigger controller Alice first or stacking Bob's
+      Caress on top so Bob wins), Leaked (revealing the first player's discard
+      choice or kept card to the opponent before the simultaneous discard),
+      Too early (executing Bob's discard and trigger before Alice discards),
+      and Too many or too few (accepting zero cards from Bob or an opponent's
+      card from Alice).
+    cites:
+      rules: ["101.4", "101.4a", "402.3", "404.2", "603.3b", "608.2f", "701.9a", "701.9b", "704.5a", "704.5g"]
+    setup:
+      turn: { active: bob, step: precombat_main }
+      alice:
+        life: 2
+        battlefield:
+          - raker: Serum Raker
+          - alice_caress: "Liliana's Caress"
+        hand:
+          - alice_a: Bear Cub
+          - alice_b: Savannah Lions
+      bob:
+        life: 2
+        battlefield:
+          - bob_caress: "Liliana's Caress"
+          - Mountain
+        hand:
+          - burst: Burst Lightning
+          - bob_a: Swab Goblin
+          - bob_b: Aegis Turtle
+    steps:
+      - cast: { card: burst, targets: [raker] }
+      - pass: bob
+      - pass: alice
+      - expect:
+          raker: { zone: graveyard, owner: alice }
+          stack: [{ trigger: raker }]
+          priority: bob
+      - pass: bob
+      - pass: alice
+        asked: [bob, alice]
+        choices:
+          bob:
+            illegal:
+              discard: []
+            discard: [bob_a]
+          alice:
+            illegal:
+              discard: [bob_a]
+            discard: [alice_a]
+      - expect:
+          bob_a: { zone: graveyard, owner: bob, visible_to: [alice, bob], shown_to: [] }
+          alice_a: { zone: graveyard, owner: alice, visible_to: [alice, bob], shown_to: [] }
+          bob_b: { zone: hand, owner: bob, visible_to: [bob], shown_to: [] }
+          alice_b: { zone: hand, owner: alice, visible_to: [alice], shown_to: [] }
+          stack: [{ trigger: alice_caress }, { trigger: bob_caress }]
+          alice: { life: 2 }
+          bob: { life: 2 }
+          priority: bob
+      - pass: bob
+      - pass: alice
+      - expect:
+          bob: { life: 0 }
+          alice: { life: 2 }
+          winner: alice

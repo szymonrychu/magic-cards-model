@@ -1,0 +1,54 @@
+topic: "Continuous effects: static vs. triggered/resolving and lock-in"
+scenarios:
+  - id: overrun-locks-in-while-anthem-and-heroic-reinforcements-affect-new-creatures
+    intent: >
+      With Anthem of Champions (+1/+1) on the battlefield, Alice casts Overrun (+3/+3 and trample),
+      then crews Cultivator's Caravan, then casts Heroic Reinforcements (creating two 1/1 Soldier
+      tokens before giving creatures she controls +1/+1 and haste). Overrun locked in its affected
+      set at resolution (CR 611.2c), so neither the newly crewed Caravan (7/7, haste, no trample)
+      nor the new Soldiers (3/3, haste, no trample) get Overrun, while Anthem of Champions applies
+      statically to all of them (CR 611.3b) and Heroic Reinforcements affects all creatures on the
+      battlefield when its pump clause resolves (Highborn Vampire ends 9/8 with trample and haste).
+      Catches engines that evaluate resolving buff spells dynamically.
+    cites: { rules: [604.2, 611.2a, 611.2c, 611.3a, 611.3b, 611.3c] }
+    setup:
+      alice:
+        battlefield:
+          - anthem: Anthem of Champions
+          - vampire: Highborn Vampire
+          - caravan: Cultivator's Caravan
+          - f1: Forest
+          - f2: Forest
+          - f3: Forest
+          - f4: Forest
+          - f5: Forest
+          - m1: Mountain
+          - p1: Plains
+          - p2: Plains
+          - p3: Plains
+        hand:
+          - overrun: Overrun
+          - reinforcements: Heroic Reinforcements
+      bob: {}
+    steps:
+      - expect:
+          vampire: { power: 5, toughness: 4, lacks: [trample] }
+          caravan: { types: [Artifact] }
+      - cast: { card: overrun, pay: [f1, f2, f3, f4, f5] }
+      - pass_until: stack_empty
+      - expect:
+          vampire: { power: 8, toughness: 7, has: [trample] }
+      - activate: { card: caravan, line: 2, tap: [vampire] }
+      - pass_until: stack_empty
+      - expect:
+          caravan: { types: [Artifact, Creature], power: 6, toughness: 6, lacks: [trample] }
+      - cast: { card: reinforcements, pay: [m1, p1, p2, p3] }
+      - pass_until: stack_empty
+      - expect:
+          vampire: { power: 9, toughness: 8, has: [trample, haste] }
+          caravan: { power: 7, toughness: 7, has: [haste], lacks: [trample] }
+          alice: { battlefield: { tokens: [{ name: Soldier Token, count: 2 }] } }
+          bind_any:
+            soldier: { token: true, name: Soldier Token }
+      - expect:
+          soldier: { power: 3, toughness: 3, has: [haste], lacks: [trample] }

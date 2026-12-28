@@ -1,0 +1,62 @@
+topic: Copying modified and special objects
+scenarios:
+  - id: copying-witness-protected-legendary-bypasses-then-triggers-legend-rule
+    intent: >
+      Aurelia, the Warleader enchanted by Witness Protection keeps its Legendary supertype
+      (CR 205.4b) while becoming a 1/1 green and white Citizen named Legitimate Businessperson
+      with no abilities. Self-Reflection copies only Layer 1 copiable values (CR 707.2, 613.1a),
+      creating a 3/4 red and white Legendary Angel named Aurelia, the Warleader with flying,
+      vigilance, and haste; because their Layer 3 names differ, the legend rule (CR 704.5j) does
+      not fire until Disenchant removes Witness Protection, catching engines that copy Layers 3-7
+      or check the legend rule by card identity instead of current name.
+    cites: { rules: [205.4b, 612.8, 613.1a, 613.1c, 613.1d, 613.1e, 613.1f, 613.4b, 704.5j, 707.2] }
+    setup:
+      alice:
+        battlefield:
+          - aurelia: Aurelia, the Warleader
+          - witness: { card: Witness Protection, attached_to: aurelia }
+          - { card: Island, count: 6 }
+        hand:
+          - reflect: Self-Reflection
+      bob:
+        battlefield:
+          - { card: Plains, count: 2 }
+        hand:
+          - disenchant: Disenchant
+    steps:
+      - expect:
+          aurelia:
+            name: Legitimate Businessperson
+            supertypes: [Legendary]
+            types: [Creature]
+            subtypes: [Citizen]
+            colors: [green, white]
+            power: 1
+            toughness: 1
+            lacks: [flying, vigilance, haste]
+      - cast: { card: reflect, targets: [aurelia] }
+      - pass_until: stack_empty
+      - expect:
+          bind:
+            copy: { token: true, name: "Aurelia, the Warleader", controller: alice }
+      - expect:
+          aurelia: { zone: battlefield, name: Legitimate Businessperson, power: 1, toughness: 1 }
+          copy:
+            zone: battlefield
+            name: "Aurelia, the Warleader"
+            supertypes: [Legendary]
+            types: [Creature]
+            subtypes: [Angel]
+            colors: [red, white]
+            power: 3
+            toughness: 4
+            has: [flying, vigilance, haste]
+      - pass: alice
+      - cast: { card: disenchant, targets: [witness] }
+      - pass: bob
+      - pass: alice
+        choices: { alice: { choose: [copy] } }
+      - expect:
+          witness: { zone: graveyard }
+          aurelia: { zone: graveyard }
+          copy: { zone: battlefield, name: "Aurelia, the Warleader", power: 3, toughness: 4 }

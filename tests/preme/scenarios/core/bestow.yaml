@@ -1,0 +1,67 @@
+topic: Bestow
+scenarios:
+  - id: bestow-normal-cast-is-enchantment-creature-not-aura
+    intent: >
+      Casting Baleful Eidolon normally (without bestow) pays {1}{B}, needs no target, and puts an
+      Enchantment Creature — Spirit spell on the stack (mana value 2): it triggers Generous Visitor
+      (enchantment spell), refuses Negate, and is counterable by Essence Scatter (CR 702.103a,
+      rulings 363a9f36, e53af6ab). A second Baleful Eidolon resolves unattached as a 1/1
+      Enchantment Creature — Spirit with deathtouch, and its "Enchanted creature" static ability
+      does nothing.
+    cites:
+      rulings: [363a9f36, e53af6ab]
+      rules: [702.103a, 202.3, 608.3a]
+    setup:
+      alice:
+        battlefield:
+          - visitor: Generous Visitor
+          - cub: Bear Cub
+          - s1: Swamp
+          - s2: Swamp
+          - s3: Swamp
+          - s4: Swamp
+        hand:
+          - eidolon_a: Baleful Eidolon
+          - eidolon_b: Baleful Eidolon
+      bob:
+        battlefield:
+          - i1: Island
+          - i2: Island
+        hand:
+          - negate: Negate
+          - scatter: Essence Scatter
+    steps:
+      - cast: { card: eidolon_a, pay: [s1, s2] }
+        choices:
+          alice:
+            trigger_targets: [{ trigger: visitor, targets: [cub] }]
+      - expect:
+          stack: [{ trigger: visitor }, { spell: eidolon_a }]
+          eidolon_a:
+            zone: stack
+            types: [Enchantment, Creature]
+            subtypes: [Spirit]
+            mana_value: 2
+      - pass: alice
+      - illegal: { cast: { card: negate, targets: [eidolon_a], pay: [i1, i2] } }
+      - cast: { card: scatter, targets: [eidolon_a], pay: [i1, i2] }
+      - pass_until: stack_empty
+      - expect:
+          eidolon_a: { zone: graveyard }
+          cub: { power: 3, toughness: 3, counters: { "+1/+1": 1 } }
+      - cast: { card: eidolon_b, pay: [s3, s4] }
+        choices:
+          alice:
+            trigger_targets: [{ trigger: visitor, targets: [cub] }]
+      - pass_until: stack_empty
+      - expect:
+          eidolon_b:
+            zone: battlefield
+            controller: alice
+            attached_to: null
+            types: [Enchantment, Creature]
+            subtypes: [Spirit]
+            power: 1
+            toughness: 1
+            has: [deathtouch]
+          cub: { power: 4, toughness: 4, lacks: [deathtouch] }

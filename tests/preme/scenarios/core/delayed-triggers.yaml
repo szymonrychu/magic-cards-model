@@ -1,0 +1,48 @@
+topic: Delayed triggered abilities
+scenarios:
+  - id: slowtrip-triggers-next-turns-upkeep-only-once-after-source-leaves
+    intent: >
+      Blessed Wine creates a delayed triggered ability ("LOCAL-card-4293c02e126b9d5b7a8d4d0f-12-47
+      LOCAL-card-4293c02e126b9d5b7a8d4d0f-48-54") when it resolves (CR 603.7a, 603.7d). Cast on Alice's turn, it does not trigger on
+      Alice's turn, fires on Bob's upkeep even though Blessed Wine is already in Alice's graveyard
+      (drawing Bear Cub), and fires only once (CR 603.7b), not again on Alice's next upkeep.
+    cites: { rules: [503.1a, 603.7, 603.7a, 603.7b, 603.7d] }
+    setup:
+      alice:
+        battlefield:
+          - p1: Plains
+          - p2: Plains
+        hand:
+          - wine: Blessed Wine
+        library:
+          - top_a: Bear Cub
+          - top_b: Savannah Lions
+      bob: {}
+    steps:
+      - cast: { card: wine, pay: [p1, p2] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          alice: { life: 21 }
+          wine: { zone: graveyard }
+          top_a: { zone: library }
+      - pass_until: end
+      - expect:
+          stack: []
+          top_a: { zone: library }
+      - pass_until: upkeep
+      - expect:
+          priority: bob
+          stack: [{ trigger: wine }]
+          top_a: { zone: library }
+      - pass: bob
+      - pass: alice
+      - expect:
+          stack: []
+          top_a: { zone: hand, owner: alice }
+          top_b: { zone: library }
+      - pass_until: upkeep
+      - expect:
+          priority: alice
+          stack: []
+          top_b: { zone: library }

@@ -1,0 +1,28 @@
+topic: Fear
+scenarios:
+  - id: nonartifact-nonblack-creatures-cannot-block-fear
+    intent: >
+      Cateran Enforcer (4/3, fear) cannot be blocked by nonartifact, nonblack creatures
+      (CR 702.36a, 702.36b, 509.1b). Both green Bear Cub and white Savannah Lions are refused
+      as blockers, and Cateran Enforcer deals 4 combat damage to Bob.
+    cites: { rules: [702.36a, 702.36b, 509.1b] }
+    setup:
+      alice:
+        battlefield:
+          - enforcer: Cateran Enforcer
+      bob:
+        battlefield:
+          - cub: Bear Cub
+          - lions: Savannah Lions
+    steps:
+      - expect:
+          enforcer: { has: [fear] }
+      - attack: [enforcer]
+      - illegal: { block: { cub: enforcer } }
+      - illegal: { block: { lions: enforcer } }
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 16 }
+          cub: { zone: battlefield, damage: 0 }
+          lions: { zone: battlefield, damage: 0 }
+          enforcer: { zone: battlefield, damage: 0 }

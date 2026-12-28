@@ -1,0 +1,67 @@
+topic: Backup
+scenarios:
+  - id: backup-targeting-self-gets-counters-without-duplicating-abilities
+    intent: >
+      When a backup ability targets the creature with backup itself, that creature gets N +1/+1
+      counters but does not gain additional copies of its abilities (CR 702.165a, 603.3d, rulings
+      2808444b and 2ee53f64). Consuming Aetherborn targeting itself becomes a 3/3 with lifelink.
+      Hangar Scrounger targeting itself becomes a 3/2; crewing Cultivator's Caravan with it on the
+      same turn puts only one becomes-tapped trigger on the stack, not two.
+    cites:
+      rulings: [2808444b, 2ee53f64]
+      rules: [702.165a, 122.1a, 603.2, 603.3d, 613.4c]
+    setup:
+      alice:
+        battlefield:
+          - caravan: Cultivator's Caravan
+          - s1: Swamp
+          - s2: Swamp
+          - s3: Swamp
+          - s4: Swamp
+          - m1: Mountain
+          - m2: Mountain
+          - m3: Mountain
+        hand:
+          - aetherborn: Consuming Aetherborn
+          - scrounger: Hangar Scrounger
+          - plains_in_hand: Plains
+        library:
+          - draw_card: Forest
+      bob: {}
+    steps:
+      - cast: { card: aetherborn, pay: [s1, s2, s3, s4] }
+      - pass: alice
+      - pass: bob
+        choices:
+          alice:
+            trigger_targets: [{ trigger: aetherborn, targets: [aetherborn] }]
+      - expect:
+          stack: [{ trigger: aetherborn }]
+          aetherborn: { zone: battlefield, counters: {}, power: 2, toughness: 2 }
+      - pass_until: stack_empty
+      - expect:
+          aetherborn: { counters: { "+1/+1": 1 }, power: 3, toughness: 3, has: [lifelink] }
+      - cast: { card: scrounger, pay: [m1, m2, m3] }
+      - pass: alice
+      - pass: bob
+        choices:
+          alice:
+            trigger_targets: [{ trigger: scrounger, line: 1, targets: [scrounger] }]
+      - expect:
+          stack: [{ trigger: scrounger, line: 1 }]
+      - pass_until: stack_empty
+      - expect:
+          scrounger: { counters: { "+1/+1": 1 }, power: 3, toughness: 2 }
+      - activate: { card: caravan, line: 2, tap: [scrounger] }
+      - expect:
+          scrounger: { tapped: true }
+          stack: [{ trigger: scrounger, line: 2 }, { ability: caravan, line: 2 }]
+      - pass: alice
+      - pass: bob
+        choices:
+          alice:
+            discard: [plains_in_hand]
+      - expect:
+          stack: [{ ability: caravan, line: 2 }]
+          plains_in_hand: { zone: graveyard }
+          draw_card: { zone: hand }

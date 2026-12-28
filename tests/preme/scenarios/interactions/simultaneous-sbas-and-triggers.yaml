@@ -1,0 +1,32 @@
+topic: Simultaneous state-based actions and triggers
+scenarios:
+  - id: herald-dies-in-pass-1-controller-loses-in-pass-2-before-death-trigger
+    intent: >
+      Alice (at 2 life) controls Herald of Eternal Dawn and Vengeful Bloodwitch. Bob attacks with
+      Gigantosaurus (blocked by Herald) and Bear Cub (unblocked, dropping Alice to 0 life). On SBA
+      pass 1, Herald is destroyed (CR 704.5g) while still protecting Alice from losing, and
+      Bloodwitch triggers; CR 704.3 immediately loops to SBA pass 2 before any waiting trigger
+      goes on the stack, where Alice loses at 0 life (CR 704.5a). Catches engines that stack
+      death triggers after a single SBA pass (letting Bloodwitch lift Alice to 1 life).
+    cites: { rules: [101.2, 104.2a, 104.3b, 117.5, 603.3, 704.3, 704.5a, 704.5g] }
+    setup:
+      turn: { active: bob }
+      alice:
+        life: 2
+        battlefield:
+          - herald: Herald of Eternal Dawn
+          - witch: Vengeful Bloodwitch
+      bob:
+        battlefield:
+          - giga: Gigantosaurus
+          - cub: Bear Cub
+    steps:
+      - attack: [giga, cub]
+      - block: { herald: giga }
+      - pass_until: combat_damage
+      - expect:
+          herald: { zone: graveyard }
+          alice: { life: 0 }
+          bob: { life: 20 }
+          stack: []
+          winner: bob

@@ -1,0 +1,57 @@
+topic: Cascade
+scenarios:
+  - id: cascade-skips-lands-and-equal-or-greater-mv-casts-strictly-lesser-above-original
+    intent: >
+      Casting Annoyed Altisaur (MV 7) puts its cascade trigger above it on the stack (CR 702.85a,
+      603.3, ruling 21718e12). Resolving cascade exiles from top of library, skipping Plains (land,
+      MV 0), Gate Colossus (MV 8), and Sphinx of the Final Word (MV 7, equal MV is not strictly
+      less), and stops at Boltwave (MV 1). Alice casts Boltwave without paying its mana cost above
+      Altisaur, untouched Bear Cub stays on top of the library above the three bottomed cards, and
+      Boltwave resolves before Altisaur.
+    cites:
+      rulings: ["21718e12", d0e7fd4f]
+      rules: [702.85a, 405.5, 603.3, 608.2g]
+    setup:
+      alice:
+        battlefield:
+          - { card: Forest, count: 7 }
+        hand:
+          - altisaur: Annoyed Altisaur
+        library:
+          - land_skip: Plains
+          - gt_skip: Gate Colossus
+          - eq_skip: Sphinx of the Final Word
+          - hit_wave: Boltwave
+          - untouched: Bear Cub
+        filler: 0
+      bob: {}
+    steps:
+      - cast: { card: altisaur }
+      - expect:
+          stack: [{ trigger: altisaur }, { spell: altisaur }]
+          altisaur: { zone: stack }
+      - pass: alice
+      - pass: bob
+        choices:
+          alice:
+            casts: [{ card: hit_wave }]
+      - expect:
+          stack: [{ spell: hit_wave }, { spell: altisaur }]
+          alice:
+            library:
+              count: 4
+              top: [untouched]
+              includes: [untouched, land_skip, gt_skip, eq_skip]
+              excludes: [hit_wave]
+      - pass: alice
+      - pass: bob
+      - expect:
+          hit_wave: { zone: graveyard }
+          bob: { life: 17 }
+          stack: [{ spell: altisaur }]
+          altisaur: { zone: stack }
+      - pass: alice
+      - pass: bob
+      - expect:
+          altisaur: { zone: battlefield, controller: alice }
+          stack: []

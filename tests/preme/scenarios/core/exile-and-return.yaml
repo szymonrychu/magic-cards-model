@@ -1,0 +1,56 @@
+topic: Exile and return
+scenarios:
+  - id: exile-and-return-strips-auras-equipment-counters-and-lasting-effects
+    intent: >
+      Bob's tapped Bear Cub has two +1/+1 counters, Alice's Pacifism, Bob's Untamed Hunger, Bob's
+      Goldvein Pick, and Giant Growth's +3/+3 (10/9 total). When Banishing Light exiles it, each
+      Aura goes to its owner's graveyard (Pacifism to Alice's, Untamed Hunger to Bob's), Goldvein
+      Pick becomes unattached and stays on the battlefield, and the counters cease to exist. When
+      Disenchant destroys Banishing Light that turn, Bear Cub returns immediately as a new
+      untapped 2/2 object with no counters, no menace, and no Giant Growth bonus.
+    cites:
+      rulings: [2ec875c9, d6a43eed, 8d4fb7df, 511a228f, 21e17a9d, aad9040f, 169bd45e, df1740e5, 8cbc9491]
+      rules: [122.2, 301.5c, 303.4c, 400.7, 610.3, 701.3d, 704.5m, 704.5n]
+    setup:
+      alice:
+        battlefield:
+          - pacifism: { card: Pacifism, attached_to: cub }
+          - p1: Plains
+          - p2: Plains
+          - p3: Plains
+          - f1: Forest
+        hand:
+          - light: Banishing Light
+          - growth: Giant Growth
+      bob:
+        battlefield:
+          - cub: { card: Bear Cub, tapped: true, counters: { "+1/+1": 2 } }
+          - hunger: { card: Untamed Hunger, attached_to: cub }
+          - pick: { card: Goldvein Pick, attached_to: cub }
+          - { card: Plains, count: 2 }
+        hand:
+          - disenchant: Disenchant
+    steps:
+      - cast: { card: growth, targets: [cub], pay: [f1] }
+      - pass_until: stack_empty
+      - expect:
+          cub: { power: 10, toughness: 9, has: [menace] }
+      - cast: { card: light, pay: [p1, p2, p3] }
+      - pass_until: stack_empty
+        choices: { alice: { trigger_targets: [{ trigger: light, targets: [cub] }] } }
+      - expect:
+          cub: { zone: exile, counters: {} }
+          pacifism: { zone: graveyard, owner: alice }
+          hunger: { zone: graveyard, owner: bob }
+          alice: { graveyard: { includes: [pacifism], excludes: [hunger] } }
+          bob: { graveyard: { includes: [hunger], excludes: [pacifism] } }
+          pick: { zone: battlefield, attached_to: null }
+      - pass: alice
+      - cast: { card: disenchant, targets: [light] }
+      - pass_until: stack_empty
+      - expect:
+          light: { zone: graveyard }
+          cub: { zone: battlefield, controller: bob, tapped: false, counters: {}, power: 2, toughness: 2, lacks: [menace] }
+          pick: { zone: battlefield, attached_to: null }
+          pacifism: { zone: graveyard }
+          hunger: { zone: graveyard }

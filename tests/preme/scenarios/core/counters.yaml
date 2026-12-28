@@ -1,0 +1,28 @@
+topic: Counters on permanents
+scenarios:
+  - id: plus-one-counters-persist-and-ignore-temporary-minus-effects
+    intent: >
+      Bear Cub has two +1/+1 counters (4/4). Bob's Stab (-2/-2 until end of turn) is a continuous
+      effect, not -1/-1 counters: the Cub becomes 2/2 this turn while keeping both +1/+1 counters,
+      and returns to 4/4 on Bob's turn.
+    cites: { rules: [122.1a, 613.4c] }
+    setup:
+      alice:
+        battlefield:
+          - cub: { card: Bear Cub, counters: { "+1/+1": 2 } }
+      bob:
+        battlefield:
+          - Swamp
+        hand:
+          - stab: Stab
+    steps:
+      - expect:
+          cub: { power: 4, toughness: 4, counters: { "+1/+1": 2 } }
+      - pass: alice
+      - cast: { card: stab, targets: [cub] }
+      - pass_until: stack_empty
+      - expect:
+          cub: { power: 2, toughness: 2, counters: { "+1/+1": 2 } }
+      - pass_until: upkeep
+      - expect:
+          cub: { power: 4, toughness: 4, counters: { "+1/+1": 2 } }

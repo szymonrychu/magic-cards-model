@@ -1,0 +1,33 @@
+topic: Paying overlapping costs for one spell
+scenarios:
+  - id: improvise-cannot-tap-conspiring-creatures-again
+    intent: >-
+      Inspiring Statuary lets the two red artifacts pay the generic mana in Burn Trail's
+      cost. Neither can also tap for conspire. Declining conspire allows the same mana
+      payment and deals damage only once.
+    cites: { rules: [601.2h, 702.78a, 702.126a] }
+    setup:
+      alice:
+        battlefield:
+          - statuary: Inspiring Statuary
+          - first: Brimstone Trebuchet
+          - second: Brimstone Trebuchet
+          - m1: Mountain
+          - m2: Mountain
+        hand: [{trail: Burn Trail}]
+    steps:
+      - illegal:
+          cast: {card: trail, targets: [bob], pay: [m1, m2], improvise: [first, second]}
+        choices: {alice: {option: conspire}}
+      - expect:
+          first: {tapped: false}
+          second: {tapped: false}
+          m1: {tapped: false}
+          m2: {tapped: false}
+      - cast: {card: trail, targets: [bob], pay: [m1, m2], improvise: [first, second]}
+        choices: {alice: {option: decline}}
+      - pass_until: stack_empty
+      - expect:
+          first: {tapped: true}
+          second: {tapped: true}
+          bob: {life: 17}

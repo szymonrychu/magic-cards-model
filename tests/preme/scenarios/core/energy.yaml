@@ -1,0 +1,59 @@
+topic: Energy counters
+scenarios:
+  - id: energy-persists-across-steps-phases-turns-and-is-not-mana
+    intent: >
+      Energy counters are placed on the player (CR 107.14, 122.1) and are not mana: unlike floated
+      mana that empties as a phase ends (CR 500.5), Alice's three energy counters from Reservoir
+      Walker persist through combat, Bob's turn, and into Alice's next turn, and cannot be spent
+      to pay generic mana costs (CR 118.3).
+    cites:
+      rulings: [d60cf66f, 041670b5, e1768a2a, "24129044", e7a69d8f, d6e868b6, 190a4f98]
+      rules: [107.14, 118.3, 122.1, 500.5]
+    note: >
+      The clause of d6e868b6/190a4f98 about effects that add mana "of any type" (such as Reflecting
+      Pool) is not directly castable yet because no "any type" mana producer is supported in this
+      wave and the format's `mana` key accepts only W/U/B/R/G/C; the clause of 041670b5/e1768a2a
+      about external player-counter interactions (such as Proliferate or Solemnity) likewise waits
+      for those mechanics.
+    setup:
+      alice:
+        battlefield:
+          - p1: Plains
+          - p2: Plains
+          - p3: Plains
+          - p4: Plains
+          - p5: Plains
+          - forest: Forest
+        hand:
+          - walker: Reservoir Walker
+          - pick: Goldvein Pick
+      bob: {}
+    steps:
+      - cast: { card: walker, pay: [p1, p2, p3, p4, p5] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          walker: { zone: battlefield }
+          stack: [{ trigger: walker }]
+          alice: { life: 20, counters: {} }
+      - pass: alice
+      - pass: bob
+      - expect:
+          stack: []
+          alice: { life: 23, counters: { energy: 3 } }
+          bob: { counters: {} }
+      - activate: { card: forest, line: 1 }
+      - expect:
+          alice: { mana_pool: { G: 1 }, counters: { energy: 3 } }
+      - pass_until: postcombat_main
+      - expect:
+          alice: { mana_pool: {}, counters: { energy: 3 } }   # mana emptied; energy persisted
+      - illegal: { cast: { card: pick, pay: [] } }            # {E} cannot pay generic {2}
+      - pass_until: upkeep
+      - expect:
+          alice: { counters: { energy: 3 } }
+      - pass_until: precombat_main
+      - pass_until: precombat_main
+      - expect:
+          alice: { counters: { energy: 3 } }
+          bob: { counters: {} }

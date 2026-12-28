@@ -1,0 +1,64 @@
+topic: Lands, landfall, and cross-zone play permissions
+scenarios:
+  - id: shared-land-play-limit-across-zones-and-loot-leaving-and-reentering
+    intent: >
+      A player's land-play limit is shared across hand, graveyard (Muldrotha), and exile
+      (Tinybones) and is computed dynamically by comparing lands played this turn to active
+      additional-land-play effects (CR 305.2a-b). With Loot out (limit 2), Alice plays land #1
+      from her graveyard; bouncing Loot with Unsummon drops her limit to 1 so playing land #2
+      from exile is refused. Recasting Loot restores the limit to 2 so she plays land #2 from
+      exile. Bouncing and recasting Loot a second time creates a new object (CR 400.7), yet her
+      limit is still 2 (NOT 3), so a third land from hand is refused. Catches engines that give
+      each zone its own land counter or increment a land-play counter on Loot's ETB.
+    cites: { rules: [305.2, 305.2a, 305.2b, 400.7] }
+    setup:
+      alice:
+        battlefield:
+          - loot: Loot, Exuberant Explorer
+          - muldrotha: Muldrotha, the Gravetide
+          - tinybones: Tinybones, Bauble Burglar
+          - s1: Swamp
+          - s2: Swamp
+          - s3: Swamp
+          - s4: Swamp
+          - i1: Island
+          - i2: Island
+          - f1: Forest
+          - f2: Forest
+          - f3: Forest
+          - f4: Forest
+          - f5: Forest
+          - f6: Forest
+        hand:
+          - hand_plains: Plains
+          - unsummon_a: Unsummon
+          - unsummon_b: Unsummon
+        graveyard:
+          - gy_forest: Forest
+      bob:
+        hand:
+          - bob_mountain: Mountain
+    steps:
+      - activate: { card: tinybones, line: 3, pay: [s1, s2, s3, s4] }
+      - pass_until: stack_empty
+      - expect:
+          bob_mountain: { zone: exile, counters: { stash: 1 } }
+      - play_land: gy_forest
+      - expect:
+          gy_forest: { zone: battlefield }
+      - cast: { card: unsummon_a, targets: [loot], pay: [i1] }
+      - pass_until: stack_empty
+      - illegal: { play_land: bob_mountain }  # Loot is gone -> limit is 1, 1 already played
+      - cast: { card: loot, pay: [f1, f2, f3] }
+      - pass_until: stack_empty
+      - play_land: bob_mountain
+      - expect:
+          bob_mountain: { zone: battlefield, controller: alice, owner: bob }
+      - illegal: { play_land: hand_plains }   # 2 of 2 played across graveyard + exile
+      - cast: { card: unsummon_b, targets: [loot], pay: [i2] }
+      - pass_until: stack_empty
+      - cast: { card: loot, pay: [f4, f5, f6] }
+      - pass_until: stack_empty
+      - illegal: { play_land: hand_plains }   # new Loot still gives limit 2 (NOT 3, CR 305.2b)
+      - expect:
+          hand_plains: { zone: hand }

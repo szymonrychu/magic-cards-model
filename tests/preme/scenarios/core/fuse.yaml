@@ -1,0 +1,48 @@
+topic: Fuse
+scenarios:
+  - id: fused-turn-burn-same-target-removes-damage-prevention-and-counts-as-one-spell
+    intent: >
+      Casting Turn // Burn ({2}{U} // {1}{R}) fused from hand requires paying both mana costs
+      ({3}{U}{R}, 5 mana; 4 mana is refused), puts one spell on the stack with combined name,
+      colors, and mana value 5 (triggering Ovika, Enigma Goliath once for 5 tokens), allows
+      choosing the same creature as the target of both halves, and resolves Turn first (removing
+      Cho-Manno, Revolutionary's damage-prevention ability and setting base 0/1) before Burn deals
+      2 unprevented damage to destroy it; resolving Burn before Turn would prevent the damage and
+      leave Cho-Manno alive (CR 202.3d, 601.2c, 601.2f, 702.102a-d, 704.5g, 709.4d, rulings
+      b514535b, fc5d960a, 62c99205).
+    cites:
+      rulings: [b514535b, fc5d960a, 62c99205]
+      rules: [202.3d, 601.2c, 601.2f, 702.102a, 702.102b, 702.102c, 702.102d, 704.5g, 709.4, 709.4a, 709.4b, 709.4d]
+    setup:
+      alice:
+        battlefield:
+          - ovika: Ovika, Enigma Goliath
+          - i1: Island
+          - i2: Island
+          - i3: Island
+          - m1: Mountain
+          - m2: Mountain
+        hand:
+          - tb: Turn // Burn
+      bob:
+        battlefield:
+          - cho: Cho-Manno, Revolutionary
+    steps:
+      - expect:
+          tb: { zone: hand, name: [Turn, Burn], types: [Instant], colors: [blue, red], mana_value: 5 }
+      - illegal: { cast: { card: tb, face: [1, 2], targets: [[cho], [cho]], pay: [i1, i2, i3, m1] } }
+      - cast: { card: tb, face: [1, 2], targets: [[cho], [cho]], pay: [i1, i2, i3, m1, m2] }
+      - expect:
+          stack: [{ trigger: ovika, line: 3 }, { spell: tb }]
+          tb: { zone: stack, name: [Turn, Burn], types: [Instant], colors: [blue, red], mana_value: 5 }
+      - pass: alice
+      - pass: bob
+      - expect:
+          stack: [{ spell: tb }]
+          alice: { battlefield: { tokens: [{ name: Phyrexian Goblin Token, count: 5 }] } }
+      - pass: alice
+      - pass: bob
+      - expect:
+          stack: []
+          cho: { zone: graveyard }
+          tb: { zone: graveyard, name: [Turn, Burn], types: [Instant], colors: [blue, red], mana_value: 5 }

@@ -1,0 +1,21 @@
+topic: Flying and reach
+scenarios:
+  - id: ground-creature-cannot-block-a-flyer
+    intent: >
+      Bear Cub has neither flying nor reach, so it cannot block Leonin Skyhunter. The block is
+      rejected, and the Skyhunter deals its damage to Bob.
+    cites: { rules: [702.9b, 509.1b] }
+    setup:
+      alice:
+        battlefield:
+          - skyhunter: Leonin Skyhunter
+      bob:
+        battlefield:
+          - cub: Bear Cub
+    steps:
+      - attack: [skyhunter]
+      - illegal: { block: { cub: skyhunter } }
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 18 }
+          cub: { zone: battlefield, damage: 0 }
