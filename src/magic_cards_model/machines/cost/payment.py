@@ -1,8 +1,9 @@
 import re
 from collections import Counter as _MultiSet
 from collections.abc import Callable, Hashable, Iterable, Sequence
+from contextlib import nullcontext
 from dataclasses import dataclass
-from functools import cache
+from functools import cache, partial
 from itertools import combinations, combinations_with_replacement, product
 from typing import Any, NamedTuple
 from uuid import UUID
@@ -40,7 +41,7 @@ from ...numbers import (
     count_pattern,
     parse_count,
 )
-from ...snapshot import EngineModel, announce_mutation, mutation_landed
+from ...snapshot import EngineModel, announce_mutation, mutation_landed, scan_pin
 from ..abilities import (
     ActivatedAbility,
     CostKind,
@@ -2491,6 +2492,111 @@ def _best_flow_plan(
     return best
 
 
+# --------------------------------------------------------------------------
+# Which of the legal plans: the one that leaves the most useful mana open
+# --------------------------------------------------------------------------
+
+
+def _hand_colors(context: "CostPayment | _SpendContext") -> set[Color]:
+    """The colours ({C} among them) a mana symbol of a card still in the
+    payer's hand asks for. One copy of the spell being cast is left out: it is
+    on the stack while `auto_tap` pays (CR 601.2a) and still in hand while
+    `legal_actions` reports the plan, and both must answer alike."""
+    if context.game is None or context.payer is None:
+        return set()
+    spend = context.spend
+    casting = spend.name if spend is not None and spend.purpose is SpendPurpose.CAST_SPELL else None
+    wanted: set[Color] = set()
+    for card in context.game.player(context.payer).hand:
+        if card.name == casting:
+            casting = None
+            continue
+        cost = ManaCost.try_parse(card.mana_cost or "")
+        if cost is not None:
+            wanted.update(color for symbol in cost.symbols for color in symbol.colors)
+    return wanted
+
+
+def _keep_values(
+    context: "CostPayment | _SpendContext",
+    grouped: list[tuple[CardState, list[_Alternative]]],
+    scanned: list[_ScannedCandidate],
+) -> dict[int, tuple[bool, float, bool, int, bool]]:
+    """How much each source is worth leaving untapped, keyed by `id(source)`,
+    compared as a tuple: it can only be paid with at a price beyond `{T}`;
+    colours the hand needs, scarcer ones counting more; it is a land that does
+    something besides making mana; how many colours it makes ({C} is none); and, last, it has
+    no CR 106.6 restricted mana that this payment could use up.
+    """
+    colors: dict[int, set[Color]] = {}
+    for source, options, _restriction, _any, _index in scanned:
+        colors.setdefault(id(source), set()).update(c for option in options for c in option)
+    wanted = _hand_colors(context)
+    providers = {c: sum(c in colors[id(source)] for source, _a in grouped) for c in wanted}
+    return {
+        id(source): (
+            not tappable_mana_activations(source, context.game),
+            sum(1 / providers[c] for c in sorted(wanted & colors[id(source)])),
+            Type.LAND in source.types
+            and any(ability.mana is None for ability in _activations_of(source, context.game)),
+            len(colors[id(source)] - {Color.COLORLESS}),
+            all(restriction is None for _option, restriction in alternatives),
+        )
+        for source, alternatives in grouped
+    }
+
+
+def _keep_useful_mana(
+    context: "CostPayment | _SpendContext",
+    plan: "TapPlan",
+    simple: list[tuple[CardState, list[_Alternative]]],
+    exotic: list[tuple[CardState, list[_Alternative]]],
+    scanned: list[_ScannedCandidate],
+    solve: Callable[..., "TapPlan | None"],
+) -> "TapPlan":
+    """Of the plans that pay the same cost, the one to make.
+
+    Each pass walks the sources and drops one whenever `solve` still pays
+    without it, so what is left holds no source it does not need. Both go from
+    the most worth keeping down; among equals one drops small producers first
+    and the other big ones. The plan that makes less surplus mana wins, then
+    the one whose tapped sources are worth less, fewer of them counting as
+    less. Two passes rather than a search over every subset: each costs at
+    most one `solve` per source the plan taps.
+    """
+    grouped = simple + exotic
+    values = _keep_values(context, grouped, scanned)
+    amounts = {id(source): max(len(option) for option, _r in alts) for source, alts in grouped}
+    # Equal sources are taken in battlefield order, never set order.
+    position = {id(row[0]): index for index, row in enumerate(scanned)}
+
+    def one_pass(order: Callable[[int], Any]) -> "TapPlan":
+        best, left = plan, set(values)
+        for key in sorted(values, key=order, reverse=True):
+            if all(id(source) != key for source, _colors, _restriction in best):
+                left.discard(key)
+                continue
+            rest = left - {key}
+            trial = solve(
+                [entry for entry in simple if id(entry[0]) in rest],
+                [entry for entry in exotic if id(entry[0]) in rest],
+            )
+            if trial is not None:
+                best, left = trial, rest
+        return best
+
+    return min(
+        (
+            one_pass(lambda key: (values[key], -amounts[key], position[key])),
+            one_pass(lambda key: (values[key][0], amounts[key], values[key], position[key])),
+        ),
+        key=lambda found: (
+            sum(len(colors) for _source, colors, _restriction in found),
+            sorted((values[id(source)] for source, _c, _r in found), reverse=True),
+        ),
+    )
+
+
 def _solve_auto_tap_flow(
     context: "CostPayment | _SpendContext",
     sources: Iterable[CardState],
@@ -2501,6 +2607,7 @@ def _solve_auto_tap_flow(
     base_restricted: list[Any],
     life_available: int,
     candidate_scan: list[_ScannedCandidate] | None = None,
+    choose: bool = True,
 ) -> TapPlan | None:
     """The pure half of `auto_tap`: find a legal tapping-and-colour plan for
     `owed` out of `sources`, or None if none exists. Mutates nothing - no
@@ -2572,18 +2679,18 @@ def _solve_auto_tap_flow(
         life = sum(option.life for option in options)
         if life > life_available:
             continue
-        plan = _best_flow_plan(
+        solve = partial(
+            _best_flow_plan,
             options,
-            simple,
-            exotic,
-            pool_buckets,
-            pool_registry,
-            context.game,
+            pool_buckets=pool_buckets,
+            pool_registry=pool_registry,
+            game=context.game,
             any_color=context.spend is not None and context.spend.any_color,
             snow_any_color=context.spend is not None and context.spend.snow_any_color,
             color_rule=None if context.spend is None else context.spend.color_rule,
             any_type=context.spend is not None and context.spend.any_type,
         )
+        plan = solve(simple, exotic)
         if plan is not None:
             if life and life > life_available - _plan_life_loss(context, plan):
                 # CR 601.2g-h: this plan's own mana abilities deal damage
@@ -2602,6 +2709,8 @@ def _solve_auto_tap_flow(
                     base_restricted=base_restricted,
                     life_available=life_available,
                 )
+            if choose and not life:
+                plan = _keep_useful_mana(context, plan, simple, exotic, scanned, solve)
             return _prefer_painless_mana(
                 context,
                 plan,
@@ -2624,6 +2733,7 @@ def _solve_auto_tap(
     base_restricted: list[Any],
     life_available: int,
     candidate_scan: list[_ScannedCandidate] | None = None,
+    choose: bool = True,
 ) -> TapPlan | None:
     """`auto_tap`/`could_pay_mana_cost`'s actual entry point - see
     `_solve_auto_tap_flow`, which this calls directly. Kept as its own name so
@@ -2632,16 +2742,19 @@ def _solve_auto_tap(
     `_solve_auto_tap_brute_force`, reachable only from the property test that
     checks the two still agree.
     """
-    return _solve_auto_tap_flow(
-        context,
-        sources,
-        owed=owed,
-        base_floating=base_floating,
-        base_snow=base_snow,
-        base_restricted=base_restricted,
-        life_available=life_available,
-        candidate_scan=candidate_scan,
-    )
+    # A pure search, so one computed board serves every question it asks.
+    with scan_pin(context.game) if context.game is not None else nullcontext():
+        return _solve_auto_tap_flow(
+            context,
+            sources,
+            owed=owed,
+            base_floating=base_floating,
+            base_snow=base_snow,
+            base_restricted=base_restricted,
+            life_available=life_available,
+            candidate_scan=candidate_scan,
+            choose=choose,
+        )
 
 
 #: K'rrik, Son of Yawgmoth: "For each {B} in a cost, you may pay 2 life rather
@@ -2696,6 +2809,7 @@ def plan_mana_payment(
     payer: str | None = None,
     spend: "ManaSpend | None" = None,
     candidate_scan: list[_ScannedCandidate] | None = None,
+    choose: bool = True,
 ) -> TapPlan | None:
     """*How* `cost` would be paid right now from `sources` plus whatever mana
     `payer` already has floating - which permanents get tapped, what colour
@@ -2739,6 +2853,9 @@ def plan_mana_payment(
     battlefield (`Game.legal_actions`) and passed to every call so the
     expensive board scan behind it runs exactly once per enumeration rather
     than once per candidate action - see `_solve_auto_tap_flow`.
+
+    `choose=False` returns the first legal plan without preferring one, for a
+    caller that only asks whether there is one.
     """
     context = _SpendContext(game=game, payer=payer, spend=spend)
     cost = payable_with_black_as_life(cost, game, payer)
@@ -2772,6 +2889,7 @@ def plan_mana_payment(
         base_restricted=restricted,
         life_available=life_available,
         candidate_scan=candidate_scan,
+        choose=choose,
     )
 
 
@@ -2808,6 +2926,7 @@ def could_pay_mana_cost(
             payer=payer,
             spend=spend,
             candidate_scan=candidate_scan,
+            choose=False,
         )
         is not None
     )
@@ -3954,10 +4073,8 @@ class CostPayment(EngineModel):
         the restricted one is preferred, so the mana that can do less is the
         mana spent.
 
-        Prefers the fewest sources, and among equally-small choices prefers
-        spending the least flexible ones (a basic over a dual, a dual over an
-        any-colour source) so a flexible source stays untapped - see
-        `_flexibility`. Raises a `ValueError` naming the cost if no legal
+        Of the legal plans, takes the one that leaves the most useful mana
+        open - see `_keep_useful_mana`. Raises a `ValueError` naming the cost if no legal
         assignment of `sources` exists; nothing is tapped when that happens.
         When the reason is that a source was withheld by the `{T}`-only rule
         above, the message names that source and the cost it needed (see

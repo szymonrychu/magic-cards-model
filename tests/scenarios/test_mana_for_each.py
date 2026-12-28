@@ -399,10 +399,11 @@ def test_auto_tap_pays_with_one_axebane_guardian_counted_by_its_defenders():
 
 def test_auto_tap_counts_viridian_joiner_by_its_power():
     """A 3-power Viridian Joiner makes {G}{G}{G}: Tarmogoyf's {1}{G} taps it
-    and no Forest."""
+    and not the one Forest, which alone cannot pay. (With two Forests they pay
+    exactly and the Joiner stays untapped rather than waste a mana.)"""
     scenario = (
         Scenario()
-        .player("alice", hand=["Tarmogoyf"], battlefield=["Viridian Joiner", "Forest", "Forest"])
+        .player("alice", hand=["Tarmogoyf"], battlefield=["Viridian Joiner", "Forest"])
         .player("bob")
         .build()
     )
