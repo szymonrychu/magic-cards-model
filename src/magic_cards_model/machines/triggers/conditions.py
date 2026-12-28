@@ -856,9 +856,11 @@ def _power_or_toughness_qualifier_holds(
     threshold = parse_count(match.group("count"), article=False)
     if threshold is None:
         return None
-    chars = game.characteristics_of(subject) if subject.zone is Zone.BATTLEFIELD else None
-    power = chars.power if chars is not None else subject.power
-    toughness = chars.toughness if chars is not None else subject.toughness
+    if subject.zone is Zone.BATTLEFIELD:
+        chars = game.characteristics_of(subject)
+        power, toughness = chars.power, chars.toughness
+    else:
+        power, toughness = subject.last_known_power_toughness()  # CR 608.2h
     values = [value for value in (power, toughness) if value is not None]
     if match.group("stat") == "power":
         values = [power] if power is not None else []
@@ -5852,12 +5854,11 @@ def event_subject_power(game: "Game", event: "GameEvent | None") -> int | None:
     attacked, or whatever else the event names (CR 603.2) - or `None` when
     there is no event, no subject, or the subject cannot be found at all.
 
-    Reads `CardState.power` directly rather than `Game.power_of`
+    Reads `CardState.last_known_power_toughness` rather than `Game.power_of`
     (`computed_board().of(...)`, CR 613.5's layer system): a dead or
     otherwise departed subject is not part of any battlefield the layer
-    system computes over, and `CardState.power` already falls back to
-    `last_known_power` (CR 608.2h) the moment the object leaves the
-    battlefield, the same last-known-information convention
+    system computes over, so it is read by CR 608.2h's last known
+    information, the same last-known-information convention
     `intervening_if_holds`'s own "it had no -1/-1 counters on it" clause
     reads for a dying creature's counters. Shared by Drizzt Do'Urden's own
     "the difference" between a dying creature's power and its own
@@ -5881,8 +5882,7 @@ def event_subject_toughness(game: "Game", event: "GameEvent | None") -> int | No
     `<power|toughness>`") is the same either characteristic, so both are
     kept here side by side rather than making a caller ask for power and
     compute toughness some other way. Same CR 608.2h last-known-information
-    read: `CardState.toughness` already falls back to it once the subject
-    has left the battlefield.
+    read, through `CardState.last_known_power_toughness`.
     """
     if event is None or event.subject_id is None:
         return None

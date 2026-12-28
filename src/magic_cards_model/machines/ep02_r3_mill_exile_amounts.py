@@ -241,7 +241,7 @@ def _parse_base_power_become_clause(effect_text: str) -> "AbilityEffect | None":
             if referent.zone is Zone.BATTLEFIELD:
                 power = game.characteristics_of(referent).numeric_power
             else:
-                power = referent.power or 0  # CR 608.2h: last known information
+                power = referent.last_known_power_toughness()[0] or 0  # CR 608.2h
         else:
             power = reader(game, controller_of(game, ability), source, 0)
         if optional and not game.may(

@@ -300,16 +300,7 @@ def _parse_draw_and_gain_off_sacrificed_clause(
     wanted here are the ones it last had *on the battlefield*, not the ones a
     graveyard card computes now.
 
-    What is read below is `CardState.power`/`.toughness`, which is the printed
-    box plus counters (CR 122.1a). That is the same answer for a creature whose
-    size on the battlefield came only from its printing and its counters -
-    which is every card in this pool that pays this cost today - and the wrong
-    answer for one whose size came from a continuous effect that stopped
-    applying when it left (Omnath, Locus of Mana's own "+1/+1 for each unspent
-    green mana you have", the whole point of DDR#955). `CardState` carries a
-    `last_known_counters` snapshot for CR 704.8 but no last-known
-    power/toughness, so there is nothing better to read yet; when there is,
-    this is the one line that has to change.
+    What is read is `CardState.last_known_power_toughness`.
 
     An absent power or toughness (no card recorded, or a printed `*` this
     engine cannot compute off a card that has left the battlefield) draws and
@@ -332,12 +323,8 @@ def _parse_draw_and_gain_off_sacrificed_clause(
         sacrificed = None
         if record.additional_cost_cards:
             sacrificed = game.find_by_id(record.additional_cost_cards[0])
-        power = 0 if sacrificed is None or sacrificed.power is None else max(sacrificed.power, 0)
-        toughness = (
-            0
-            if sacrificed is None or sacrificed.toughness is None
-            else max(sacrificed.toughness, 0)
-        )
+        stats = (0, 0) if sacrificed is None else sacrificed.last_known_power_toughness()
+        power, toughness = (max(value or 0, 0) for value in stats)
         if power:
             game.draw_cards(controller, power)
         if toughness:

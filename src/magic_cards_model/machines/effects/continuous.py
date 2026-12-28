@@ -4503,7 +4503,7 @@ def _parse_base_pt_become_clause(effect_text: str) -> AbilityEffect | None:
             else:
                 # CR 608.2h: an object no longer where the ability expected
                 # it is read by its last known information.
-                power, toughness = reference.power or 0, reference.toughness or 0
+                power, toughness = (v or 0 for v in reference.last_known_power_toughness())
         controller = game.controller_of(ability)
         until_end_of_turn = match.group("until") is not None
         if optional and not game.may(

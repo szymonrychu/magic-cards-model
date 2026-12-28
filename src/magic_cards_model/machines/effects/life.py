@@ -521,10 +521,9 @@ def _parse_gain_life_equal_to_additional_cost_card_clause(
             return
         if attribute == "mana value":
             value: float | int | None = card_state.mana_value
-        elif attribute == "power":
-            value = card_state.power
         else:
-            value = card_state.toughness
+            power, toughness = card_state.last_known_power_toughness()  # CR 608.2h
+            value = power if attribute == "power" else toughness
         if value is None:
             return
         game.gain_life(game.controller_of(stack_object), max(int(value), 0))
@@ -1270,9 +1269,8 @@ def _parse_may_pay_life_then_rider(text: str) -> AbilityEffect | None:
 #: Valkyrie's own enters trigger, where the object is still there to be named
 #: directly) - read off `AbilityOnStack.event` the same way `event_subject_
 #: power` already reads a dying creature's power for Gruff Triplets' own
-#: dies trigger. `CardState.toughness` already falls back to `last_known_
-#: toughness` (CR 608.2h) the moment the object leaves the battlefield, so
-#: nothing further is needed to read either phrasing once resolution asks.
+#: dies trigger. `CardState.last_known_power_toughness` (CR 608.2h) reads
+#: either phrasing once the object has left the battlefield.
 _GAIN_LIFE_EQUAL_TO_EVENT_SUBJECT_TOUGHNESS_RE = re.compile(
     r"^you gain life equal to (?:its|that creature'?s) toughness\.?$", re.IGNORECASE
 )
@@ -1299,7 +1297,7 @@ def _parse_gain_life_equal_to_event_subject_toughness_clause(text: str) -> Abili
         subject = game.find_by_id(event.subject_id)
         if subject is None:
             return
-        toughness = subject.toughness
+        toughness = subject.last_known_power_toughness()[1]
         if toughness is None or toughness <= 0:
             return
         game.gain_life(game.player(ability.controller), toughness)

@@ -475,9 +475,9 @@ def _head_amount(body: str) -> tuple[str, str, Any] | None:
             if not record.additional_cost_cards:
                 return 0
             sacrificed = game.find_by_id(record.additional_cost_cards[0])
-            if sacrificed is None or sacrificed.power is None:
+            if sacrificed is None:
                 return 0
-            return max(sacrificed.power, 0)
+            return max(sacrificed.last_known_power_toughness()[0] or 0, 0)
 
         return equal.group("src"), equal.group("phrase"), sacrificed_power
     reader = amount_expression(expression)

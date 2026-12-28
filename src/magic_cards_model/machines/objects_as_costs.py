@@ -290,14 +290,15 @@ def power_of(card: CardState, game: Any = None) -> int:
     """One creature's power as the crew threshold counts it (CR 702.122a).
 
     Read off the computed board so a pump spell, an anthem, or a +1/+1 counter
-    counts (CR 613.5); CR 208.5 fills in a missing value with 0.
+    counts (CR 613.5); CR 208.5 fills in a missing value with 0. A creature
+    that has left the battlefield is read as it last existed (CR 608.2h).
     """
     if game is not None and card.zone is Zone.BATTLEFIELD:
         try:
             return game.characteristics_of(card).numeric_power
         except (KeyError, AttributeError):
             pass
-    return card.power or 0
+    return card.last_known_power_toughness()[0] or 0
 
 
 def total_power(cards: list[CardState], game: Any = None) -> int:

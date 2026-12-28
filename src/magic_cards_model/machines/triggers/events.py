@@ -1211,11 +1211,8 @@ def event_subject_or_source(game: "Game", ability: AbilityOnStack) -> CardState 
 def object_stat_or_last_known(game: "Game", obj: CardState, stat: str) -> int:
     """`obj`'s power or toughness as an effect is applied (CR 608.2h): through
     the layer system while it is on the battlefield (CR 613.5), otherwise its
-    last known information, which `CardState.power`/`.toughness` fall back to
-    once it has left (CR 113.7a). A negative value reads as 0 (CR 107.1b).
-
-    `CardState.last_known_power_toughness` adds the counters it left with
-    back to the printing when no snapshot was taken."""
+    last known information once it has left (CR 113.7a). A negative
+    value reads as 0 (CR 107.1b)."""
     if obj.zone is Zone.BATTLEFIELD:
         value = game.power_of(obj) if stat == "power" else game.toughness_of(obj)
     else:

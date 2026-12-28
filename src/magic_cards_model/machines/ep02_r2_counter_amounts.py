@@ -955,7 +955,7 @@ def group_base_pt_effect(text: str):
         if source.zone is Zone.BATTLEFIELD:
             power, toughness = game.characteristics_of(source).numeric_power_toughness
         else:
-            power, toughness = source.power or 0, source.toughness or 0
+            power, toughness = (value or 0 for value in source.last_known_power_toughness())
         if not both:
             toughness = power
         controller = game.controller_of(ability)

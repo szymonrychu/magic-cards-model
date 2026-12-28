@@ -496,7 +496,9 @@ def _attacking_defender_quality(context: "ConditionContext", match: re.Match[str
 class _Seen:
     """The characteristics a clause reads off one object: computed on the
     battlefield (CR 613.5), the printed ones anywhere else, and - looking
-    back (CR 603.10a, CR 608.2h) - as it last existed on the battlefield."""
+    back (CR 603.10a) - as it last existed on the battlefield. Power and
+    toughness of an object that has left it are always the last known ones
+    (CR 608.2h)."""
 
     def __init__(self, context: "ConditionContext", state: "CardState", *, past: bool) -> None:
         chars = context.game.characteristics_of(state)
@@ -509,9 +511,9 @@ class _Seen:
         self.mana_value = chars.mana_value
         self.chars = chars
         past = past or _left_with_the_event(context, state)
+        if state.zone is not Zone.BATTLEFIELD:
+            self.power, self.toughness = _last_known_power_toughness(state)
         if state.zone is Zone.BATTLEFIELD or not past:
-            if state.zone is not Zone.BATTLEFIELD:
-                self.power, self.toughness = state.power, state.toughness
             return
         event = context.event
         if event is not None and event.subject_id == state.id and event.subject_types is not None:
@@ -522,7 +524,6 @@ class _Seen:
             self.types = tuple(state.last_known_types or self.types)
             self.subtypes = tuple(state.last_known_subtypes or self.subtypes)
             self.colors = tuple(state.last_known_colors or self.colors)
-        self.power, self.toughness = _last_known_power_toughness(state)
 
 
 #: The events whose own subject has just left the battlefield (CR 603.10a's

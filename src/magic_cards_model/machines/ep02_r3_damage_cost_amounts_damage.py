@@ -311,7 +311,10 @@ def _opponents_may_pay_or_take_damage(text: str) -> Any:
                     game.discard_cards(opponent.username, [card], source=ability.source_name)
                     paid = True
             if not paid and source is not None:
-                power = game.power_of(source) if source.zone is Zone.BATTLEFIELD else source.power
+                if source.zone is Zone.BATTLEFIELD:
+                    power = game.power_of(source)
+                else:
+                    power = source.last_known_power_toughness()[0]
                 amount = max(int(power or 0), 0)  # CR 120.8
                 if amount:
                     game.deal_damage(opponent, amount, source=source)

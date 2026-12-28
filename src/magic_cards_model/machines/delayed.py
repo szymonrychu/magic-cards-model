@@ -1487,7 +1487,10 @@ class CopyNextSpellWithinManaValue(DelayedEffectSpecBase):
             source = game.find_by_id(trigger.source_id) if trigger.source_id else None
             if not isinstance(source, CardState):
                 return False
-            bound = game.power_of(source) if source.zone is Zone.BATTLEFIELD else source.power
+            if source.zone is Zone.BATTLEFIELD:
+                bound = game.power_of(source)
+            else:
+                bound = source.last_known_power_toughness()[0]
         return bound is not None and mana_value <= bound
 
     def __call__(self, game: "Game", ability: AbilityOnStack, trigger: "DelayedTrigger") -> None:

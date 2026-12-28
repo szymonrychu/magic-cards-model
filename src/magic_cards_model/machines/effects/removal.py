@@ -9728,7 +9728,8 @@ def _cost_sacrificed_stat_total(game: "Game", ability: AbilityOnStack, attribute
     )
     if not snapshot and ability.cost_sacrificed_card_ids:
         found = (game.find_by_id(card_id) for card_id in ability.cost_sacrificed_card_ids)
-        snapshot = tuple(getattr(state, attribute) for state in found if state is not None)
+        index = 0 if attribute == "power" else 1
+        snapshot = tuple(s.last_known_power_toughness()[index] for s in found if s is not None)
     return sum(value for value in snapshot if value is not None)
 
 
