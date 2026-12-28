@@ -26,6 +26,7 @@ from collections.abc import Hashable, Iterable, Sequence
 from enum import StrEnum
 from itertools import combinations_with_replacement, product
 from typing import Any, Protocol
+from uuid import UUID
 
 from pydantic import ConfigDict, Field, model_validator
 
@@ -622,6 +623,9 @@ class ManaSpend(EngineModel):
     purpose: SpendPurpose
     name: str = ""
     """Whose cost this is, for the message when the mana is refused."""
+    card_id: UUID | None = None
+    """The id of the card being cast, so that automatic payment can tell it
+    from another copy in hand. `None` for anything but a cast."""
 
     types: SortedFrozenSet[Type] = frozenset()
     subtypes: SortedFrozenSet[str] = frozenset()
@@ -751,6 +755,7 @@ class ManaSpend(EngineModel):
             base = getattr(card, "cmc", None) or 0.0
         return spend.model_copy(
             update={
+                "card_id": getattr(card, "id", None),
                 "mana_value": float(base) + x_count * x_value,
                 "x_in_cost": x_count > 0,
                 "has_foretell": _FORETELL_LINE_RE.search(getattr(card, "oracle_text", "") or "")

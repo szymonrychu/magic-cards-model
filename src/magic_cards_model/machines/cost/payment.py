@@ -1891,60 +1891,15 @@ def _entry_life_loss(
     if index is None:
         return 0
     activation = dict(tappable_mana_activations(source, context.game)).get(index)
-    rider = activation.mana.rider if activation is not None and activation.mana else None
+    return _rider_life_loss(activation) if activation is not None else 0
+
+
+def _rider_life_loss(ability: ActivatedAbility) -> int:
+    """The life a mana ability's own damage or life-loss rider takes."""
+    rider = ability.mana.rider if ability.mana is not None else None
     if rider is not None and rider.kind in ("damage_to_controller", "lose_life"):
         return rider.amount
     return 0
-
-
-def _prefer_painless_mana(
-    context: "CostPayment | _SpendContext",
-    plan: "TapPlan",
-    *,
-    owed: ManaCost,
-    base_floating: dict[Color, int],
-    base_snow: dict[Color, int],
-    base_restricted: list[Any],
-    life_available: int,
-) -> "TapPlan":
-    """Swap a plan entry that takes damage or life (a painland's coloured
-    ability, CR 405.6c) for a rider-free ability of the same source with the
-    same CR 106.6 restriction when the plan still pays - Llanowar Wastes
-    pays a generic {1} with `{T}: Add {C}.`, not by hurting its controller."""
-    plan = list(plan)
-    for position, (source, colors, restriction) in enumerate(plan):
-        if not _entry_life_loss(context, source, colors, restriction):
-            continue
-        wanted_text = restriction.text if restriction is not None else None
-        for scanned_source, options, scanned_restriction, _any, _index in _scan_mana_candidates(
-            context, [source]
-        ):
-            scanned_text = scanned_restriction.text if scanned_restriction is not None else None
-            if scanned_source is not source or scanned_text != wanted_text:
-                continue
-            swapped = False
-            for option in options:
-                if _entry_life_loss(context, source, option, restriction):
-                    continue
-                trial_plan = (
-                    plan[:position] + [(source, list(option), restriction)] + plan[position + 1 :]
-                )
-                trial = ManaPool(
-                    floating=dict(base_floating),
-                    snow=dict(base_snow),
-                    restricted=[entry.model_copy(deep=True) for entry in base_restricted],
-                )
-                for each, each_colors, each_restriction in trial_plan:
-                    trial.add_all(
-                        each_colors, snow=is_snow_source(each), restriction=each_restriction
-                    )
-                if trial.can_pay(owed, life_available=life_available, spend=context.spend):
-                    plan = trial_plan
-                    swapped = True
-                    break
-            if swapped:
-                break
-    return plan
 
 
 def _solve_colours(
@@ -2497,104 +2452,180 @@ def _best_flow_plan(
 # --------------------------------------------------------------------------
 
 
-def _hand_colors(context: "CostPayment | _SpendContext") -> set[Color]:
-    """The colours ({C} among them) a mana symbol of a card still in the
-    payer's hand asks for. One copy of the spell being cast is left out: it is
-    on the stack while `auto_tap` pays (CR 601.2a) and still in hand while
-    `legal_actions` reports the plan, and both must answer alike."""
+def _hand_pips(context: "CostPayment | _SpendContext") -> _MultiSet[Color]:
+    """How many mana symbols of each colour ({C} among them) the cards in the
+    payer's hand print. The spell being cast is left out by its id: it is still
+    in hand while `legal_actions` reports the plan and on the stack while
+    `auto_tap` pays (CR 601.2a), and both must answer alike."""
+    pips: _MultiSet[Color] = _MultiSet()
     if context.game is None or context.payer is None:
-        return set()
-    spend = context.spend
-    casting = spend.name if spend is not None and spend.purpose is SpendPurpose.CAST_SPELL else None
-    wanted: set[Color] = set()
+        return pips
+    casting = context.spend.card_id if context.spend is not None else None
     for card in context.game.player(context.payer).hand:
-        if card.name == casting:
-            casting = None
-            continue
-        cost = ManaCost.try_parse(card.mana_cost or "")
+        cost = None if card.id == casting else ManaCost.try_parse(card.mana_cost or "")
         if cost is not None:
-            wanted.update(color for symbol in cost.symbols for color in symbol.colors)
-    return wanted
+            pips.update(color for symbol in cost.symbols for color in symbol.colors)
+    return pips
 
 
-def _keep_values(
+def _life_table(
     context: "CostPayment | _SpendContext",
-    grouped: list[tuple[CardState, list[_Alternative]]],
     scanned: list[_ScannedCandidate],
-) -> dict[int, tuple[bool, float, bool, int, bool]]:
-    """How much each source is worth leaving untapped, keyed by `id(source)`,
-    compared as a tuple: it can only be paid with at a price beyond `{T}`;
-    colours the hand needs, scarcer ones counting more; it is a land that does
-    something besides making mana; how many colours it makes ({C} is none); and, last, it has
-    no CR 106.6 restricted mana that this payment could use up.
-    """
-    colors: dict[int, set[Color]] = {}
-    for source, options, _restriction, _any, _index in scanned:
-        colors.setdefault(id(source), set()).update(c for option in options for c in option)
-    wanted = _hand_colors(context)
-    providers = {c: sum(c in colors[id(source)] for source, _a in grouped) for c in wanted}
-    return {
-        id(source): (
-            not tappable_mana_activations(source, context.game),
-            sum(1 / providers[c] for c in sorted(wanted & colors[id(source)])),
-            Type.LAND in source.types
-            and any(ability.mana is None for ability in _activations_of(source, context.game)),
-            len(colors[id(source)] - {Color.COLORLESS}),
-            all(restriction is None for _option, restriction in alternatives),
-        )
-        for source, alternatives in grouped
-    }
+    activations: dict[int, list[ActivatedAbility]],
+) -> dict[int, dict[Any, int]]:
+    """The life each production of a source takes, for the sources where any
+    does: `_entry_life_loss`'s answer for the whole board at once, plus the
+    life `life_paid_mana_activations` asks for. The `None` key stands for the
+    first ability, as it does there."""
+    rows: dict[int, list[tuple[int, int, _ScannedCandidate]]] = {}
+    for row in scanned:
+        source, _options, _restriction, _any, index = row
+        ability = activations[id(source)][index]
+        if len(ability.costs) > 1:
+            paid = {i: life for i, _a, life in life_paid_mana_activations(source, context.game)}
+            rows.setdefault(id(source), []).append((1, paid[index], row))
+        else:
+            rows.setdefault(id(source), []).append((0, _rider_life_loss(ability), row))
+    table: dict[int, dict[Any, int]] = {}
+    for key, entries in rows.items():
+        if any(life for _paid, life, _row in entries):
+            losses = table[key] = {}
+            for _paid, life, row in sorted(entries, key=lambda entry: (entry[0], entry[2][4])):
+                losses.setdefault(None, life)
+                for option in row[1]:
+                    losses.setdefault((tuple(sorted(option)), row[2] and row[2].text), life)
+    return table
 
 
 def _keep_useful_mana(
     context: "CostPayment | _SpendContext",
     plan: "TapPlan",
-    simple: list[tuple[CardState, list[_Alternative]]],
-    exotic: list[tuple[CardState, list[_Alternative]]],
+    grouped: list[tuple[CardState, list[_Alternative]]],
     scanned: list[_ScannedCandidate],
-    solve: Callable[..., "TapPlan | None"],
-) -> "TapPlan":
-    """Of the plans that pay the same cost, the one to make.
+    solve: Callable[[list[tuple[CardState, list[_Alternative]]]], "TapPlan | None"],
+    needed: int,
+) -> tuple["TapPlan", int]:
+    """Of the plans that pay the same cost, the one to make, and the life it
+    takes. `plan` is the first one found and `needed` the mana it has to make.
 
-    Each pass walks the sources and drops one whenever `solve` still pays
-    without it, so what is left holds no source it does not need. Both go from
-    the most worth keeping down; among equals one drops small producers first
-    and the other big ones. The plan that makes less surplus mana wins, then
-    the one whose tapped sources are worth less, fewer of them counting as
-    less. Two passes rather than a search over every subset: each costs at
-    most one `solve` per source the plan taps.
+    Compared in this order: least life lost (CR 405.6c); fewest colours left
+    short for the cards in hand; least surplus mana; and the least valuable
+    sources tapped. A source is worth more for colours the hand needs, scarcer
+    ones counting more; then for an ability besides making mana; for each
+    colour it makes; for being snow; for how much mana a land makes for
+    anything, so a Tron piece outlasts two Wastes; and for having no CR 106.6
+    restricted mana this payment could use up.
+
+    A few greedy passes rather than a search over every subset: painful mana
+    is given up wherever the rest still pays, worst first, then each pass drops
+    sources in its own order, at most one `solve` per source the plan taps.
     """
-    grouped = simple + exotic
-    values = _keep_values(context, grouped, scanned)
-    amounts = {id(source): max(len(option) for option, _r in alts) for source, alts in grouped}
-    # Equal sources are taken in battlefield order, never set order.
-    position = {id(row[0]): index for index, row in enumerate(scanned)}
+    game = context.game
+    activations = {id(source): _activations_of(source, game) for source, _alts in grouped}
+    scanned = [row for row in scanned if id(row[0]) in activations]
+    colors: dict[int, set[Color]] = {}
+    for source, options, _restriction, _any, _index in scanned:
+        colors.setdefault(id(source), set()).update(c for option in options for c in option)
+    pips = _hand_pips(context)
+    makers = {c: sum(c in made for made in colors.values()) for c in pips}
+    hand = {
+        key: sum(1 / makers[c] for c in sorted(made) if c in pips) for key, made in colors.items()
+    }
+    values = {
+        id(source): (
+            hand[id(source)],
+            Type.LAND in source.types
+            and any(
+                ability.mana is None and ability.zone in (None, Zone.BATTLEFIELD)
+                for ability in activations[id(source)]
+            ),
+            len(colors[id(source)] - {Color.COLORLESS}),
+            is_snow_source(source, game),
+            Type.LAND in source.types
+            and max((len(o) for o, restriction in alternatives if restriction is None), default=0),
+            all(restriction is None for _option, restriction in alternatives),
+        )
+        for source, alternatives in grouped
+    }
 
-    def one_pass(order: Callable[[int], Any]) -> "TapPlan":
-        best, left = plan, set(values)
-        for key in sorted(values, key=order, reverse=True):
-            if all(id(source) != key for source, _colors, _restriction in best):
-                left.discard(key)
-                continue
-            rest = left - {key}
-            trial = solve(
-                [entry for entry in simple if id(entry[0]) in rest],
-                [entry for entry in exotic if id(entry[0]) in rest],
-            )
-            if trial is not None:
-                best, left = trial, rest
+    table = _life_table(context, scanned, activations)
+
+    def life_of(source: CardState, made: Sequence[Color], restriction: Any) -> int:
+        losses = table.get(id(source))
+        if losses is None:
+            return 0
+        return losses.get((tuple(sorted(made)), restriction and restriction.text), losses[None])
+
+    def painless(skip: set[int]) -> list[tuple[CardState, list[_Alternative]]]:
+        """`grouped` without the life-taking alternatives of `skip`."""
+        kept = [
+            (source, [alt for alt in alts if id(source) not in skip or not life_of(source, *alt)])
+            for source, alts in grouped
+        ]
+        return [entry for entry in kept if entry[1]]
+
+    worst = {id(source): max(life_of(source, *alt) for alt in alts) for source, alts in grouped}
+    painful = sorted(
+        (key for key in worst if worst[key]), key=lambda key: (worst[key], values[key])
+    )
+    if painful:
+        spared = set(painful)
+        if solve(painless(spared)) is None:
+            spared = set()
+            for key in reversed(painful):
+                if solve(painless(spared | {key})) is not None:
+                    spared.add(key)
+        grouped = painless(spared)
+        plan = solve(grouped) or plan
+
+    amounts = {id(source): max(len(option) for option, _r in alts) for source, alts in grouped}
+    first_tapped = {id(source) for source, _made, _restriction in plan}
+    # Equal sources go in battlefield order, never set order, and the ones the
+    # first plan leaves alone are given up before the ones it taps.
+    ties = {key: (key not in first_tapped, place) for place, key in enumerate(amounts)}
+    solved: dict[frozenset[int], TapPlan | None] = {}
+
+    def one_pass(order: list[int]) -> "TapPlan":
+        best, left, tapped = plan, set(amounts), first_tapped
+        makes = sum(amounts.values())
+        for key in order:
+            if key in tapped:
+                if makes - amounts[key] < needed:
+                    continue
+                rest = frozenset(left - {key})
+                if rest not in solved:
+                    solved[rest] = solve([entry for entry in grouped if id(entry[0]) in rest])
+                trial = solved[rest]
+                if trial is None:
+                    continue
+                best, tapped = trial, {id(source) for source, _made, _restriction in trial}
+            left.discard(key)
+            makes -= amounts[key]
         return best
 
-    return min(
-        (
-            one_pass(lambda key: (values[key], -amounts[key], position[key])),
-            one_pass(lambda key: (values[key][0], amounts[key], values[key], position[key])),
-        ),
-        key=lambda found: (
-            sum(len(colors) for _source, colors, _restriction in found),
-            sorted((values[id(source)] for source, _c, _r in found), reverse=True),
-        ),
-    )
+    def rank(found: "TapPlan") -> tuple[int, int, int, list[Any]]:
+        tapped = {id(source) for source, _made, _restriction in found}
+        short = 0
+        for color, wanted in pips.items():
+            open_ = makers[color] - sum(color in colors[key] for key in tapped)
+            short += max(0, wanted - open_)
+        return (
+            sum(life_of(*entry) for entry in found),
+            short,
+            sum(len(made) for _source, made, _restriction in found),
+            sorted((values[key] for key in tapped), reverse=True),
+        )
+
+    orders = {
+        tuple(sorted(amounts, key=order, reverse=True)): None
+        for order in (
+            lambda key: (values[key][:4], -amounts[key], ties[key]),
+            lambda key: (amounts[key], values[key], ties[key]),
+            lambda key: (hand[key], amounts[key], values[key], ties[key]),
+        )
+    }
+    best = min([plan, *(one_pass(list(order)) for order in orders)], key=rank)
+    return best, rank(best)[0]
 
 
 def _solve_auto_tap_flow(
@@ -2666,61 +2697,74 @@ def _solve_auto_tap_flow(
     else:
         scanned = _scan_mana_candidates(context, sources)
     grouped = _group_by_source(_filter_candidate_scan(scanned, context.spend, context.game))
-    simple = [
-        (source, alternatives) for source, alternatives in grouped if not _is_exotic(alternatives)
-    ]
-    exotic = [
-        (source, alternatives) for source, alternatives in grouped if _is_exotic(alternatives)
-    ]
     pool_registry = [entry.restriction for entry in base_restricted]
     pool_buckets = pool._spendable_buckets(context.spend)
+    exotic_ids = {id(source) for source, alternatives in grouped if _is_exotic(alternatives)}
 
+    def solve(
+        options: Sequence[PaymentOption], entries: list[tuple[CardState, list[_Alternative]]]
+    ) -> TapPlan | None:
+        spend = context.spend
+        return _best_flow_plan(
+            options,
+            [entry for entry in entries if id(entry[0]) not in exotic_ids],
+            [entry for entry in entries if id(entry[0]) in exotic_ids],
+            pool_buckets,
+            pool_registry,
+            context.game,
+            any_color=spend is not None and spend.any_color,
+            snow_any_color=spend is not None and spend.snow_any_color,
+            color_rule=None if spend is None else spend.color_rule,
+            any_type=spend is not None and spend.any_type,
+        )
+
+    best: TapPlan | None = None
+    best_life = 0
     for options in _candidate_options(owed, None):
         life = sum(option.life for option in options)
-        if life > life_available:
+        if life > life_available or (best is not None and life >= best_life):
             continue
-        solve = partial(
-            _best_flow_plan,
-            options,
-            pool_buckets=pool_buckets,
-            pool_registry=pool_registry,
-            game=context.game,
-            any_color=context.spend is not None and context.spend.any_color,
-            snow_any_color=context.spend is not None and context.spend.snow_any_color,
-            color_rule=None if context.spend is None else context.spend.color_rule,
-            any_type=context.spend is not None and context.spend.any_type,
-        )
-        plan = solve(simple, exotic)
-        if plan is not None:
-            if life and life > life_available - _plan_life_loss(context, plan):
-                # CR 601.2g-h: this plan's own mana abilities deal damage
-                # (Ancient Tomb) before the Phyrexian life is paid, leaving
-                # too little of it (CR 119.4). The flow network has no notion
-                # of life at all, so a plan that avoids those sources is
-                # searched for by the exhaustive solver instead - a rare
-                # branch (life-paid Phyrexian *and* a self-damaging source
-                # in the chosen plan), so its cost is only paid here.
-                return _solve_auto_tap_brute_force(
-                    context,
-                    sources,
-                    owed=owed,
-                    base_floating=base_floating,
-                    base_snow=base_snow,
-                    base_restricted=base_restricted,
-                    life_available=life_available,
-                )
-            if choose and not life:
-                plan = _keep_useful_mana(context, plan, simple, exotic, scanned, solve)
-            return _prefer_painless_mana(
+        plan = solve(options, grouped)
+        if plan is None:
+            continue
+        if choose:
+            needed = sum(o.generic + (o.color is not None or o.snow) for o in options)
+            plan, lost = _keep_useful_mana(
                 context,
                 plan,
+                grouped,
+                scanned,
+                partial(solve, options),
+                needed - sum(pool_buckets.values()),
+            )
+        else:
+            lost = _plan_life_loss(context, plan) if life else 0
+        if life and life > life_available - lost:
+            if best is not None:
+                continue
+            # CR 601.2g-h: this plan's own mana abilities deal damage
+            # (Ancient Tomb) before the Phyrexian life is paid, leaving
+            # too little of it (CR 119.4). The flow network has no notion
+            # of life at all, so a plan that avoids those sources is
+            # searched for by the exhaustive solver instead - a rare
+            # branch (life-paid Phyrexian *and* a self-damaging source
+            # in the chosen plan), so its cost is only paid here.
+            return _solve_auto_tap_brute_force(
+                context,
+                sources,
                 owed=owed,
                 base_floating=base_floating,
                 base_snow=base_snow,
                 base_restricted=base_restricted,
                 life_available=life_available,
             )
-    return None
+        # Another reading of a hybrid symbol may cost less life, unless the
+        # payer has pinned the reading (CR 118.13a).
+        if not choose or not life + lost or getattr(context, "choices", None):
+            return plan
+        if best is None or life + lost < best_life:
+            best, best_life = plan, life + lost
+    return best
 
 
 def _solve_auto_tap(
@@ -4073,9 +4117,10 @@ class CostPayment(EngineModel):
         the restricted one is preferred, so the mana that can do less is the
         mana spent.
 
-        Of the legal plans, takes the one that leaves the most useful mana
-        open - see `_keep_useful_mana`. Raises a `ValueError` naming the cost if no legal
-        assignment of `sources` exists; nothing is tapped when that happens.
+        Of the legal plans, takes the one that costs the least life and leaves
+        the most useful mana open - see `_keep_useful_mana`. Raises a
+        `ValueError` naming the cost if no legal assignment of `sources`
+        exists; nothing is tapped when that happens.
         When the reason is that a source was withheld by the `{T}`-only rule
         above, the message names that source and the cost it needed (see
         `_unpayable_cost_message`) rather than just reporting the cost as

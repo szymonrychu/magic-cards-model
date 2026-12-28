@@ -1,14 +1,15 @@
 """Which of several legal payments `auto_tap` makes: the one that leaves the
 most useful mana untapped (CR 601.2g, CR 118.3c).
 
-No rule says which source to tap, so every case here is about preference: no
-mana wasted out of a multi-mana land, then colours the hand still needs, then
-lands with other abilities, then as few sources as possible.
+No rule says which source to tap, so every case here is about preference: the
+least life lost, then colours the hand still needs, then no mana wasted out of a
+multi-mana land, then lands with other abilities, then as few sources as possible.
 """
 
 import pytest
 
 from magic_cards_model.machines import Step
+from magic_cards_model.models import Zone
 from tests.scenarios.harness import Scenario
 
 TRON = ["Urza's Mine", "Urza's Power Plant", "Urza's Tower"]
@@ -52,7 +53,125 @@ def _tapped_after_casting(spell: str, battlefield: list[str], hand: tuple[str, .
         # A land with another ability is spent last.
         ("Expedition Map", ["Ghost Quarter", "Wastes"], (), ["Wastes"]),
         ("Expedition Map", ["Wastes", "Ghost Quarter"], (), ["Wastes"]),
+        # Channel works only from the hand: Otawara in play is one more Island.
+        ("Expedition Map", ["Otawara, Soaring City", "Island"], (), ["Otawara, Soaring City"]),
+        ("Expedition Map", ["Island", "Otawara, Soaring City"], (), ["Island"]),
+        # Snow mana can pay for more, so it is spent last (CR 107.4h).
+        ("Expedition Map", ["Snow-Covered Forest", "Forest"], (), ["Forest"]),
+        ("Expedition Map", ["Forest", "Snow-Covered Forest"], (), ["Forest"]),
+        # A colour the hand is short of is worth more than the mana a Tron
+        # piece wastes, and more than keeping Tron together.
+        ("Mind Stone", [*TRON, "Mountain", "Mountain"], ("Shock", "Shock"), ["Urza's Mine"]),
+        ("Expedition Map", [*TRON, "Mountain"], ("Shock",), ["Urza's Mine"]),
+        (
+            "Solemn Simulacrum",
+            [*TRON, "Forest", "Forest"],
+            ("Sylvan Scrying",),
+            ["Urza's Mine", "Urza's Power Plant"],
+        ),
+        ("Mind Stone", [*TRON, "Mountain", "Mountain"], ("Shock",), ["Urza's Mine"]),
+        # A Mountain beyond what the hand asks for is spent before Tron is.
+        ("Expedition Map", [*TRON, "Mountain", "Mountain"], ("Shock",), ["Mountain"]),
     ],
 )
 def test_auto_tap_leaves_the_most_useful_mana_open(spell, battlefield, hand, tapped):
     assert _tapped_after_casting(spell, battlefield, hand) == tapped
+
+
+@pytest.mark.parametrize("life", [1, 2, 20])
+@pytest.mark.parametrize(
+    ("spell", "battlefield", "tapped"),
+    [
+        (
+            "Mind Stone",
+            ["Caves of Koilos", "Caves of Koilos", "Ancient Tomb"],
+            ["Caves of Koilos", "Caves of Koilos"],
+        ),
+        (
+            "Matter Reshaper",
+            ["Ghost Quarter", "Wastes", "Watery Grave", "Ancient Tomb"],
+            ["Ghost Quarter", "Wastes", "Watery Grave"],
+        ),
+        # {G/W}{G/W} read as {G}{G} hurts, read as {G}{W} does not.
+        (
+            "Kitchen Finks",
+            ["Llanowar Wastes", "Forest", "Plains"],
+            ["Forest", "Llanowar Wastes", "Plains"],
+        ),
+    ],
+)
+def test_auto_tap_loses_no_life_when_another_payment_is_free(spell, battlefield, tapped, life):
+    """Ancient Tomb's damage (CR 405.6c) is never the price of tidier mana."""
+    scenario = Scenario().player("alice", life=life, hand=[spell], battlefield=battlefield).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_onto_stack(spell, username="alice", auto=True)
+
+    permanents = scenario.game.permanents_controlled_by("alice")
+    assert sorted(s.name for s in permanents if s.tapped) == tapped
+    assert scenario.player("alice").life == life
+
+
+def test_auto_tap_still_pays_with_ancient_tomb_when_nothing_else_can():
+    scenario = Scenario().player("alice", hand=["Mind Stone"], battlefield=["Ancient Tomb"]).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_onto_stack("Mind Stone", username="alice", auto=True)
+
+    assert scenario.player("alice").life == 18
+
+
+def _planned(scenario, spell: str, zone: Zone, mana_cost: str) -> list:
+    card = scenario.find(spell, zone, "alice")
+    (action,) = [
+        action
+        for action in scenario.game.legal_actions("alice")
+        if action.card_id == card.id and action.mana_cost == mana_cost
+    ]
+    return [entry.card_id for entry in action.pays_with]
+
+
+def test_a_second_copy_in_hand_keeps_its_colour_open_in_plan_and_payment_alike():
+    """The spell being cast is in hand for `legal_actions` and on the stack for
+    `auto_tap` (CR 601.2a). The other copy is in hand for both."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Bonecrusher Giant"] * 2,
+            battlefield=["Mountain"] * 3 + ["Swamp"] * 2,
+        )
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    planned = _planned(scenario, "Bonecrusher Giant", Zone.HAND, "{2}{R}")
+
+    scenario.cast_onto_stack("Bonecrusher Giant", username="alice", auto=True)
+
+    tapped = [s for s in scenario.game.permanents_controlled_by("alice") if s.tapped]
+    assert {s.id for s in tapped} == set(planned)
+    assert sorted(s.name for s in tapped) == ["Mountain", "Swamp", "Swamp"]
+
+
+def test_a_flashback_cast_keeps_the_colour_of_the_copy_in_hand_open():
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Faithless Looting"],
+            graveyard=["Faithless Looting"],
+            battlefield=["Mountain", "Mountain", "Swamp", "Swamp"],
+        )
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    planned = _planned(scenario, "Faithless Looting", Zone.GRAVEYARD, "{2}{R}")
+
+    casting = scenario.cast("Faithless Looting", from_zone=Zone.GRAVEYARD)
+    casting.use_keyword("Flashback")
+    payment = casting.determine_cost()
+    payment.auto_tap(scenario.game.permanents_controlled_by("alice"))
+
+    names = {s.id: s.name for s in scenario.game.permanents_controlled_by("alice")}
+    assert set(payment.tapped_for_mana) == set(planned)
+    assert sorted(names[id_] for id_ in planned) == ["Mountain", "Swamp", "Swamp"]
