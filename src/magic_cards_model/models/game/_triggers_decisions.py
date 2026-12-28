@@ -89,6 +89,7 @@ from ...machines.triggers import (
 from ...machines.turn import (
     Step,
 )
+from ...snapshot import scan_pin
 from ..card import (
     Layout,
     Supertype,
@@ -806,14 +807,17 @@ class TriggersDecisionsMixin:
                     if isinstance(gone, CardState) and gone not in sources:
                         sources = [*sources, gone]
 
-            triggered = triggers_for(self, event, sources)
-            if event.event is TriggerEvent.ENTERS_THE_BATTLEFIELD:
-                # Torpor Orb / Karn, Argent Defender / Elesh Norn: CR 603.2's
-                # automatic trigger check never fires for what this entrance
-                # is stopped from causing - on the entering permanent or on
-                # any other.
-                triggered = self._without_etb_suppressed(event, triggered)
-            triggered = without_suppressed(self, event, triggered)
+            # Read-only, on one layered board (`snapshot.scan_pin`): each trigger
+            # asks every permanent whether it adds or stops triggers.
+            with scan_pin(self):
+                triggered = triggers_for(self, event, sources)
+                if event.event is TriggerEvent.ENTERS_THE_BATTLEFIELD:
+                    # Torpor Orb / Karn, Argent Defender / Elesh Norn: CR 603.2's
+                    # automatic trigger check never fires for what this entrance
+                    # is stopped from causing - on the entering permanent or on
+                    # any other.
+                    triggered = self._without_etb_suppressed(event, triggered)
+                triggered = without_suppressed(self, event, triggered)
             # CR 603.7: a delayed triggered ability is not printed on any card, so
             # no source can be asked for it. It watches the event directly, and once
             # it has triggered it is an ordinary trigger in every other respect -
