@@ -52,7 +52,7 @@
       "Forest@alice#6": {
         "zone": ["library", "hand"]
       },
-      "Swamp@alice#1": {
+      "Wastes@alice#1": {
         "tapped": [false, true]
       }
     },

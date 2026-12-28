@@ -9,18 +9,18 @@
     "x": 0
   },
   "board": {
-    "busy_turn": false,
+    "busy_turn": true,
     "entering": [],
     "order": ["alice", "bob"],
     "players": {
       "alice": {
-        "battlefield": ["Plains", "Island", "Swamp", "Mountain", "Forest", "Plains", "Island", "Swamp", "Mountain", "Forest", "Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes", "Wastes", "Memnite", "Icehide Golem", "Bonesplitter", "Icy Manipulator", "Shaman of Forgotten Ways", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"],
+        "battlefield": ["Plains", "Island", "Swamp", "Mountain", "Forest", "Plains", "Island", "Swamp", "Mountain", "Forest", "Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes", "Wastes", "Memnite", "Icehide Golem", "Bonesplitter", "Icy Manipulator", "Shaman of Forgotten Ways", "Intangible Virtue", "Serra Angel", "Mountain", "Mountain", "Mountain", "Mountain", "Mountain", "Snow-Covered Forest", "Snow-Covered Forest", "Snow-Covered Forest"],
         "graveyard": ["Grizzly Bears", "Lightning Bolt", "Forest", "Bonesplitter", "Opt", "Memnite", "Island", "Llanowar Elves", "Swamp", "Serra Angel"],
-        "hand": ["Forest", "Grizzly Bears", "Lightning Bolt", "Opt"],
+        "hand": ["Forest", "Grizzly Bears", "Lightning Bolt", "Opt", "Giant Growth", "Memnite", "Opt"],
         "library": ["Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt"]
       },
       "bob": {
-        "battlefield": ["Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes", "Kaito, Bane of Nightmares", "Fleecemane Lion", "Icehide Golem", "Shadowspear", "Dragonfire Blade", "Grizzly Bears", "Grizzly Bears", "Grizzly Bears"],
+        "battlefield": ["Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes", "Kaito, Bane of Nightmares", "Fleecemane Lion", "Icehide Golem", "Shadowspear", "Dragonfire Blade"],
         "graveyard": ["Grizzly Bears", "Lightning Bolt", "Forest", "Bonesplitter", "Opt", "Memnite", "Island", "Llanowar Elves", "Swamp", "Serra Angel"],
         "hand": ["Forest", "Grizzly Bears", "Lightning Bolt", "Opt"],
         "library": ["Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt"]
@@ -29,50 +29,22 @@
     "step": "precombat_main",
     "tapped": [],
     "tokens": [],
-    "variant": "war",
-    "war_turn": true
+    "variant": "busy",
+    "war_turn": false
   },
   "card": "Shaman of Forgotten Ways",
   "delta": {
     "created": {},
     "decisions": [],
-    "fields_changed": ["losers", "turn", "winner"],
+    "fields_changed": [],
     "notices": {},
-    "objects": {
-      "Dragonfire Blade@bob#1": {
-        "zone": ["battlefield", null]
-      },
-      "Forest@bob#1": {
-        "zone": ["battlefield", null]
-      },
-      "Island@bob#1": {
-        "zone": ["battlefield", null]
-      },
-      "Kaito, Bane of Nightmares@bob#1": {
-        "zone": ["battlefield", null]
-      },
-      "Mountain@bob#1": {
-        "zone": ["battlefield", null]
-      },
-      "Plains@bob#1": {
-        "zone": ["battlefield", null]
-      },
-      "Shadowspear@bob#1": {
-        "zone": ["battlefield", null]
-      },
-      "Swamp@bob#1": {
-        "zone": ["battlefield", null]
-      },
-      "Wastes@bob#1": {
-        "zone": ["battlefield", null]
-      }
-    },
+    "objects": {},
     "players": {
       "alice": {
-        "life": [20, 6]
+        "life": [21, 4]
       },
       "bob": {
-        "life": [11, 0]
+        "life": [20, 2]
       }
     },
     "stack": []
@@ -84,6 +56,6 @@
   "recipe": {
     "enters": false,
     "off_zone": false,
-    "variant": "war"
+    "variant": "busy"
   }
 }

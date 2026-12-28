@@ -42,16 +42,16 @@
       "Forest@alice#1": {
         "tapped": [true, false]
       },
-      "Forest@alice#2": {
-        "tapped": [true, false]
-      },
-      "Forest@alice#3": {
-        "tapped": [true, false]
-      },
       "Mountain@alice#1": {
         "tapped": [true, false]
       },
-      "Mountain@alice#2": {
+      "Plains@alice#1": {
+        "tapped": [true, false]
+      },
+      "Plains@alice#2": {
+        "tapped": [true, false]
+      },
+      "Plains@alice#3": {
         "tapped": [true, false]
       },
       "Swamp@alice#1": {

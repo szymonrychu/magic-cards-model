@@ -91,7 +91,7 @@
         "power": [1, 2],
         "toughness": [1, 2]
       },
-      "Swamp@alice#1": {
+      "Wastes@alice#1": {
         "tapped": [false, true]
       }
     },

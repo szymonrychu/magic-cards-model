@@ -67,7 +67,7 @@
       "Opt@alice#1": {
         "zone": ["hand", "graveyard"]
       },
-      "Swamp@alice#1": {
+      "Wastes@alice#1": {
         "tapped": [false, true]
       }
     },

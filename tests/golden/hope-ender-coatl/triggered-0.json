@@ -49,7 +49,7 @@
     "fields_changed": ["became_tapped_count_this_turn"],
     "notices": {},
     "objects": {
-      "Swamp@bob#1": {
+      "Wastes@bob#1": {
         "tapped": [false, true]
       }
     },
