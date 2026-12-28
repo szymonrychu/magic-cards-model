@@ -4,8 +4,9 @@ Rules scenarios written without sight of this engine, from
 [PASDSALT/preme-oracle](https://github.com/PASDSALT/preme-oracle) at commit
 `2a89e3a453801dfc11b901c2b2c34076a462cb1c` (MIT, `LICENSE` beside this file).
 
-- `scenarios/`: 60 core and 40 interactions scenarios, copied verbatim. Files in name order,
-  the first scenario of each file; interactions has 35 files, so its first five give a second.
+- `scenarios/`: 60 core and 40 interactions scenarios. The scenarios are unchanged; the file
+  headers and the remaining scenarios were dropped. Files in name order, the first scenario of each
+  file; interactions has 35 files, so its first five give a second.
 - `cards.json`: Scryfall printings those scenarios need and the engine's pool lacks. Kept apart so
   that they do not join the pool's sweep and goldens.
 - `adapter.py`: plays a scenario. What it cannot translate is a skip with a reason, never a pass.

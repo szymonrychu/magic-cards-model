@@ -14,16 +14,21 @@ from typing import Any
 import yaml
 
 from magic_cards_model.machines import Step
+from magic_cards_model.machines.abilities import AbilityKind
 from magic_cards_model.machines.combat import has_keyword
 from magic_cards_model.machines.decisions import Decision, DecisionKind, DecisionScript
+from magic_cards_model.machines.keywords import executes
+from magic_cards_model.machines.layers import KNOWN_KEYWORDS
 from magic_cards_model.machines.priority import PriorityOutcome
 from magic_cards_model.models import Card, CardState, Color, Game, Player, Zone
+from magic_cards_model.support import NEEDS_NO_CODE
 from tests.cards import pool
 
 HERE = Path(__file__).parent
 PLAYERS = ("alice", "bob")
 ZONES = ("library", "hand", "graveyard", "battlefield", "exile")
 PASS_LIMIT = 200
+STACK_KINDS = {AbilityKind.ACTIVATED: "ability", AbilityKind.TRIGGERED: "trigger"}
 OBJECT_KEYS = (
     "zone power toughness damage tapped name owner mana_value controller face_down counters "
     "types subtypes supertypes colors attached_to has lacks"
@@ -339,13 +344,34 @@ class Run:
                     self.expect_object(label, state, key, value)
 
     def expect_stack(self, wanted: list) -> None:
-        got = [getattr(item, "source_id", None) or item.id for item in reversed(self.game.stack)]
-        labels = []
+        got = list(reversed(self.game.stack))
+        names = {card_id: label for label, card_id in self.ids.items()}
+        expected, held = [], []
         for entry in wanted:
             only(entry, "spell ability trigger line", "expect.stack")
-            labels.append(next(v for k, v in entry.items() if k != "line"))
-        names = {card_id: label for label, card_id in self.ids.items()}
-        self.same("stack", labels, [names.get(i, "?") for i in got])
+            [(kind, label)] = [(k, v) for k, v in entry.items() if k != "line"]
+            expected.append(f"{kind} {label}")
+        for item in got:
+            ability = getattr(item, "ability", None)
+            kind = STACK_KINDS[item.kind] if ability else "spell"
+            source = item.source_id if ability else item.id
+            held.append(f"{kind} {names.get(source, '?')}")
+        self.same("stack", expected, held)
+        for entry, item in zip(wanted, got, strict=True):
+            if "line" in entry:
+                self.expect_line(entry, item)
+
+    def expect_line(self, entry: dict, item: Any) -> None:
+        """Which printed line of its source the ability on the stack is."""
+        ability = getattr(item, "ability", None)
+        need(ability, "expect.stack: the line of a spell")
+        source = self.obj(entry.get("ability") or entry["trigger"])
+        faces = source.card.card_faces or [source.card]
+        text = "\n".join(face.oracle_text or "" for face in faces).split("\n")
+        found = [n for n, row in enumerate(text, 1) if row == ability.raw]
+        need(found, "expect.stack: the ability is no printed line of its source")
+        if entry["line"] not in found:
+            self.same("stack line", entry["line"], found[0])
 
     def expect_player(self, player: str, key: str, wanted: Any) -> None:
         where, state = f"{player}.{key}", self.game.player(player)
@@ -404,6 +430,10 @@ class Run:
         elif key == "attached_to":
             wanted, got = wanted and self.obj(wanted).id, state.attached_to
         elif key in ("has", "lacks"):
+            unknown = [
+                k for k in wanted if k not in KNOWN_KEYWORDS | NEEDS_NO_CODE and not executes(k)
+            ]
+            need(not unknown, f"expect.object: keyword {', '.join(unknown)}")
             got = [k for k in wanted if has_keyword(state, k, self.game) == (key == "has")]
         self.same(f"{label}.{key}", wanted, got)
 
