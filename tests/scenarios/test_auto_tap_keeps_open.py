@@ -39,6 +39,8 @@ def _tapped_after_casting(spell: str, battlefield: list[str], hand: tuple[str, .
         ("Expedition Map", ["Island", "Mountain"], ("Shock",), ["Island"]),
         ("Expedition Map", ["Island", "Mountain"], ("Opt",), ["Mountain"]),
         ("Mind Stone", ["Island", "Mountain", "Wastes"], ("Shock",), ["Island", "Wastes"]),
+        # "Any combination of colors" keeps every colour open, not the first.
+        ("Expedition Map", ["Axebane Guardian", "Plains"], ("Shock",), ["Plains"]),
         # {C} is a colour to keep open like any other (CR 107.4c).
         ("Expedition Map", ["Wastes", "Mountain"], ("Thought-Knot Seer",), ["Mountain"]),
         # Mana only this Eldrazi spell may use is used (CR 106.6).
@@ -110,6 +112,27 @@ def test_auto_tap_loses_no_life_when_another_payment_is_free(spell, battlefield,
     permanents = scenario.game.permanents_controlled_by("alice")
     assert sorted(s.name for s in permanents if s.tapped) == tapped
     assert scenario.player("alice").life == life
+
+
+@pytest.mark.parametrize("life", [1, 20])
+def test_auto_tap_counts_the_damage_of_a_becomes_tapped_trigger(life):
+    """City of Brass hurts by a triggered ability, not by its mana ability."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            life=life,
+            hand=["Expedition Map"],
+            battlefield=["City of Brass", "Castle Locthwain"],
+        )
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_onto_stack("Expedition Map", username="alice", auto=True)
+
+    permanents = scenario.game.permanents_controlled_by("alice")
+    assert [s.name for s in permanents if s.tapped] == ["Castle Locthwain"]
 
 
 def test_auto_tap_still_pays_with_ancient_tomb_when_nothing_else_can():

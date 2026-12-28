@@ -46,6 +46,7 @@ from ..abilities import (
     ActivatedAbility,
     CostKind,
     ManaAbility,
+    TriggerEvent,
     granted_mana_abilities,
     intrinsic_land_ability,
     one_named_color,
@@ -56,6 +57,7 @@ from ..abilities import (
 )
 from ..combat import Keyword, has_keyword
 from ..triggers import (
+    GameEvent,
     abilities_triggered_by,
     activated_abilities_from_lines,
     activated_abilities_of,
@@ -2475,8 +2477,8 @@ def _life_table(
 ) -> dict[int, dict[Any, int]]:
     """The life each production of a source takes, for the sources where any
     does: `_entry_life_loss`'s answer for the whole board at once, plus the
-    life `life_paid_mana_activations` asks for. The `None` key stands for the
-    first ability, as it does there."""
+    life `life_paid_mana_activations` asks for, plus `_tap_trigger_damage`.
+    The `None` key stands for the first ability, as it does there."""
     rows: dict[int, list[tuple[int, int, _ScannedCandidate]]] = {}
     for row in scanned:
         source, _options, _restriction, _any, index = row
@@ -2488,13 +2490,43 @@ def _life_table(
             rows.setdefault(id(source), []).append((0, _rider_life_loss(ability), row))
     table: dict[int, dict[Any, int]] = {}
     for key, entries in rows.items():
-        if any(life for _paid, life, _row in entries):
+        tapping = _tap_trigger_damage(context.game, entries[0][2][0])
+        if tapping or any(life for _paid, life, _row in entries):
             losses = table[key] = {}
             for _paid, life, row in sorted(entries, key=lambda entry: (entry[0], entry[2][4])):
+                life += tapping
                 losses.setdefault(None, life)
                 for option in row[1]:
                     losses.setdefault((tuple(sorted(option)), row[2] and row[2].text), life)
     return table
+
+
+_TAP_DAMAGE = re.compile(r"^it deals (?P<n>\d+) damage to you\.?$", re.IGNORECASE)
+
+
+def _tap_trigger_damage(game: Any, source: CardState) -> int:
+    """The damage `source`'s own "becomes tapped" triggers deal its controller
+    (City of Brass). It comes after the cost is paid (CR 603.3), so it ranks
+    plans but never counts against the life a payment has available."""
+    if game is None:
+        return 0
+    chars = game.characteristics_of(source)
+    controller = game.controller_of(source).username
+    event = GameEvent(
+        event=TriggerEvent.BECOMES_TAPPED,
+        subject_id=source.id,
+        subject_name=source.name,
+        subject_controller=controller,
+        subject_card=source.card,
+        subject_types=chars.types,
+        subject_subtypes=chars.subtypes,
+        player=controller,
+    )
+    matches = (
+        _TAP_DAMAGE.match(ability.effect)
+        for _source, ability, _controller in abilities_triggered_by(game, event, [source])
+    )
+    return sum(int(match.group("n")) for match in matches if match)
 
 
 def _keep_useful_mana(
@@ -2525,7 +2557,11 @@ def _keep_useful_mana(
     scanned = [row for row in scanned if id(row[0]) in activations]
     colors: dict[int, set[Color]] = {}
     for source, options, _restriction, _any, _index in scanned:
-        colors.setdefault(id(source), set()).update(c for option in options for c in option)
+        colors.setdefault(id(source), set()).update(
+            c
+            for option in options
+            for c in (option.palette if isinstance(option, MixedProduction) else option)
+        )
     pips = _hand_pips(context)
     makers = {c: sum(c in made for made in colors.values()) for c in pips}
     hand = {
