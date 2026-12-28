@@ -521,10 +521,9 @@ def _parse_gain_life_equal_to_additional_cost_card_clause(
             return
         if attribute == "mana value":
             value: float | int | None = card_state.mana_value
-        elif attribute == "power":
-            value = card_state.power
         else:
-            value = card_state.toughness
+            power, toughness = card_state.last_known_power_toughness()  # CR 608.2h
+            value = power if attribute == "power" else toughness
         if value is None:
             return
         game.gain_life(game.controller_of(stack_object), max(int(value), 0))

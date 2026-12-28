@@ -2791,9 +2791,9 @@ def _self_deals_damage_equal_to_its_stat(stat: str) -> AbilityEffect:
 
     A source still on the battlefield is read through the layer system (CR
     613.5, `Game.power_of`); one that has left it is read off its last known
-    information (CR 608.2h, CR 113.7a), which `CardState.power`/`.toughness`
-    already fall back to once the object is off the battlefield - the same
-    read `triggers.event_subject_power` makes for a dying creature. A negative
+    information (CR 608.2h, CR 113.7a),
+    `CardState.last_known_power_toughness` - the same read
+    `triggers.event_subject_power` makes for a dying creature. A negative
     value deals no damage (CR 107.1b).
     """
 
