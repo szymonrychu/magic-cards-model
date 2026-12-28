@@ -2543,12 +2543,13 @@ def _keep_useful_mana(
     which leaves out "becomes tapped" damage. `plan` is the first one found and
     `needed` the mana it has to make.
 
-    Compared in this order: least life lost (CR 405.6c); fewest colours left
-    short for the cards in hand; least surplus mana; and the least valuable
-    sources tapped. A source is worth more for colours the hand needs, scarcer
-    ones counting more; then for an ability besides making mana; for each
-    colour it makes; for being snow; for how much mana a land makes for
-    anything, so a Tron piece outlasts two Wastes; and for having no CR 106.6
+    Compared in this order: least life lost (CR 405.6c); the spell's own
+    optional trigger cost (`ManaSpend.may_pay`) still payable from what stays
+    untapped; fewest colours left short for the cards in hand; least surplus
+    mana; and the least valuable sources tapped. A source is worth more for colours
+    the hand needs, scarcer ones counting more; then for an ability besides making
+    mana; for each colour it makes; for being snow; for how much mana a land makes
+    for anything, so a Tron piece outlasts two Wastes; and for having no CR 106.6
     restricted mana this payment could use up.
 
     A few greedy passes rather than a search over every subset: painful mana
@@ -2556,6 +2557,11 @@ def _keep_useful_mana(
     sources in its own order, at most one `solve` per source the plan taps.
     """
     game = context.game
+    may_pay = context.spend.may_pay if context.spend is not None else None
+    unrestricted = [
+        (source, [alt for alt in alts if alt[1] is None])
+        for source, alts in (grouped if may_pay is not None else ())
+    ]
     activations = {id(source): _activations_of(source, game) for source, _alts in grouped}
     scanned = [row for row in scanned if id(row[0]) in activations]
     colors: dict[int, set[Color]] = {}
@@ -2569,6 +2575,11 @@ def _keep_useful_mana(
     makers = {c: sum(c in made for made in colors.values()) for c in pips}
     hand = {
         key: sum(1 / makers[c] for c in sorted(made) if c in pips) for key, made in colors.items()
+    }
+    wants = {c for symbol in may_pay.symbols for c in symbol.colors} if may_pay else set()
+    trigger = {
+        key: sum(1 / sum(c in m for m in colors.values()) for c in sorted(made & wants))
+        for key, made in colors.items()
     }
     values = {
         id(source): (
@@ -2610,7 +2621,8 @@ def _keep_useful_mana(
 
     worst = {id(source): max(life_of(source, *alt) for alt in alts) for source, alts in grouped}
     painful = sorted(
-        (key for key in worst if worst[key]), key=lambda key: (worst[key], values[key])
+        (key for key in worst if worst[key]),
+        key=lambda key: (worst[key], trigger[key], values[key]),
     )
     if painful:
         spared = set(painful)
@@ -2647,7 +2659,18 @@ def _keep_useful_mana(
             makes -= amounts[key]
         return best
 
-    def rank(found: "TapPlan") -> tuple[int, int, int, list[Any]]:
+    def trigger_unpaid(tapped: set[int]) -> bool:
+        if may_pay is None:
+            return False
+        left = [entry for entry in unrestricted if entry[1] and id(entry[0]) not in tapped]
+        exotic = [entry for entry in left if _is_exotic(entry[1])]
+        simple = [entry for entry in left if not _is_exotic(entry[1])]
+        return all(
+            _best_flow_plan(options, simple, exotic, {}, [], game) is None
+            for options in _candidate_options(may_pay, None)
+        )
+
+    def rank(found: "TapPlan") -> tuple[int, bool, int, int, list[Any]]:
         tapped = {id(source) for source, _made, _restriction in found}
         short = 0
         for color, wanted in pips.items():
@@ -2655,19 +2678,24 @@ def _keep_useful_mana(
             short += max(0, wanted - open_)
         return (
             sum(life_of(*entry) for entry in found),
+            trigger_unpaid(tapped),
             short,
             sum(len(made) for _source, made, _restriction in found),
             sorted((values[key] for key in tapped), reverse=True),
         )
 
-    orders = {
-        tuple(sorted(amounts, key=order, reverse=True)): None
-        for order in (
-            lambda key: (values[key][:4], -amounts[key], ties[key]),
-            lambda key: (amounts[key], values[key], ties[key]),
-            lambda key: (hand[key], amounts[key], values[key], ties[key]),
-        )
-    }
+    keys: list[Callable[[int], tuple[Any, ...]]] = [
+        lambda key: (values[key][:4], -amounts[key], ties[key]),
+        lambda key: (amounts[key], values[key], ties[key]),
+        lambda key: (hand[key], amounts[key], values[key], ties[key]),
+    ]
+    if may_pay is not None:
+        # The trigger's colours weighed like the hand's, then above them.
+        keys += [
+            lambda key: (hand[key] + trigger[key], amounts[key], values[key], ties[key]),
+            lambda key: (trigger[key], amounts[key], values[key], ties[key]),
+        ]
+    orders = {tuple(sorted(amounts, key=order, reverse=True)): None for order in keys}
     best = min([plan, *(one_pass(list(order)) for order in orders)], key=rank)
     return best, rank(best)[0], sum(paid_life(*entry) for entry in best)
 

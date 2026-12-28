@@ -566,6 +566,22 @@ def reads_cant_spend_mana_line(oracle_text: str) -> bool:
     return _CANT_SPEND_MANA_RE.search(oracle_text) is not None
 
 
+_MAY_PAY_RE = re.compile(
+    r"^When(?:ever)? (?:you cast this spell|(?:this \w+|[A-Z][^.\n]*?) enters)\b[^.\n]*?, "
+    r"you may pay (?P<cost>(?:\{[^}]+\})+)",
+    re.MULTILINE,
+)
+
+
+def own_optional_cost(oracle_text: str) -> "ManaCost | None":
+    """The mana a card's own cast or enters trigger lets its caster pay
+    (`ManaSpend.may_pay`): Vile Redeemer's "When you cast this spell, you may
+    pay {C}." `None` without one, or when it is not a fixed amount of mana."""
+    match = _MAY_PAY_RE.search(oracle_text) if "you may pay {" in oracle_text else None
+    cost = None if match is None else ManaCost.try_parse(match.group("cost"))
+    return None if cost is None or cost.x_count else cost
+
+
 class ManaColorRule(EngineModel):
     """CR 609.4b through a static ability that re-reads what colour specific
     mana counts as: Celestial Dawn's "You may spend white mana as though it
@@ -626,6 +642,9 @@ class ManaSpend(EngineModel):
     card_id: UUID | None = None
     """The id of the card being cast, so that automatic payment can tell it
     from another copy in hand. `None` for anything but a cast."""
+    may_pay: ManaCost | None = None
+    """What the spell's own cast or enters trigger lets its caster pay next
+    (`own_optional_cost`), which automatic payment tries to leave mana for."""
 
     types: SortedFrozenSet[Type] = frozenset()
     subtypes: SortedFrozenSet[str] = frozenset()
@@ -756,6 +775,7 @@ class ManaSpend(EngineModel):
         return spend.model_copy(
             update={
                 "card_id": getattr(card, "id", None),
+                "may_pay": own_optional_cost(getattr(card, "oracle_text", "") or ""),
                 "mana_value": float(base) + x_count * x_value,
                 "x_in_cost": x_count > 0,
                 "has_foretell": _FORETELL_LINE_RE.search(getattr(card, "oracle_text", "") or "")

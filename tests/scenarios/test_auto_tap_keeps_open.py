@@ -11,7 +11,7 @@ import pytest
 from magic_cards_model.machines import Step
 from magic_cards_model.machines.cost import payment
 from magic_cards_model.models import Zone
-from magic_cards_model.models.mana import ManaCost
+from magic_cards_model.models.mana import ManaCost, own_optional_cost
 from tests.scenarios.harness import Scenario
 
 TRON = ["Urza's Mine", "Urza's Power Plant", "Urza's Tower"]
@@ -230,3 +230,93 @@ def test_a_flashback_cast_keeps_the_colour_of_the_copy_in_hand_open():
     names = {s.id: s.name for s in scenario.game.permanents_controlled_by("alice")}
     assert set(payment.tapped_for_mana) == set(planned)
     assert sorted(names[id_] for id_ in planned) == ["Mountain", "Swamp", "Swamp"]
+
+
+@pytest.mark.parametrize(
+    ("spell", "battlefield", "hand", "tapped"),
+    [
+        # "When you cast this spell, you may pay {C}."
+        (
+            "Vile Redeemer",
+            ["Forest", "Mountain", "Swamp", "Wastes"],
+            (),
+            ["Forest", "Mountain", "Swamp"],
+        ),
+        # The trigger's {C} and the hand's {R} both stay open.
+        (
+            "Vile Redeemer",
+            ["Forest", "Mountain", "Swamp", "Wastes", "Wastes"],
+            ("Shock",),
+            ["Forest", "Swamp", "Wastes"],
+        ),
+        # Only one of them can: the trigger comes first.
+        (
+            "Vile Redeemer",
+            ["Forest", "Island", "Mountain", "Wastes"],
+            ("Shock",),
+            ["Forest", "Island", "Mountain"],
+        ),
+        # "When you cast this spell, you may pay {1}{C}."
+        (
+            "Eldrazi Obligator",
+            ["Mountain", "Island", "Swamp", "Wastes", "Wastes"],
+            (),
+            ["Mountain", "Swamp", "Wastes"],
+        ),
+        # One land short of {1}{C}: the hand's colour is what counts.
+        (
+            "Eldrazi Obligator",
+            ["Mountain", "Mountain", "Swamp", "Wastes"],
+            ("Shock",),
+            ["Mountain", "Swamp", "Wastes"],
+        ),
+        # The cast itself comes first, and so does the caster's life.
+        ("Vile Redeemer", ["Forest", "Wastes", "Wastes"], (), ["Forest", "Wastes", "Wastes"]),
+        (
+            "Vile Redeemer",
+            ["Forest", "Wastes", "Wastes", "City of Brass"],
+            (),
+            ["Forest", "Wastes", "Wastes"],
+        ),
+        # An enters trigger's payment counts too, in an amount of mana.
+        (
+            "Itzquinth, Firstborn of Gishath",
+            ["Mountain", "Forest", "Urza's Tower", "Urza's Mine"],
+            (),
+            ["Forest", "Mountain"],
+        ),
+    ],
+)
+def test_auto_tap_keeps_the_spells_own_optional_trigger_cost_payable(
+    spell, battlefield, hand, tapped
+):
+    scenario = Scenario().player("alice", hand=[spell, *hand], battlefield=battlefield).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    card = scenario.find(spell, Zone.HAND, "alice")
+    (planned,) = {
+        frozenset(entry.card_id for entry in action.pays_with)
+        for action in scenario.game.legal_actions("alice")
+        if action.card_id == card.id and action.pays_with
+    }
+
+    scenario.cast_onto_stack(spell, username="alice", auto=True)
+
+    paid = [s for s in scenario.game.permanents_controlled_by("alice") if s.tapped]
+    assert sorted(s.name for s in paid) == tapped
+    assert {s.id for s in paid} == planned
+    assert scenario.player("alice").life == 20
+
+
+@pytest.mark.parametrize(
+    ("text", "cost"),
+    [
+        ("When this creature enters, you may pay {2}. If you don't, blight 2.", "{2}"),
+        ("Whenever Zoraline enters or attacks, you may pay {W}{B} and 2 life.", "{W}{B}"),
+        # Another object's trigger, a later turn's payment, and not mana.
+        ("Whenever another artifact you control enters, you may pay {2}.", None),
+        ("When Koya enters, draw a card. At the next end step, you may pay {3}{B}.", None),
+        ("When this creature enters, you may pay {E}{E}.", None),
+    ],
+)
+def test_which_optional_trigger_costs_are_the_spells_own(text, cost):
+    assert own_optional_cost(text) == (cost and ManaCost.parse(cost))

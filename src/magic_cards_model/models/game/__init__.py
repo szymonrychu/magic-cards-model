@@ -2478,7 +2478,7 @@ class Game(
     #: an older dump would have resolved the same text as a no-op.
     #: 182: automatic payment picks other sources (least life lost, then the most
     #: useful mana left open), so a replayed cast taps other permanents; and
-    #: `ManaSpend.card_id` names the card being cast.
+    #: `ManaSpend.card_id` names the card being cast, `may_pay` its trigger's cost.
     #: 181: a token copy with a stated size or added creature type changes every face
     #: (CR 707.8a) and drops the ability defining that size (CR 707.9d); an emblem's
     #: "if it's not a creature, it becomes a 0/0 Robot artifact creature" and four
