@@ -2026,7 +2026,7 @@ class Game(
     #: change qualifies, bump it: a spurious bump costs a discarded stale
     #: snapshot on the next decode; a missed one costs a wrong game nobody
     #: detects, which is the entire problem this field exists to solve.
-    CURRENT_SCHEMA_VERSION: ClassVar[int] = 181
+    CURRENT_SCHEMA_VERSION: ClassVar[int] = 182
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.
@@ -2476,6 +2476,9 @@ class Game(
     #: counts ("for each <type> card in your graveyard", "card types among
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
+    #: 182: automatic payment picks other sources (least life lost, then the most
+    #: useful mana left open), so a replayed cast taps other permanents; and
+    #: `ManaSpend.card_id` names the card being cast, `may_pay` its trigger's cost.
     #: 181: a token copy with a stated size or added creature type changes every face
     #: (CR 707.8a) and drops the ability defining that size (CR 707.9d); an emblem's
     #: "if it's not a creature, it becomes a 0/0 Robot artifact creature" and four

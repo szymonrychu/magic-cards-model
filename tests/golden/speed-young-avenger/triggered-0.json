@@ -58,7 +58,7 @@
     "fields_changed": ["became_tapped_count_this_turn", "delayed_triggers"],
     "notices": {},
     "objects": {
-      "Swamp@alice#1": {
+      "Wastes@alice#1": {
         "tapped": [false, true]
       }
     },

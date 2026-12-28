@@ -58,10 +58,10 @@
     "fields_changed": ["became_tapped_count_this_turn", "continuous_effects", "creatures_died_this_turn", "graveyard_arrivals_announced", "graveyard_arrivals_this_turn", "permanents_left_battlefield_this_turn", "turn_counts", "turn_history"],
     "notices": {},
     "objects": {
-      "Swamp@alice#1": {
+      "Wastes@alice#1": {
         "tapped": [false, true]
       },
-      "Swamp@alice#2": {
+      "Wastes@alice#2": {
         "tapped": [false, true]
       }
     },

@@ -52,10 +52,10 @@
       "Memnite@alice#1": {
         "zone": ["battlefield", "hand"]
       },
-      "Swamp@alice#1": {
+      "Wastes@alice#1": {
         "tapped": [false, true]
       },
-      "Swamp@alice#2": {
+      "Wastes@alice#2": {
         "tapped": [false, true]
       }
     },

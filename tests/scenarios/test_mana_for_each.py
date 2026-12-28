@@ -397,12 +397,16 @@ def test_auto_tap_pays_with_one_axebane_guardian_counted_by_its_defenders():
     assert scenario.game.player("alice").mana_pool.floating == {}
 
 
-def test_auto_tap_counts_viridian_joiner_by_its_power():
+@pytest.mark.parametrize(
+    ("forests", "expected"), [(1, ["Viridian Joiner"]), (2, ["Forest", "Forest"])]
+)
+def test_auto_tap_counts_viridian_joiner_by_its_power(forests, expected):
     """A 3-power Viridian Joiner makes {G}{G}{G}: Tarmogoyf's {1}{G} taps it
-    and no Forest."""
+    and not the one Forest, which alone cannot pay. Two Forests pay exactly,
+    so the Joiner stays untapped rather than waste a mana."""
     scenario = (
         Scenario()
-        .player("alice", hand=["Tarmogoyf"], battlefield=["Viridian Joiner", "Forest", "Forest"])
+        .player("alice", hand=["Tarmogoyf"], battlefield=["Viridian Joiner"] + ["Forest"] * forests)
         .player("bob")
         .build()
     )
@@ -413,7 +417,7 @@ def test_auto_tap_counts_viridian_joiner_by_its_power():
     scenario.cast_onto_stack("Tarmogoyf", username="alice", auto=True)
 
     tapped = [s.name for s in scenario.game.permanents_controlled_by("alice") if s.tapped]
-    assert tapped == ["Viridian Joiner"]
+    assert tapped == expected
 
 
 def test_tapping_cabal_stronghold_into_a_payment_does_not_skip_its_mana_cost():

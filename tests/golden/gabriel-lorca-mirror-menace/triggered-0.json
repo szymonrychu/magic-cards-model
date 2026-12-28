@@ -52,7 +52,7 @@
       "Gabriel Lorca, Mirror Menace@alice#1": {
         "zone": ["graveyard", "hand"]
       },
-      "Swamp@alice#2": {
+      "Swamp@alice#1": {
         "tapped": [false, true]
       }
     },

@@ -70,7 +70,7 @@
       "Serra Angel@alice#1": {
         "zone": ["graveyard", "exile"]
       },
-      "Swamp@alice#1": {
+      "Wastes@alice#1": {
         "tapped": [false, true]
       }
     },
