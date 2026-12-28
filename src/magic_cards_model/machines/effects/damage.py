@@ -123,8 +123,8 @@ def _deal_damage_equal_to_sacrificed_creature_power(game: "Game", spell: CardSta
     power = 0
     if record.additional_cost_cards:
         sacrificed = game.find_by_id(record.additional_cost_cards[0])
-        if sacrificed is not None and sacrificed.power is not None:
-            power = max(sacrificed.power, 0)
+        if sacrificed is not None:
+            power = max(sacrificed.last_known_power_toughness()[0] or 0, 0)
     for target in game.resolve_targets(spell):
         game.deal_damage(target, power, source=spell)
 
@@ -2804,7 +2804,8 @@ def _self_deals_damage_equal_to_its_stat(stat: str) -> AbilityEffect:
         if source.zone is Zone.BATTLEFIELD:
             value = game.power_of(source) if stat == "power" else game.toughness_of(source)
         else:
-            value = source.power if stat == "power" else source.toughness
+            power, toughness = source.last_known_power_toughness()
+            value = power if stat == "power" else toughness
         amount = max(value or 0, 0)
         for target in game.resolve_targets(ability):
             game.deal_damage(target, amount, source=source)

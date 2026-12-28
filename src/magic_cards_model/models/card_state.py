@@ -2562,8 +2562,6 @@ class CardState(EngineModel):
         computed = self.computed_characteristics
         if computed is not None and computed.toughness is not None:
             return computed.toughness
-        if self.zone is not Zone.BATTLEFIELD and self.last_known_toughness is not None:
-            return self.last_known_toughness  # CR 608.2h, as for `power`
         return self.printed_toughness
 
     @property
@@ -2604,13 +2602,6 @@ class CardState(EngineModel):
         computed = self.computed_characteristics
         if computed is not None and computed.power is not None:
             return computed.power
-        if self.zone is not Zone.BATTLEFIELD and self.last_known_power is not None:
-            # CR 608.2h's last known information, for an effect that has to
-            # ask about a permanent which is no longer one. See
-            # `_remember_last_known_power_toughness`: the snapshot exists only
-            # for an object that has actually left the battlefield, so nothing
-            # that never was a permanent is affected.
-            return self.last_known_power
         return self.printed_power
 
     @property
@@ -3104,9 +3095,9 @@ class CardState(EngineModel):
         ended the counters, which `last_known_counters` recorded. Neither
         alone is the answer: the snapshot when one was taken (it already
         includes the counters, being the computed value), otherwise the
-        printing plus the counters it left with. `power`/`toughness` stay
-        counter-free off the battlefield on purpose - a card in the graveyard
-        is a 0/0 Hangarback Walker, not a 4/4 one (CR 122.2).
+        printing plus the counters it left with. `power`/`toughness` never
+        answer with this off the battlefield - a card in the graveyard is a
+        new object (CR 400.7) with its own printed values.
 
         On the battlefield, or for an object that never left it, this is just
         `power`/`toughness`.

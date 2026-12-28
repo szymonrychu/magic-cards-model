@@ -5852,12 +5852,11 @@ def event_subject_power(game: "Game", event: "GameEvent | None") -> int | None:
     attacked, or whatever else the event names (CR 603.2) - or `None` when
     there is no event, no subject, or the subject cannot be found at all.
 
-    Reads `CardState.power` directly rather than `Game.power_of`
+    Reads `CardState.last_known_power_toughness` rather than `Game.power_of`
     (`computed_board().of(...)`, CR 613.5's layer system): a dead or
     otherwise departed subject is not part of any battlefield the layer
-    system computes over, and `CardState.power` already falls back to
-    `last_known_power` (CR 608.2h) the moment the object leaves the
-    battlefield, the same last-known-information convention
+    system computes over, so it is read by CR 608.2h's last known
+    information, the same last-known-information convention
     `intervening_if_holds`'s own "it had no -1/-1 counters on it" clause
     reads for a dying creature's counters. Shared by Drizzt Do'Urden's own
     "the difference" between a dying creature's power and its own

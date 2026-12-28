@@ -229,7 +229,8 @@ def _traits(game: "Game", obj: CardState) -> Traits:
         power, toughness = chars.numeric_power, chars.numeric_toughness
     except KeyError:
         types, subtypes, supertypes = obj.types, obj.subtypes, obj.card.supertypes
-        colors, power, toughness = obj.card.colors, obj.power or 0, obj.toughness or 0
+        colors = obj.card.colors
+        power, toughness = (value or 0 for value in obj.last_known_power_toughness())
     words = {t.value.lower() for t in types} | {s.lower() for s in subtypes}
     words |= {s.value.lower() for s in supertypes}
     words |= {c.value.lower() for c in colors} | {c.name.lower() for c in colors}
