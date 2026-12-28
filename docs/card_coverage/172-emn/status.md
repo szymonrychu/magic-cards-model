@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 51 | 25.6% |
+| Tested | 52 | 26.1% |
 | Works (untested) | 123 | 61.8% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 25 | 12.6% |
+| Not working | 24 | 12.1% |
 
 ## Cards needing work
 
@@ -45,7 +45,6 @@
 | Spirit of the Hunt | silent | When this creature enters, each other creature you control that's a Wolf or a Werewolf gets +0/+3 until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Stitcher's Graft | silent | Whenever equipped creature attacks, it doesn't untap during its controller's next untap step. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Tamiyo, Field Researcher | silent | +1: Choose up to two target creatures. Until your next turn, whenever either of those creatures deals combat damage, you draw a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Whispers of Emrakul | silent | Target opponent discards a card at random. Delirium — If there are four or more card types among cards in your graveyard, that player discards two cards at rand | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Collective Defiance | notice | Escalate {1} (Pay this cost for each mode chosen beyond the first.) Choose one or more — • Target player discards all the cards in their hand, then draws that m | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Give No Ground | notice | Target creature gets +2/+6 until end of turn and can block any number of creatures this turn. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Identity Thief | notice | Whenever this creature attacks, you may exile another target nontoken creature. If you do, this creature becomes a copy of that creature until end of turn. Retu | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
@@ -178,7 +177,7 @@
 ## Fully supported
 
 <details>
-<summary>51 cards</summary>
+<summary>52 cards</summary>
 
 - Assembled Alphas
 - Blessed Alliance
@@ -230,6 +229,7 @@
 - Unsubstantiate
 - Vexing Scuttler
 - Wharf Infiltrator
+- Whispers of Emrakul
 - Wretched Gryff
 
 </details>
@@ -246,7 +246,6 @@
 | exile target creature. at the beginning of the next end step, return that card to the battlefield under its owner's control with a +N/+N counter on it. | 1 | Long Road Home | emn |
 | return up to one target instant card and up to one target sorcery card from your graveyard to your hand, then discard a card. exile ~. | 1 | Shreds of Sanity | emn |
 | target creature gets +N/+N until end of turn and can block any number of creatures ~. | 1 | Give No Ground | emn |
-| target opponent discards a card at random. delirium — if there are four or more card types among cards in your graveyard, that player discards two cards at rand | 1 | Whispers of Emrakul | emn |
 | target opponent looks at the top four cards of your library and separates them into a face-down pile and a face-up pile. put one pile into your hand and the oth | 1 | Fortune's Favor | emn |
 | target opponent loses N life and puts a card from their hand on top of their library. | 1 | Prying Questions | emn |
 | transform up to one target werewolf you control. creatures you control gain trample until end of turn. | 1 | Waxing Moon | emn |

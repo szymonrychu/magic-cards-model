@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 59 | 23.0% |
+| Tested | 60 | 23.4% |
 | Works (untested) | 153 | 59.8% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 44 | 17.2% |
+| Not working | 43 | 16.8% |
 
 ## Cards needing work
 
@@ -59,7 +59,6 @@
 | Urza's Sylex | silent | {2}{W}{W}, {T}, Exile Urza's Sylex: Each player chooses six lands they control. Destroy all other permanents. Activate only as a sorcery. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Urza, Powerstone Prodigy | silent | Whenever you discard one or more artifact cards, create a tapped Powerstone token. This ability triggers only once each turn. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/- | not_working |
 | Arms Race | notice | {3}{R}: You may put an artifact card from your hand onto the battlefield. That artifact gains haste. Sacrifice it at the beginning of the next end step. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
-| Dreams of Steel and Oil | notice | Target opponent reveals their hand. You choose an artifact or creature card from it, then choose an artifact or creature card from their graveyard. Exile the ch | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Feldon, Ronom Excavator | notice | Whenever Feldon is dealt damage, exile that many cards from the top of your library. Choose one of them. Until the end of your next turn, you may play that card | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Gix's Command | notice | Choose two — • Put two +1/+1 counters on up to one creature. It gains lifelink until end of turn. • Destroy each creature with power 2 or less. • Return up to t | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Hulking Metamorph | notice | You may have this creature enter as a copy of an artifact or creature you control, except it's an artifact creature in addition to its other types, and its powe | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
@@ -227,7 +226,7 @@
 ## Fully supported
 
 <details>
-<summary>59 cards</summary>
+<summary>60 cards</summary>
 
 - Aeronaut Cavalry
 - Alloy Animist
@@ -244,6 +243,7 @@
 - Combat Thresher
 - Demolition Field
 - Drafna, Founder of Lat-Nam
+- Dreams of Steel and Oil
 - Fade from History
 - Fallaji Archaeologist
 - Flow of Knowledge
@@ -314,7 +314,6 @@
 | exile the top three cards of your library in a face-down pile, then exile the top three cards of your library in another face-down pile. look at the cards in ea | 1 | Hostile Negotiations | bro |
 | look at the top seven cards of your library. put up to N artifact and/or creature cards with mana value N or less from among them onto the battlefield. put the  | 1 | Kayla's Reconstruction | bro |
 | return target artifact or creature card with mana value N or less from your graveyard to the battlefield. if a creature enters ~, it enters with an additional + | 1 | Recommission | bro |
-| target opponent reveals their hand. you choose an artifact or creature card from it, then choose an artifact or creature card from their graveyard. exile the ch | 1 | Dreams of Steel and Oil | bro |
 | when ~ dies, add eight {M}. until end of turn, you don't lose ~ as steps and phases end. | 1 | Su-Chi Cave Guard | bro |
 | when ~ enters, if you cast it, untap target land you control. it becomes a treefolk creature with haste and base power and toughness equal to ~ power and toughn | 1 | Woodcaller Automaton | bro |
 | when ~ enters, mill three cards. you may put a plains card or a creature card with mana value N or less from among the cards milled ~ into your hand. if you don | 1 | Airlift Chaplain | bro |

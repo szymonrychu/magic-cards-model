@@ -8,10 +8,10 @@ Every Modern-legal expansion, newest to oldest. Each row links to its `status.md
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 6388 | 27.7% |
+| Tested | 6392 | 27.7% |
 | Works (untested) | 13009 | 56.4% |
 | Partial (unaudited) | 1 | 0.0% |
-| Not working | 3666 | 15.9% |
+| Not working | 3662 | 15.9% |
 
 ## Campaign order
 
@@ -27,7 +27,7 @@ Every Modern-legal expansion, newest to oldest. Each row links to its `status.md
 | 270 | [ecl](270-ecl/status.md) - Lorwyn Eclipsed | 2026-01-23 | 252 | 146 | 106 | done |
 | 268 | [tla](268-tla/status.md) - Avatar: The Last Airbender | 2025-11-21 | 277 | 88 | 133 | todo |
 | 265 | [spm](265-spm/status.md) - Marvel's Spider-Man | 2025-09-26 | 187 | 53 | 102 | todo |
-| 263 | [eoe](263-eoe/status.md) - Edge of Eternities | 2025-08-01 | 252 | 73 | 143 | todo |
+| 263 | [eoe](263-eoe/status.md) - Edge of Eternities | 2025-08-01 | 252 | 74 | 143 | todo |
 | 261 | [fin](261-fin/status.md) - Final Fantasy | 2025-06-13 | 304 | 88 | 154 | todo |
 | 259 | [tdm](259-tdm/status.md) - Tarkir: Dragonstorm | 2025-04-11 | 252 | 83 | 136 | todo |
 | 257 | [dft](257-dft/status.md) - Aetherdrift | 2025-02-14 | 256 | 68 | 150 | todo |
@@ -37,7 +37,7 @@ Every Modern-legal expansion, newest to oldest. Each row links to its `status.md
 | 251 | [acr](251-acr/status.md) - Assassin's Creed | 2024-07-05 | 106 | 25 | 48 | todo |
 | 250 | [mh3](250-mh3/status.md) - Modern Horizons 3 | 2024-06-14 | 262 | 109 | 104 | todo |
 | 249 | [otj](249-otj/status.md) - Outlaws of Thunder Junction | 2024-04-19 | 259 | 66 | 137 | todo |
-| 248 | [big](248-big/status.md) - The Big Score | 2024-04-19 | 27 | 10 | 7 | todo |
+| 248 | [big](248-big/status.md) - The Big Score | 2024-04-19 | 27 | 11 | 7 | todo |
 | 246 | [mkm](246-mkm/status.md) - Murders at Karlov Manor | 2024-02-09 | 268 | 82 | 114 | todo |
 | 245 | [lci](245-lci/status.md) - The Lost Caverns of Ixalan | 2023-11-17 | 275 | 98 | 145 | todo |
 | 243 | [woe](243-woe/status.md) - Wilds of Eldraine | 2023-09-08 | 266 | 66 | 151 | todo |
@@ -49,7 +49,7 @@ Every Modern-legal expansion, newest to oldest. Each row links to its `status.md
 | 296 | [dmr](296-dmr/status.md) - Dominaria Remastered | 2023-01-13 | 1 | 0 | 0 | todo |
 | 236 | [j22](236-j22/status.md) - Jumpstart 2022 | 2022-12-02 | 6 | 1 | 5 | todo |
 | 295 | [brr](295-brr/status.md) - The Brothers' War Retro Artifacts | 2022-11-18 | 1 | 1 | 0 | todo |
-| 235 | [bro](235-bro/status.md) - The Brothers' War | 2022-11-18 | 256 | 59 | 153 | todo |
+| 235 | [bro](235-bro/status.md) - The Brothers' War | 2022-11-18 | 256 | 60 | 153 | todo |
 | 294 | [gn3](294-gn3/status.md) - Game Night: Free-for-All | 2022-10-14 | 1 | 1 | 0 | todo |
 | 234 | [dmu](234-dmu/status.md) - Dominaria United | 2022-09-09 | 244 | 74 | 125 | todo |
 | 280 | [2x2](280-2x2/status.md) - Double Masters 2022 | 2022-07-08 | 3 | 0 | 2 | todo |
@@ -92,7 +92,7 @@ Every Modern-legal expansion, newest to oldest. Each row links to its `status.md
 | 175 | [mps](175-mps/status.md) - Kaladesh Inventions | 2016-09-30 | 2 | 0 | 2 | todo |
 | 174 | [kld](174-kld/status.md) - Kaladesh | 2016-09-30 | 246 | 53 | 166 | todo |
 | 173 | [cn2](173-cn2/status.md) - Conspiracy: Take the Crown | 2016-08-26 | 2 | 2 | 0 | todo |
-| 172 | [emn](172-emn/status.md) - Eldritch Moon | 2016-07-22 | 199 | 51 | 123 | todo |
+| 172 | [emn](172-emn/status.md) - Eldritch Moon | 2016-07-22 | 199 | 52 | 123 | todo |
 | 288 | [ema](288-ema/status.md) - Eternal Masters | 2016-06-10 | 1 | 1 | 0 | todo |
 | 171 | [soi](171-soi/status.md) - Shadows over Innistrad | 2016-04-08 | 261 | 43 | 189 | todo |
 | 169 | [ddq](169-ddq/status.md) - Duel Decks: Blessed vs. Cursed | 2016-02-26 | 6 | 1 | 2 | todo |
@@ -198,56 +198,56 @@ Every Modern-legal expansion, newest to oldest. Each row links to its `status.md
 
 | Mechanic (label / template) | Count | Example cards | Sets |
 |---|---|---|---|
-| Choose one | 43 | Pestilent Haze, Temur Charm, Destructive Tampering, Split Up, Twisted Reflection | 5dn, acr, aer, afr, blb, csp, dft, dmu, dsk, dst, dtk, eld, fin, frf, fut, gtc, hou, khm, kld, ktk, m19, m21, mh1, mid, mkm, mom, mrd, neo, plc, rtr, snc, sok, spm, stx, thb |
-| soulshift | 25 | Harbinger of Spring, Moonlit Strider, Body of Jukai, Pus Kami, Forked-Branch Garami | bok, chk, sok |
+| Choose one | 43 | Dust of Moments, Pestilent Haze, Second Sight, Destructive Tampering, Thermal Flux | 5dn, acr, aer, afr, blb, csp, dft, dmu, dsk, dst, dtk, eld, fin, frf, fut, gtc, hou, khm, kld, ktk, m19, m21, mh1, mid, mkm, mom, mrd, neo, plc, rtr, snc, sok, spm, stx, thb |
+| soulshift | 25 | Hundred-Talon Kami, Thousand-legged Kami, Venerable Kumo, He Who Hungers, Kami of Lunacy | bok, chk, sok |
 | Eerie | 14 | Optimistic Scavenger, Fear of Infinity, Scrabbling Skullcrab, Dashing Bloodsucker, Erratic Apparition | dsk |
-| Landfall | 14 | Rabaroo Troop, Emeria Shepherd, Calcite Snapper, Avenger of Zendikar, Caustic Crawler | bfz, mh3, ogw, tla, wwk, zen, znr |
+| Landfall | 14 | Skyclave Squid, Rabaroo Troop, Emeria Shepherd, Calcite Snapper, Avenger of Zendikar | bfz, mh3, ogw, tla, wwk, zen, znr |
 | Kinship | 12 | Pyroclast Consul, Winnower Patrol, Sensation Gorger, Waterspout Weavers, Leaf-Crowned Elder | mor |
-| evolve | 12 | Battering Krasis, Gluttonous Slug, Adaptive Snapjaw, Shambleshark, Crocanura | dgm, gtc, mh1, mh2 |
-| reinforce | 11 | Brighthearth Banneret, Burrenton Bombardier, Swell of Courage, Hunting Triad, Mosquito Guard | mh2, mh3, mor |
-| buyback | 10 | Recruit the Worthy, Elvish Fury, Whispers of the Muse, Spell Burst, Reiterate | fut, mh1, tmp, tsp |
-| Inspired | 9 | King Macar, the Gold-Cursed, Disciple of Deceit, Daring Thief, Pheres-Band Raiders, Satyr Nyx-Smith | bng, jou |
+| evolve | 12 | Scurry Oak, Adaptive Snapjaw, Shambleshark, Crocanura, Simic Fluxmage | dgm, gtc, mh1, mh2 |
+| reinforce | 11 | Break Ties, Wren's Run Hydra, Bannerhide Krushok, Brighthearth Banneret, Burrenton Bombardier | mh2, mh3, mor |
+| buyback | 10 | Sprout Swarm, Mystic Speculation, Haze of Rage, Elvish Fury, Whispers of the Muse | fut, mh1, tmp, tsp |
+| Inspired | 9 | Pheres-Band Raiders, Satyr Nyx-Smith, Aerie Worshippers, Forlorn Pseudamma, Arbiter of the Ideal | bng, jou |
 | when ~ enters, incubate N. | 9 | Phyrexian Awakening, Marauding Dreadship, Corruption of Towashi, Blighted Burgeoning, Converter Beast | mom |
 | afflict | 8 | Wildfire Eternal, Merciless Eternal, Frontline Devastator, Eternal of Harsh Truths, Spellweaver Eternal | hou |
-| Delirium | 7 | Geist of the Lonely Vigil, Mournwillow, Crop Sigil, Omnivorous Flytrap, Fear of Burning Alive | ddq, dsk, emn |
-| Radiance | 7 | Wojek Apothecary, Incite Hysteria, Wojek Siren, Surge of Zeal, Rally the Righteous | psal, rav |
+| Delirium | 7 | Geist of the Lonely Vigil, Mournwillow, Crop Sigil, Mindwrack Demon, Omnivorous Flytrap | ddq, dsk, emn |
+| Radiance | 7 | Incite Hysteria, Wojek Siren, Surge of Zeal, Rally the Righteous, Bathe in Light | psal, rav |
 | recover | 7 | Grim Harvest, Resize, Icefall, Sun's Bounty, Garza's Assassin | csp |
 | training | 7 | Cloaked Cadet, Hopeful Initiate, Apprentice Sharpshooter, Gryffwing Cavalry, Parish-Blade Trainee | vow |
 | Strive | 6 | Polymorphous Rush, Silence the Believers, Blinding Flare, Colossal Heroics, Harness by Force | jou |
 | Celebration | 5 | Grand Ball Guest, Goddric, Cloaked Reveler, Armory Mice, Tuinvale Guide, Gallant Pie-Wielder | woe |
 | Corrupted | 5 | The Seedcore, Zealot's Conviction, Phyrexian Atlas, Bonepicker Skirge, Apostle of Invasion | one |
 | at the beginning of the end step, if there are two or more ki counters on ~, you may flip it. | 5 | Faithful Squire // Kaiso, Memory of Loyalty, Cunning Bandit // Azamuki, Treachery Incarnate, Budoka Pupil // Ichiga, Who Topples Oaks, Callow Jushi // Jaraku the Interloper, Hired Muscle // Scarmaker | bok |
-| attacking creatures you control get +N/+N. | 5 | Warded Battlements, Instigator Gang // Wildblood Pack, Goblin Oriflamme, War Horn, Nobilis of War | eve, isd, m21, mh1, ori |
+| attacking creatures you control get +N/+N. | 5 | Warded Battlements, Goblin Oriflamme, War Horn, Instigator Gang // Wildblood Pack, Nobilis of War | eve, isd, m21, mh1, ori |
 | incubate | 5 | Sunder the Gateway, Searing Barb, Glissa, Herald of Predation, Assimilate Essence, Traumatic Revelation | mom |
 | read ahead | 5 | The Cruelty of Gix, The Elder Dragon War, The Phasing of Zhalfir, The Weatherseed Treaty, Love Song of Night and Day | dmu |
-| when ~ enters, bolster N. | 5 | Sandcrafter Mage, Sandsteppe Scavenger, Aven Tactician, Sandsteppe Mastodon, Elite Scaleguard | dtk, frf |
+| when ~ enters, bolster N. | 5 | Sandsteppe Mastodon, Elite Scaleguard, Sandcrafter Mage, Sandsteppe Scavenger, Aven Tactician | dtk, frf |
 | when ~ is turned face up, put a +N/+N counter on each other dragon creature you control. | 5 | Stormwing Dragon, Shieldhide Dragon, Herdchaser Dragon, Belltoll Dragon, Acid-Spewer Dragon | dtk |
-| Choose two | 4 | Kaya's Guile, Kayla's Command, Gix's Command, Quandrix Command | bro, mh1, stx |
+| Choose two | 4 | Kayla's Command, Gix's Command, Kaya's Guile, Quandrix Command | bro, mh1, stx |
 | Exhaust | 4 | Jeong Jeong, the Deserter, Mai, Jaded Edge, Winter, Cursed Rider, Mindspring Merfolk | dft, tla |
-| Imprint | 4 | Panoptic Mirror, Clone Shell, Summoner's Egg, Thought Prison | 5dn, dst, mrd, som |
+| Imprint | 4 | Panoptic Mirror, Clone Shell, Thought Prison, Summoner's Egg | 5dn, dst, mrd, som |
 | Survival | 4 | Reluctant Role Model, Rip, Spawn Hunter, Glimmer Seeker, Acrobatic Cheerleader | dsk |
 | explore | 4 | Deepfathom Echo, Glowcap Lantern, Defossilize, Deadeye Tracker | lci, xln |
 | forage | 4 | Curious Forager, Camellia, the Seedmiser, Thornvault Forager, Feed the Cycle | blb |
-| until end of turn, target creature gains "..." | 4 | Undying Malice, Feign Death, Retraction Helix, Banishing Knack | afr, bng, eve, vow |
+| until end of turn, target creature gains "..." | 4 | Feign Death, Retraction Helix, Banishing Knack, Undying Malice | afr, bng, eve, vow |
 | waterbend | 4 | Benevolent River Spirit, Foggy Swamp Visions, Yue, the Moon Spirit, North Pole Patrol | tla |
 | when ~ enters, manifest dread, then attach ~ to that creature. | 4 | Dissection Tools, Conductive Machete, Cursed Windbreaker, Killer's Mask | dsk |
-| when ~ enters, sacrifice it unless you pay {M}. | 4 | Gateway Plaza, Archway Commons, Rupture Spire, Transguild Promenade | con, grn, rtr, stx |
+| when ~ enters, sacrifice it unless you pay {M}. | 4 | Rupture Spire, Gateway Plaza, Transguild Promenade, Archway Commons | con, grn, rtr, stx |
 | whenever ~ attacks or blocks, remove a +N/+N counter from it at end of combat. | 4 | Clockwork Dragon, Clockwork Condor, Clockwork Beetle, Clockwork Vorrac | mrd |
-| {M}: regenerate enchanted creature. | 4 | Regeneration, Blessing of Leeches, Serpent Skin, Strands of Undeath | bok, chk, lea, rav |
-| {M}: target creature can't block ~ ~. | 4 | Spin Engine, Kozilek's Pathfinder, Shrewd Hatchling, Screeching Griffin | eve, mbs, ogw, rav |
-| ~ has first strike as long as it's attacking. | 4 | Thorned Moloch, Blood Petal Celebrant, Kor Scythemaster, Voldaren Stinger | hou, mid, ogw, vow |
+| {M}: regenerate enchanted creature. | 4 | Serpent Skin, Strands of Undeath, Regeneration, Blessing of Leeches | bok, chk, lea, rav |
+| {M}: target creature can't block ~ ~. | 4 | Screeching Griffin, Spin Engine, Kozilek's Pathfinder, Shrewd Hatchling | eve, mbs, ogw, rav |
+| ~ has first strike as long as it's attacking. | 4 | Voldaren Stinger, Kor Scythemaster, Blood Petal Celebrant, Thorned Moloch | hou, mid, ogw, vow |
 | Alliance | 3 | Venom Connoisseur, Rumor Gatherer, Sizzling Soloist | snc |
 | Heroic | 3 | Hero of Leina Tower, Anthousa, Setessan Hero, Artisan of Forms | bng, ths |
 | Magecraft | 3 | Prismari Apprentice, Prismari Pledgemage, Elemental Expressionist | stx |
-| Raid | 3 | Bellowing Saddlebrute, Admiral's Order, Strongbox Raider | fdn, ktk, rix |
+| Raid | 3 | Admiral's Order, Strongbox Raider, Bellowing Saddlebrute | fdn, ktk, rix |
 | Solved | 3 | Case of the Trampled Garden, Case of the Burning Masks, Case of the Gorgon's Kiss | mkm |
 | endure | 3 | Warden of the Grove, Anafenza, Unyielding Lineage, Descendant of Storms | tdm |
-| instant and sorcery spells you control have lifelink. | 3 | Heartflame Duelist // Heartflame Slash, Radiant Scrollwielder, Soulfire Grand Master | frf, stx, woe |
+| instant and sorcery spells you control have lifelink. | 3 | Soulfire Grand Master, Heartflame Duelist // Heartflame Slash, Radiant Scrollwielder | frf, stx, woe |
 | offering | 3 | Patron of the Akki, Patron of the Moon, Patron of the Kitsune | bok |
-| triple | 3 | Fiery Emancipation, City on Fire, Tifa's Limit Break | fin, m21, mom |
+| triple | 3 | Fiery Emancipation, Tifa's Limit Break, City on Fire | fin, m21, mom |
 | when ~ enters, detain target creature an opponent controls. | 3 | Azorius Arrester, Isperia's Skywatch, Soulsworn Spirit | rtr |
 | when ~ enters, it becomes an aura with enchant creature. manifest the top card of your library and attach ~ to it. | 3 | Rageform, Cloudform, Lightform | frf |
-| whenever enchanted creature deals damage, you gain that much life. | 3 | Vampiric Link, Spirit Loop, Spirit Link | leg, plc, tsp |
+| whenever enchanted creature deals damage, you gain that much life. | 3 | Spirit Link, Vampiric Link, Spirit Loop | leg, plc, tsp |
 
 ## Notes
 
