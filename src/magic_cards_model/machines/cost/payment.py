@@ -2477,8 +2477,8 @@ def _life_table(
 ) -> dict[int, dict[Any, int]]:
     """The life each production of a source takes, for the sources where any
     does: `_entry_life_loss`'s answer for the whole board at once, plus the
-    life `life_paid_mana_activations` asks for, plus `_tap_trigger_damage`.
-    The `None` key stands for the first ability, as it does there."""
+    life `life_paid_mana_activations` asks for. The `None` key stands for the
+    first ability, as it does there."""
     rows: dict[int, list[tuple[int, int, _ScannedCandidate]]] = {}
     for row in scanned:
         source, _options, _restriction, _any, index = row
@@ -2490,11 +2490,9 @@ def _life_table(
             rows.setdefault(id(source), []).append((0, _rider_life_loss(ability), row))
     table: dict[int, dict[Any, int]] = {}
     for key, entries in rows.items():
-        tapping = _tap_trigger_damage(context.game, entries[0][2][0])
-        if tapping or any(life for _paid, life, _row in entries):
+        if any(life for _paid, life, _row in entries):
             losses = table[key] = {}
             for _paid, life, row in sorted(entries, key=lambda entry: (entry[0], entry[2][4])):
-                life += tapping
                 losses.setdefault(None, life)
                 for option in row[1]:
                     losses.setdefault((tuple(sorted(option)), row[2] and row[2].text), life)
@@ -2508,7 +2506,10 @@ def _tap_trigger_damage(game: Any, source: CardState) -> int:
     """The damage `source`'s own "becomes tapped" triggers deal its controller
     (City of Brass). It comes after the cost is paid (CR 603.3), so it ranks
     plans but never counts against the life a payment has available."""
-    if game is None:
+    if game is None or not any(
+        ability.event is TriggerEvent.BECOMES_TAPPED
+        for ability in triggered_abilities_on(game, source)
+    ):
         return 0
     chars = game.characteristics_of(source)
     controller = game.controller_of(source).username
@@ -2536,9 +2537,11 @@ def _keep_useful_mana(
     scanned: list[_ScannedCandidate],
     solve: Callable[[list[tuple[CardState, list[_Alternative]]]], "TapPlan | None"],
     needed: int,
-) -> tuple["TapPlan", int]:
-    """Of the plans that pay the same cost, the one to make, and the life it
-    takes. `plan` is the first one found and `needed` the mana it has to make.
+) -> tuple["TapPlan", int, int]:
+    """Of the plans that pay the same cost, the one to make, the life it takes
+    in all, and the part of that taken before the cost is paid (CR 601.2g-h),
+    which leaves out "becomes tapped" damage. `plan` is the first one found and
+    `needed` the mana it has to make.
 
     Compared in this order: least life lost (CR 405.6c); fewest colours left
     short for the cards in hand; least surplus mana; and the least valuable
@@ -2586,11 +2589,16 @@ def _keep_useful_mana(
 
     table = _life_table(context, scanned, activations)
 
-    def life_of(source: CardState, made: Sequence[Color], restriction: Any) -> int:
+    tapping = {id(source): _tap_trigger_damage(game, source) for source, _alts in grouped}
+
+    def paid_life(source: CardState, made: Sequence[Color], restriction: Any) -> int:
         losses = table.get(id(source))
         if losses is None:
             return 0
         return losses.get((tuple(sorted(made)), restriction and restriction.text), losses[None])
+
+    def life_of(source: CardState, made: Sequence[Color], restriction: Any) -> int:
+        return paid_life(source, made, restriction) + tapping[id(source)]
 
     def painless(skip: set[int]) -> list[tuple[CardState, list[_Alternative]]]:
         """`grouped` without the life-taking alternatives of `skip`."""
@@ -2661,7 +2669,7 @@ def _keep_useful_mana(
         )
     }
     best = min([plan, *(one_pass(list(order)) for order in orders)], key=rank)
-    return best, rank(best)[0]
+    return best, rank(best)[0], sum(paid_life(*entry) for entry in best)
 
 
 def _solve_auto_tap_flow(
@@ -2765,7 +2773,7 @@ def _solve_auto_tap_flow(
             continue
         if choose:
             needed = sum(o.generic + (o.color is not None or o.snow) for o in options)
-            plan, lost = _keep_useful_mana(
+            plan, lost, paid = _keep_useful_mana(
                 context,
                 plan,
                 grouped,
@@ -2774,8 +2782,8 @@ def _solve_auto_tap_flow(
                 needed - sum(pool_buckets.values()),
             )
         else:
-            lost = _plan_life_loss(context, plan) if life else 0
-        if life and life > life_available - lost:
+            lost = paid = _plan_life_loss(context, plan) if life else 0
+        if life and life > life_available - paid:
             if best is not None:
                 continue
             # CR 601.2g-h: this plan's own mana abilities deal damage

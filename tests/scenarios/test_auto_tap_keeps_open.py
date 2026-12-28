@@ -9,7 +9,9 @@ multi-mana land, then lands with other abilities, then as few sources as possibl
 import pytest
 
 from magic_cards_model.machines import Step
+from magic_cards_model.machines.cost import payment
 from magic_cards_model.models import Zone
+from magic_cards_model.models.mana import ManaCost
 from tests.scenarios.harness import Scenario
 
 TRON = ["Urza's Mine", "Urza's Power Plant", "Urza's Tower"]
@@ -133,6 +135,36 @@ def test_auto_tap_counts_the_damage_of_a_becomes_tapped_trigger(life):
 
     permanents = scenario.game.permanents_controlled_by("alice")
     assert [s.name for s in permanents if s.tapped] == ["Castle Locthwain"]
+
+
+@pytest.mark.parametrize(
+    ("cost", "battlefield", "life"),
+    [
+        ("{3}{W/P}", ["Mana Confluence", "City of Brass", "City of Brass"], 4),
+        ("{7}{B/P}", ["City of Brass"] * 7, 3),
+    ],
+)
+def test_becomes_tapped_damage_takes_no_life_from_a_phyrexian_symbol(
+    cost, battlefield, life, monkeypatch
+):
+    """The trigger resolves after the cost is paid (CR 603.3), so it never
+    sends the payment to the exhaustive solver."""
+    scenario = Scenario().player("alice", life=life, battlefield=battlefield).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    sources = scenario.game.permanents_controlled_by("alice")
+    monkeypatch.setattr(payment, "_solve_auto_tap_brute_force", pytest.fail)
+
+    plan = payment.plan_mana_payment(
+        ManaCost.try_parse(cost),
+        sources,
+        game=scenario.game,
+        payer="alice",
+        candidate_scan=payment.mana_candidate_scan(
+            sources, game=scenario.game, payer="alice", include_life_paid=True
+        ),
+    )
+
+    assert len(plan) == len(battlefield)
 
 
 def test_auto_tap_still_pays_with_ancient_tomb_when_nothing_else_can():
