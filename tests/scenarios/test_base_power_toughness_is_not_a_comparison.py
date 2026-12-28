@@ -52,9 +52,9 @@ def test_multiply_by_zero_can_target_an_ordinary_creature():
 
     scenario.cast_and_resolve("Multiply by Zero", *sources, targets=[bears])
 
-    assert bears.power == 0
-    assert bears.toughness == 0
     assert bears.zone is Zone.GRAVEYARD  # CR 704.5f: 0 toughness
+    assert bears.last_known_power_toughness() == (0, 0)  # CR 608.2h
+    assert (bears.power, bears.toughness) == (2, 2)  # CR 400.7: printed again
 
 
 def test_perfected_theory_mode_one_can_target_a_four_toughness_creature():
