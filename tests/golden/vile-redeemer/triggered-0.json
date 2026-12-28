@@ -46,9 +46,13 @@
         "source": "Vile Redeemer"
       }
     ],
-    "fields_changed": [],
+    "fields_changed": ["became_tapped_count_this_turn"],
     "notices": {},
-    "objects": {},
+    "objects": {
+      "Wastes@alice#1": {
+        "tapped": [false, true]
+      }
+    },
     "players": {},
     "stack": ["Vile Redeemer@alice#1"]
   },

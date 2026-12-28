@@ -46,9 +46,22 @@
         "source": "Eldrazi Obligator"
       }
     ],
-    "fields_changed": [],
+    "fields_changed": ["became_tapped_count_this_turn", "continuous_effects"],
     "notices": {},
-    "objects": {},
+    "objects": {
+      "Memnite@alice#1": {
+        "granted": [
+          [],
+          ["Haste"]
+        ]
+      },
+      "Wastes@alice#1": {
+        "tapped": [false, true]
+      },
+      "Wastes@alice#2": {
+        "tapped": [false, true]
+      }
+    },
     "players": {},
     "stack": ["Eldrazi Obligator@alice#1"]
   },
