@@ -143,6 +143,25 @@ def test_casting_a_spell_computes_the_board_a_constant_number_of_times():
     assert small == large, (small, large)
 
 
+def test_a_trigger_that_fires_computes_the_board_a_constant_number_of_times():
+    """What an event triggered is asked, per permanent, whether anything makes
+    it trigger again or not at all (CR 603.2d, CR 603.2): one more scan, not
+    one board per permanent. Seventeen tokens beside Glaring Fleshraker made
+    one resolution compute the board thousands of times (2026-12-28)."""
+    small = _starting_points([*SMALL_ALICE, "Soul Warden"], SMALL_BOB)["resolve"]
+    large = _starting_points([*ALICE_PERMANENTS, "Soul Warden"], BOB_PERMANENTS)["resolve"]
+
+    small_boards, _ = _run(small, _resolve)
+    large_boards, played = _run(large, _resolve)
+    with uncached_boards():
+        _, afresh = _run(large, _resolve)
+
+    game = Game.model_validate_json(played)
+    assert "Soul Warden" in [i.source_name for i in (*game.stack, *game.pending_triggers)]
+    assert small_boards == large_boards
+    assert played == afresh
+
+
 def test_a_command_leaves_the_same_game_as_with_every_board_computed_afresh():
     for alice, bob in ((SMALL_ALICE, SMALL_BOB), (ALICE_PERMANENTS, BOB_PERMANENTS)):
         for name, raw in _starting_points(alice, bob).items():
