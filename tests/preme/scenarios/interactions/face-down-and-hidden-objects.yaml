@@ -1,0 +1,45 @@
+topic: Face-down and hidden objects
+scenarios:
+  - id: stop-cold-removes-face-up-megamorph-preventing-turn-face-up
+    intent: >-
+      Stop Cold on a face-down Atarka Efreet also takes away the megamorph it would have face up, so Alice cannot turn
+      it up although she can pay, now or on her next turn, and it stays tapped. An engine that sees nothing to remove
+      from a textless face-down creature, or reads the megamorph cost off the hidden card, allows it.
+    cites: { rules: [116.2b, 502.3, 613.1f, 702.37b, 702.37e, 708.2], rulings: [bfb32079] }
+    setup:
+      alice:
+        battlefield:
+          - { card: Mountain, count: 6 }
+          - cub: { card: Bear Cub, tapped: true }
+        hand:
+          - efreet: Atarka Efreet
+      bob:
+        battlefield:
+          - { card: Island, count: 4 }
+        hand:
+          - stop_cold: Stop Cold
+    steps:
+      - cast: { card: efreet, using: megamorph }
+      - pass_until: stack_empty
+      - expect:
+          efreet: { zone: battlefield, face_down: true, tapped: false, power: 2, toughness: 2 }
+      - pass: alice
+      - cast: { card: stop_cold, targets: [efreet] }
+      - pass_until: stack_empty
+      - expect:
+          stop_cold: { zone: battlefield, attached_to: efreet }
+          efreet: { face_down: true, tapped: true }
+      - illegal:
+          special: { card: efreet, action: turn_face_up }
+      - pass_until: upkeep
+      - pass_until: upkeep
+      - expect:
+          priority: alice
+          cub: { tapped: false }
+          efreet: { tapped: true }
+      - illegal:
+          special: { card: efreet, action: turn_face_up }
+      - expect:
+          stack: []
+          efreet: { zone: battlefield, face_down: true, name: null, power: 2, toughness: 2, counters: {} }
+          bob: { life: 20 }

@@ -1,0 +1,51 @@
+topic: Graveyard, exile, discard, and mill replacements
+scenarios:
+  - id: exile-replacement-on-death-suppresses-morbid-and-all-dies-triggers
+    intent: >
+      Scorching Dragonfire kills Bob's Nine-Lives Familiar (with eight revival counters) while Bob
+      also controls Valkyrie's Call and Alice controls Massacre Wurm. Because Dragonfire replaces
+      dying with exile (CR 614.6, 700.4), no dies event occurs (CR 603.2g): Valkyrie's Call,
+      Nine-Lives Familiar, and Massacre Wurm all fail to trigger, and Tragic Banshee sees morbid
+      as false (giving Bear Cub only -1/-1 instead of -13/-13). Catches engines that fire dies
+      triggers or set morbid flags on lethal damage before applying zone-change replacements.
+    cites: { rules: [207.2c, 603.2g, 614.1a, 614.6, 700.4, 704.5g] }
+    setup:
+      alice:
+        battlefield:
+          - wurm: Massacre Wurm
+          - m1: Mountain
+          - m2: Mountain
+          - s1: Swamp
+          - s2: Swamp
+          - s3: Swamp
+          - s4: Swamp
+          - s5: Swamp
+        hand:
+          - dragonfire: Scorching Dragonfire
+          - banshee: Tragic Banshee
+      bob:
+        battlefield:
+          - call: Valkyrie's Call
+          - familiar: { card: Nine-Lives Familiar, counters: { revival: 8 } }
+          - cub: Bear Cub
+    steps:
+      - cast: { card: dragonfire, targets: [familiar], pay: [m1, m2] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          familiar: { zone: exile, counters: {} }
+          stack: []
+          bob: { life: 20 }
+      - cast: { card: banshee, pay: [s1, s2, s3, s4, s5] }
+      - pass: alice
+      - pass: bob
+        choices: { alice: { trigger_targets: [{ trigger: banshee, targets: [cub] }] } }
+      - pass_until: stack_empty
+      - expect:
+          cub: { zone: battlefield, power: 1, toughness: 1 }
+          bob: { life: 20 }
+          stack: []
+      - pass_until: end
+      - expect:
+          familiar: { zone: exile }
+          stack: []

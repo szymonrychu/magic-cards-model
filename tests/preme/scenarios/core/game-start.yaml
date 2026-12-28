@@ -1,0 +1,51 @@
+topic: Start of the game
+scenarios:
+  - id: alice-chooses-self-and-skips-first-draw-step
+    intent: >
+      When Alice is the chooser and picks herself as starting player, each deck becomes its owner's
+      library (20 Plains for Alice, 24 Forests for Bob), both players start at 20 life and draw 7
+      cards, and Alice takes the first turn. In a two-player game, Alice skips her first draw step
+      entirely (CR 103.8a, 500.11), so passing directly to draw from Alice's turn 1 upkeep jumps
+      straight to Bob's turn 1 draw step while Alice stays at 7 cards.
+    cites: { rules: [103.1, 103.3, 103.4, 103.5, 103.8, 103.8a, 401.1, 402.1, 500.11, 504.1] }
+    setup:
+      turn: { step: start, chooser: alice }
+      alice:
+        library:
+          - { card: Plains, count: 20 }
+        filler: 0
+      bob:
+        library:
+          - { card: Forest, count: 24 }
+        filler: 0
+    steps:
+      - pass_until: upkeep
+        choices:
+          alice: { starting_player: alice, mulligans: 0 }
+          bob: { mulligans: 0 }
+      - expect:
+          priority: alice
+          stack: []
+          alice:
+            life: 20
+            counters: {}
+            emblems: []
+            hand: { count: 7 }
+            library: { count: 13 }
+            battlefield: { count: 0 }
+            graveyard: { count: 0 }
+            exile: { count: 0 }
+          bob:
+            life: 20
+            counters: {}
+            emblems: []
+            hand: { count: 7 }
+            library: { count: 17 }
+            battlefield: { count: 0 }
+            graveyard: { count: 0 }
+            exile: { count: 0 }
+      - pass_until: draw
+      - expect:
+          priority: bob
+          alice: { hand: { count: 7 }, library: { count: 13 } }
+          bob: { hand: { count: 8 }, library: { count: 16 } }

@@ -1,0 +1,75 @@
+topic: Multi-type permanents, changeling, and tribal mechanics
+scenarios:
+  - id: changeling-cross-zone-cost-reductions-graveyard-cast-and-positive-negative-tribal
+    intent: >
+      Three Tree Mascot's changeling CDA functions in every zone (CR 702.73a, 604.3). In Alice's
+      graveyard it is a Zombie so Zul Ashur lets her cast it; on the stack Ballyrush Banneret
+      (Kithkin/Soldier) and Dragonlord's Servant (Dragon) stack to reduce {2} to {0} (cast with
+      zero lands); as it enters Giada gives it a +1/+1 counter (Angel), Arahbo buffs it (+1/+1
+      Cat -> 4/3) and creates a Cat token, and Lathliss creates a 5/5 Dragon token, while
+      Wildborn Preserver ("non-Human") does NOT trigger. When Bob destroys it, Valkyrie's Call
+      ("non-Angel") does NOT trigger. Catches engines that evaluate changeling only on the
+      battlefield, fail to stack cross-tribe reductions, or miss negative tribal exclusions.
+    cites: { rules: [205.3m, 601.2f, 604.3, 604.3a, 702.73a] }
+    setup:
+      alice:
+        battlefield:
+          - banneret: Ballyrush Banneret
+          - servant: Dragonlord's Servant
+          - zul: Zul Ashur, Lich Lord
+          - giada: Giada, Font of Hope
+          - arahbo: Arahbo, the First Fang
+          - lathliss: Lathliss, Dragon Queen
+          - preserver: Wildborn Preserver
+          - call: Valkyrie's Call
+        graveyard:
+          - mascot: Three Tree Mascot
+      bob:
+        battlefield:
+          - { card: Swamp, count: 3 }
+        hand:
+          - downfall: Hero's Downfall
+    steps:
+      - activate: { card: zul, line: 2, targets: [mascot] }
+      - pass_until: stack_empty
+      - cast: { card: mascot }                # {2} - {1} (Banneret) - {1} (Servant) = {0}
+      - expect:
+          mascot: { zone: stack }
+      - pass: alice
+      - pass: bob
+        choices:
+          alice: { trigger_order: [arahbo, lathliss] }
+      - expect:
+          mascot: { zone: battlefield, counters: { "+1/+1": 1 }, power: 4, toughness: 3 }
+          stack: [{ trigger: arahbo }, { trigger: lathliss }]   # Wildborn Preserver did NOT trigger
+      - pass: alice
+      - pass: bob
+      - expect:
+          stack: [{ trigger: preserver }, { trigger: lathliss }]
+      - pass: alice
+      - pass: bob
+        choices: { alice: { pay_cost: false } }
+      - expect:
+          stack: [{ trigger: lathliss }]
+      - pass: alice
+      - pass: bob
+      - expect:
+          stack: [{ trigger: preserver }]
+      - pass: alice
+      - pass: bob
+        choices: { alice: { pay_cost: false } }
+      - expect:
+          stack: []
+          preserver: { counters: {} }
+          alice:
+            battlefield:
+              tokens:
+                - { name: Cat Token, count: 1 }
+                - { name: Dragon Token, count: 1 }
+      - pass: alice
+      - cast: { card: downfall, targets: [mascot] }
+      - pass: bob
+      - pass: alice
+      - expect:
+          mascot: { zone: graveyard }
+          stack: []                           # Valkyrie's Call did NOT trigger (Mascot is an Angel)

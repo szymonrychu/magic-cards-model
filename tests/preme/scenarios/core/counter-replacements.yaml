@@ -1,0 +1,50 @@
+topic: Player-actor counter replacement effects
+scenarios:
+  - id: vorinclex-doubles-entering-costs-and-effects-contrasted-with-doubling-season
+    intent: >
+      Unlike Doubling Season (which applies only to effects, including enters-with replacements,
+      CR 614.16), Vorinclex, Monstrous Raider applies to any way its controller puts counters,
+      including loyalty activation costs (CR 122.6, 606.4). With both on the battlefield, Ajani,
+      Caller of the Pride enters with 16 loyalty counters (4 doubled twice), activating Ajani's +1
+      adds 2 loyalty counters (16 -> 18, doubled only by Vorinclex, not 17 or 20), and resolving
+      the +1 puts 4 +1/+1 counters on Bear Cub (1 doubled twice). Heroes' Bane likewise enters with
+      16 +1/+1 counters (4 doubled twice).
+    cites: { rulings: ["4174e979"], rules: [122.1a, 122.1e, 122.6, 122.6a, 306.5b, 306.5d, 606.4, 614.1a, 614.1c, 614.16, 616.1] }
+    setup:
+      alice:
+        battlefield:
+          - vorinclex: Vorinclex, Monstrous Raider
+          - season: Doubling Season
+          - cub: Bear Cub
+          - p1: Plains
+          - p2: Plains
+          - p3: Plains
+          - f1: Forest
+          - f2: Forest
+          - f3: Forest
+          - f4: Forest
+          - f5: Forest
+        hand:
+          - ajani: Ajani, Caller of the Pride
+          - bane: "Heroes' Bane"
+      bob: {}
+    steps:
+      - cast: { card: ajani, pay: [p1, p2, p3] }
+      - pass_until: stack_empty
+        choices: { alice: { replacement_order: [vorinclex, season] } }
+      - expect:
+          ajani: { zone: battlefield, counters: { loyalty: 16 } }
+      - activate: { card: ajani, line: 1, targets: [cub] }
+      - expect:
+          ajani: { counters: { loyalty: 18 } }       # +1 cost doubled by Vorinclex only (not Doubling Season)
+          stack: [{ ability: ajani, line: 1 }]
+      - pass_until: stack_empty
+        choices: { alice: { replacement_order: [vorinclex, season] } }
+      - expect:
+          ajani: { counters: { loyalty: 18 } }
+          cub: { counters: { "+1/+1": 4 }, power: 6, toughness: 6 }
+      - cast: { card: bane, pay: [f1, f2, f3, f4, f5] }
+      - pass_until: stack_empty
+        choices: { alice: { replacement_order: [vorinclex, season] } }
+      - expect:
+          bane: { zone: battlefield, counters: { "+1/+1": 16 }, power: 16, toughness: 16 }

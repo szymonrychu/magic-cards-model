@@ -1,0 +1,63 @@
+topic: Target legality and partial resolution
+scenarios:
+  - id: bolt-bend-on-variable-target-divided-chandra-and-biogenic-upgrade
+    intent: >
+      Under CR 115.9a, Bolt Bend checks how many targets were originally chosen when the spell or
+      ability was put on the stack, not its text template or how many targets remain legal. When
+      Alice casts Biogenic Upgrade dividing 2 counters to Cub A and 1 to Cub B and Bob kills Cub A
+      in response, Bolt Bend still cannot target Biogenic Upgrade (2 targets originally chosen) and
+      Cub B gets only its assigned 1 counter doubled to 2 (CR 601.2d, 608.2b). By contrast, when
+      Alice activates Chandra, Flameshaper's -4 with a single target (Gigantosaurus for 8), Bolt
+      Bend CAN target the variable-target ability and redirect all 8 damage onto Chandra herself
+      (CR 115.7a, 115.7f), dropping her to 0 loyalty (CR 704.5i). Catches engines that count only
+      currently legal targets or reject Bolt Bend on variable-target templates.
+    cites: { rules: [115.7a, 115.7f, 115.9a, 601.2d, 608.2b, 704.5i] }
+    setup:
+      alice:
+        battlefield:
+          - cub_a: Bear Cub
+          - cub_b: Bear Cub
+          - chandra: Chandra, Flameshaper
+          - { card: Forest, count: 6 }
+        hand:
+          - upgrade: Biogenic Upgrade
+      bob:
+        battlefield:
+          - dino: Gigantosaurus
+          - m1: Mountain
+          - m2: Mountain
+        hand:
+          - bolt: Burst Lightning
+          - bend: Bolt Bend
+    steps:
+      - cast: { card: upgrade, targets: [cub_a, cub_b], divide: { cub_a: 2, cub_b: 1 } }
+      - pass: alice
+      - cast: { card: bolt, targets: [cub_a], pay: [m1] }
+      - pass: bob
+      - pass: alice
+      - expect:
+          cub_a: { zone: graveyard }
+          stack: [{ spell: upgrade }]
+      - pass: alice
+      - illegal: { cast: { card: bend, targets: [upgrade], pay: [m2] } }
+      - pass: bob
+      - expect:
+          cub_b: { zone: battlefield, counters: { "+1/+1": 2 }, power: 4, toughness: 4 }
+          bend: { zone: hand }
+          stack: []
+      - activate: { card: chandra, line: 3, targets: [dino], divide: { dino: 8 } }
+      - expect:
+          chandra: { counters: { loyalty: 2 } }
+          stack: [{ ability: chandra, line: 3 }]
+      - pass: alice
+      - cast: { card: bend, targets: [{ ability: chandra, line: 3 }], pay: [m2] }
+      - pass: bob
+      - pass: alice
+        choices:
+          bob:
+            new_targets: [chandra]
+      - pass_until: stack_empty
+      - expect:
+          chandra: { zone: graveyard }
+          dino: { zone: battlefield, damage: 0 }
+          cub_b: { zone: battlefield, damage: 0 }

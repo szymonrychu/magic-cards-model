@@ -1,0 +1,65 @@
+topic: Disguise
+scenarios:
+  - id: disguise-cast-face-down-characteristics-visibility-and-limits
+    intent: >
+      Alice cannot cast Bear Cub (which lacks disguise) face down (CR 702.168c). Casting Museum
+      Nightwatch ({3}{W}) using disguise pays {3} of any mana (three Forests) and puts a face-down
+      2/2 colorless nameless typeless creature spell with ward {2} and mana value 0 on the stack
+      (CR 702.168a-b, 708.2, 708.4, 202.3a), visible only to Alice (CR 708.5). A face-down spell
+      on the stack cannot be turned face up (CR 708.7). When it resolves, it enters the battlefield
+      with the same face-down characteristics and visibility.
+    cites:
+      rulings: [20be7ee6, e943b2c0, efa9ddc6, "27031516", 025d1ea9, a5fb607b, 8531c3f2, adbcdcde]
+      rules: [118.9c, 702.168a, 702.168b, 702.168c, 708.2, 708.4, 708.5, 708.7, 202.3a, 608.3a]
+    setup:
+      alice:
+        battlefield:
+          - f1: Forest
+          - f2: Forest
+          - f3: Forest
+          - p1: Plains
+          - p2: Plains
+        hand:
+          - nightwatch: Museum Nightwatch
+          - cub: Bear Cub
+      bob: {}
+    steps:
+      - illegal: { cast: { card: cub, using: disguise, pay: [f1, f2, f3] } }
+      - cast: { card: nightwatch, using: disguise, pay: [f1, f2, f3] }
+      - expect:
+          stack: [{ spell: nightwatch }]
+          f1: { tapped: true }
+          f2: { tapped: true }
+          f3: { tapped: true }
+          nightwatch:
+            zone: stack
+            face_down: true
+            name: null
+            types: [Creature]
+            subtypes: []
+            supertypes: []
+            colors: []
+            mana_value: 0
+            power: 2
+            toughness: 2
+            has: [ward]
+            visible_to: [alice]
+            shown_to: []
+      - illegal: { special: { card: nightwatch, action: turn_face_up, pay: [p1, p2] } }
+      - pass_until: stack_empty
+      - expect:
+          nightwatch:
+            zone: battlefield
+            controller: alice
+            face_down: true
+            name: null
+            types: [Creature]
+            subtypes: []
+            supertypes: []
+            colors: []
+            mana_value: 0
+            power: 2
+            toughness: 2
+            has: [ward]
+            visible_to: [alice]
+            shown_to: []

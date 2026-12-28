@@ -1,0 +1,22 @@
+topic: Enchant and Auras
+scenarios:
+  - id: aura-spell-targets-and-enters-attached
+    intent: >
+      Untamed Hunger (Enchant creature) targets Bear Cub on the stack and enters the battlefield
+      attached to it under Alice's control, granting +2/+1 and menace.
+    cites: { rules: [702.5a, 303.4a, 303.4b, 608.3c] }
+    setup:
+      alice:
+        battlefield:
+          - cub: Bear Cub
+          - { card: Swamp, count: 3 }
+        hand:
+          - hunger: Untamed Hunger
+    steps:
+      - cast: { card: hunger, targets: [cub] }
+      - expect:
+          stack: [{ spell: hunger }]
+      - pass_until: stack_empty
+      - expect:
+          hunger: { zone: battlefield, controller: alice, attached_to: cub }
+          cub: { power: 4, toughness: 3, has: [menace] }

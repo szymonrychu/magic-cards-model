@@ -1,0 +1,80 @@
+topic: Optional sequential choices (you may / if you do) and partial untap choices
+scenarios:
+  - id: springbloom-druid-bob-declines-sacrifice-and-zero-lands-skips-search
+    intent: >-
+      On Bob's turn, casting a first Springbloom Druid offers an optional land sacrifice where
+      sacrificing a nonland creature is refused; declining to sacrifice skips the entire search
+      and shuffle so Bob's library order stays intact and no library card is shown. After Bob
+      sacrifices his only land Evolving Wilds and fails to find, a second Springbloom Druid enters
+      with zero lands controlled, making sacrifice impossible so the conditional search never runs
+      and no library card is shown. Catches Too many or too few and Stale (accepting a nonland
+      sacrifice or running the search when zero lands exist), Skipped (forcing sacrifice or
+      searching despite declining), and Leaked (looking at Bob's library when no search occurred).
+    cites:
+      rules: ["118.3", "118.12", "608.2d", "701.21a", "701.23a", "701.23b"]
+    setup:
+      turn: { active: bob, step: precombat_main }
+      alice: {}
+      bob:
+        battlefield:
+          - wilds: Evolving Wilds
+          - ring1: Sol Ring
+          - elves1: Llanowar Elves
+          - ring2: Sol Ring
+          - elves2: Llanowar Elves
+        hand:
+          - druid1: Springbloom Druid
+          - druid2: Springbloom Druid
+        library:
+          - top_plains: Plains
+          - second_forest: Forest
+        filler: 0
+    steps:
+      - cast: { card: druid1, pay: [ring1, elves1] }
+      - pass: bob
+      - pass: alice
+      - expect:
+          stack:
+            - { trigger: druid1 }
+          druid1: { zone: battlefield }
+      - pass: bob
+      - pass: alice
+        choices:
+          bob:
+            illegal:
+              sacrifice: [druid1]
+            sacrifice: []
+      - expect:
+          stack: []
+          wilds: { zone: battlefield }
+          bob:
+            library: { count: 2, top: [top_plains] }
+          top_plains: { zone: library, shown_to: [] }
+          second_forest: { zone: library, shown_to: [] }
+      - activate: { card: wilds, line: 1 }
+      - pass: bob
+      - pass: alice
+        choices:
+          bob:
+            search: []
+      - expect:
+          stack: []
+          wilds: { zone: graveyard }
+          bob:
+            library: { count: 2 }
+      - cast: { card: druid2, pay: [ring2, elves2] }
+      - pass: bob
+      - pass: alice
+      - expect:
+          stack:
+            - { trigger: druid2 }
+          druid2: { zone: battlefield }
+      - pass: bob
+      - pass: alice
+      - expect:
+          stack: []
+          bob:
+            library: { count: 2, includes: [top_plains, second_forest] }
+          top_plains: { zone: library, shown_to: [] }
+          second_forest: { zone: library, shown_to: [] }
+          druid2: { zone: battlefield }

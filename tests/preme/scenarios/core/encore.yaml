@@ -1,0 +1,73 @@
+topic: Encore
+scenarios:
+  - id: encore-zone-and-sorcery-timing-restrictions
+    intent: >
+      Encore LOCAL-rule-9fcffeae8954421a9260fcf8-16-74 is in your graveyard
+      (CR 702.141a, 113.6b, 113.6m, 602.2) and only as a sorcery (CR 602.5d, 307.1, ruling
+      59f296e7). Alice cannot activate Belonging's encore on Bob's turn, during her upkeep, from
+      the battlefield, hand, exile, or Bob's graveyard, or with Bob's Burst Lightning on the stack.
+      In her main phase with an empty stack, activating it exiles Belonging immediately as a cost
+      and creates a hasty token copy that triggers Belonging's enters-the-battlefield ability.
+    cites:
+      rulings: [59f296e7]
+      rules: [702.141a, 113.6, 113.6b, 113.6m, 307.1, 602.2, 602.5, 602.5d, 603.6a]
+    setup:
+      turn: { active: bob }
+      alice:
+        battlefield:
+          - bf_bel: Belonging
+          - { card: Plains, count: 8 }
+        hand:
+          - hand_bel: Belonging
+        graveyard:
+          - gy_bel: Belonging
+        exile:
+          - ex_bel: Belonging
+      bob:
+        battlefield:
+          - Mountain
+        hand:
+          - bolt: Burst Lightning
+        graveyard:
+          - bob_gy_bel: Belonging
+    steps:
+      - pass: bob
+      - illegal: { activate: { card: gy_bel, line: 2 } }     # opponent's turn
+      - pass_until: upkeep
+      - expect:
+          priority: alice
+      - illegal: { activate: { card: gy_bel, line: 2 } }
+      - pass_until: precombat_main
+      - illegal: { activate: { card: bf_bel, line: 2 } }     # battlefield
+      - illegal: { activate: { card: hand_bel, line: 2 } }   # hand
+      - illegal: { activate: { card: ex_bel, line: 2 } }     # exile
+      - illegal: { activate: { card: bob_gy_bel, line: 2 } } # opponent's graveyard
+      - pass: alice
+      - cast: { card: bolt, targets: [alice] }
+      - pass: bob
+      - expect:
+          priority: alice
+          stack: [{ spell: bolt }]
+      - illegal: { activate: { card: gy_bel, line: 2 } }     # non-empty stack
+      - pass_until: stack_empty
+      - expect:
+          alice: { life: 18 }
+      - activate: { card: gy_bel, line: 2 }
+      - expect:
+          gy_bel: { zone: exile }
+          stack: [{ ability: gy_bel, line: 2 }]
+      - pass: alice
+      - pass: bob
+      - expect:
+          bind:
+            copy: { token: true, name: Belonging, controller: alice }
+      - expect:
+          copy: { zone: battlefield, power: 6, toughness: 6, has: [haste] }
+          stack: [{ trigger: copy }]
+      - pass_until: stack_empty
+      - expect:
+          alice:
+            battlefield:
+              tokens:
+                - { name: Belonging, count: 1 }
+                - { name: Shapeshifter Token, count: 3 }

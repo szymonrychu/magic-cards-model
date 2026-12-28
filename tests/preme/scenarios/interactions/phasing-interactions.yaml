@@ -1,0 +1,75 @@
+topic: Phasing with attachments, counters, combat, control changes, and durations
+scenarios:
+  - id: efreet-indirect-phasing-protects-aura-equipment-and-counters-from-planar-cleansing
+    intent: >-
+      Tapped Rainbow Efreet with two +1/+1 counters, Scourgemark, and Loxodon Warhammer (9/3
+      flying, trample, lifelink) phases out. Scourgemark and Warhammer phase out indirectly with
+      it (CR 702.26g) without triggering Vengeful Bloodwitch or detaching to the graveyard
+      (CR 702.26d); on Bob's turn none of the three can be targeted and Planar Cleansing destroys
+      only Bear Cub and Bloodwitch (two death triggers, Bob to 18 and Alice to 22). On Alice's
+      next untap step, Efreet phases back in before untapping with both counters and both
+      attachments intact, untaps (CR 502.1, 502.3), triggers no Scourgemark enters draw, and
+      immediately attacks without summoning sickness (CR 702.26d, 302.6) for 9 lifelink damage.
+      Catches engines that drop Auras or Equipment on phasing out, let wraths hit indirectly
+      phased-out attachments, strip counters, untap before phasing in, fire enters triggers on
+      phasing in, or re-apply summoning sickness.
+    cites: { rules: [302.6, 502.1, 502.3, 702.26a, 702.26b, 702.26c, 702.26d, 702.26g] }
+    setup:
+      turn: { active: alice, step: precombat_main }
+      alice:
+        battlefield:
+          - efreet: { card: Rainbow Efreet, tapped: true, counters: { "+1/+1": 2 } }
+          - mark: { card: Scourgemark, attached_to: efreet }
+          - hammer: { card: Loxodon Warhammer, attached_to: efreet }
+          - cub: Bear Cub
+          - witch: Vengeful Bloodwitch
+          - { card: Island, count: 2 }
+      bob:
+        battlefield:
+          - { card: Plains, count: 6 }
+          - { card: Mountain, count: 2 }
+        hand:
+          - cleansing: Planar Cleansing
+          - disenchant: Disenchant
+          - abrade: Abrade
+    steps:
+      - activate: { card: efreet, line: 2 }
+      - pass: alice
+      - pass: bob
+      - expect:
+          stack: []
+          alice: { life: 20, graveyard: { count: 0 } }
+      - pass_until: precombat_main
+      - illegal:
+          cast: { card: abrade, mode: 1, targets: [efreet] }
+      - illegal:
+          cast: { card: disenchant, targets: [mark] }
+      - illegal:
+          cast: { card: abrade, mode: 2, targets: [hammer] }
+      - cast: { card: cleansing }
+      - pass_until: stack_empty
+      - expect:
+          cub: { zone: graveyard }
+          witch: { zone: graveyard }
+          alice: { life: 22, graveyard: { count: 2 } }
+          bob: { life: 18 }
+      - pass_until: precombat_main
+      - expect:
+          priority: alice
+          stack: []
+          efreet:
+            zone: battlefield
+            tapped: false
+            counters: { "+1/+1": 2 }
+            power: 9
+            toughness: 3
+            has: [flying, trample, lifelink]
+          mark: { zone: battlefield, attached_to: efreet }
+          hammer: { zone: battlefield, attached_to: efreet }
+          alice: { life: 22, hand: { count: 1 } }
+      - attack: [efreet]
+      - pass_until: postcombat_main
+      - expect:
+          bob: { life: 9 }
+          alice: { life: 31 }
+          efreet: { zone: battlefield, tapped: true }

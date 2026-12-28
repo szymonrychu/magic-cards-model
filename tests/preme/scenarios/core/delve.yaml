@@ -1,0 +1,66 @@
+topic: Delve
+scenarios:
+  - id: delve-basic-exile-pays-generic-mana-only-never-colored
+    intent: >
+      Each card exiled from your graveyard via delve pays {1} generic mana, never colored mana
+      even if the exiled card has that color, and never more cards than the generic mana in total
+      cost (CR 702.66a, 601.2h, 118.3, rulings 1afc05f8, f2e38b4a). Casting Set Adrift ({5}{U})
+      refuses exiling six cards (including blue Aegis Turtle) with no mana, refuses exiling six
+      cards with an Island, and refuses exiling three cards with only one Island; exiling four
+      cards plus two Islands casts it legally, moving those four cards to exile as it is cast.
+    cites:
+      rulings: [1afc05f8, f2e38b4a]
+      rules: [702.66a, 601.2h, 118.3]
+    setup:
+      alice:
+        battlefield:
+          - i1: Island
+          - i2: Island
+        graveyard:
+          - g1: Aegis Turtle
+          - g2: Island
+          - g3: Bear Cub
+          - g4: Savannah Lions
+          - g5: Swab Goblin
+          - g6: Plains
+        hand:
+          - adrift: Set Adrift
+      bob:
+        battlefield:
+          - bob_cub: Bear Cub
+    steps:
+      - illegal:
+          cast:
+            card: adrift
+            targets: [bob_cub]
+            delve: [g1, g2, g3, g4, g5, g6]
+            pay: []
+      - illegal:
+          cast:
+            card: adrift
+            targets: [bob_cub]
+            delve: [g1, g2, g3, g4, g5, g6]
+            pay: [i1]
+      - illegal:
+          cast:
+            card: adrift
+            targets: [bob_cub]
+            delve: [g1, g2, g3]
+            pay: [i1]
+      - cast:
+          card: adrift
+          targets: [bob_cub]
+          delve: [g1, g2, g3, g4]
+          pay: [i1, i2]
+      - expect:
+          stack: [{ spell: adrift }]
+          g1: { zone: exile }
+          g2: { zone: exile }
+          g3: { zone: exile }
+          g4: { zone: exile }
+          g5: { zone: graveyard }
+          g6: { zone: graveyard }
+      - pass_until: stack_empty
+      - expect:
+          adrift: { zone: graveyard }
+          bob: { library: { top: [bob_cub] } }

@@ -1,0 +1,29 @@
+topic: Bloodthirst
+scenarios:
+  - id: bloodthirst-n-combat-damage-enters-with-counters-no-trigger
+    intent: >
+      Bloodthirst N is a static replacement effect (CR 702.54a, 614.1c), not a triggered ability.
+      After Bear Cub deals 2 combat damage to Bob (CR 510.2, 120.3a), Blood Ogre (2/2, bloodthirst
+      1) enters with a +1/+1 counter already on it (3/3) and puts no trigger on the stack.
+    cites:
+      rules: [702.54a, 120.3a, 510.2, 614.1c, 614.12]
+    setup:
+      alice:
+        battlefield:
+          - cub: Bear Cub
+          - { card: Mountain, count: 3 }
+        hand:
+          - ogre: Blood Ogre
+      bob: {}
+    steps:
+      - attack: [cub]
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 18 }
+      - pass_until: postcombat_main
+      - cast: { card: ogre }
+      - pass: alice
+      - pass: bob
+      - expect:
+          stack: []
+          ogre: { zone: battlefield, counters: { "+1/+1": 1 }, power: 3, toughness: 3, has: [bloodthirst, first strike] }

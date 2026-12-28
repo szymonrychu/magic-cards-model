@@ -1,0 +1,109 @@
+topic: Auras, Equipment, and type changes
+scenarios:
+  - id: witness-protection-keeps-crewed-vehicle-attachments-until-removed
+    intent: >
+      After Alice crews Cultivator's Caravan, enchants it with Witness Protection and Pacifism,
+      and equips Swiftfoot Boots, Crew expires at cleanup yet Witness Protection keeps the Caravan
+      a Creature in Layer 4, so Pacifism and Swiftfoot Boots stay attached on Bob's turn. When Bob
+      destroys Witness Protection with Disenchant on his turn (after Crew has already ended), the
+      Caravan reverts to a noncreature Artifact Vehicle, immediately sending Pacifism to Alice's
+      graveyard (SBA 704.5m) and unattaching Swiftfoot Boots (SBA 704.5n). Catches engines that
+      detach creature attachments whenever Crew ends without recomputing Layer 4.
+    cites: { rules: [301.5c, 301.7a, 303.4c, 514.2, 613.1d, 702.122a, 704.5m, 704.5n] }
+    setup:
+      alice:
+        battlefield:
+          - caravan: Cultivator's Caravan
+          - vampire: Highborn Vampire
+          - boots: Swiftfoot Boots
+          - island: Island
+          - p1: Plains
+          - p2: Plains
+          - p3: Plains
+        hand:
+          - witness: Witness Protection
+          - pacifism: Pacifism
+      bob:
+        battlefield:
+          - { card: Plains, count: 2 }
+        hand:
+          - disenchant: Disenchant
+    steps:
+      - activate: { card: caravan, line: 2, tap: [vampire] }
+      - pass_until: stack_empty
+      - cast: { card: witness, targets: [caravan], pay: [island] }
+      - pass_until: stack_empty
+      - cast: { card: pacifism, targets: [caravan], pay: [p1, p2] }
+      - pass_until: stack_empty
+      - activate: { card: boots, line: 2, targets: [caravan], pay: [p3] }
+      - pass_until: stack_empty
+      - expect:
+          caravan: { types: [Creature], subtypes: [Citizen], power: 1, toughness: 1, has: [hexproof, haste] }
+          witness: { attached_to: caravan }
+          pacifism: { attached_to: caravan }
+          boots: { attached_to: caravan }
+      - pass_until: precombat_main
+      - expect:
+          priority: bob
+          caravan: { types: [Creature], subtypes: [Citizen], power: 1, toughness: 1, has: [hexproof, haste] }
+          witness: { zone: battlefield, attached_to: caravan }
+          pacifism: { zone: battlefield, attached_to: caravan }
+          boots: { zone: battlefield, attached_to: caravan }
+      - cast: { card: disenchant, targets: [witness] }
+      - pass_until: stack_empty
+      - expect:
+          witness: { zone: graveyard }
+          caravan: { types: [Artifact], subtypes: [Vehicle] }
+          pacifism: { zone: graveyard }
+          boots: { zone: battlefield, attached_to: null }
+
+  - id: angelic-destiny-and-leyline-axe-fall-off-deanimated-vehicle-without-dies-trigger
+    intent: >
+      Crewed Cultivator's Caravan enchanted with Angelic Destiny and equipped with Leyline Axe is
+      a 10/10 Artifact Creature — Vehicle Angel. At cleanup, Crew expires so the Caravan stops
+      being a creature: SBA 704.5m puts Angelic Destiny into Alice's graveyard WITHOUT triggering
+      "LOCAL-card-7dda250b394189d7b1411d36-0-28" (stack is empty and Destiny does not return to hand), SBA
+      704.5n unattaches Leyline Axe, and Alice gets priority in cleanup (CR 514.3a). Catches
+      engines that fire "when LOCAL-card-7dda250b394189d7b1411d36-5-28" on SBA Aura detachment.
+    cites: { rules: [301.5c, 303.4c, 514.2, 514.3, 514.3a, 704.5m, 704.5n] }
+    setup:
+      alice:
+        battlefield:
+          - caravan: Cultivator's Caravan
+          - vampire: Highborn Vampire
+          - axe: Leyline Axe
+          - { card: Plains, count: 7 }
+        hand:
+          - destiny: Angelic Destiny
+      bob: {}
+    steps:
+      - activate: { card: caravan, line: 2, tap: [vampire] }
+      - pass_until: stack_empty
+      - cast: { card: destiny, targets: [caravan] }
+      - pass_until: stack_empty
+      - activate: { card: axe, line: 3, targets: [caravan] }
+      - pass_until: stack_empty
+      - expect:
+          caravan:
+            types: [Artifact, Creature]
+            subtypes: [Vehicle, Angel]
+            power: 10
+            toughness: 10
+            has: [flying, first strike, double strike, trample]
+          destiny: { attached_to: caravan }
+          axe: { attached_to: caravan }
+      - pass_until: end
+      - pass: alice
+      - pass: bob
+      - expect:
+          priority: alice
+          stack: []
+          caravan: { types: [Artifact], subtypes: [Vehicle] }
+          destiny: { zone: graveyard }
+          axe: { zone: battlefield, attached_to: null }
+          alice: { hand: { excludes: [destiny] } }
+      - pass_until: upkeep
+      - expect:
+          priority: bob
+          destiny: { zone: graveyard }
+          axe: { zone: battlefield, attached_to: null }

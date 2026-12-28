@@ -1,0 +1,30 @@
+topic: Per-player and planeswalker attack restrictions
+scenarios:
+  - id: cant-attack-you-forbids-player-but-allows-planeswalker
+    intent: >
+      Blazing Archon ("LOCAL-card-67b2793f8d7ecbd6945019c1-0-26.") forbids declaring any creature as attacking
+      Bob (CR 508.1c, 613.11), including a mixed declaration where one creature attacks Bob and
+      another attacks a planeswalker. Unless an effect explicitly says otherwise, creatures can
+      still attack a planeswalker Bob controls (CR 508.1b, rulings 63d43949, 7f99d5bb).
+    cites:
+      rulings: [63d43949, 7f99d5bb]
+      rules: [508.1b, 508.1c, 613.11]
+    setup:
+      alice:
+        battlefield:
+          - cub: Bear Cub
+          - lions: Savannah Lions
+      bob:
+        battlefield:
+          - archon: Blazing Archon
+          - kaito: Kaito, Cunning Infiltrator
+    steps:
+      - illegal: { attack: [cub] }
+      - illegal: { attack: { cub: bob, lions: kaito } }
+      - attack: { cub: kaito, lions: kaito }
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 20 }
+          kaito: { zone: graveyard }
+          cub: { tapped: true }
+          lions: { tapped: true }

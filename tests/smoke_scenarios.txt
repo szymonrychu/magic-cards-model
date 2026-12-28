@@ -58,3 +58,4 @@ tests/scenarios/test_suspect.py
 tests/scenarios/test_suspend.py
 tests/scenarios/test_trk_b5_proof_cards.py
 tests/scenarios/test_uncounterable_and_granted_life_ward.py
+tests/test_preme.py

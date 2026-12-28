@@ -1,0 +1,30 @@
+topic: Combat
+scenarios:
+  - id: declaring-attackers-taps-them-and-rejects-illegal-attackers
+    intent: >
+      Only untapped creatures controlled by the active player without attacking restrictions may
+      be declared as attackers. Tapped creatures, noncreature permanents, creatures that can't
+      attack (Pacifism), and opponent's creatures are rejected. Legal attackers tap when declared,
+      and the active player receives priority in the declare attackers step before blockers.
+    cites: { rules: [506.2, 506.3, 508.1, 508.1a, 508.1c, 508.1f, 508.1k, 508.2] }
+    setup:
+      alice:
+        battlefield:
+          - cub: Bear Cub
+          - tapped_lions: { card: Savannah Lions, tapped: true }
+          - pacifist_cub: Bear Cub
+          - pacifism: { card: Pacifism, attached_to: pacifist_cub }
+          - plains: Plains
+      bob:
+        battlefield:
+          - bob_cub: Bear Cub
+    steps:
+      - illegal: { attack: [tapped_lions] }
+      - illegal: { attack: [plains] }
+      - illegal: { attack: [pacifist_cub] }
+      - illegal: { attack: [bob_cub] }
+      - attack: [cub]
+      - expect:
+          priority: alice
+          cub: { tapped: true }
+          bob: { life: 20 }                   # combat damage has not happened yet

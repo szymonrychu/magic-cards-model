@@ -1,0 +1,40 @@
+topic: Exalted
+scenarios:
+  - id: exalted-triggers-from-attacker-other-creatures-and-noncreature-permanents
+    intent: >
+      When Alice declares Akrasan Squire as her sole attacker, every exalted ability on permanents
+      she controls triggers—its own, a second Akrasan Squire's, and noncreature Cathedral of War's
+      (CR 702.83a, 702.83b, 508.2, 508.2b, 603.2, 603.3b, ruling 80117e48). All three triggers
+      resolve before blockers are declared (ruling 9b27d9e7), making the attacking Squire 4/4
+      while the non-attacking Squire stays 1/1; when Bear Cub blocks, the Cub dies and the 4/4
+      Squire survives with 2 damage.
+    cites:
+      rulings: ["80117e48", 9b27d9e7]
+      rules: [702.83a, 702.83b, 506.5, 508.2, 508.2b, 603.2, 603.3b]
+    setup:
+      alice:
+        battlefield:
+          - squire_a: Akrasan Squire
+          - squire_b: Akrasan Squire
+          - cathedral: Cathedral of War
+      bob:
+        battlefield:
+          - cub: Bear Cub
+    steps:
+      - attack: [squire_a]
+      - expect:
+          stack:
+            - { trigger: squire_a }
+            - { trigger: squire_b }
+            - { trigger: cathedral }
+          squire_a: { power: 1, toughness: 1 }
+          squire_b: { power: 1, toughness: 1 }
+      - pass_until: stack_empty
+      - expect:
+          squire_a: { power: 4, toughness: 4 }
+          squire_b: { power: 1, toughness: 1 }
+      - block: { cub: squire_a }
+      - pass_until: combat_damage
+      - expect:
+          cub: { zone: graveyard }
+          squire_a: { zone: battlefield, power: 4, toughness: 4, damage: 2 }

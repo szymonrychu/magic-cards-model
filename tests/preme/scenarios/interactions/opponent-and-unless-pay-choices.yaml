@@ -1,0 +1,60 @@
+topic: Opponent-asked choices, piles, and unless-they-pay spells and abilities
+scenarios:
+  - id: disrupt-paid-with-city-of-brass-triggers-after-draw-and-kills-before-spell
+    intent: >-
+      On Bob's turn, Bob at 1 life casts lethal Burst Lightning targeting Alice (at 2 life),
+      leaving only City of Brass untapped, and Alice responds with Disrupt. When Disrupt
+      resolves, Bob pays {1} by tapping City of Brass during resolution: City of Brass's
+      damage ability triggers and waits until Disrupt finishes letting Burst Lightning live and
+      drawing Alice a card, then stacks above Burst Lightning (with Bob still alive at 1 life)
+      and kills Bob via SBA 704.5a before Burst Lightning can resolve. Catches Too early
+      (dealing City of Brass's damage inline during Disrupt so Bob dies before the trigger
+      reaches the stack or before Alice draws), Skipped (dropping City of Brass's tap trigger
+      when tapped for an optional resolution cost so Burst Lightning kills Alice instead), and
+      Order (wrongly resolving Burst Lightning ahead of the trigger placed on top of the stack).
+    cites:
+      rules: ["118.12a", "603.2", "603.3", "605.3a", "605.3b", "608.2c", "608.2g", "704.5a"]
+      rulings: [06020da1, 333b3902, 9dccc816, de3a65b7]
+    setup:
+      turn: { active: bob, step: precombat_main }
+      alice:
+        life: 2
+        battlefield:
+          - Island
+        hand:
+          - disrupt: Disrupt
+        library:
+          - lions: Savannah Lions
+      bob:
+        life: 1
+        battlefield:
+          - mountain: Mountain
+          - city: City of Brass
+        hand:
+          - burst: Burst Lightning
+    steps:
+      - cast: { card: burst, targets: [alice], pay: [mountain] }
+      - pass: bob
+      - cast: { card: disrupt, targets: [burst] }
+      - pass: alice
+      - pass: bob
+        choices:
+          bob:
+            pay_cost: true
+      - expect:
+          winner: null
+          bob: { life: 1, mana_pool: {} }
+          alice: { life: 2, hand: { count: 1, includes: [lions] } }
+          lions: { zone: hand, owner: alice, visible_to: [alice], shown_to: [] }
+          city: { zone: battlefield, tapped: true }
+          disrupt: { zone: graveyard, owner: alice }
+          stack:
+            - { trigger: city }
+            - { spell: burst }
+      - pass: bob
+      - pass: alice
+      - expect:
+          bob: { life: 0 }
+          alice: { life: 2 }
+          stack: [{ spell: burst }]
+          winner: alice

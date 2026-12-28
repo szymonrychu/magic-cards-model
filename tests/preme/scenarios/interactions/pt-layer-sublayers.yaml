@@ -1,0 +1,56 @@
+topic: Power and toughness layer sublayers
+scenarios:
+  - id: counters-anthem-and-minus-effects-interact-and-anthem-removal-triggers-sba
+    intent: >
+      Alice controls Anthem of Champions (+1/+1), Cub A with one +1/+1 counter (4/4), and Cub B
+      with two +1/+1 counters (5/5). One Stab shrinks Cub A to 2/2 and two Stabs shrink Cub B to
+      1/1, both retaining their counters. When Bob destroys Anthem of Champions with Disenchant,
+      Cub B drops to 0/0 and dies immediately via SBA 704.5f while Cub A drops to 1/1 and
+      survives, returning to 3/3 on Bob's turn once Stab ends. Catches engines that cancel +1/+1
+      counters against -X/-X, clamp toughness, or miss SBAs when a static anthem leaves.
+    cites: { rules: [122.1a, 514.2, 611.3b, 613.4c, 704.5f] }
+    setup:
+      alice:
+        battlefield:
+          - anthem: Anthem of Champions
+          - cub_a: { card: Bear Cub, counters: { "+1/+1": 1 } }
+          - cub_b: { card: Bear Cub, counters: { "+1/+1": 2 } }
+      bob:
+        battlefield:
+          - s1: Swamp
+          - s2: Swamp
+          - s3: Swamp
+          - p1: Plains
+          - p2: Plains
+        hand:
+          - stab_1: Stab
+          - stab_2: Stab
+          - stab_3: Stab
+          - disenchant: Disenchant
+    steps:
+      - expect:
+          cub_a: { power: 4, toughness: 4 }
+          cub_b: { power: 5, toughness: 5 }
+      - pass: alice
+      - cast: { card: stab_1, targets: [cub_a], pay: [s1] }
+      - pass_until: stack_empty
+      - expect:
+          cub_a: { power: 2, toughness: 2, counters: { "+1/+1": 1 } }
+      - pass: alice
+      - cast: { card: stab_2, targets: [cub_b], pay: [s2] }
+      - pass_until: stack_empty
+      - pass: alice
+      - cast: { card: stab_3, targets: [cub_b], pay: [s3] }
+      - pass_until: stack_empty
+      - expect:
+          cub_b: { zone: battlefield, power: 1, toughness: 1, counters: { "+1/+1": 2 } }
+      - pass: alice
+      - cast: { card: disenchant, targets: [anthem], pay: [p1, p2] }
+      - pass_until: stack_empty
+      - expect:
+          anthem: { zone: graveyard }
+          cub_b: { zone: graveyard }
+          cub_a: { zone: battlefield, power: 1, toughness: 1, counters: { "+1/+1": 1 } }
+      - pass_until: upkeep
+      - expect:
+          cub_a: { power: 3, toughness: 3, counters: { "+1/+1": 1 } }

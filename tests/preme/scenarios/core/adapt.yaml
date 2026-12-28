@@ -1,0 +1,37 @@
+topic: Adapt
+scenarios:
+  - id: adapt-puts-counters-when-none-present-and-works-while-sick
+    intent: >
+      Skitter Eel (3/3, "{LOCAL-card-190cc6bf7307768433b7f325-1-15") refuses activation with insufficient mana (CR 118.3)
+      and refuses activation by the opponent (CR 602.2). Because the cost has no tap symbol, Alice
+      can activate it while summoning-sick and outside her main phase (CR 302.6); with no +1/+1
+      counters on it, resolving Adapt 2 puts two +1/+1 counters on it, making it 5/5 (CR 701.46a,
+      122.1a, 613.4c).
+    cites:
+      rules: [701.46, 701.46a, 118.3, 122.1a, 302.6, 602.2, 613.4c]
+    note: >
+      Uses Skitter Eel (no card file yet) because no card in scenarios/cards/ or Foundations has
+      adapt.
+    setup:
+      alice:
+        battlefield:
+          - eel: { card: Skitter Eel, sick: true }
+          - { card: Island, count: 2 }
+        hand:
+          - island3: Island
+      bob:
+        battlefield:
+          - { card: Island, count: 3 }
+    steps:
+      - illegal: { activate: { card: eel, line: 1 } }
+      - play_land: island3
+      - pass: alice
+      - illegal: { activate: { card: eel, line: 1 } }
+      - pass: bob
+      - activate: { card: eel, line: 1 }
+      - expect:
+          stack: [{ ability: eel, line: 1 }]
+          eel: { counters: {}, power: 3, toughness: 3 }
+      - pass_until: stack_empty
+      - expect:
+          eel: { counters: { "+1/+1": 2 }, power: 5, toughness: 5 }

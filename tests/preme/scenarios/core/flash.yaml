@@ -1,0 +1,18 @@
+topic: Flash
+scenarios:
+  - id: flash-creature-on-the-opponents-turn
+    intent: Elementalist Adept has flash, so Alice casts it during Bob's turn.
+    cites: { rules: [702.8a] }
+    setup:
+      turn: { active: bob }
+      alice:
+        battlefield:
+          - { card: Island, count: 2 }
+        hand:
+          - adept: Elementalist Adept
+    steps:
+      - pass: bob
+      - cast: { card: adept }
+      - pass_until: stack_empty
+      - expect:
+          adept: { zone: battlefield, controller: alice }

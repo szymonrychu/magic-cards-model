@@ -1,0 +1,63 @@
+topic: Copy effects
+scenarios:
+  - id: copiable-values-and-what-is-not-copied
+    intent: >
+      Bear Cub is tapped, has 1 damage marked, has a +1/+1 counter, is enchanted by Witness
+      Protection and Pacifism, is equipped with Adventuring Gear, and got +3/+3 from Giant Growth.
+      Rite of Replication copies only Bear Cub's printed copiable values (2/2 green Bear named
+      Bear Cub with mana value 2), not status, damage, counters, attachments, or non-copy effects.
+    cites: { rules: [707.1, 707.2, 707.2a] }
+    setup:
+      alice:
+        battlefield:
+          - cub: { card: Bear Cub, tapped: true, counters: { "+1/+1": 1 } }
+          - witness: { card: Witness Protection, attached_to: cub }
+          - gear: { card: Adventuring Gear, attached_to: cub }
+          - forest: Forest
+          - i1: Island
+          - i2: Island
+          - i3: Island
+          - i4: Island
+        hand:
+          - growth: Giant Growth
+          - rite: Rite of Replication
+      bob:
+        battlefield:
+          - pacifism: { card: Pacifism, attached_to: cub }
+          - firebrand: Fanatical Firebrand
+    steps:
+      - cast: { card: growth, targets: [cub], pay: [forest] }
+      - pass_until: stack_empty
+      - pass: alice
+      - activate: { card: firebrand, line: 2, targets: [cub] }
+      - pass_until: stack_empty
+      - expect:
+          cub:
+            name: Legitimate Businessperson
+            colors: [green, white]
+            subtypes: [Citizen]
+            power: 5
+            toughness: 5
+            damage: 1
+            tapped: true
+            counters: { "+1/+1": 1 }
+      - cast: { card: rite, targets: [cub], pay: [i1, i2, i3, i4] }
+      - pass_until: stack_empty
+      - expect:
+          bind:
+            copy: { token: true, name: Bear Cub, controller: alice }
+      - expect:
+          copy:
+            name: Bear Cub
+            types: [Creature]
+            subtypes: [Bear]
+            colors: [green]
+            mana_value: 2
+            power: 2
+            toughness: 2
+            damage: 0
+            tapped: false
+            counters: {}
+          witness: { attached_to: cub }
+          gear: { attached_to: cub }
+          pacifism: { attached_to: cub }

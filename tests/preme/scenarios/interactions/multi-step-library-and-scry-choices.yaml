@@ -1,0 +1,53 @@
+topic: Multi-step search, look-and-order, and repeated scry or surveil choices
+scenarios:
+  - id: vastwood-surge-kicked-fail-to-find-still-adds-counters
+    intent: >-
+      On Bob's turn, he casts Vastwood Surge kicked with three basic lands in his library,
+      is refused when selecting three basic lands (Too many or too few), and legally fails
+      to find any land (CR 701.23b) while still placing two +1/+1 counters on each creature
+      he controls. Catches Too many or too few (accepting three cards past the two-land cap
+      or refusing an empty search when matches exist), Skipped (dropping the kicked counter
+      bonus when zero lands are found, leaving Bob's creatures at 2/2 and 2/1 instead of
+      4/4 and 4/3), and Leaked (showing Bob's library to Alice or failing to show it to Bob).
+    cites:
+      rules: ["401.2", "608.2c", "701.23a", "701.23b", "701.23e", "701.24a", "702.33a", "702.33d"]
+    setup:
+      turn: { active: bob, step: precombat_main }
+      alice:
+        battlefield:
+          - turtle: Aegis Turtle
+      bob:
+        hand:
+          - surge: Vastwood Surge
+        battlefield:
+          - cub: Bear Cub
+          - lions: Savannah Lions
+          - { card: Forest, count: 8 }
+        library:
+          - forest_lib: Forest
+          - plains_lib: Plains
+          - mountain_lib: Mountain
+          - guildgate: Azorius Guildgate
+        filler: 0
+    steps:
+      - cast: { card: surge, kicked: true }
+      - pass_until: stack_empty
+        choices:
+          bob:
+            illegal:
+              search: [forest_lib, plains_lib, mountain_lib]
+            search: []
+      - expect:
+          stack: []
+          surge: { zone: graveyard, owner: bob }
+          bob:
+            library:
+              count: 4
+              includes: [forest_lib, plains_lib, mountain_lib, guildgate]
+          forest_lib: { zone: library, owner: bob, visible_to: [], shown_to: [bob] }
+          plains_lib: { zone: library, owner: bob, visible_to: [], shown_to: [bob] }
+          mountain_lib: { zone: library, owner: bob, visible_to: [], shown_to: [bob] }
+          guildgate: { zone: library, owner: bob, visible_to: [], shown_to: [bob] }
+          cub: { zone: battlefield, controller: bob, power: 4, toughness: 4, counters: { "+1/+1": 2 } }
+          lions: { zone: battlefield, controller: bob, power: 4, toughness: 3, counters: { "+1/+1": 2 } }
+          turtle: { zone: battlefield, controller: alice, power: 0, toughness: 5, counters: {} }

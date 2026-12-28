@@ -1,0 +1,60 @@
+topic: Cycling and typecycling
+scenarios:
+  - id: cycling-from-hand-at-instant-speed-and-illegal-in-other-zones
+    intent: >
+      LOCAL-rule-9fcffeae8954421a9260fcf8-8-74 is in its owner's hand
+      (CR 702.29a, 113.6b, 113.6j, 602.2): activating Howler's Heavy from the battlefield,
+      graveyard, exile, or Bob's hand is refused. Cycling can be activated at instant speed
+      (CR 117.1b) on an opponent's turn and in response to a spell; Alice cycles Airship Crash
+      on Bob's turn in response to Burst Lightning, drawing her card before Burst Lightning
+      resolves.
+    cites: { rules: [702.29a, 113.6b, 113.6j, 117.1b, 602.2, 701.9a, 121.1, 405.5] }
+    setup:
+      turn: { active: bob, step: precombat_main }
+      alice:
+        battlefield:
+          - heavy_bf: Howler's Heavy
+          - i1: Island
+          - i2: Island
+        hand:
+          - crash_hand: Airship Crash
+        graveyard:
+          - heavy_gy: Howler's Heavy
+        exile:
+          - heavy_exile: Howler's Heavy
+        library:
+          - drawn_card: Bear Cub
+      bob:
+        battlefield:
+          - m1: Mountain
+        hand:
+          - bolt: Burst Lightning
+          - bob_heavy: Howler's Heavy
+    steps:
+      - cast: { card: bolt, targets: [alice], pay: [m1] }
+      - pass: bob
+      - expect:
+          priority: alice
+          stack: [{ spell: bolt }]
+      - illegal: { activate: { card: heavy_bf, line: 1 } }
+      - illegal: { activate: { card: heavy_gy, line: 1 } }
+      - illegal: { activate: { card: heavy_exile, line: 1 } }
+      - illegal: { activate: { card: bob_heavy, line: 1 } }
+      - activate: { card: crash_hand, line: 2, pay: [i1, i2] }
+      - expect:
+          crash_hand: { zone: graveyard }
+          drawn_card: { zone: library }
+          stack: [{ ability: crash_hand, line: 2 }, { spell: bolt }]
+          priority: alice
+          alice: { life: 20 }
+      - pass: alice
+      - pass: bob
+      - expect:
+          drawn_card: { zone: hand, visible_to: [alice] }
+          stack: [{ spell: bolt }]
+          alice: { life: 20 }
+      - pass: bob
+      - pass: alice
+      - expect:
+          stack: []
+          alice: { life: 18 }

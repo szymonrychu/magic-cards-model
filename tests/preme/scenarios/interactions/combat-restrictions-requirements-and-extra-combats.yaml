@@ -1,0 +1,101 @@
+topic: Combat restrictions, requirements, and extra combats
+scenarios:
+  - id: joraga-invocation-with-menace-and-second-attacker-maximizes-requirements
+    intent: >
+      Under Joraga Invocation, Nullpriest of Oblivion (5/4 lifelink, menace) and Bear Cub (5/5)
+      must each be blocked if able while Bob controls three 2/2 Bear Cubs. Bob can obey both
+      requirements without violating menace (CR 509.1b, 509.1c, 702.111b) by assigning two Cubs
+      to Nullpriest and one Cub to Alice's Cub. Declaring no blocks, single-blocking Nullpriest
+      (violating menace), blocking only Nullpriest, or blocking only Bear Cub (obeying 1
+      requirement when 2 are possible) are all refused. Catches engines that treat menace as
+      canceling "must be blocked" even with two or more blockers, or fail to maximize requirements
+      across a menace attacker and another attacker.
+    cites: { rules: [509.1b, 509.1c, 702.111b] }
+    setup:
+      alice:
+        battlefield:
+          - nullpriest: Nullpriest of Oblivion
+          - cub: Bear Cub
+          - { card: Forest, count: 6 }
+        hand:
+          - invocation: Joraga Invocation
+      bob:
+        battlefield:
+          - b1: Bear Cub
+          - b2: Bear Cub
+          - b3: Bear Cub
+    steps:
+      - cast: { card: invocation }
+      - pass_until: stack_empty
+      - expect:
+          nullpriest: { power: 5, toughness: 4, has: [lifelink, menace] }
+          cub: { power: 5, toughness: 5 }
+      - attack: [nullpriest, cub]
+      - illegal: { block: {} }
+      - illegal: { block: { b1: nullpriest } }
+      - illegal: { block: { b1: cub } }
+      - illegal: { block: { b1: nullpriest, b2: nullpriest } }
+      - illegal: { block: { b1: cub, b2: cub, b3: cub } }
+      - illegal: { block: { b1: nullpriest, b2: cub, b3: cub } }
+      - block: { b1: nullpriest, b2: nullpriest, b3: cub }
+      - pass_until: combat_damage
+        choices:
+          alice:
+            damage: { nullpriest: { b1: 2, b2: 3 } }
+      - expect:
+          b1: { zone: graveyard }
+          b2: { zone: graveyard }
+          b3: { zone: graveyard }
+          nullpriest: { zone: graveyard }
+          cub: { zone: battlefield, damage: 2 }
+          alice: { life: 25 }
+          bob: { life: 20 }
+
+  - id: joraga-invocation-three-way-disjoint-restrictions-requires-global-matching
+    intent: >
+      Under Joraga Invocation, Juggernaut (can't be blocked by Walls), Stromkirk Noble (can't be
+      blocked by Humans), and Gate Colossus (LOCAL-card-14f667d2371fd0f82039d2af-14-64)
+      all attack into Bob's Gleaming Barrier (0/4 Wall), Bear Cub (2/2 Bear), and Inspiring
+      Paladin (3/3 Human). The unique assignment obeying all 3 requirements without violating any
+      restriction (CR 509.1b, 509.1c) is Barrier on Noble, Cub on Juggernaut, and Paladin on Gate
+      Colossus; greedy assignments that put Paladin on Juggernaut and Cub on Noble obey only 2
+      requirements and are refused. Catches greedy per-blocker validation engines that do not
+      compute maximum requirement satisfaction globally.
+    cites: { rules: [509.1b, 509.1c] }
+    setup:
+      alice:
+        battlefield:
+          - juggernaut: Juggernaut
+          - noble: Stromkirk Noble
+          - colossus: Gate Colossus
+          - { card: Forest, count: 6 }
+        hand:
+          - invocation: Joraga Invocation
+      bob:
+        battlefield:
+          - barrier: Gleaming Barrier
+          - cub: Bear Cub
+          - paladin: Inspiring Paladin
+    steps:
+      - cast: { card: invocation }
+      - pass_until: stack_empty
+      - attack: [juggernaut, noble, colossus]
+      - illegal: { block: {} }
+      - illegal: { block: { barrier: juggernaut, cub: noble, paladin: colossus } }
+      - illegal: { block: { barrier: noble, paladin: noble, cub: colossus } }
+      - illegal: { block: { paladin: juggernaut, cub: noble, barrier: noble } }
+      - illegal: { block: { cub: juggernaut, barrier: noble } }
+      - block: { barrier: noble, cub: juggernaut, paladin: colossus }
+      - pass_until: combat_damage
+      - expect:
+          barrier: { zone: graveyard }
+          cub: { zone: graveyard }
+          paladin: { zone: graveyard }
+          noble: { zone: battlefield, damage: 0 }
+          juggernaut: { zone: battlefield, damage: 2 }
+          colossus: { zone: battlefield, damage: 3 }
+          bob: { life: 20 }
+          stack: [{ trigger: barrier }]
+      - pass_until: stack_empty
+      - expect:
+          bob: { battlefield: { tokens: [{ name: Treasure Token, count: 1 }] } }

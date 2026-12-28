@@ -1,0 +1,57 @@
+topic: Echo
+scenarios:
+  - id: echo-triggers-first-upkeep-pay-keeps-and-does-not-retrigger
+    intent: >
+      Basalt Gargoyle enters on Alice's main phase. Echo does not trigger on Bob's upkeep; it
+      triggers at the beginning of Alice's first upkeep after it came under her control (CR 702.30a,
+      603.4). Paying {2}{R} on resolution keeps the Gargoyle, and echo does not trigger again on
+      Alice's subsequent upkeep.
+    cites:
+      rulings: [b53f7567, d8e4ad6c]
+      rules: [702.30a, 603.4, 118.12, 118.12a, 503.1a, 608.2d]
+    setup:
+      alice:
+        battlefield:
+          - m1: Mountain
+          - m2: Mountain
+          - m3: Mountain
+        hand:
+          - gargoyle: Basalt Gargoyle
+      bob: {}
+    steps:
+      - cast: { card: gargoyle, pay: [m1, m2, m3] }
+      - pass_until: stack_empty
+      - expect:
+          gargoyle: { zone: battlefield, controller: alice }
+      - pass_until: upkeep
+      - expect:
+          priority: bob
+          stack: []
+          gargoyle: { zone: battlefield }
+      - pass_until: upkeep
+      - expect:
+          priority: alice
+          stack: [{ trigger: gargoyle }]
+          gargoyle: { zone: battlefield }
+          m1: { tapped: false }
+          m2: { tapped: false }
+          m3: { tapped: false }
+      - pass: alice
+      - pass: bob
+        choices: { alice: { pay_cost: true } }
+      - expect:
+          stack: []
+          gargoyle: { zone: battlefield }
+          m1: { tapped: true }
+          m2: { tapped: true }
+          m3: { tapped: true }
+          alice: { mana_pool: {} }
+      - pass_until: upkeep
+      - pass_until: upkeep
+      - expect:
+          priority: alice
+          stack: []
+          gargoyle: { zone: battlefield }
+          m1: { tapped: false }
+          m2: { tapped: false }
+          m3: { tapped: false }

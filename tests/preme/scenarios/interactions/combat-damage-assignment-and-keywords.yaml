@@ -1,0 +1,72 @@
+topic: Combat damage assignment and keywords
+scenarios:
+  - id: trample-deathtouch-lifelink-vs-indestructible-and-fog-bank
+    intent: >
+      Darksteel Colossus (11/11 trample, indestructible) equipped with Basilisk Collar (deathtouch,
+      lifelink) is double-blocked by Bob's 3/3 indestructible Predator Ooze and 0/2 Fog Bank.
+      Under CR 702.2c and 702.19b, deathtouch makes 1 damage lethal to each blocker regardless of
+      indestructible or combat-damage prevention, so Alice assigns 1 to Ooze, 1 to Fog Bank, and 9
+      to Bob (assigning 0 to Fog Bank is refused). Ooze takes 1 damage and survives, Fog Bank's 1
+      damage is prevented (CR 615.6), Bob drops to 11, and lifelink gains 10 (1 dealt to Ooze + 9
+      dealt to Bob, not 11 or 9). Catches engines that inflate lethal assignment for indestructible
+      or prevention, count prevented damage for lifelink, or skip lifelink on indestructible
+      blockers.
+    cites: { rules: [120.3f, 120.4b, 120.4c, 510.2, 615.6, 702.2c, 702.12b, 702.15b, 702.19b] }
+    setup:
+      alice:
+        battlefield:
+          - colossus: Darksteel Colossus
+          - collar: { card: Basilisk Collar, attached_to: colossus }
+      bob:
+        battlefield:
+          - ooze: { card: Predator Ooze, counters: { "+1/+1": 2 } }
+          - bank: Fog Bank
+    steps:
+      - attack: [colossus]
+      - block: { ooze: colossus, bank: colossus }
+      - pass_until: combat_damage
+        choices:
+          alice:
+            illegal: { damage: { colossus: { ooze: 1, bob: 10 } } }
+            damage: { colossus: { ooze: 1, bank: 1, bob: 9 } }
+      - expect:
+          ooze: { zone: battlefield, damage: 1 }
+          bank: { zone: battlefield, damage: 0 }
+          colossus: { zone: battlefield, damage: 3 }
+          bob: { life: 11 }
+          alice: { life: 30 }
+
+  - id: trample-deathtouch-lifelink-with-damage-doubler
+    intent: >
+      Tajuru Pathwarden (5/4 vigilance, trample) equipped with Basilisk Collar (deathtouch,
+      lifelink) attacks with Twinflame Tyrant out and is blocked by Bob's 10/10 Gigantosaurus.
+      Deathtouch lets Alice assign 1 lethal damage to Gigantosaurus and 4 to Bob before doubling
+      (CR 702.2c, 702.19b); Twinflame Tyrant then doubles those dealt amounts to 2 (destroying
+      Gigantosaurus via deathtouch, CR 702.2b, 704.5h) and 8 (Bob to 12), and lifelink gains 10
+      total even as Pathwarden dies to Gigantosaurus's 10 damage (Alice to 30, not 25 or 29).
+      Catches engines that double before assignment, omit deathtouch on doubled damage, or skip
+      lifelink on doubled creature or player damage.
+    cites: { rules: [120.3f, 120.4b, 120.4c, 510.2, 614.1a, 702.2b, 702.2c, 702.15b, 702.19b, 704.5h] }
+    setup:
+      alice:
+        battlefield:
+          - tyrant: Twinflame Tyrant
+          - pathwarden: Tajuru Pathwarden
+          - collar: { card: Basilisk Collar, attached_to: pathwarden }
+      bob:
+        battlefield:
+          - dino: Gigantosaurus
+    steps:
+      - attack: [pathwarden]
+      - block: { dino: pathwarden }
+      - pass_until: combat_damage
+        choices:
+          alice:
+            illegal: { damage: { pathwarden: { bob: 5 } } }
+            damage: { pathwarden: { dino: 1, bob: 4 } }
+      - expect:
+          dino: { zone: graveyard }
+          pathwarden: { zone: graveyard }
+          collar: { zone: battlefield, attached_to: null }
+          bob: { life: 12 }
+          alice: { life: 30 }

@@ -1,0 +1,87 @@
+topic: Enter as a copy
+scenarios:
+  - id: choice-does-not-target-bypasses-hexproof-shroud-protection-and-unrespondable
+    intent: >
+      Clone's replacement choice is made as it enters the battlefield and does not target
+      (CR 115.10a, 614.1c, 614.12a, 707.5). While Clone is on the stack no choice has been made, so
+      Bob can bounce Bear Cub before resolution without knowing Alice's pick; on resolution Alice
+      legally copies Bob's hexproof Sphinx of the Final Word (CR 702.11b), shroud Humble Budoka
+      (CR 702.18a), and protection-from-blue Guma (CR 702.16b) with no priority window after the
+      choice. Copying Guma also copies protection from blue, refusing Bob's Unsummon.
+    cites: { rules: [115.10a, 608.3a, 614.1c, 614.12a, 702.11b, 702.16b, 702.18a, 707.2, 707.5] }
+    setup:
+      alice:
+        battlefield:
+          - { card: Island, count: 12 }
+        hand:
+          - clone_a: Clone
+          - clone_b: Clone
+          - clone_c: Clone
+      bob:
+        battlefield:
+          - sphinx: Sphinx of the Final Word
+          - budoka: Humble Budoka
+          - guma: Guma
+          - cub: Bear Cub
+          - bi1: Island
+          - bi2: Island
+        hand:
+          - unsummon_a: Unsummon
+          - unsummon_b: Unsummon
+    steps:
+      - cast: { card: clone_a }
+      - expect:
+          stack: [{ spell: clone_a }]
+      - pass: alice
+      - cast: { card: unsummon_a, targets: [cub], pay: [bi1] }
+      - pass: bob
+      - pass: alice
+      - expect:
+          cub: { zone: hand }
+          stack: [{ spell: clone_a }]
+      - pass: alice
+      - pass: bob
+        choices: { alice: { choose: [sphinx] } }
+      - expect:
+          stack: []
+          clone_a:
+            zone: battlefield
+            controller: alice
+            token: false
+            name: Sphinx of the Final Word
+            types: [Creature]
+            subtypes: [Sphinx]
+            colors: [blue]
+            mana_value: 7
+            power: 5
+            toughness: 5
+            has: [flying, hexproof]
+      - cast: { card: clone_b }
+      - pass_until: stack_empty
+        choices: { alice: { choose: [budoka] } }
+      - expect:
+          clone_b:
+            zone: battlefield
+            name: Humble Budoka
+            types: [Creature]
+            subtypes: [Human, Monk]
+            colors: [green]
+            mana_value: 2
+            power: 2
+            toughness: 2
+            has: [shroud]
+      - cast: { card: clone_c }
+      - pass_until: stack_empty
+        choices: { alice: { choose: [guma] } }
+      - expect:
+          clone_c:
+            zone: battlefield
+            name: Guma
+            types: [Creature]
+            subtypes: [Cat]
+            colors: [red]
+            mana_value: 3
+            power: 2
+            toughness: 2
+      - pass: alice
+      - illegal: { cast: { card: unsummon_b, targets: [clone_c], pay: [bi2] } }

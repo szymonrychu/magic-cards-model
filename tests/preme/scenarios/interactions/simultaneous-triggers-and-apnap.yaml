@@ -1,0 +1,42 @@
+topic: Simultaneous triggers and APNAP ordering
+scenarios:
+  - id: apnap-flips-on-opponents-turn-even-when-nonactive-player-casts-wrath
+    intent: >
+      Both players are at 1 life and each controls Vengeful Bloodwitch. On Bob's turn, Alice uses
+      High Fae Trickster to cast Day of Judgment. Because Bob is the active player (CR 603.3b),
+      Bob's Bloodwitch trigger goes on the bottom and Alice's two Bloodwitch triggers (for itself
+      and Trickster) go on top, even though Alice cast the wrath. Alice's top trigger resolves
+      first and drops Bob to 0 life (Alice wins). Catches engines that hardcode player-1 first or
+      stack the spell-caster's triggers on the bottom instead of the active player's.
+    cites: { rules: [104.2a, 104.3b, 117.3b, 603.3, 603.3b, 704.5a] }
+    setup:
+      turn: { active: bob }
+      alice:
+        life: 1
+        battlefield:
+          - alice_witch: Vengeful Bloodwitch
+          - trickster: High Fae Trickster
+          - { card: Plains, count: 4 }
+        hand:
+          - wrath: Day of Judgment
+      bob:
+        life: 1
+        battlefield:
+          - bob_witch: Vengeful Bloodwitch
+    steps:
+      - pass: bob
+      - cast: { card: wrath }
+      - pass: alice
+      - pass: bob
+      - expect:
+          alice_witch: { zone: graveyard }
+          trickster: { zone: graveyard }
+          bob_witch: { zone: graveyard }
+          priority: bob
+          stack: [{ trigger: alice_witch }, { trigger: alice_witch }, { trigger: bob_witch }]
+      - pass: bob
+      - pass: alice
+      - expect:
+          bob: { life: 0 }
+          alice: { life: 2 }
+          winner: alice

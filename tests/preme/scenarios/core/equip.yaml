@@ -1,0 +1,18 @@
+topic: Equip and Equipment
+scenarios:
+  - id: equipment-enters-unattached-without-target
+    intent: >
+      Equipment spells are cast like other artifacts with no target and enter the battlefield
+      unattached, even when no creatures are on the battlefield.
+    cites: { rules: [301.5b] }
+    setup:
+      alice:
+        battlefield:
+          - { card: Plains, count: 2 }
+        hand:
+          - pick: Goldvein Pick
+    steps:
+      - cast: { card: pick }
+      - pass_until: stack_empty
+      - expect:
+          pick: { zone: battlefield, attached_to: null }

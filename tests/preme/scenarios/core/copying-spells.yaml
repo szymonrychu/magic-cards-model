@@ -1,0 +1,57 @@
+topic: Copying spells
+scenarios:
+  - id: copy-inherits-kicked-and-cannot-pay-kicker-for-unkicked
+    intent: >
+      Copying a kicked Burst Lightning creates a kicked copy without paying kicker again (4 + 4 = 8
+      damage to Bob, leaving spare Mountains untapped). Copying an unkicked Burst Lightning with
+      four untapped Mountains available cannot pay kicker for the copy: both deal 2 damage (4 more
+      to Bob) and all four spare Mountains stay untapped.
+    cites:
+      rulings: [c3f636e3, 777973aa]
+      rules: [707.10, 707.2, 118.8, 601.2b, 702.33a, 702.33d]
+    setup:
+      alice:
+        battlefield:
+          - m1: Mountain
+          - m2: Mountain
+          - m3: Mountain
+          - m4: Mountain
+          - m5: Mountain
+          - m6: Mountain
+          - m7: Mountain
+          - m8: Mountain
+          - m9: Mountain
+          - m10: Mountain
+          - m11: Mountain
+          - m12: Mountain
+          - m13: Mountain
+          - m14: Mountain
+        hand:
+          - teach_a: Teach by Example
+          - bolt_kicked: Burst Lightning
+          - teach_b: Teach by Example
+          - bolt_unkicked: Burst Lightning
+      bob: {}
+    steps:
+      - cast: { card: teach_a, pay: [m1, m2] }
+      - pass_until: stack_empty
+      - cast: { card: bolt_kicked, targets: [bob], kicked: true, pay: [m3, m4, m5, m6, m7] }
+      - pass_until: stack_empty
+        choices: { alice: { new_targets: keep } }
+      - expect:
+          bob: { life: 12 }
+          m8: { tapped: false }
+          m9: { tapped: false }
+          m10: { tapped: false }
+          m11: { tapped: false }
+      - cast: { card: teach_b, pay: [m8, m9] }
+      - pass_until: stack_empty
+      - cast: { card: bolt_unkicked, targets: [bob], pay: [m10] }
+      - pass_until: stack_empty
+        choices: { alice: { new_targets: keep } }
+      - expect:
+          bob: { life: 8 }
+          m11: { tapped: false }
+          m12: { tapped: false }
+          m13: { tapped: false }
+          m14: { tapped: false }

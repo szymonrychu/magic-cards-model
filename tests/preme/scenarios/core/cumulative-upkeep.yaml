@@ -1,0 +1,104 @@
+topic: Cumulative upkeep
+scenarios:
+  - id: cumulative-upkeep-scales-across-upkeeps-and-forbids-partial-payment
+    intent: >
+      At the beginning of its controller's upkeep, cumulative upkeep adds an age counter first and
+      then asks whether to pay the cost once per age counter on the permanent (CR 702.24a): {1} on
+      Alice's first upkeep, {2} on her second, and {3} on her third, while not triggering on Bob's
+      upkeeps. On her fourth upkeep (4 age counters, needing {4}) with only three Plains, partial
+      payment is disallowed (CR 118.3, rulings 4e02add3, 21da05a4), so Fyndhorn Pollen is
+      sacrificed and all three Plains stay untapped.
+    cites:
+      rulings: [4e02add3, 21da05a4]
+      rules: [702.24a, 118.3, 118.3a, 118.12, 122.1, 503.1a, 608.2d, 701.21a]
+    setup:
+      turn: { active: bob, step: end }
+      alice:
+        battlefield:
+          - pollen: Fyndhorn Pollen
+          - cub: Bear Cub
+          - p1: Plains
+        hand:
+          - p2: Plains
+          - p3: Plains
+      bob: {}
+    steps:
+      - expect:
+          cub: { power: 1, toughness: 2 }       # Fyndhorn Pollen gives all creatures -1/-0
+          pollen: { counters: {} }
+      - pass_until: upkeep
+      - expect:
+          priority: alice
+          stack: [{ trigger: pollen }]
+          pollen: { counters: {} }             # counter is added on resolution, not on trigger
+          p1: { tapped: false }
+      - pass: alice
+      - pass: bob
+        choices: { alice: { pay_cost: true } }
+      - expect:
+          stack: []
+          pollen: { zone: battlefield, counters: { age: 1 } }
+          p1: { tapped: true }
+          alice: { mana_pool: {} }
+      - pass_until: precombat_main
+      - play_land: p2
+      - pass_until: upkeep
+      - expect:
+          priority: bob
+          stack: []
+          pollen: { counters: { age: 1 } }
+      - pass_until: upkeep
+      - expect:
+          priority: alice
+          stack: [{ trigger: pollen }]
+          p1: { tapped: false }
+          p2: { tapped: false }
+      - pass: alice
+      - pass: bob
+        choices: { alice: { pay_cost: true } }
+      - expect:
+          stack: []
+          pollen: { zone: battlefield, counters: { age: 2 } }
+          p1: { tapped: true }
+          p2: { tapped: true }
+          alice: { mana_pool: {} }
+      - pass_until: precombat_main
+      - play_land: p3
+      - pass_until: upkeep
+      - expect:
+          priority: bob
+          stack: []
+      - pass_until: upkeep
+      - expect:
+          priority: alice
+          stack: [{ trigger: pollen }]
+          p1: { tapped: false }
+          p2: { tapped: false }
+          p3: { tapped: false }
+      - pass: alice
+      - pass: bob
+        choices: { alice: { pay_cost: true } }
+      - expect:
+          stack: []
+          pollen: { zone: battlefield, counters: { age: 3 } }
+          p1: { tapped: true }
+          p2: { tapped: true }
+          p3: { tapped: true }
+          alice: { mana_pool: {} }
+      - pass_until: upkeep
+      - pass_until: upkeep
+      - expect:
+          priority: alice
+          stack: [{ trigger: pollen }]
+          p1: { tapped: false }
+          p2: { tapped: false }
+          p3: { tapped: false }
+      - pass: alice
+      - pass: bob
+      - expect:
+          stack: []
+          pollen: { zone: graveyard }
+          p1: { tapped: false }
+          p2: { tapped: false }
+          p3: { tapped: false }
+          cub: { power: 2, toughness: 2 }

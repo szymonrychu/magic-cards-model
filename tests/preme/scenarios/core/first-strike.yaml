@@ -1,0 +1,26 @@
+topic: First strike and double strike
+scenarios:
+  - id: first-striker-kills-before-damage-back
+    intent: >
+      Mindsparker (3/2, first strike) is blocked by Bear Cub. In the first-strike damage step
+      only Mindsparker deals damage, and the Cub dies. In the regular step the Cub is gone and
+      deals nothing.
+    cites: { rules: [510.4, 702.7b] }
+    setup:
+      alice:
+        battlefield:
+          - sparker: Mindsparker
+      bob:
+        battlefield:
+          - cub: Bear Cub
+    steps:
+      - attack: [sparker]
+      - block: { cub: sparker }
+      - pass_until: combat_damage
+      - expect:
+          cub: { zone: graveyard }
+          sparker: { damage: 0 }
+      - pass_until: combat_damage
+      - expect:
+          sparker: { zone: battlefield, damage: 0 }
+          bob: { life: 20 }

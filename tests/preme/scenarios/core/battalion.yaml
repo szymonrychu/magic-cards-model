@@ -1,0 +1,45 @@
+topic: Battalion
+scenarios:
+  - id: battalion-triggers-once-with-three-or-more-attackers
+    intent: >
+      Boros Elite's battalion ability triggers when it and at least two other creatures are
+      declared as attackers (CR 207.2c, 508.1m, 508.2b). Attacking with three creatures triggers
+      it once (3/3, dealing 7 total combat damage); attacking with four creatures on Alice's next
+      turn also triggers it only once (CR 603.2c), making Boros Elite 3/3 (not 5/5) and dealing 9
+      total combat damage.
+    cites:
+      rules: [207.2c, 508.1m, 508.2, 508.2b, 603.2c]
+    note: >
+      Uses Boros Elite (no card file yet) because no card in scenarios/cards/ has battalion.
+    setup:
+      alice:
+        battlefield:
+          - elite: Boros Elite
+          - cub: Bear Cub
+          - lions: Savannah Lions
+          - goblin: Swab Goblin
+      bob: {}
+    steps:
+      - attack: [elite, cub, lions]
+      - expect:
+          stack: [{ trigger: elite }]
+          elite: { power: 1, toughness: 1 }
+      - pass_until: stack_empty
+      - expect:
+          elite: { power: 3, toughness: 3 }
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 13 }
+      - pass_until: precombat_main
+      - pass_until: precombat_main
+      - expect:
+          elite: { power: 1, toughness: 1 }
+      - attack: [elite, cub, lions, goblin]
+      - expect:
+          stack: [{ trigger: elite }]
+      - pass_until: stack_empty
+      - expect:
+          elite: { power: 3, toughness: 3 }
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 4 }

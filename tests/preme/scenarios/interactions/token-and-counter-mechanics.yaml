@@ -1,0 +1,38 @@
+topic: Token and counter mechanics
+scenarios:
+  - id: biogenic-upgrade-doubling-season-wildwood-scourge-and-exemplar-of-light
+    intent: >
+      Biogenic Upgrade targeting Exemplar of Light (1 +1/+1 counter) with Doubling Season and
+      Wildwood Scourge out performs two separate sequential counter-putting events (CR 608.2c,
+      701.10e): distributing 3 counters is doubled to 6 (to 7 total, triggering Wildwood Scourge
+      once and Exemplar of Light's once-per-turn draw), then doubling 7 counters puts 7 doubled
+      to 14 (to 21 total, 24/24), triggering Wildwood Scourge a second time while Exemplar of
+      Light does not trigger again. Both Scourge triggers are doubled to +2 each (Scourge ends
+      5/5) and Alice draws exactly 1 card. Catches engines that collapse Biogenic Upgrade into
+      one event, mutate counter counts without emitting a counter-putting event, or ignore
+      once-per-turn limits across two events in a single spell resolution.
+    cites: { rules: [122.6, 603.2, 608.2c, 614.1a, 614.16, 701.10e] }
+    setup:
+      alice:
+        battlefield:
+          - season: Doubling Season
+          - scourge: { card: Wildwood Scourge, counters: { "+1/+1": 1 } }
+          - exemplar: { card: Exemplar of Light, counters: { "+1/+1": 1 } }
+          - { card: Forest, count: 6 }
+        hand:
+          - upgrade: Biogenic Upgrade
+      bob: {}
+    steps:
+      - cast: { card: upgrade, targets: [exemplar], divide: { exemplar: 3 } }
+      - pass: alice
+      - pass: bob
+        choices:
+          alice:
+            trigger_order: [{ trigger: exemplar, line: 3 }, scourge, scourge]
+      - expect:
+          exemplar: { counters: { "+1/+1": 21 }, power: 24, toughness: 24 }
+          stack: [{ trigger: exemplar, line: 3 }, { trigger: scourge }, { trigger: scourge }]
+      - pass_until: stack_empty
+      - expect:
+          scourge: { counters: { "+1/+1": 5 }, power: 5, toughness: 5 }
+          alice: { hand: { count: 1 } }

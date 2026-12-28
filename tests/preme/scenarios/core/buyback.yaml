@@ -1,0 +1,40 @@
+topic: Buyback
+scenarios:
+  - id: buyback-mana-cost-paid-returns-to-hand-vs-unpaid-goes-to-graveyard
+    intent: >
+      Paying Allay's Buyback {3} additional cost as it is cast returns Allay to Alice's hand
+      instead of putting it into her graveyard as it resolves (CR 702.27a, 118.8, 601.2b).
+      Casting a second Allay without paying buyback resolves normally into Alice's graveyard
+      (CR 608.2n).
+    cites:
+      rules: [702.27a, 118.8, 118.8b, 601.2b, 601.2f, 608.2n, 614.1a, 614.6]
+    setup:
+      alice:
+        battlefield:
+          - p1: Plains
+          - p2: Plains
+          - p3: Plains
+          - p4: Plains
+          - p5: Plains
+          - p6: Plains
+          - p7: Plains
+        hand:
+          - allay_a: Allay
+          - allay_b: Allay
+      bob:
+        battlefield:
+          - oriflamme: Goblin Oriflamme
+          - anthem: Anthem of Champions
+    steps:
+      - cast: { card: allay_a, extra: [buyback], targets: [oriflamme], pay: [p1, p2, p3, p4, p5] }
+      - pass_until: stack_empty
+      - expect:
+          oriflamme: { zone: graveyard }
+          allay_a: { zone: hand }
+          alice: { graveyard: { count: 0 } }
+      - cast: { card: allay_b, targets: [anthem], pay: [p6, p7] }
+      - pass_until: stack_empty
+      - expect:
+          anthem: { zone: graveyard }
+          allay_b: { zone: graveyard }
+          allay_a: { zone: hand }

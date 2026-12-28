@@ -1,0 +1,50 @@
+topic: Convoke
+scenarios:
+  - id: convoke-basic-generic-colored-and-summoning-sickness
+    intent: >
+      Untapped creatures Alice controls, including summoning-sick ones, can tap for convoke to pay
+      {1} or one mana of their color (CR 702.51a, 601.2h, 302.6, ruling 7ac32ca0). With no lands,
+      five nonblack creatures cannot pay Mob's {4}{B}, catching an engine that lets any color pay
+      {B}; tapping summoning-sick Highborn Vampire for {B} plus four other creatures (including
+      summoning-sick Bear Cub) pays {4}{B} and destroys Bob's creature.
+    cites:
+      rulings: [7ac32ca0]
+      rules: [702.51a, 601.2h, 302.6, 118.3]
+    setup:
+      alice:
+        battlefield:
+          - vampire: { card: Highborn Vampire, sick: true }
+          - cub1: { card: Bear Cub, sick: true }
+          - cub2: Bear Cub
+          - lions: Savannah Lions
+          - turtle: Aegis Turtle
+          - goblin: Swab Goblin
+        hand:
+          - mob: Mob
+      bob:
+        battlefield:
+          - bob_cub: Bear Cub
+    steps:
+      - illegal:
+          cast:
+            card: mob
+            targets: [bob_cub]
+            convoke: [cub1, cub2, lions, turtle, goblin]
+            pay: []
+      - cast:
+          card: mob
+          targets: [bob_cub]
+          convoke: [vampire, cub1, lions, turtle, goblin]
+          pay: []
+      - expect:
+          stack: [{ spell: mob }]
+          vampire: { tapped: true }
+          cub1: { tapped: true }
+          lions: { tapped: true }
+          turtle: { tapped: true }
+          goblin: { tapped: true }
+          cub2: { tapped: false }
+      - pass_until: stack_empty
+      - expect:
+          mob: { zone: graveyard }
+          bob_cub: { zone: graveyard }

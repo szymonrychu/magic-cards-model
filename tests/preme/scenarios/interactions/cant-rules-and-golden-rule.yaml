@@ -1,0 +1,118 @@
+topic: Can't rules and the golden rule
+scenarios:
+  - id: giant-cindermaw-allows-life-loss-and-trigger-while-blocking-gain-triggers-and-cost-reduction
+    intent: >
+      Alice controls Giant Cindermaw ("LOCAL-card-d78b29ae13b4bbe581227003-0-23"), Bloodthirsty Conqueror, and
+      Drogskol Reaver, and casts Exsanguinate with X=4 leaving one Swamp untapped. Under CR 101.2,
+      101.3, and 609.3, Exsanguinate still causes Bob to lose 4 life while Alice gains 0, so
+      Drogskol Reaver does not trigger (CR 119.9) while Bloodthirsty Conqueror does trigger from
+      Bob's life loss—and then also gains Alice 0 life. Because Alice gained 0 life this turn,
+      Sanguine Indulgence gets no cost discount and cannot be cast with her remaining Swamp.
+      Catches engines that abort life-drain effects when life gain is prohibited or count prevented
+      life gain toward triggers and cost reductions.
+    cites: { rules: [101.2, 101.3, 119.9, 609.3] }
+    setup:
+      alice:
+        battlefield:
+          - cindermaw: Giant Cindermaw
+          - conqueror: Bloodthirsty Conqueror
+          - reaver: Drogskol Reaver
+          - s1: Swamp
+          - s2: Swamp
+          - s3: Swamp
+          - s4: Swamp
+          - s5: Swamp
+          - s6: Swamp
+          - s7: Swamp
+        hand:
+          - exsanguinate: Exsanguinate
+          - indulgence: Sanguine Indulgence
+        graveyard:
+          - dead_cub: Bear Cub
+      bob: {}
+    steps:
+      - cast: { card: exsanguinate, x: 4, pay: [s1, s2, s3, s4, s5, s6] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          bob: { life: 16 }
+          alice: { life: 20, hand: { count: 1, includes: [indulgence] } }
+          stack: [{ trigger: conqueror }]
+      - pass: alice
+      - pass: bob
+      - expect:
+          alice: { life: 20, hand: { count: 1, includes: [indulgence] } }
+          stack: []
+      - illegal: { cast: { card: indulgence, targets: [dead_cub], pay: [s7] } }
+      - expect:
+          indulgence: { zone: hand }
+          dead_cub: { zone: graveyard }
+          s7: { tapped: false }
+
+  - id: sphinx-uncounterable-static-ability-lets-refute-draw-discard-then-stops-when-sphinx-leaves
+    intent: >
+      Alice controls Sphinx of the Final Word and casts Stab targeting Bob's Sire of Seven Deaths
+      (ward—pay 7 life). While Sphinx is on the battlefield, Bob casts Refute on Stab: Refute fails
+      to counter Stab (CR 101.2) yet Bob still draws and discards (CR 101.3, 609.3). Bob then casts
+      Tribute to Hunger targeting Alice (nontargeting Sphinx, CR 115.10a), forcing Alice to
+      sacrifice Sphinx. Because Sphinx's "LOCAL-ruling-d53a5274b7185a922136c156-159-177" is a static ability that ends when
+      Sphinx leaves (CR 611.3b), declining Sire's 7-life ward cost now counters Stab (CR 702.21a,
+      701.6a), leaving Sire 7/7. Catches engines that drop Refute's draw/discard on an uncounterable
+      target or lock uncounterability onto Stab at cast time.
+    cites: { rules: [101.2, 101.3, 115.10a, 609.3, 611.3b, 701.6a, 702.21a] }
+    setup:
+      alice:
+        battlefield:
+          - sphinx: Sphinx of the Final Word
+          - Swamp
+        hand:
+          - stab: Stab
+      bob:
+        battlefield:
+          - sire: Sire of Seven Deaths
+          - i1: Island
+          - i2: Island
+          - i3: Island
+          - s1: Swamp
+          - s2: Swamp
+          - s3: Swamp
+        hand:
+          - refute: Refute
+          - discard_card: Plains
+          - tribute: Tribute to Hunger
+        library:
+          - drawn_card: Bear Cub
+    steps:
+      - cast: { card: stab, targets: [sire] }
+      - expect:
+          stack: [{ trigger: sire }, { spell: stab }]
+      - pass: alice
+      - cast: { card: refute, targets: [stab], pay: [i1, i2, i3] }
+      - pass: bob
+      - pass: alice
+        choices:
+          bob:
+            discard: [discard_card]
+      - expect:
+          refute: { zone: graveyard }
+          drawn_card: { zone: hand }
+          discard_card: { zone: graveyard }
+          stack: [{ trigger: sire }, { spell: stab }]
+      - pass: alice
+      - cast: { card: tribute, targets: [alice], pay: [s1, s2, s3] }
+      - pass: bob
+      - pass: alice
+      - expect:
+          sphinx: { zone: graveyard }
+          bob: { life: 25 }
+          stack: [{ trigger: sire }, { spell: stab }]
+      - pass: alice
+      - pass: bob
+        choices:
+          alice:
+            pay_cost: false
+      - expect:
+          stack: []
+          stab: { zone: graveyard }
+          alice: { life: 20 }
+          sire: { zone: battlefield, power: 7, toughness: 7 }

@@ -1,0 +1,68 @@
+topic: Countering activated and triggered abilities
+scenarios:
+  - id: counter-activated-ability-no-refund-mana-tap-and-sacrifice
+    intent: >
+      Countering an activated ability removes it from the stack without resolving and does not
+      refund any costs paid (CR 113.3b, 601.2h, 602.2, 602.2b, 701.6a, 701.6b; rulings b0af04fc,
+      6fab38b0). When Bob counters Krenko, Mob Boss ({T}), Fanatical Firebrand ({T}, Sacrifice),
+      and Treetop Snarespinner ({2}{G}) with Stifle, Krenko stays tapped with zero tokens created,
+      Firebrand stays in the graveyard with no damage dealt, and Alice's Forests stay tapped with
+      no +1/+1 counter placed.
+    cites:
+      rulings: [b0af04fc, 6fab38b0]
+      rules: [113.3b, 113.7a, 601.2h, 602.2, 602.2b, 701.6a, 701.6b, 701.21a]
+    setup:
+      alice:
+        battlefield:
+          - krenko: Krenko, Mob Boss
+          - firebrand: Fanatical Firebrand
+          - spinner: Treetop Snarespinner
+          - cub: Bear Cub
+          - f1: Forest
+          - f2: Forest
+          - f3: Forest
+      bob:
+        battlefield:
+          - i1: Island
+          - i2: Island
+          - i3: Island
+        hand:
+          - stifle_a: Stifle
+          - stifle_b: Stifle
+          - stifle_c: Stifle
+    steps:
+      - activate: { card: krenko, line: 1 }
+      - expect:
+          krenko: { tapped: true }
+          stack: [{ ability: krenko, line: 1 }]
+      - pass: alice
+      - cast: { card: stifle_a, targets: [{ ability: krenko, line: 1 }], pay: [i1] }
+      - pass_until: stack_empty
+      - expect:
+          krenko: { zone: battlefield, tapped: true }
+          alice: { battlefield: { tokens: [] } }
+          stifle_a: { zone: graveyard }
+      - activate: { card: firebrand, line: 2, targets: [bob] }
+      - expect:
+          firebrand: { zone: graveyard }
+          stack: [{ ability: firebrand, line: 2 }]
+      - pass: alice
+      - cast: { card: stifle_b, targets: [{ ability: firebrand, line: 2 }], pay: [i2] }
+      - pass_until: stack_empty
+      - expect:
+          firebrand: { zone: graveyard }
+          bob: { life: 20 }
+      - activate: { card: spinner, line: 3, targets: [cub], pay: [f1, f2, f3] }
+      - expect:
+          f1: { tapped: true }
+          f2: { tapped: true }
+          f3: { tapped: true }
+          stack: [{ ability: spinner, line: 3 }]
+      - pass: alice
+      - cast: { card: stifle_c, targets: [{ ability: spinner, line: 3 }], pay: [i3] }
+      - pass_until: stack_empty
+      - expect:
+          f1: { tapped: true }
+          f2: { tapped: true }
+          f3: { tapped: true }
+          cub: { counters: {}, power: 2, toughness: 2 }

@@ -1,0 +1,37 @@
+topic: Sacrifice costs, simultaneous sacrifice, and edicts
+scenarios:
+  - id: sacrifice-cost-bloodwitch-stacks-above-arbiter-and-kills-before-resolution
+    intent: >
+      Alice sacrifices Vengeful Bloodwitch as an additional cost to cast Arbiter of Woe while Bob
+      is at 1 life. Because costs are paid during casting before anyone gets priority (CR 601.2h),
+      Bloodwitch is already in the graveyard and its dies trigger goes on the stack ABOVE Arbiter
+      of Woe (CR 603.3, 405.5). Bloodwitch's trigger resolves first, dropping Bob to 0 life and
+      winning the game while Arbiter of Woe is still on the stack. Catches engines that defer
+      sacrifice costs until resolution or stack cost-induced triggers underneath the spell.
+    cites: { rules: [118.8, 405.5, 601.2h, 601.2i, 603.3, 701.21a, 704.5a] }
+    setup:
+      alice:
+        battlefield:
+          - witch: Vengeful Bloodwitch
+          - cub: Bear Cub
+          - { card: Swamp, count: 6 }
+        hand:
+          - arbiter: Arbiter of Woe
+      bob:
+        life: 1
+    steps:
+      - cast: { card: arbiter }
+        choices: { alice: { sacrifice: [witch] } }
+      - expect:
+          priority: alice
+          witch: { zone: graveyard }
+          cub: { zone: battlefield }
+          stack: [{ trigger: witch }, { spell: arbiter }]
+          bob: { life: 1 }
+      - pass: alice
+      - pass: bob
+      - expect:
+          bob: { life: 0 }
+          alice: { life: 21 }
+          arbiter: { zone: stack }
+          winner: alice

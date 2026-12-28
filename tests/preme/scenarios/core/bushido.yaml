@@ -1,0 +1,31 @@
+topic: Bushido
+scenarios:
+  - id: bushido-triggers-when-blocking-before-combat-damage
+    intent: >
+      When Bob's Araba Mothrider (1/1, flying, bushido 1) blocks Alice's Leonin Skyhunter (2/2,
+      flying), bushido 1 triggers in the declare blockers step before combat damage (CR 702.45a,
+      509.1i, 509.2, 509.2a, 509.3a). It resolves to make Mothrider 2/2, so both creatures trade
+      and die in combat damage instead of Leonin Skyhunter surviving with 1 damage.
+    cites: { rules: [702.45a, 509.1i, 509.2, 509.2a, 509.3a] }
+    setup:
+      alice:
+        battlefield:
+          - skyhunter: Leonin Skyhunter
+      bob:
+        battlefield:
+          - mothrider: Araba Mothrider
+    steps:
+      - attack: [skyhunter]
+      - block: { mothrider: skyhunter }
+      - expect:
+          priority: alice
+          stack: [{ trigger: mothrider }]
+          mothrider: { power: 1, toughness: 1 }
+      - pass_until: stack_empty
+      - expect:
+          mothrider: { power: 2, toughness: 2 }
+      - pass_until: combat_damage
+      - expect:
+          skyhunter: { zone: graveyard }
+          mothrider: { zone: graveyard }
+          bob: { life: 20 }

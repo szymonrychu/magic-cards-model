@@ -1,0 +1,29 @@
+topic: Flashback
+scenarios:
+  - id: milled-card-can-be-flashed-back-at-once
+    intent: >
+      Inspiration from Beyond mills Bulk Up, which was never cast. When Inspiration finishes
+      resolving, Alice gets priority first and casts Bulk Up by flashback before Bob can act.
+    cites: { rulings: [b0c0a9f0, e0b1ee4c], rules: [117.3b] }
+    setup:
+      alice:
+        battlefield:
+          - cub: Bear Cub
+          - { card: Island, count: 3 }
+          - { card: Mountain, count: 6 }
+        hand:
+          - inspiration: Inspiration from Beyond
+        library:
+          - bulk: Bulk Up
+          - stab: Stab
+          - Plains
+    steps:
+      - cast: { card: inspiration }
+      - pass_until: stack_empty
+        choices: { alice: { return: [stab] } }
+      - expect:
+          bulk: { zone: graveyard }
+          priority: alice
+      - cast: { card: bulk, using: flashback, targets: [cub] }
+      - expect:
+          stack: [{ spell: bulk }]

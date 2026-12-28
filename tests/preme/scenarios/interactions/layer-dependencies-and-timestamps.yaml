@@ -1,0 +1,43 @@
+topic: Layer dependencies and timestamps
+scenarios:
+  - id: conditional-static-trample-uses-permanent-timestamp-not-counter-timestamp
+    intent: >
+      Gnarlid Colony (earlier timestamp) grants trample to creatures Alice controls with +1/+1
+      counters, and Witness Protection (later timestamp) enchants Bear Cub. When Snakeskin Veil
+      later puts a +1/+1 counter on the Cub and grants hexproof, Gnarlid Colony's Layer 6 timestamp
+      remains when the Colony entered (CR 613.7a), not when the counter arrived, so Witness
+      Protection still removes trample while Snakeskin Veil's newer Layer 6 timestamp grants
+      hexproof. Attacking into Savannah Lions confirms the Cub lacks trample (Bob stays at 20).
+      Catches engines that timestamp conditional static abilities when their condition becomes true.
+    cites: { rules: [613.1f, 613.7, 613.7a, 613.7b, 613.7d, 613.7e, 122.1a] }
+    setup:
+      alice:
+        battlefield:
+          - colony: Gnarlid Colony
+          - cub: Bear Cub
+          - witness: { card: Witness Protection, attached_to: cub }
+          - Forest
+        hand:
+          - veil: Snakeskin Veil
+      bob:
+        battlefield:
+          - lions: Savannah Lions
+    steps:
+      - expect:
+          cub: { power: 1, toughness: 1, subtypes: [Citizen], lacks: [trample, hexproof] }
+      - cast: { card: veil, targets: [cub] }
+      - pass_until: stack_empty
+      - expect:
+          cub:
+            power: 2
+            toughness: 2
+            counters: { "+1/+1": 1 }
+            has: [hexproof]
+            lacks: [trample]
+      - attack: [cub]
+      - block: { lions: cub }
+      - pass_until: combat_damage
+      - expect:
+          cub: { zone: graveyard }
+          lions: { zone: graveyard }
+          bob: { life: 20 }

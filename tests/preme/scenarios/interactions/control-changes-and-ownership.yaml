@@ -1,0 +1,64 @@
+topic: Control changes and ownership
+scenarios:
+  - id: three-layer-control-stack-unwinds-through-eot-aura-and-indefinite-effect
+    intent: >
+      Alice owns Bear Cub, donates it to Bob via Harmless Offering (T1, indefinite, CR 611.2a),
+      takes it back with Confiscate (T2, Aura, CR 613.7e), and Bob temporarily steals it with
+      Involuntary Employment (T3, until end of turn, CR 613.7b). At cleanup T3 expires and
+      control unwinds to T2 (Alice); when Bob destroys Confiscate, control unwinds to T1 (Bob),
+      not back to owner Alice. Catches engines that store a single previous controller or revert
+      destroyed control Auras to the permanent's owner instead of evaluating Layer 2 timestamps.
+    cites: { rules: [514.2, 611.2a, 611.3b, 613.1b, 613.7, 613.7b, 613.7e] }
+    setup:
+      alice:
+        battlefield:
+          - cub: Bear Cub
+          - m1: Mountain
+          - m2: Mountain
+          - m3: Mountain
+          - i1: Island
+          - i2: Island
+          - i3: Island
+          - i4: Island
+          - i5: Island
+          - i6: Island
+        hand:
+          - offering: Harmless Offering
+          - confiscate: Confiscate
+      bob:
+        battlefield:
+          - bm1: Mountain
+          - bm2: Mountain
+          - bm3: Mountain
+          - bm4: Mountain
+          - p1: Plains
+          - p2: Plains
+        hand:
+          - emp: Involuntary Employment
+          - disenchant: Disenchant
+    steps:
+      - cast: { card: offering, targets: [bob, cub], pay: [m1, m2, m3] }
+      - pass_until: stack_empty
+      - expect:
+          cub: { owner: alice, controller: bob }
+      - cast: { card: confiscate, targets: [cub], pay: [i1, i2, i3, i4, i5, i6] }
+      - pass_until: stack_empty
+      - expect:
+          confiscate: { zone: battlefield, attached_to: cub }
+          cub: { owner: alice, controller: alice }
+      - pass_until: precombat_main
+      - cast: { card: emp, targets: [cub], pay: [bm1, bm2, bm3, bm4] }
+      - pass_until: stack_empty
+      - expect:
+          cub: { owner: alice, controller: bob, has: [haste] }
+          confiscate: { zone: battlefield, attached_to: cub }
+      - pass_until: upkeep
+      - expect:
+          cub: { owner: alice, controller: alice, lacks: [haste] }
+          confiscate: { zone: battlefield, attached_to: cub }
+      - pass: alice
+      - cast: { card: disenchant, targets: [confiscate], pay: [p1, p2] }
+      - pass_until: stack_empty
+      - expect:
+          confiscate: { zone: graveyard }
+          cub: { owner: alice, controller: bob }

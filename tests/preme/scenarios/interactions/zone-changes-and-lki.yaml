@@ -1,0 +1,83 @@
+topic: Zone changes and last known information
+scenarios:
+  - id: aurelia-reanimated-mid-combat-triggers-for-third-combat-phase
+    intent: >
+      Aurelia, the Warleader attacks in Combat 1, triggering her "LOCAL-card-fcc87e9b692d04094e492d59-47-67" ability.
+      While that trigger is on the stack, Alice casts Fake Your Own Death and destroys Aurelia
+      with Hero's Downfall: Aurelia returns tapped as a new object (CR 400.7), then the original
+      Combat 1 trigger resolves (CR 113.7a), untapping the returned Aurelia and adding Combat 2
+      (CR 500.8). In Combat 2, the new Aurelia attacks and triggers again for a third combat
+      phase, where her second attack as this object does not trigger a fourth combat. Catches
+      engines that track "LOCAL-card-fcc87e9b692d04094e492d59-47-67" by card identity instead of object instance.
+    cites: { rules: [113.7a, 400.7, 500.8] }
+    setup:
+      alice:
+        battlefield:
+          - aurelia: Aurelia, the Warleader
+          - s1: Swamp
+          - s2: Swamp
+          - s3: Swamp
+          - s4: Swamp
+          - s5: Swamp
+          - plains: Plains
+        hand:
+          - fake: Fake Your Own Death
+          - downfall: Hero's Downfall
+          - lions: Savannah Lions
+      bob:
+        battlefield:
+          - bob_cub: { card: Bear Cub, tapped: true }
+    steps:
+      - attack: [aurelia]
+      - expect:
+          stack: [{ trigger: aurelia }]
+      - cast: { card: fake, targets: [aurelia], pay: [s1, s2] }
+      - pass: alice
+      - pass: bob
+      - cast: { card: downfall, targets: [aurelia], pay: [s3, s4, s5] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          aurelia: { zone: graveyard }
+          stack:
+            - { trigger: aurelia, from: fake, line: 1 }
+            - { trigger: aurelia }
+      - pass: alice
+      - pass: bob
+      - expect:
+          aurelia: { zone: battlefield, tapped: true, power: 3, toughness: 4 }
+          alice: { battlefield: { tokens: [{ name: Treasure Token, count: 1 }] } }
+          stack: [{ trigger: aurelia }]
+      - pass: alice
+      - pass: bob
+      - expect:
+          aurelia: { tapped: false }
+          stack: []
+      - pass_until: beginning_of_combat
+      - expect:
+          priority: alice
+          bob_cub: { tapped: true }
+      - attack: [aurelia]
+      - expect:
+          stack: [{ trigger: aurelia }]       # new object triggers again -> adds Combat 3
+      - pass_until: stack_empty
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 17 }
+      - pass_until: beginning_of_combat
+      - expect:
+          priority: alice
+          bob_cub: { tapped: true }
+      - illegal: { cast: { card: lions } }
+      - attack: [aurelia]
+      - expect:
+          stack: []                           # second attack of this object does not trigger again
+      - pass_until: combat_damage
+      - expect:
+          bob: { life: 14 }
+      - pass_until: postcombat_main
+      - cast: { card: lions, pay: [plains] }
+      - pass_until: stack_empty
+      - expect:
+          lions: { zone: battlefield }
+          bob_cub: { tapped: true }

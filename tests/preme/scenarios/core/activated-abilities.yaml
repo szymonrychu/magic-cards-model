@@ -1,0 +1,45 @@
+topic: Activated abilities
+scenarios:
+  - id: once-per-turn-limit-persists-across-control-change
+    intent: >
+      A once-per-turn activation restriction applies to the permanent itself even if its controller
+      changes during the same turn (CR 602.1b, 602.5, 602.5b, ruling 149c542a). Bob activates
+      Three Tree Mascot's mana ability during Alice's upkeep; Alice steals the Mascot in her main
+      phase with Involuntary Employment and cannot activate it that turn. On Bob's next turn the
+      limit resets and Bob can activate it again.
+    cites: { rulings: [149c542a], rules: [602.1, 602.1b, 602.5, 602.5b] }
+    setup:
+      turn: { active: alice, step: upkeep }
+      alice:
+        battlefield:
+          - m1: Mountain
+          - m2: Mountain
+          - m3: Mountain
+          - m4: Mountain
+          - plains: Plains
+        hand:
+          - emp: Involuntary Employment
+      bob:
+        battlefield:
+          - mascot: Three Tree Mascot
+          - i1: Island
+          - i2: Island
+    steps:
+      - pass: alice
+      - activate: { card: mascot, line: 2, pay: [i1], mana: U }
+      - expect:
+          bob: { mana_pool: { U: 1 } }
+      - illegal: { activate: { card: mascot, line: 2, pay: [i2], mana: R } }
+      - pass_until: precombat_main
+      - cast: { card: emp, targets: [mascot], pay: [m1, m2, m3, m4] }
+      - pass_until: stack_empty
+      - expect:
+          mascot: { controller: alice }
+      - illegal: { activate: { card: mascot, line: 2, pay: [plains], mana: W } }
+      - expect:
+          plains: { tapped: false }
+          alice: { mana_pool: {} }
+      - pass_until: upkeep
+      - activate: { card: mascot, line: 2, pay: [i1], mana: W }
+      - expect:
+          bob: { mana_pool: { W: 1 } }

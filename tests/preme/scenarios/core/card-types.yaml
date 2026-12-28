@@ -1,0 +1,36 @@
+topic: Card types and subtypes
+scenarios:
+  - id: permanent-cards-include-artifact-creature-enchantment-land-planeswalker
+    intent: >
+      Under CR 110.4 and 110.4a, artifact, creature, enchantment, land, and planeswalker cards are
+      all permanent cards and can be put onto the battlefield with Genesis Wave (X=6), whereas an
+      instant card (Burst Lightning, MV 1) is not a permanent card and is refused.
+    cites: { rulings: [b394c9ce, e159e10b], rules: [110.4, 110.4a, 205.2a, 300.1] }
+    setup:
+      alice:
+        battlefield:
+          - { card: Forest, count: 9 }
+        hand:
+          - wave: Genesis Wave
+        library:
+          - gear: Adventuring Gear
+          - cub: Bear Cub
+          - anthem: Anthem of Champions
+          - plains: Plains
+          - ajani: Ajani, Caller of the Pride
+          - bolt: Burst Lightning
+      bob: {}
+    steps:
+      - cast: { card: wave, x: 6 }
+      - pass_until: stack_empty
+        choices:
+          alice:
+            illegal: { choose: [gear, cub, anthem, plains, ajani, bolt] }
+            choose: [gear, cub, anthem, plains, ajani]
+      - expect:
+          gear: { zone: battlefield, types: [Artifact] }
+          cub: { zone: battlefield, types: [Creature], power: 3, toughness: 3 }
+          anthem: { zone: battlefield, types: [Enchantment] }
+          plains: { zone: battlefield, types: [Land] }
+          ajani: { zone: battlefield, types: [Planeswalker], counters: { loyalty: 4 } }
+          bolt: { zone: graveyard, types: [Instant] }

@@ -1,0 +1,16 @@
+topic: Defender
+scenarios:
+  - id: defender-cannot-attack
+    intent: Gleaming Barrier has defender, so it cannot attack.
+    cites: { rules: [702.3b] }
+    setup:
+      alice:
+        battlefield:
+          - barrier: Gleaming Barrier
+      bob: {}
+    steps:
+      - illegal: { attack: [barrier] }
+      - pass_until: end_of_combat
+      - expect:
+          bob: { life: 20 }
+          barrier: { tapped: false }

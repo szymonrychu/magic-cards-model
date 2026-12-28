@@ -1,0 +1,63 @@
+topic: Constellation
+scenarios:
+  - id: constellation-triggers-for-enchantment-and-enchantment-creature
+    intent: >
+      Grim Guardian triggers its own constellation ability when it enters, triggers again for a
+      plain enchantment (Anthem of Champions), and triggers again for an enchantment creature
+      (Nyxborn Courser), causing Bob to lose 3 life total. A non-enchantment creature (Bear Cub)
+      does not trigger it.
+    cites: { rulings: [30efc88d], rules: [207.2c, 603.6a] }
+    setup:
+      alice:
+        battlefield:
+          - swamp_1: Swamp
+          - swamp_2: Swamp
+          - swamp_3: Swamp
+          - forest_1: Forest
+          - forest_2: Forest
+          - forest_3: Forest
+          - plains_1: Plains
+          - plains_2: Plains
+          - plains_3: Plains
+          - plains_4: Plains
+        hand:
+          - guardian: Grim Guardian
+          - anthem: Anthem of Champions
+          - courser: Nyxborn Courser
+          - cub: Bear Cub
+      bob: {}
+    steps:
+      - cast: { card: guardian, pay: [swamp_1, swamp_2, swamp_3] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          guardian: { zone: battlefield }
+          stack: [{ trigger: guardian }]
+      - pass_until: stack_empty
+      - expect:
+          bob: { life: 19 }
+      - cast: { card: anthem, pay: [forest_1, plains_1] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          anthem: { zone: battlefield }
+          stack: [{ trigger: guardian }]
+      - pass_until: stack_empty
+      - expect:
+          bob: { life: 18 }
+      - cast: { card: courser, pay: [plains_2, plains_3, plains_4] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          courser: { zone: battlefield }
+          stack: [{ trigger: guardian }]
+      - pass_until: stack_empty
+      - expect:
+          bob: { life: 17 }
+      - cast: { card: cub, pay: [forest_2, forest_3] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          cub: { zone: battlefield }
+          stack: []                           # non-enchantment creature does not trigger constellation
+          bob: { life: 17 }

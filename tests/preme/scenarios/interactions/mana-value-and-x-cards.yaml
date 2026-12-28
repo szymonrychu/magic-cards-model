@@ -1,0 +1,51 @@
+topic: Mana value, X spells and permanents, token copies, and type-changing Auras
+scenarios:
+  - id: token-copy-mana-value-distinct-from-plain-token-for-lunar-insight
+    intent: >
+      Extravagant Replication (MV 6) creates a token copy of Bear Cub (MV 2) alongside a plain
+      Goblin token (MV 0). After Burst Lightning destroys the original Bear Cub, Alice's only
+      nonland permanents are Extravagant Replication (MV 6), Goblin Token (MV 0), and the Bear
+      Cub token copy (MV 2, CR 707.2). Lunar Insight draws three cards (hand reaches 4 with her
+      turn draw), catching an engine that assigns mana value 0 to all tokens and collapses the
+      copy with the Goblin token for only two draws.
+    cites: { rules: [111.3, 202.3, 202.3a, 707.2] }
+    setup:
+      turn: { active: bob, step: end }
+      alice:
+        battlefield:
+          - replication: Extravagant Replication
+          - cub: Bear Cub
+          - goblin: { token_of: Searslicer Goblin }
+          - m1: Mountain
+          - i1: Island
+          - i2: Island
+          - i3: Island
+        hand:
+          - bolt: Burst Lightning
+          - insight: Lunar Insight
+        library:
+          - d1: Plains
+          - d2: Plains
+          - d3: Plains
+          - d4: Plains
+      bob: {}
+    steps:
+      - pass_until: upkeep
+        choices:
+          alice:
+            trigger_targets: [{ trigger: replication, targets: [cub] }]
+      - pass_until: stack_empty
+      - expect:
+          bind:
+            cub_copy: { token: true, name: Bear Cub, controller: alice }
+      - expect:
+          cub_copy: { mana_value: 2 }
+      - pass_until: precombat_main
+      - cast: { card: bolt, targets: [cub], pay: [m1] }
+      - pass_until: stack_empty
+      - expect:
+          cub: { zone: graveyard }
+      - cast: { card: insight, pay: [i1, i2, i3] }
+      - pass_until: stack_empty
+      - expect:
+          alice: { hand: { count: 4, includes: [d1, d2, d3, d4] } }

@@ -1,0 +1,89 @@
+topic: Card draw
+scenarios:
+  - id: put-into-hand-from-library-is-not-a-card-drawn
+    intent: >
+      Putting cards from a library into hand without using the word "draw" does not count as
+      drawing (CR 121.5). Alice puts Bear Cub into hand with Squad Rallier and Plains into hand
+      with Bushwhack (mode 1): neither Clinquant Skymage, Erudite Wizard, nor Bob's Scrawling
+      Crawler triggers. Her first actual draw (Think Twice) triggers Skymage and Crawler but not
+      Erudite Wizard, proving the earlier puts-into-hand did not advance the turn's draw count;
+      flashing back Think Twice for her second draw then triggers Erudite Wizard as well.
+    cites:
+      rulings: [939609bb, 505763ec, 2f575786, 7a740b0b, 5efce917]
+      rules: [121.1, 121.5, 603.2, 603.3b]
+    setup:
+      alice:
+        filler: 0
+        battlefield:
+          - skymage: Clinquant Skymage
+          - wizard: Erudite Wizard
+          - rallier: Squad Rallier
+          - p1: Plains
+          - p2: Plains
+          - p3: Plains
+          - f1: Forest
+          - i1: Island
+          - i2: Island
+          - i3: Island
+          - i4: Island
+          - i5: Island
+        hand:
+          - bushwhack: Bushwhack
+          - think: Think Twice
+        library:
+          - cub: Bear Cub
+          - found_plains: Plains
+          - Savannah Lions
+          - Savannah Lions
+      bob:
+        battlefield:
+          - crawler: Scrawling Crawler
+    steps:
+      - activate: { card: rallier, line: 1, pay: [p1, p2, p3] }
+      - pass: alice
+      - pass: bob
+        choices: { alice: { choose: [cub] } }
+      - expect:
+          stack: []
+          cub: { zone: hand }
+          skymage: { counters: {}, power: 1, toughness: 1 }
+          wizard: { counters: {}, power: 2, toughness: 3 }
+          alice: { life: 20 }
+      - cast: { card: bushwhack, mode: 1, pay: [f1] }
+      - pass: alice
+      - pass: bob
+        choices: { alice: { search: [found_plains] } }
+      - expect:
+          stack: []
+          found_plains: { zone: hand }
+          skymage: { counters: {}, power: 1, toughness: 1 }
+          wizard: { counters: {}, power: 2, toughness: 3 }
+          alice: { life: 20 }
+      - cast: { card: think, pay: [i1, i2] }
+      - pass: alice
+      - pass: bob
+      - expect:
+          stack:
+            - { trigger: crawler, line: 2 }
+            - { trigger: skymage }
+          wizard: { counters: {}, power: 2, toughness: 3 }
+      - pass_until: stack_empty
+      - expect:
+          alice: { life: 19, hand: { count: 3 } }
+          skymage: { counters: { "+1/+1": 1 }, power: 2, toughness: 2 }
+          wizard: { counters: {}, power: 2, toughness: 3 }
+      - cast: { card: think, using: flashback, pay: [i3, i4, i5] }
+      - pass: alice
+      - pass: bob
+        choices: { alice: { trigger_order: [wizard, skymage] } }
+      - expect:
+          think: { zone: exile }
+          stack:
+            - { trigger: crawler, line: 2 }
+            - { trigger: wizard }
+            - { trigger: skymage }
+      - pass_until: stack_empty
+      - expect:
+          alice: { life: 18, hand: { count: 4 } }
+          skymage: { counters: { "+1/+1": 2 }, power: 3, toughness: 3 }
+          wizard: { counters: { "+1/+1": 1 }, power: 3, toughness: 4 }
