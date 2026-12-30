@@ -32,7 +32,7 @@
   "mana_cost": "{5}{R}{R}",
   "cmc": 7.0,
   "type_line": "Sorcery",
-  "oracle_text": "For each creature target player controls, create a token that's a copy of that creature, except it has haste and \"At the beginning of the end step, if you don't control a planeswalker, sacrifice this creature.\"",
+  "oracle_text": "For each creature target player controls, create a token that's a copy of that creature, except it has haste and \"At the beginning of the end step, if you don't control a planeswalker, sacrifice this token.\"",
   "colors": [
     "R"
   ],

@@ -290,3 +290,69 @@ def test_learn_their_secrets_draws_two_then_discards_two():
     assert mountain.zone is Zone.GRAVEYARD
     assert first.zone is Zone.GRAVEYARD
     assert not scenario.game.mode_notices
+
+
+def _test_of_courage(mode: int, target: str, zone: Zone):
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Test of Courage"], battlefield=["Forest"])
+        .player("bob", battlefield=["Mind Stone"], graveyard=["Grizzly Bears"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    chosen = scenario.find(target, zone, "bob" if zone is Zone.GRAVEYARD else None)
+
+    casting = scenario.cast("Test of Courage")
+    casting.choose_modes([mode])
+    casting.choose_targets([chosen])
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources("Forest"))
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+    return scenario, chosen
+
+
+def test_alter_the_past_exiles_a_graveyard_card_and_gains_two():
+    scenario, bears = _test_of_courage(1, "Grizzly Bears", Zone.GRAVEYARD)
+
+    assert bears.zone is Zone.EXILE
+    assert scenario.player("alice").life == 22
+
+
+def test_obliterate_the_transwarp_network_destroys_a_cheap_artifact():
+    _, stone = _test_of_courage(2, "Mind Stone", Zone.BATTLEFIELD)
+
+    assert stone.zone is Zone.GRAVEYARD
+
+
+# -- Test of Courage against the Valakut deck's permanents ---------------------
+
+
+@pytest.mark.parametrize(
+    "card",
+    [
+        "Dryad of the Ilysian Grove",
+        "Damping Sphere",
+        "Soulless Jailer",
+        "Engineered Explosives",
+        "Genesis Device",
+    ],
+)
+def test_obliterate_destroys_each_of_the_decks_artifacts_and_enchantments(card):
+    """CR 202.3b: every one has mana value 3 or less on the battlefield."""
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Test of Courage"], battlefield=["Forest", card])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    chosen = scenario.find(card, Zone.BATTLEFIELD)
+
+    casting = scenario.cast("Test of Courage")
+    casting.choose_modes([2])
+    casting.choose_targets([chosen])
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources("Forest"))
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+
+    assert chosen.zone is Zone.GRAVEYARD

@@ -1,5 +1,5 @@
-"""Forsaken Crossroads' own ETB trigger: "Scry 1. If you weren't the
-starting player, you may untap Forsaken Crossroads instead." -
+"""Forsaken Crossroads' own ETB trigger: "scry 1. If you weren't the
+starting player, you may untap this land instead." -
 `_parse_scry_or_untap_if_not_starting_player_clauses` in `machines/
 effects.py`, and `TurnMachine.starting_player` in `machines/turn.py`.
 
@@ -21,6 +21,7 @@ type="rules")` in the session that wrote this file:
 
 from magic_cards_model.machines import Step
 from magic_cards_model.machines.decisions import DecisionKind
+from magic_cards_model.models.card import Color
 from tests.scenarios.harness import Scenario
 
 
@@ -47,6 +48,7 @@ def test_the_player_on_the_draw_may_untap_the_land_instead_of_scrying():
     assert scenario.game.turn.starting_player == "alice"
     _advance_to_bobs_precombat_main(scenario)
 
+    scenario.will_choose(Color.BLUE.value, username="bob", source="Forsaken Crossroads")
     land = scenario.play_land("Forsaken Crossroads", "bob")
     assert land.tapped is True
 
@@ -57,6 +59,9 @@ def test_the_player_on_the_draw_may_untap_the_land_instead_of_scrying():
     assert land.tapped is False
     assert not any(d.kind is DecisionKind.SCRY for d in scenario.questions_asked())
     assert [state.name for state in scenario.player("bob").library] == ["Mountain", "Swamp"]
+
+    scenario.activate(land, username="bob")
+    assert scenario.player("bob").mana_pool.floating == {Color.BLUE: 1}
 
 
 def test_declining_the_substitution_scries_instead():

@@ -164,3 +164,15 @@ def test_everything_leaves_combat_when_the_combat_phase_ends():
     assert scenario.attackers() == []
     assert not scenario.game.is_attacking(bears)
     assert bears.tapped, "leaving combat does not untap it"
+
+
+def test_a_printed_vigilance_leaves_the_attacker_untapped():
+    scenario = (
+        Scenario().player("alice", battlefield=["Hexhaven Invigorator"]).player("bob").build()
+    )
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    invigorator = scenario.creature("Hexhaven Invigorator", "alice")
+
+    scenario.attack_with(invigorator)
+
+    assert invigorator.tapped is False

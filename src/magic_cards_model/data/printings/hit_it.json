@@ -33,7 +33,7 @@
   "mana_cost": "{1}{R}{G}",
   "cmc": 3.0,
   "type_line": "Enchantment",
-  "oracle_text": "Creatures you control have haste.\nWhen this enchantment enters, look at the top five cards of your library. Put a land card from among them onto the battlefield tapped and the rest into your graveyard.",
+  "oracle_text": "Creatures you control have haste.\nWhen this enchantment enters, reveal the top five cards of your library. Put a land card from among them onto the battlefield tapped and the rest into your graveyard.",
   "colors": [
     "G",
     "R"

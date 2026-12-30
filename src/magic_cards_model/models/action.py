@@ -366,7 +366,8 @@ class Action(EngineModel):
     """One entry per targeting requirement this action would announce, in
     order. Candidates are not repeated here - see `Game.legal_targets`."""
     modes: tuple[str, ...] = ()
-    """A modal action's printed mode texts (CR 700.2), offered as the
+    """A modal cast's or activation's printed mode texts (CR 700.2; for an
+    activation only those that can be chosen, CR 700.2a), offered as the
     parameter space they are rather than enumerated combination by
     combination - a caller chooses a subset from this list rather than being
     handed one `Action` per legal combination."""

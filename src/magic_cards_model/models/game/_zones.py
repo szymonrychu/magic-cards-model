@@ -1793,22 +1793,23 @@ class ZonesMixin:
             if reveal:
                 for state in found:
                     self.reveal(state, source=source)
-            for state in found:
-                if destination is Zone.BATTLEFIELD:
-                    self.put_onto_battlefield(
-                        state, player.username, tapped=tapped, counters=counters
-                    )
-                elif destination is Zone.GRAVEYARD:
-                    # CR 400.6/614.1a: this is an ordinary "put into a
-                    # graveyard" - Enroot's own "search your library for a
-                    # land card, put it into your graveyard" - and every
-                    # replacement effect watching for one (Rest in Peace,
-                    # Leyline of the Void) applies to it exactly as it would
-                    # to any other, so this goes through the one shared
-                    # mover rather than a bespoke zone assignment.
-                    self.put_into_graveyard(state)
-                else:
-                    player.add(state, destination)
+            with self.entering_together():  # CR 603.6a: one arrival, together
+                for state in found:
+                    if destination is Zone.BATTLEFIELD:
+                        self.put_onto_battlefield(
+                            state, player.username, tapped=tapped, counters=counters
+                        )
+                    elif destination is Zone.GRAVEYARD:
+                        # CR 400.6/614.1a: this is an ordinary "put into a
+                        # graveyard" - Enroot's own "search your library for a
+                        # land card, put it into your graveyard" - and every
+                        # replacement effect watching for one (Rest in Peace,
+                        # Leyline of the Void) applies to it exactly as it would
+                        # to any other, so this goes through the one shared
+                        # mover rather than a bespoke zone assignment.
+                        self.put_into_graveyard(state)
+                    else:
+                        player.add(state, destination)
             self.shuffle_library(player)
             return found
 

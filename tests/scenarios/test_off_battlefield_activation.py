@@ -714,3 +714,51 @@ def test_off_zone_abilities_carry_a_display_ready_ability_object():
     (channel,) = off_zone_abilities(boseiju)
     assert channel.index == 0, "its own position within the filtered, zone-having family"
     assert channel.ability.cost == "{1}{G}, Discard this card"
+
+
+# -- Boseiju against the Valakut deck (the mirror match) -----------------------
+
+
+def _boseiju_board(bob, *, alice=(), bob_library=()):
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Boseiju, Who Endures"], battlefield=list(alice))
+        .player("bob", battlefield=[bob], library=list(bob_library))
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    return scenario
+
+
+def _channel(scenario, target, *sources):
+    boseiju = scenario.find("Boseiju, Who Endures", Zone.HAND, "alice")
+    activation = off_battlefield_activation(scenario.game, boseiju, "alice", targets=[target])
+    payment = activation.begin_paying()
+    pay_with(*sources)(payment)
+    payment.pay()
+    activation.activate()
+    scenario.pass_until_resolved()
+
+
+@pytest.mark.parametrize(
+    "card", ["Dryad of the Ilysian Grove", "Damping Sphere", "Valakut, the Molten Pinnacle"]
+)
+def test_channel_destroys_the_decks_own_permanents_and_their_owner_may_search(card):
+    scenario = _boseiju_board(card, alice=["Forest", "Forest"], bob_library=["Stomping Ground"])
+    target = scenario.find(card, Zone.BATTLEFIELD, "bob")
+    scenario.will_take_the_may(username="bob")
+    scenario.will_pay_the_life(False, username="bob")
+
+    _channel(scenario, target, *scenario.untapped_sources("Forest", "Forest"))
+
+    assert target.zone is Zone.GRAVEYARD
+    assert scenario.find("Stomping Ground", Zone.BATTLEFIELD, "bob")
+
+
+def test_mole_man_as_a_legendary_creature_makes_channel_cost_one_less():
+    scenario = _boseiju_board("Damping Sphere", alice=["Mole Man, Moloid Master", "Forest"])
+    target = scenario.find("Damping Sphere", Zone.BATTLEFIELD, "bob")
+
+    _channel(scenario, target, scenario.find("Forest", Zone.BATTLEFIELD, "alice"))
+
+    assert target.zone is Zone.GRAVEYARD
