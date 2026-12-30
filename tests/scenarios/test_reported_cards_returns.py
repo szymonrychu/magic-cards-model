@@ -83,15 +83,51 @@ def test_a_name_ban_does_not_stop_a_face_down_cast():
 
     assert [keyword.lower() for keyword in _casts(built, protector)] == ["megamorph"]
     lands = built.untapped_sources(*["Forest"] * 3, username="bob")
+    # What a dry run asks: the face-up cast is refused before any payment.
     casting = built.cast("Den Protector", username="bob")
     with pytest.raises(ValueError, match="can't cast spells named Den Protector"):
-        built.pay_with(casting.begin_paying(), *lands)
-        built.put_on_stack(casting)
-    casting.cancel()
+        casting.determine_cost()
+    assert protector.zone is Zone.HAND
 
     casting = built.cast("Den Protector", username="bob")
     casting.use_keyword("Megamorph")
     built.pay_with(casting.begin_paying(), *lands)
+    assert built.put_on_stack(casting).zone is Zone.STACK
+
+
+def test_a_name_ban_does_not_stop_a_face_down_cast_from_exile():
+    """CR 702.37c: from any zone the card could normally be cast from."""
+    built = _main(
+        Scenario()
+        .player(
+            "alice",
+            hand=["Reflector Mage"],
+            library=["Plains"] * 3,
+            battlefield=["Plains", "Island", "Island"],
+        )
+        .player(
+            "bob",
+            hand=["Reckless Impulse"],
+            library=["Forest", "Den Protector", "Forest", "Forest"],
+            battlefield=["Den Protector", "Mountain", "Mountain", *["Forest"] * 3],
+        )
+    )
+    original = built.find("Den Protector", Zone.BATTLEFIELD)
+    built.will_choose_targets(original)
+    built.cast_and_resolve("Reflector Mage", *built.untapped_sources("Plains", "Island", "Island"))
+    _settle(built)
+    _main_phase_of(built, "bob")
+    built.cast_and_resolve(
+        "Reckless Impulse",
+        *built.untapped_sources("Mountain", "Mountain", username="bob"),
+        username="bob",
+    )
+    exiled = built.find("Den Protector", Zone.EXILE)
+
+    assert [keyword.lower() for keyword in _casts(built, exiled)] == ["megamorph"]
+    casting = built.cast("Den Protector", username="bob", from_zone=Zone.EXILE)
+    casting.use_keyword("Megamorph")
+    built.pay_with(casting.begin_paying(), *built.untapped_sources(*["Forest"] * 3, username="bob"))
     assert built.put_on_stack(casting).zone is Zone.STACK
 
 

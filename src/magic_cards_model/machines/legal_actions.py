@@ -105,6 +105,7 @@ from .attach_keywords import (
     unannounced_fortify_activation,
 )
 from .casting import (
+    FACE_DOWN_KEYWORDS,
     AlternativeCostSource,
     CastTiming,
     MarkedExile,
@@ -1101,7 +1102,7 @@ def _cast_actions(
                     player,
                     card,
                     None,
-                    face_down=option.keyword.lower() in ("morph", "megamorph", "disguise"),
+                    face_down=option.keyword.lower() in FACE_DOWN_KEYWORDS,
                 )
             )
             if option_refusal is not None:

@@ -655,3 +655,36 @@ def test_the_unflipped_norman_osborn_grants_no_mayhem():
     scenario.goblin.transform()  # back to Norman Osborn
     scenario.game.discard_cards("alice", [scenario.find("Divination", Zone.HAND, "alice")])
     assert "no Mayhem ability" in (_cast_from_graveyard(scenario, "Divination") or "")
+
+
+# -- face-down spells (CR 708.4) -------------------------------------------
+
+
+def _face_down(world, spell):
+    """alice casting `spell` face down: the engine's refusal, or None."""
+    scenario = world()
+    try:
+        casting = scenario.cast(spell, username="alice")
+        casting.use_keyword("Megamorph" if spell == "Den Protector" else "Morph")
+        casting.determine_cost()
+    except ValueError as error:
+        return str(error)
+    return None
+
+
+@pytest.mark.parametrize("source", ["Meddling Mage", "Nevermore", "Gideon's Intervention"])
+def test_a_chosen_name_does_not_stop_a_face_down_cast(source):
+    world = _world(source, choose="Den Protector", alice_hand=["Den Protector"])
+    assert _face_down(world, "Den Protector") is None
+    scenario = world()
+    casting = scenario.cast("Den Protector", username="alice")
+    with pytest.raises(ValueError, match="chosen name"):
+        casting.determine_cost()
+
+
+def test_a_ban_on_the_face_down_characteristics_stops_only_the_face_down_cast():
+    """A face-down spell's mana value is 0, which is even."""
+    world = _world("Void Winnower", alice_hand=["Grim Haruspex"])
+    refusal = _face_down(world, "Grim Haruspex")
+    assert refusal is not None and "Void Winnower" in refusal
+    world().cast("Grim Haruspex", username="alice").determine_cost()
