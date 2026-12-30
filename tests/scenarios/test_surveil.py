@@ -350,3 +350,27 @@ def test_consider_surveils_one_and_then_draws_a_card():
 
     assert mountain.zone is Zone.GRAVEYARD
     assert [state.name for state in scenario.player("alice").hand] == ["Forest"]
+
+
+def test_otherworldly_gaze_surveils_three():
+    """CR 701.25a, three cards deep and no further."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player(
+            "alice",
+            hand=["Otherworldly Gaze"],
+            library=["Forest", "Island", "Swamp", "Mountain"],
+            battlefield=["Island"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    forest, island, swamp = scenario.top_of_library(3)
+    scenario.surveil_to_graveyard(forest, island, swamp)
+
+    scenario.cast_and_resolve("Otherworldly Gaze", *scenario.untapped_sources("Island"))
+
+    assert [state.zone for state in (forest, island, swamp)] == [Zone.GRAVEYARD] * 3
+    assert [state.name for state in scenario.player("alice").library] == ["Mountain"]

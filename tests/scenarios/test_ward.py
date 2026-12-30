@@ -320,3 +320,26 @@ def test_every_printed_ward_counters_an_unpaid_spell(name: str):
 
     assert warded.damage == 0
     assert scenario.find("Lightning Bolt", Zone.GRAVEYARD)
+
+
+def test_an_unpaid_ward_two_on_colossal_skyturtle_counters_the_bolt():
+    """CR 702.21a."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Lightning Bolt"], battlefield=["Mountain"] * 3)
+        .player("bob", battlefield=["Colossal Skyturtle"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    turtle = scenario.creature("Colossal Skyturtle", "bob")
+    bolt = scenario.cast_onto_stack(
+        "Lightning Bolt", *scenario.untapped_sources("Mountain"), targets=[turtle]
+    )
+    scenario.will_pay_the_mana_cost(False)
+
+    scenario.resolve_top()
+
+    assert bolt.zone is Zone.GRAVEYARD
+    assert turtle.damage == 0
+    assert scenario.game.stack_is_empty
