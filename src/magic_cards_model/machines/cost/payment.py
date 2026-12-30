@@ -2543,6 +2543,9 @@ def _keep_useful_mana(
     which leaves out "becomes tapped" damage. `plan` is the first one found and
     `needed` the mana it has to make.
 
+    Mana the spell's own trigger wants unspent (`ManaSpend.keep_unspent`) is
+    left out wherever the rest still pays without costing more life.
+
     Compared in this order: least life lost (CR 405.6c); the spell's own
     optional trigger cost (`ManaSpend.may_pay`) still payable from what stays
     untapped; fewest colours left short for the cards in hand; least surplus
@@ -2633,6 +2636,17 @@ def _keep_useful_mana(
                     spared.add(key)
         grouped = painless(spared)
         plan = solve(grouped) or plan
+
+    unwanted = context.spend.keep_unspent if context.spend is not None else None
+    if unwanted is not None:
+        # Keeps the spell's own trigger (CR 603.4) wherever the rest still pays.
+        without = [
+            (source, [alt for alt in alts if unwanted not in alt[0]]) for source, alts in grouped
+        ]
+        without = [entry for entry in without if entry[1]]
+        spared_plan = solve(without)
+        if spared_plan is not None:
+            grouped, plan = without, spared_plan
 
     amounts = {id(source): max(len(option) for option, _r in alts) for source, alts in grouped}
     first_tapped = {id(source) for source, _made, _restriction in plan}
