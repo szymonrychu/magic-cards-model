@@ -179,3 +179,32 @@ def test_deathtouch_does_not_get_round_it():
     scenario.state_based_actions()
 
     assert ulamog.zone is Zone.BATTLEFIELD
+
+
+def test_boromir_is_sacrificed_to_protect_the_team_and_the_ring_tempts():
+    """CR 702.12b until end of turn, and CR 701.54a's Ring-bearer."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player(
+            "alice",
+            battlefield=["Boromir, Warden of the Tower", "Grizzly Bears", "Mountain"],
+            hand=["Lightning Bolt"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    boromir = scenario.creature("Boromir, Warden of the Tower")
+    bears = scenario.creature("Grizzly Bears")
+
+    scenario.activate(boromir)
+    scenario.pass_until_resolved()
+    assert boromir.zone is Zone.GRAVEYARD
+    assert scenario.game.ring_bearer_of("alice") is bears
+
+    scenario.cast_and_resolve(
+        "Lightning Bolt", *scenario.untapped_sources("Mountain"), targets=[bears]
+    )
+
+    assert bears.zone is Zone.BATTLEFIELD
