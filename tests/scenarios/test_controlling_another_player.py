@@ -400,3 +400,26 @@ def test_a_pending_effect_is_spent_the_first_time_it_applies():
     machine.begin_next_turn()  # alice's turn
     machine.begin_next_turn()  # bob's turn again
     assert machine.controller_of_player("bob") == "bob"
+
+
+def test_emrakul_controls_one_turn_and_the_extra_turn_is_the_players_own():
+    """CR 723.1 and CR 500.7, the whole trigger played from the cast: bob's next
+    turn is alice's to run, the extra turn after it is his own, then alice's."""
+    scenario = emrakul_castable().build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    cast_emrakul(scenario)
+    scenario.resolve_top()  # the trigger
+    scenario.resolve_top()  # Emrakul
+
+    turns = []
+    for _ in range(3):
+        number = scenario.turn.turns_taken
+        # Step by step, so the end step's delayed trigger resolves.
+        while scenario.turn.turns_taken == number:
+            if scenario.game.stack:
+                scenario.resolve_top()
+            else:
+                scenario.advance()
+        turns.append((scenario.turn.active_player, scenario.game.controller_of_player("bob")))
+
+    assert turns == [("bob", "alice"), ("bob", "bob"), ("alice", "bob")]
