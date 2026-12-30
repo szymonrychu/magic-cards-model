@@ -216,3 +216,34 @@ def test_a_permanent_spell_still_reads_its_own_cast_after_it_resolves():
     assert subtlety.zone is Zone.BATTLEFIELD
     record = scenario.game.cast_record_of(subtlety)
     assert record is not None and record.keyword == "Evoke"
+
+
+def test_an_evoked_solitude_flickered_in_response_is_not_sacrificed():
+    """CR 400.7: Ephemerate's returned Solitude is a new object, so the evoke
+    trigger of the old one (CR 702.74a, "its controller sacrifices it") has
+    nothing left to sacrifice."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player(
+            "alice",
+            hand=["Solitude", "Swords to Plowshares", "Ephemerate"],
+            battlefield=["Plains"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    swords = scenario.find("Swords to Plowshares", Zone.HAND, "alice")
+    casting = scenario.cast("Solitude")
+    casting.use_keyword("Evoke", choosing=[swords])
+    casting.begin_paying().pay()
+    scenario.put_on_stack(casting)
+    solitude = scenario.resolve_top()
+    scenario.game.put_triggers_on_stack()
+
+    (plains,) = scenario.untapped_sources("Plains", username="alice")
+    scenario.cast_and_resolve("Ephemerate", plains, targets=[solitude])
+    settle(scenario)
+
+    assert solitude.zone is Zone.BATTLEFIELD
