@@ -797,9 +797,7 @@ def test_colossal_skyturtles_first_channel_returns_a_card_from_your_graveyard():
     ("name", "lands"),
     [("Seasoned Cryomancer", "Island"), ("Seasoned Pyromancer", "Mountain")],
 )
-def test_a_seasoned_mage_is_exiled_from_the_graveyard_for_its_last_ability(
-    name: str, lands: str
-):
+def test_a_seasoned_mage_is_exiled_from_the_graveyard_for_its_last_ability(name: str, lands: str):
     """CR 113.6j: the ability functions in the graveyard and exiling the card is
     its cost. The Cryomancer draws two, the Pyromancer makes two Elementals."""
     scenario = (
