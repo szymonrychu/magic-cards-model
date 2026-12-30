@@ -75,6 +75,8 @@ nothing in `machines/` builds one), so there is no real board this file could
 stage without inventing a mock copy effect, which CLAUDE.md bans outright.
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from tests.scenarios.harness import Scenario
@@ -398,3 +400,37 @@ def test_no_natures_rhythm_row_shadows_the_dispatcher():
     from magic_cards_model.machines.effects import EFFECTS
 
     assert "Nature's Rhythm" not in EFFECTS
+
+
+@pytest.mark.parametrize(
+    ("creature", "x"),
+    [
+        ("Dryad Arbor", 0),
+        ("Scavenging Ooze", 2),
+        ("Dryad of the Ilysian Grove", 3),
+        ("Endurance", 3),
+        ("Hexhaven Invigorator", 4),
+    ],
+)
+def test_green_suns_zenith_finds_the_valakut_decks_green_creatures(creature, x):
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Green Sun's Zenith"],
+            battlefield=["Forest"] * (x + 1),
+            library=[creature, "Soulless Jailer"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    casting = scenario.cast("Green Sun's Zenith")
+    casting.determine_cost(x_value=x)
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources(*["Forest"] * (x + 1)))
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+
+    assert scenario.find(creature, Zone.BATTLEFIELD)
+    assert "Soulless Jailer" not in scenario.battlefield_names()
