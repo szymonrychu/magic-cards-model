@@ -1,11 +1,15 @@
+Abandoned Air Temple
 Abhorrent Oculus
 Abiding Grace
+Abstergo Entertainment
 Acidic Slime
+Adarkar Wastes
 Ajani, Nacatl Pariah
 All Is Dust
 Ancient Stirrings
 Arboreal Grazer
 Archon of Cruelty
+Arena of Glory
 Arid Mesa
 Assassin's Trophy
 Assault Strobe
@@ -15,20 +19,30 @@ Birds of Paradise
 Birthing Ritual
 Bitter Triumph
 Bleachbone Verge
+Blood Crypt
 Blood Moon
 Bloodstained Mire
+Boggart Trawler
+Bojuka Bog
 Bonecrusher Giant
+Boseiju, Who Endures
+Boseiju, Who Shelters All
 Brainstorm
 Breeding Pool
 Brotherhood's End
+Brushland
 Cankerbloom
+Cavern of Souls
 Celestial Purge
+Cephalid Coliseum
 Chalice of the Void
+Cinder Glade
 Cityscape Leveler
 Clarion Conqueror
 Cling to Dust
 Coiling Oracle
 Collector Ouphe
+Commercial District
 Consign to Memory
 Containment Priest
 Cori-Steel Cutter
@@ -36,7 +50,9 @@ Counterspell
 Culling Ritual
 Curious Farm Animals
 Cursed Totem
+Dalkovan Encampment
 Damping Sphere
+Darkslick Shores
 Dauthi Voidwalker
 Devourer of Destiny
 Dismember
@@ -47,6 +63,7 @@ Drown in the Loch
 Dryad Arbor
 Duress
 Eldrazi Temple
+Elegant Parlor
 Elesh Norn, Mother of Machines
 Embereth Shieldbreaker
 Emeria, the Sky Ruin
@@ -64,6 +81,8 @@ Faithless Looting
 Fallaji Archaeologist
 Fatal Push
 Feed the Swarm
+Fiery Islet
+Flagstones of Trokair
 Flare of Denial
 Flickerwisp
 Flooded Strand
@@ -80,17 +99,23 @@ Genesis Device
 Germinate Recruits
 Ghost Quarter
 Giant's Boulder
+Gingerbread Cabin
 Glaring Fleshraker
 Glistening Deluge
+Gloomlake Verge
 Go Blank
 Goblin Bombardment
+Godless Shrine
 Grafdigger's Cage
 Green Sun's Zenith
 Guide of Souls
 Guiding Hydra
+Hallowed Fountain
+Hedge Maze
 Hexhaven Invigorator
 Icetill Explorer
 Ignoble Hierarch
+Indatha Triome
 Inquisition of Kozilek
 Into the Flood Maw
 Island
@@ -107,6 +132,7 @@ Liquimetal Coating
 Living End
 Llanowar Elves
 Lotus Petal
+Lush Portico
 Lórien Revealed
 Madcap Experiment
 Magmatic Hellkite
@@ -115,9 +141,11 @@ March of Otherworldly Light
 Marsh Flats
 Martyr of Sands
 Metallic Rebuke
+Meticulous Archive
 Mind Stone
 Mishra's Bauble
 Mistcaller
+Mistrise Village
 Mistveil Plains
 Misty Rainforest
 Mockingbird
@@ -136,11 +164,13 @@ Orcish Bowmasters
 Orim's Chant
 Otawara, Soaring City
 Outland Liberator
+Overgrown Tomb
 Overlord of the Balemurk
 Persist
 Phelia, Exuberant Shepherd
 Pithing Needle
 Plains
+Polluted Delta
 Ponder
 Portent of Calamity
 Preordain
@@ -150,14 +180,18 @@ Prosperous Innkeeper
 Pyroclasm
 Ragavan, Nimble Pilferer
 Ranger-Captain of Eos
+Raucous Theater
 Reclamation Sage
 Recruiter of the Guard
 Relic of Progenitus
 Renegade Rallier
 Rest in Peace
+Sacred Foundry
 Sanctifier en-Vec
+Sanctum of Ugin
 Scalding Tarn
 Serra Ascendant
+Shadowy Backstreet
 Shape Anew
 Shardless Agent
 Sheoldred's Edict
@@ -175,16 +209,19 @@ Static Prison
 Steam Vents
 Stern Scolding
 Stock Up
+Stomping Ground
 Street Wraith
 Strike It Rich
 Striped Riverwinder
 Stubborn Denial
 Subtlety
+Sunbaked Canyon
 Sundering Titan
 Superior Spider-Man
 Surgical Extraction
 Swamp
 Talisman of Resilience
+Temple Garden
 Thassa's Oracle
 The Filigree Sylex
 The Stone Brain
@@ -197,6 +234,7 @@ Thraben Inspector
 Thragtusk
 Thrashing Brontodon
 Thrun, Breaker of Silence
+Thundering Falls
 Tishana's Tidebinder
 Tooth and Nail
 Tormod's Crypt
@@ -208,12 +246,14 @@ Ugin's Labyrinth
 Ugin, Eye of the Storms
 Ulamog, the Ceaseless Hunger
 Undercity Sewers
+Underground Mortuary
 Unholy Heat
 Urza's Mine
 Urza's Power Plant
 Urza's Saga
 Urza's Tower
 Utopia Sprawl
+Valakut, the Molten Pinnacle
 Veil of Summer
 Verdant Catacombs
 Vexing Bauble
@@ -235,4 +275,6 @@ Wooded Foothills
 World Breaker
 Wrath of the Skies
 Xenagos, God of Revels
+Yavimaya Coast
 Yavimaya, Cradle of Growth
+Ziatora's Proving Ground

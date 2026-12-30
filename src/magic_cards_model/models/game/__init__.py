@@ -2022,11 +2022,6 @@ class Game(
     #:   dispatch a `CardState` already on a decoded battlefield, stack, or
     #:   pending-trigger list could reach.
     #:
-    #: 193: a back-face ability whose cost moves its source is stacked as
-    #: announced, its `face` the back face's, not the front face's ability at
-    #: the same index (CR 602.2a); a pump "for each <kind> counter on this
-    #: <permanent>" counts the source's counters instead of nothing.
-    #:
     #: Not bumped for a change that cannot affect any state that could
     #: already exist - a docstring, a test, a refactor with no behavioural
     #: delta, or a wholly new mechanic/keyword no printing in the pool used
@@ -2484,6 +2479,10 @@ class Game(
     #: counts ("for each <type> card in your graveyard", "card types among
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
+    #: 193: a back-face ability whose cost moves its source is stacked as
+    #: announced, its `face` the back face's, not the front face's ability at
+    #: the same index (CR 602.2a); a pump "for each <kind> counter on this
+    #: <permanent>" counts the source's counters instead of nothing.
     #: 190: reported cards (S-833): `CastingRuleKind.NAMED_CANT_CAST` and
     #: `CastingRuleEffect.spell_name`; several printed abilities that resolved
     #: as nothing now resolve; `TargetRequirement.same_graveyard` ("from a
@@ -3484,6 +3483,11 @@ class Game(
     designation) - a field added to a persisted model, the bump rule's first
     bullet. A version-98 Case would decode unsolved forever and its "Solved"
     abilities would never be available. Refused instead.
+
+    Bumped 190 -> 192 (S-833, CR 608.2c): "Target player draws N cards, then
+    discards N cards" (Cephalid Coliseum) now has that player, not the
+    controller, discard, so a version-190 state can hold a pending ability read
+    the old way.
     """
 
     @model_validator(mode="before")

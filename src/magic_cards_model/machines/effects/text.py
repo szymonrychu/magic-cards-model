@@ -3693,6 +3693,9 @@ _SHARED_SUBJECT_RE = re.compile(
 )
 
 
+_SUBJECT_THEN_RE = re.compile(r",\s*then\s+(?![^,.]*\b(?:that|those|this way)\b)")
+
+
 def _split_shared_subject_verb_parts(rest: str) -> list[str] | None:
     """`rest` (everything after `SUBJ`) split at its own list boundaries -
     "sacrifices a creature, discards a card, and loses 3 life" into three
@@ -3864,7 +3867,13 @@ def _parse_shared_subject_sentence(sentence: str, *, for_spell: bool) -> Targete
     if match is None:
         return None
     subject = match.group("subject").lower()
-    parts = _split_shared_subject_verb_parts(match.group("rest").strip())
+    rest = match.group("rest").strip()
+    if subject.startswith("target "):
+        # "Target player draws three cards, then discards three cards." has one
+        # player do both (CR 608.2c). A clause pointing back ("that many") stays
+        # with the readers that carry the referent.
+        rest = _SUBJECT_THEN_RE.sub(", ", rest)
+    parts = _split_shared_subject_verb_parts(rest)
     if parts is None:
         return None
     groups = _group_shared_subject_parts(subject, parts)
