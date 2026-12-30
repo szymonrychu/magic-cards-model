@@ -1,0 +1,174 @@
+{
+  "object": "card",
+  "id": "7f78a570-d776-42f2-a609-6da0156c8de7",
+  "oracle_id": "e67bd8eb-66db-48af-82f8-74f5595f1928",
+  "multiverse_ids": [
+    473112
+  ],
+  "mtgo_id": 78432,
+  "arena_id": 70297,
+  "tcgplayer_id": 198863,
+  "cardmarket_id": 400094,
+  "name": "Curious Pair // Treats to Share",
+  "lang": "en",
+  "released_at": "2019-10-04",
+  "uri": "https://api.scryfall.com/cards/7f78a570-d776-42f2-a609-6da0156c8de7",
+  "scryfall_uri": "https://scryfall.com/card/eld/150/curious-pair-treats-to-share?utm_source=api",
+  "layout": "adventure",
+  "highres_image": true,
+  "image_status": "highres_scan",
+  "image_updated_at": "2026-07-13T08:50:14Z",
+  "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/7/f/7f78a570-d776-42f2-a609-6da0156c8de7.jpg?1783932614",
+    "normal": "https://cards.scryfall.io/normal/front/7/f/7f78a570-d776-42f2-a609-6da0156c8de7.jpg?1783932614",
+    "large": "https://cards.scryfall.io/large/front/7/f/7f78a570-d776-42f2-a609-6da0156c8de7.jpg?1783932614",
+    "png": "https://cards.scryfall.io/png/front/7/f/7f78a570-d776-42f2-a609-6da0156c8de7.png?1783932614",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/7/f/7f78a570-d776-42f2-a609-6da0156c8de7.jpg?1783932614",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/7/f/7f78a570-d776-42f2-a609-6da0156c8de7.jpg?1783932614",
+    "thumb": "https://cards.scryfall.io/thumb/front/7/f/7f78a570-d776-42f2-a609-6da0156c8de7.webp?1783932614",
+    "grid": "https://cards.scryfall.io/grid/front/7/f/7f78a570-d776-42f2-a609-6da0156c8de7.webp?1783932614",
+    "display": "https://cards.scryfall.io/display/front/7/f/7f78a570-d776-42f2-a609-6da0156c8de7.webp?1783932614",
+    "art": "https://cards.scryfall.io/art/front/7/f/7f78a570-d776-42f2-a609-6da0156c8de7.webp?1783932614",
+    "crop": "https://cards.scryfall.io/crop/front/7/f/7f78a570-d776-42f2-a609-6da0156c8de7.webp?1783932614",
+    "jpeg": "https://cards.scryfall.io/normal/front/7/f/7f78a570-d776-42f2-a609-6da0156c8de7.jpg?1783932614"
+  },
+  "mana_cost": "{1}{G} // {G}",
+  "cmc": 2.0,
+  "type_line": "Creature \u2014 Human Peasant // Sorcery \u2014 Adventure",
+  "power": "1",
+  "toughness": "3",
+  "colors": [
+    "G"
+  ],
+  "color_identity": [
+    "G"
+  ],
+  "keywords": [
+    "Food"
+  ],
+  "card_faces": [
+    {
+      "object": "card_face",
+      "name": "Curious Pair",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature \u2014 Human Peasant",
+      "oracle_text": "",
+      "power": "1",
+      "toughness": "3",
+      "artist_id": "e607a0d4-fc12-4c01-9e3f-501f5269b9cb",
+      "illustration_id": "5bdcacc0-419e-45b1-ac94-0513a9431605"
+    },
+    {
+      "object": "card_face",
+      "name": "Treats to Share",
+      "mana_cost": "{G}",
+      "type_line": "Sorcery \u2014 Adventure",
+      "oracle_text": "Create a Food token. (Then exile this card. You may cast the creature later from exile. A Food token is an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")",
+      "artist_id": "e607a0d4-fc12-4c01-9e3f-501f5269b9cb"
+    }
+  ],
+  "all_parts": [
+    {
+      "object": "related_card",
+      "id": "a8d50cf9-03e6-467a-aadf-84a24106ffa9",
+      "component": "combo_piece",
+      "name": "On an Adventure",
+      "type_line": "Card",
+      "uri": "https://api.scryfall.com/cards/a8d50cf9-03e6-467a-aadf-84a24106ffa9"
+    },
+    {
+      "object": "related_card",
+      "id": "261aed78-2d57-4ed4-b3d2-53b139b6bd44",
+      "component": "token",
+      "name": "Food",
+      "type_line": "Token Artifact \u2014 Food",
+      "uri": "https://api.scryfall.com/cards/261aed78-2d57-4ed4-b3d2-53b139b6bd44"
+    },
+    {
+      "object": "related_card",
+      "id": "8a20f78f-32c6-4ba4-8389-1fde32ea42e4",
+      "component": "combo_piece",
+      "name": "Curious Pair // Treats to Share",
+      "type_line": "Creature \u2014 Human Peasant // Sorcery \u2014 Adventure",
+      "uri": "https://api.scryfall.com/cards/8a20f78f-32c6-4ba4-8389-1fde32ea42e4"
+    }
+  ],
+  "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+  },
+  "games": [
+    "arena",
+    "paper",
+    "mtgo"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": true,
+  "nonfoil": true,
+  "finishes": [
+    "nonfoil",
+    "foil"
+  ],
+  "oversized": false,
+  "promo": false,
+  "reprint": false,
+  "variation": false,
+  "set_id": "a90a7b2f-9dd8-4fc7-9f7d-8ea2797ec782",
+  "set": "eld",
+  "set_name": "Throne of Eldraine",
+  "set_type": "expansion",
+  "set_uri": "https://api.scryfall.com/sets/a90a7b2f-9dd8-4fc7-9f7d-8ea2797ec782",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aeld&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/eld?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/7f78a570-d776-42f2-a609-6da0156c8de7/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ae67bd8eb-66db-48af-82f8-74f5595f1928&unique=prints",
+  "collector_number": "150",
+  "digital": false,
+  "rarity": "common",
+  "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+  "artist_ids": [
+    "e607a0d4-fc12-4c01-9e3f-501f5269b9cb"
+  ],
+  "illustration_id": "5bdcacc0-419e-45b1-ac94-0513a9431605",
+  "border_color": "black",
+  "frame": "2015",
+  "full_art": false,
+  "textless": false,
+  "booster": true,
+  "story_spotlight": false,
+  "edhrec_rank": 17600,
+  "penny_rank": 6540,
+  "preview": {
+    "source": "CNEWS",
+    "source_uri": "https://www.cnews.fr/vie-numerique/2019-09-10/magic-gathering-revisite-les-contes-de-fees-avec-le-trone-deldraine-876392",
+    "previewed_at": "2019-09-10"
+  },
+  "related_uris": {
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=473112&printed=false",
+    "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCurious%2BPair%2B%252F%252F%2BTreats%2Bto%2BShare",
+    "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCurious%2BPair%2B%252F%252F%2BTreats%2Bto%2BShare",
+    "edhrec": "https://edhrec.com/route/?cc=Curious+Pair"
+  }
+}

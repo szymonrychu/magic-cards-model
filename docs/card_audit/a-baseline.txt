@@ -7,6 +7,7 @@ Adarkar Wastes
 Ajani, Nacatl Pariah
 All Is Dust
 Ancient Stirrings
+Arbor Elf
 Arboreal Grazer
 Archon of Cruelty
 Arena of Glory
@@ -25,6 +26,7 @@ Bloodstained Mire
 Boggart Trawler
 Bojuka Bog
 Bonecrusher Giant
+Boromir, Warden of the Tower
 Boseiju, Who Endures
 Boseiju, Who Shelters All
 Brainstorm
@@ -43,12 +45,15 @@ Cling to Dust
 Coiling Oracle
 Collector Ouphe
 Commercial District
+Condescend
+Consider
 Consign to Memory
 Containment Priest
 Cori-Steel Cutter
 Counterspell
 Culling Ritual
 Curious Farm Animals
+Curious Pair
 Cursed Totem
 Dalkovan Encampment
 Damping Sphere
@@ -62,6 +67,7 @@ Dress Down
 Drown in the Loch
 Dryad Arbor
 Duress
+Edge of Autumn
 Eldrazi Temple
 Elegant Parlor
 Elesh Norn, Mother of Machines
@@ -81,6 +87,7 @@ Faithless Looting
 Fallaji Archaeologist
 Fatal Push
 Feed the Swarm
+Felidar Guardian
 Fiery Islet
 Flagstones of Trokair
 Flare of Denial
@@ -93,6 +100,7 @@ Force of Will
 Forest
 Fulminator Mage
 Galvanic Discharge
+Garruk Wildspeaker
 Gemstone Caverns
 Generous Ent
 Genesis Device
@@ -113,6 +121,7 @@ Guiding Hydra
 Hallowed Fountain
 Hedge Maze
 Hexhaven Invigorator
+Highly Illogical
 Icetill Explorer
 Ignoble Hierarch
 Indatha Triome
@@ -164,6 +173,7 @@ Orcish Bowmasters
 Orim's Chant
 Otawara, Soaring City
 Outland Liberator
+Ovalchase Daredevil
 Overgrown Tomb
 Overlord of the Balemurk
 Persist
@@ -187,6 +197,7 @@ Relic of Progenitus
 Renegade Rallier
 Rest in Peace
 Sacred Foundry
+Saheeli Rai
 Sanctifier en-Vec
 Sanctum of Ugin
 Scalding Tarn
@@ -220,6 +231,7 @@ Sundering Titan
 Superior Spider-Man
 Surgical Extraction
 Swamp
+Talisman of Impulse
 Talisman of Resilience
 Temple Garden
 Thassa's Oracle
@@ -256,6 +268,7 @@ Utopia Sprawl
 Valakut, the Molten Pinnacle
 Veil of Summer
 Verdant Catacombs
+Verdurous Gearhulk
 Vexing Bauble
 Violent Outburst
 Violent Urge

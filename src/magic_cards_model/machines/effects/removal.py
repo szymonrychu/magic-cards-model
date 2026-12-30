@@ -4198,7 +4198,18 @@ def _parse_exile_then_return_clause_pair(
     opponent's control returns to the *opponent*, not to whoever cast
     Ephemerate, exactly when the card says "its owner's control", and to the
     caster only when it says "your control" instead.
+
+    A leading "you may" (Felidar Guardian, Restoration Angel) makes the whole
+    pair optional: nothing is returned unless the exile was chosen.
     """
+    first = first.strip()
+    if first.lower().startswith("you may "):
+        paired = _parse_exile_then_return_clause_pair(
+            first[len("you may ") :], second, for_spell=for_spell
+        )
+        if paired is None:
+            return None
+        return _optional_targeted_clause(paired, f"{first}, then {second}", for_spell=for_spell)
     return_match = _RETURN_TO_BATTLEFIELD_RE.fullmatch(second.strip())
     if return_match is None:
         return None
@@ -10740,6 +10751,7 @@ from .modal import (  # noqa: E402
     _choose_permanents_to_sacrifice,
     _condition_holds_for_stack_object,
     _linked_pile,
+    _optional_targeted_clause,
 )
 from .returns import (  # noqa: E402
     _two_battlefield_targets_understood,

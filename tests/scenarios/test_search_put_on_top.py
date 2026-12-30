@@ -30,6 +30,8 @@ and put that card on top." - is a triggered ability, not a spell, and does
 print the reveal Insatiable Avarice's own mode omits.
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from tests.scenarios.harness import Scenario
@@ -220,3 +222,31 @@ def test_old_thrush_declining_the_search_still_gains_the_life():
 
     assert alice.life == life_before + 2
     assert alice.library[0] is original_top, "declining the search leaves the library untouched"
+
+
+@pytest.mark.parametrize(
+    ("tutor", "wanted"),
+    [("Personal Tutor", "Lava Spike"), ("Mystical Tutor", "Lightning Bolt")],
+)
+def test_a_one_drop_tutor_puts_only_a_matching_card_on_top(tutor, wanted):
+    """CR 701.23a, 701.24a: the search finds the printed kind of card, shuffles
+    and leaves it on top."""
+    land = "Island"
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player(
+            "alice",
+            hand=[tutor],
+            battlefield=[land],
+            library=["Grizzly Bears", "Mountain", wanted, "Forest"],
+        )
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_and_resolve(tutor, *scenario.untapped_sources(land))
+
+    assert scenario.player("alice").library[0].name == wanted
+    assert len(scenario.player("alice").library) == 4
+    assert scenario.player("alice").hand == []

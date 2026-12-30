@@ -18,6 +18,8 @@ CR numbers verified with `mise run rules:find` in the session that wrote
 this file: CR 603.4, CR 603.6a, CR 601.2h, CR 400.7d.
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from tests.scenarios.harness import PlayedScenario, Scenario
@@ -167,3 +169,24 @@ def test_the_recheck_still_holds_after_the_creature_is_gone():
     _resolve_all(scenario)
 
     assert _hand(scenario) == before + 1
+
+
+BOROMIR = "Boromir, Warden of the Tower"
+
+
+@pytest.mark.parametrize(("spell", "countered"), [("Ornithopter", True), ("Grizzly Bears", False)])
+def test_boromir_counters_an_opponents_spell_only_when_no_mana_was_spent(spell, countered):
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=[spell], battlefield=["Forest", "Forest"])
+        .player("bob", battlefield=[BOROMIR])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    sources = [] if countered else scenario.untapped_sources("Forest", "Forest")
+
+    cast = scenario.cast_onto_stack(spell, *sources)
+    _resolve_all(scenario)
+
+    assert cast.zone is (Zone.GRAVEYARD if countered else Zone.BATTLEFIELD)

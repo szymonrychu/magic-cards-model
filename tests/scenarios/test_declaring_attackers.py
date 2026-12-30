@@ -176,3 +176,22 @@ def test_a_printed_vigilance_leaves_the_attacker_untapped():
     scenario.attack_with(invigorator)
 
     assert invigorator.tapped is False
+
+
+def test_a_vigilant_attacker_does_not_tap():
+    """CR 702.20b: "Attacking doesn't cause creatures with vigilance to tap"."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", battlefield=["Boromir, Warden of the Tower", "Grizzly Bears"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    boromir = scenario.creature("Boromir, Warden of the Tower")
+    bears = scenario.creature("Grizzly Bears")
+
+    scenario.attack_with(boromir, bears)
+
+    assert boromir.untapped
+    assert bears.tapped

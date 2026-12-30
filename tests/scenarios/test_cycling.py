@@ -44,6 +44,7 @@ from magic_cards_model.machines.keywords import (
     cycle,
     cycling_abilities,
     cycling_activation,
+    off_zone_activation,
 )
 from magic_cards_model.models import CardState, Zone
 from tests.cards import card
@@ -441,3 +442,67 @@ def test_no_cycling_keyword_has_a_row_of_its_own():
     """Typecycling is dispatched by the keyword's shape - any "<type>cycling" -
     so no per-type row exists to forget a type in."""
     assert not [name for name in KEYWORD_EFFECTS if name.endswith("cycling")]
+
+
+@pytest.mark.parametrize("lands", [4, 5])
+def test_edge_of_autumn_finds_a_basic_land_only_with_four_or_fewer(lands):
+    """ "If you control four or fewer lands, search ... put it onto the
+    battlefield tapped"."""
+    scenario = board(
+        hand=["Edge of Autumn"], library=["Plains"], battlefield=["Forest"] * lands
+    ).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_and_resolve("Edge of Autumn", *scenario.untapped_sources("Forest", "Forest"))
+
+    found = [p for p in scenario.game.permanents_controlled_by("alice") if p.name == "Plains"]
+    assert [p.tapped for p in found] == ([True] if lands == 4 else [])
+
+
+def test_edge_of_autumn_cycles_by_sacrificing_a_land():
+    """CR 702.29a: the printed cost is a sacrifice, not mana."""
+    scenario = board(
+        hand=["Edge of Autumn"], library=["Lightning Bolt"], battlefield=["Forest"]
+    ).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    edge = scenario.find("Edge of Autumn", Zone.HAND, "alice")
+    forest = scenario.find("Forest", Zone.BATTLEFIELD, "alice")
+
+    scenario.cycle(edge, sacrificing=[forest])
+
+    assert edge.zone is Zone.GRAVEYARD
+    assert forest.zone is Zone.GRAVEYARD
+    assert [state.name for state in scenario.player("alice").hand] == ["Lightning Bolt"]
+
+
+def test_edge_of_autumn_cycles_through_the_off_zone_action():
+    """`ACTIVATE_OFF_ZONE`'s entry point passes the sacrificed land on."""
+    scenario = board(
+        hand=["Edge of Autumn"], library=["Lightning Bolt"], battlefield=["Forest"]
+    ).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    edge = scenario.find("Edge of Autumn", Zone.HAND, "alice")
+    forest = scenario.find("Forest", Zone.BATTLEFIELD, "alice")
+
+    activation = off_zone_activation(scenario.game, edge, "alice", 0, sacrificing=[forest])
+    activation.begin_paying().pay()
+    activation.activate()
+
+    assert forest.zone is Zone.GRAVEYARD
+    assert edge.zone is Zone.GRAVEYARD
+
+
+@pytest.mark.parametrize(
+    ("name", "given"), [("Edge of Autumn", 2), ("Censor", 1)], ids=["two-lands", "mana-cost"]
+)
+def test_a_sacrifice_the_cycling_cost_does_not_take_is_refused(name, given):
+    scenario = board(hand=[name], battlefield=["Forest"] * 2).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    cycler = scenario.find(name, Zone.HAND, "alice")
+    lands = scenario.game.permanents_controlled_by("alice")[:given]
+
+    with pytest.raises(ValueError, match="no sacrifice"):
+        off_zone_activation(scenario.game, cycler, "alice", 0, sacrificing=lands)
+
+    assert cycler.zone is Zone.HAND
+    assert all(land.zone is Zone.BATTLEFIELD for land in lands)

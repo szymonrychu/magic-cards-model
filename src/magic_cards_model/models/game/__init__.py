@@ -2029,7 +2029,7 @@ class Game(
     #: change qualifies, bump it: a spurious bump costs a discarded stale
     #: snapshot on the next decode; a missed one costs a wrong game nobody
     #: detects, which is the entire problem this field exists to solve.
-    CURRENT_SCHEMA_VERSION: ClassVar[int] = 193
+    CURRENT_SCHEMA_VERSION: ClassVar[int] = 194
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.
@@ -2479,6 +2479,9 @@ class Game(
     #: counts ("for each <type> card in your graveyard", "card types among
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
+    #: 194: reported cards (S-833, batch D3): a cycling cost that sacrifices a
+    #: land can be paid, and "you may exile ..., then return that card" returns
+    #: the exiled card, where an older dump resolved it as nothing.
     #: 193: a back-face ability whose cost moves its source is stacked as
     #: announced, its `face` the back face's, not the front face's ability at
     #: the same index (CR 602.2a); a pump "for each <kind> counter on this
