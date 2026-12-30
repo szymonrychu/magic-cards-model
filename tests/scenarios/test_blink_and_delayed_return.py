@@ -623,9 +623,7 @@ def test_felidar_guardian_blinks_another_permanent_at_once():
     scenario = (
         Scenario()
         .manual_turn_based_actions()
-        .player(
-            "alice", hand=["Felidar Guardian"], battlefield=["Island"] + ["Plains"] * 4
-        )
+        .player("alice", hand=["Felidar Guardian"], battlefield=["Island"] + ["Plains"] * 4)
         .player("bob")
         .build()
     )
@@ -650,9 +648,7 @@ def test_restoration_angel_may_blink_a_creature(taken):
     scenario = (
         Scenario()
         .manual_turn_based_actions()
-        .player(
-            "alice", hand=["Restoration Angel"], battlefield=["Grizzly Bears"] + ["Plains"] * 4
-        )
+        .player("alice", hand=["Restoration Angel"], battlefield=["Grizzly Bears"] + ["Plains"] * 4)
         .player("bob")
         .build()
     )
