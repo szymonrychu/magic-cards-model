@@ -3146,6 +3146,15 @@ _DAMAGE_TARGET_ALSO_DAMAGES_CONTROLLER_RE = re.compile(
 
 
 @ABILITY_TEXT.rung("s42")
+@MIXED_CLAUSE.rung("s1", for_spell=FORWARD, before=["dispatch._parse_targeted_clause"])
+def _parse_target_damage_to_itself_clause(clause: str, *, for_spell: bool) -> TargetedClause | None:
+    """The targeted "deals damage to itself" shapes as one clause of a longer
+    effect."""
+    if _TARGET_DEALS_DAMAGE_TO_ITSELF_RE.fullmatch(clause.strip()) is None:
+        return None
+    return _parse_damage_to_itself_equal_to_its_power_text(clause)
+
+
 @SPELL_TEXT.rung("s18", after=["merges._parse_damage_then_followup_spell"])
 def _parse_damage_target_also_damages_controller_clause(effect_text: str) -> Any:
     """`_DAMAGE_TARGET_ALSO_DAMAGES_CONTROLLER_RE`'s shape, on a spell or an
