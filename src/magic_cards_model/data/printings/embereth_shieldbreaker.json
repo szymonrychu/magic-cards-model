@@ -1,0 +1,157 @@
+{
+  "object": "card",
+  "id": "e2f789b3-3274-4a93-b44b-fabc44c1833c",
+  "oracle_id": "52e439d0-a263-4d53-9ae3-fa1f8aa8293e",
+  "multiverse_ids": [
+    567609
+  ],
+  "resource_id": "A563CC89653A1ED4CA7704A175B28BD2DF49CC46A522C9D2EE6897CF667E9CD5",
+  "mtgo_id": 101128,
+  "tcgplayer_id": 273771,
+  "cardmarket_id": 661933,
+  "name": "Embereth Shieldbreaker // Battle Display",
+  "lang": "en",
+  "released_at": "2022-06-10",
+  "uri": "https://api.scryfall.com/cards/e2f789b3-3274-4a93-b44b-fabc44c1833c",
+  "scryfall_uri": "https://scryfall.com/card/clb/792/embereth-shieldbreaker-battle-display?utm_source=api",
+  "layout": "adventure",
+  "highres_image": true,
+  "image_status": "highres_scan",
+  "image_updated_at": "2026-07-13T06:00:27Z",
+  "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/e/2/e2f789b3-3274-4a93-b44b-fabc44c1833c.jpg?1783922427",
+    "normal": "https://cards.scryfall.io/normal/front/e/2/e2f789b3-3274-4a93-b44b-fabc44c1833c.jpg?1783922427",
+    "large": "https://cards.scryfall.io/large/front/e/2/e2f789b3-3274-4a93-b44b-fabc44c1833c.jpg?1783922427",
+    "png": "https://cards.scryfall.io/png/front/e/2/e2f789b3-3274-4a93-b44b-fabc44c1833c.png?1783922427",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/e/2/e2f789b3-3274-4a93-b44b-fabc44c1833c.jpg?1783922427",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/e/2/e2f789b3-3274-4a93-b44b-fabc44c1833c.jpg?1783922427",
+    "thumb": "https://cards.scryfall.io/thumb/front/e/2/e2f789b3-3274-4a93-b44b-fabc44c1833c.webp?1783922427",
+    "grid": "https://cards.scryfall.io/grid/front/e/2/e2f789b3-3274-4a93-b44b-fabc44c1833c.webp?1783922427",
+    "display": "https://cards.scryfall.io/display/front/e/2/e2f789b3-3274-4a93-b44b-fabc44c1833c.webp?1783922427",
+    "art": "https://cards.scryfall.io/art/front/e/2/e2f789b3-3274-4a93-b44b-fabc44c1833c.webp?1783922427",
+    "crop": "https://cards.scryfall.io/crop/front/e/2/e2f789b3-3274-4a93-b44b-fabc44c1833c.webp?1783922427",
+    "jpeg": "https://cards.scryfall.io/normal/front/e/2/e2f789b3-3274-4a93-b44b-fabc44c1833c.jpg?1783922427"
+  },
+  "mana_cost": "{1}{R} // {R}",
+  "cmc": 2.0,
+  "type_line": "Creature \u2014 Human Knight // Sorcery \u2014 Adventure",
+  "power": "2",
+  "toughness": "1",
+  "colors": [
+    "R"
+  ],
+  "color_identity": [
+    "R"
+  ],
+  "keywords": [],
+  "card_faces": [
+    {
+      "object": "card_face",
+      "name": "Embereth Shieldbreaker",
+      "mana_cost": "{1}{R}",
+      "type_line": "Creature \u2014 Human Knight",
+      "oracle_text": "",
+      "power": "2",
+      "toughness": "1",
+      "artist_id": "d20672ca-0555-4238-a984-fd171d36b247",
+      "illustration_id": "32a9a0d8-96be-42c8-ad9a-cee90c49ee9f"
+    },
+    {
+      "object": "card_face",
+      "name": "Battle Display",
+      "mana_cost": "{R}",
+      "type_line": "Sorcery \u2014 Adventure",
+      "oracle_text": "Destroy target artifact. (Then exile this card. You may cast the creature later from exile.)",
+      "artist_id": "d20672ca-0555-4238-a984-fd171d36b247"
+    }
+  ],
+  "all_parts": [
+    {
+      "object": "related_card",
+      "id": "e2f789b3-3274-4a93-b44b-fabc44c1833c",
+      "component": "combo_piece",
+      "name": "Embereth Shieldbreaker // Battle Display",
+      "type_line": "Creature \u2014 Human Knight // Sorcery \u2014 Adventure",
+      "uri": "https://api.scryfall.com/cards/e2f789b3-3274-4a93-b44b-fabc44c1833c"
+    },
+    {
+      "object": "related_card",
+      "id": "5e289bb3-f6de-450d-9f7e-77e2e70cb7cc",
+      "component": "combo_piece",
+      "name": "On an Adventure",
+      "type_line": "Card",
+      "uri": "https://api.scryfall.com/cards/5e289bb3-f6de-450d-9f7e-77e2e70cb7cc"
+    }
+  ],
+  "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+  },
+  "games": [
+    "paper",
+    "mtgo"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": false,
+  "nonfoil": true,
+  "finishes": [
+    "nonfoil"
+  ],
+  "oversized": false,
+  "promo": false,
+  "reprint": true,
+  "variation": false,
+  "set_id": "5e4c3fe8-fd57-4b20-ad56-c03790a16cea",
+  "set": "clb",
+  "set_name": "Commander Legends: Battle for Baldur's Gate",
+  "set_type": "draft_innovation",
+  "set_uri": "https://api.scryfall.com/sets/5e4c3fe8-fd57-4b20-ad56-c03790a16cea",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Aclb&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/clb?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/e2f789b3-3274-4a93-b44b-fabc44c1833c/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A52e439d0-a263-4d53-9ae3-fa1f8aa8293e&unique=prints",
+  "collector_number": "792",
+  "digital": false,
+  "rarity": "uncommon",
+  "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+  "artist_ids": [
+    "d20672ca-0555-4238-a984-fd171d36b247"
+  ],
+  "illustration_id": "32a9a0d8-96be-42c8-ad9a-cee90c49ee9f",
+  "border_color": "black",
+  "frame": "2015",
+  "full_art": false,
+  "textless": false,
+  "booster": false,
+  "story_spotlight": false,
+  "edhrec_rank": 9646,
+  "penny_rank": 3543,
+  "related_uris": {
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=567609&printed=false",
+    "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DEmbereth%2BShieldbreaker%2B%252F%252F%2BBattle%2BDisplay",
+    "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DEmbereth%2BShieldbreaker%2B%252F%252F%2BBattle%2BDisplay",
+    "edhrec": "https://edhrec.com/route/?cc=Embereth+Shieldbreaker"
+  }
+}

@@ -206,3 +206,28 @@ def test_outland_liberator_becomes_the_trapbreaker_at_night_and_back():
     assert liberator.name == "Frenzied Trapbreaker"
     scenario.game.become_day()
     assert liberator.name == "Outland Liberator"
+
+
+# -- spells --------------------------------------------------------------------
+
+
+def test_battle_display_destroys_an_artifact_and_the_knight_is_cast_later():
+    scenario = board(
+        "Mountain", "Mountain", "Mountain", hand=["Embereth Shieldbreaker"], bob=["Mind Stone"]
+    )
+    stone = on(scenario, "Mind Stone")
+    first, second, third = scenario.untapped_sources(*["Mountain"] * 3)
+    casting = scenario.cast("Embereth Shieldbreaker")
+    casting.cast_as_adventure()
+    casting.choose_targets([stone])
+    scenario.pay_with(casting.begin_paying(), first)
+    scenario.put_on_stack(casting)
+    resolve_all(scenario)
+    assert stone.zone is Zone.GRAVEYARD
+
+    knight = scenario.cast("Embereth Shieldbreaker", from_zone=Zone.EXILE)
+    knight.use_keyword("Adventure")
+    scenario.pay_with(knight.begin_paying(), second, third)
+    scenario.put_on_stack(knight)
+    resolve_all(scenario)
+    assert scenario.creature("Embereth Shieldbreaker", "alice").zone is Zone.BATTLEFIELD
