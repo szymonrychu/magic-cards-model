@@ -162,3 +162,38 @@ def test_faerie_vandals_trigger_puts_a_counter_on_it():
     scenario.resolve_top()
 
     assert vandal.counter_count("+1/+1") == 1
+
+
+def test_tamiyo_seasoned_scholar_shrinks_her_attackers_until_her_next_turn():
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Brainstorm"],
+            battlefield=["Tamiyo, Inquisitive Student", "Island"],
+            library=["Island"] * 6,
+        )
+        .player("bob", battlefield=["Grizzly Bears"], library=["Island"] * 6)
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.cast_and_resolve("Brainstorm", auto=True)
+    while scenario.game.stack or scenario.pending_triggers:
+        scenario.pass_until_resolved()
+    (tamiyo,) = [
+        c
+        for c in scenario.all_card_states()
+        if c.zone is Zone.BATTLEFIELD and c.name.startswith("Tamiyo")
+    ]
+    scenario.activate(tamiyo, index=0)
+    scenario.resolve_top()
+    bears = scenario.creature("Grizzly Bears", "bob")
+    while not (scenario.turn.active_player == "bob" and scenario.step is Step.PRECOMBAT_MAIN):
+        scenario.advance()
+    while scenario.step is not Step.DECLARE_ATTACKERS:
+        scenario.advance()
+
+    scenario.attack_with(bears, defending=tamiyo)
+    scenario.pass_until_resolved()
+
+    assert scenario.game.computed_board().of(bears).power == 1

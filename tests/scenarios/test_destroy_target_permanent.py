@@ -360,3 +360,19 @@ def test_heritage_reclamation_third_mode_draws_with_no_target():
     scenario, _ = _reclamation(3, lambda s: [])
 
     assert [c.name for c in scenario.player("alice").hand] == ["Island"]
+
+
+def test_obsidian_charmaw_destroys_a_nonbasic_land_of_an_opponent():
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Obsidian Charmaw"], battlefield=["Mountain"] * 5)
+        .player("bob", battlefield=["Underground Sea", "Island"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_and_resolve("Obsidian Charmaw", auto=True)
+    scenario.pass_until_resolved()
+
+    assert scenario.find("Island", Zone.BATTLEFIELD, "bob")
+    assert scenario.find("Underground Sea", Zone.GRAVEYARD, "bob")

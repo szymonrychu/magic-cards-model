@@ -29,6 +29,9 @@ Jailer controller's own graveyard sailed through uncontested. The tests below
 prove the fix, not just the shape.
 """
 
+import pytest
+
+from magic_cards_model.machines import Step
 from magic_cards_model.machines.casting_restrictions import zone_cast_prohibition_source
 from magic_cards_model.models import Zone
 from tests.cards import card
@@ -232,3 +235,28 @@ def test_the_ban_dies_with_the_permanent():
     result = scenario.game.put_onto_battlefield(bears, "bob")
 
     assert result.zone is Zone.BATTLEFIELD
+
+
+def test_weathered_runestone_stops_casting_from_a_graveyard():
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Weathered Runestone"])
+        .player(
+            "bob",
+            hand=["Faithless Looting", "Mountain", "Mountain"],
+            library=["Mountain"] * 4,
+            battlefield=["Mountain"] * 4,
+        )
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.advance()
+    while not (scenario.turn.active_player == "bob" and scenario.step is Step.PRECOMBAT_MAIN):
+        scenario.advance()
+    scenario.will_discard(
+        *[c for c in scenario.player("bob").hand if c.name == "Mountain"][:2], username="bob"
+    )
+    scenario.cast_and_resolve("Faithless Looting", username="bob", auto=True)
+
+    with pytest.raises(ValueError, match="Weathered Runestone"):
+        scenario.cast("Faithless Looting", from_zone=Zone.GRAVEYARD, username="bob")

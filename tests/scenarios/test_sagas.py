@@ -34,6 +34,7 @@ end of turn."
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from magic_cards_model.models.card_state import Counter
+from magic_cards_model.models.mana import Color
 from tests.scenarios.harness import Scenario
 
 
@@ -134,3 +135,59 @@ def test_a_saga_below_its_final_chapter_number_is_never_swept_up():
 
     assert saga not in gone
     assert saga.zone is Zone.BATTLEFIELD
+
+
+def test_the_legend_of_roku_runs_its_chapters_and_transforms_into_avatar_roku():
+    """CR 714: exile three to play, add a mana, come back as the Avatar."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["The Legend of Roku"],
+            battlefield=["Mountain"] * 8,
+            library=["Forest", "Grizzly Bears", "Lightning Bolt", "Island", "Island", "Island"],
+        )
+        .player("bob", library=["Island"] * 6)
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    def settle() -> None:
+        while scenario.game.stack or scenario.pending_triggers:
+            scenario.pass_until_resolved()
+
+    def next_main() -> None:
+        scenario.advance()
+        while not (scenario.turn.active_player == "alice" and scenario.step is Step.PRECOMBAT_MAIN):
+            scenario.advance()
+
+    scenario.cast_and_resolve("The Legend of Roku", auto=True)
+    settle()
+    exiled = [c for c in scenario.all_card_states() if c.zone is Zone.EXILE]
+    assert len(exiled) == 3
+    bolt = scenario.find("Lightning Bolt", Zone.EXILE)
+    casting = scenario.cast("Lightning Bolt", from_zone=Zone.EXILE, targets=["bob"])
+    scenario.auto_pay(casting.begin_paying())
+    scenario.put_on_stack(casting)
+    settle()
+    assert bolt.zone is Zone.GRAVEYARD
+
+    scenario.will_choose("G")
+    next_main()
+    settle()
+    assert scenario.player("alice").mana_pool.floating.get(Color.GREEN) == 1
+    next_main()
+    settle()
+    roku = scenario.creature("Avatar Roku", "alice")
+
+    while scenario.step is not Step.DECLARE_ATTACKERS:
+        scenario.advance()
+    roku.summoning_sick = False
+    scenario.attack_with(roku)
+    settle()
+    assert scenario.player("alice").mana_pool.floating.get(Color.RED) == 4
+
+    next_main()
+    scenario.activate(roku, auto=True)
+    settle()
+    assert [c.name for c in scenario.all_card_states() if "Dragon" in c.name] == ["Dragon Token"]
