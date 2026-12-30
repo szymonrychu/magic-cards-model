@@ -2026,7 +2026,10 @@ class Game(
     #: change qualifies, bump it: a spurious bump costs a discarded stale
     #: snapshot on the next decode; a missed one costs a wrong game nobody
     #: detects, which is the entire problem this field exists to solve.
-    CURRENT_SCHEMA_VERSION: ClassVar[int] = 185
+    CURRENT_SCHEMA_VERSION: ClassVar[int] = 188
+    #: 188: reported cards (S-833): `CastingRuleKind.NAMED_CANT_CAST` and
+    #: `CastingRuleEffect.spell_name`; several printed abilities that resolved
+    #: as nothing now resolve.
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.

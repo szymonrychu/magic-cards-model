@@ -3211,7 +3211,7 @@ _PLACEHOLDER = "\x00"
 #: (CR 115.7d). It names no requirement of its own, so it is dropped before the
 #: templates are read rather than left to fail the parse.
 _RETARGETING = re.compile(
-    r"\bchoose\s+new\s+targets?\b|\bchange\s+(?:a|any|the)\s+targets?\b", re.IGNORECASE
+    r"\bchoose\s+(?:a\s+)?new\s+targets?\b|\bchange\s+(?:a|any|the)\s+targets?\b", re.IGNORECASE
 )
 
 #: "target spell **that targets** an artifact or creature you control"

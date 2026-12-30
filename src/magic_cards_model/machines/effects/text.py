@@ -252,7 +252,8 @@ def _strip_self_is_all_colors_sentence(card_name: str, text: str) -> str:
 #: broader "strip anything ability-shaped" rule stripped that clause too and
 #: silently dropped the whole delayed-cost mechanic.
 _RETURNS_ITSELF_FROM_GRAVEYARD_RE = re.compile(
-    r"return this card from your graveyard to your hand", re.IGNORECASE
+    r"return this card from your graveyard to your hand|exile this card from your graveyard",
+    re.IGNORECASE,
 )
 
 

@@ -3763,6 +3763,51 @@ def _parse_reflexive_mandatory_mill_clause(text: str) -> AbilityEffect | None:
     return effect
 
 
+_REFLEXIVE_MAY_EXILE_THIS_CARD_RE = re.compile(
+    r"^you may exile this card from your graveyard\.\s*when you do,\s*"
+    r"(?P<consequence>.+?)\.?$",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+@ABILITY_TEXT.rung("s20")
+def _parse_reflexive_exile_this_card_clause(text: str) -> AbilityEffect | None:
+    """Ugin's Binding: a graveyard trigger whose source may exile itself,
+    then a CR 603.12 reflexive ability. A card that left the graveyard can't
+    be exiled from it (CR 400.7)."""
+    match = _REFLEXIVE_MAY_EXILE_THIS_CARD_RE.fullmatch(_strip_non_effect_preamble(text).strip())
+    if match is None:
+        return None
+    consequence = match.group("consequence").strip()
+    if reflexive_consequence_effect(consequence) is None:
+        return None
+
+    def effect(game: "Game", ability: AbilityOnStack) -> None:
+        card = ability.source(game)
+        if card is None or card.zone is not Zone.GRAVEYARD:
+            return
+        if not game.ask(
+            Decision(
+                kind=DecisionKind.MAY,
+                player=ability.controller,
+                prompt=f"exile {card.name} from your graveyard",
+                source=ability.source_name,
+                source_id=source_id_of(ability),
+            )
+        ):
+            return
+        game.exile_cards([card])
+        game.create_reflexive_trigger(
+            text=consequence,
+            controller=ability.controller,
+            source_id=ability.source_id,
+            source_name=ability.source_name,
+            callback=ReflexiveConsequence(),
+        )
+
+    return effect
+
+
 #: "you may pay {1} and exile a card from your graveyard. When you do,
 #: `<consequence>`." - Sylvia Tilly, Joy of Discovery's beginning-of-combat
 #: trigger. A two-part optional cost (CR 118.3, CR 601.2h's all-or-nothing

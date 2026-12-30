@@ -647,6 +647,17 @@ def why_cannot_cast_restriction(
             f"{restriction.source_name} says {caster} can't cast noncreature spells "
             f"this turn (CR 611.1)"
         )
+    cast_name = face or spell.card.name.split(" // ")[0]
+    for effect in game.casting_rule_effects:
+        if (
+            effect.kind == CastingRuleKind.NAMED_CANT_CAST
+            and effect.restricted_player == caster
+            and effect.spell_name == cast_name
+        ):
+            return (
+                f"{effect.source_name} says {caster} can't cast spells named {cast_name} "
+                f"(CR 601.3, CR 101.2)"
+            )
     targeted = targeted_cant_cast_restriction(
         game, caster, spell_types=types, spell_subtypes=spell.subtypes
     )

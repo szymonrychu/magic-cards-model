@@ -20,6 +20,7 @@ from ...numbers import (
 from ..abilities import (
     TriggerEvent,
 )
+from ..casting_restrictions import CastingRuleEffect, CastingRuleKind
 from ..decisions import Decision, DecisionKind, source_id_of
 from ..delayed import (
     ANAPHORIC_TIMING_STEPS,
@@ -649,6 +650,48 @@ _RETURN_A_LAND_YOU_CONTROL_RE = re.compile(
     r"(?:its|their) owner'?s hand\.?$",
     re.IGNORECASE,
 )
+
+
+_BOUNCE_AND_BAN_NAME_RE = re.compile(
+    r"^return (?P<phrase>target [^.]+?) to its owner'?s hand\. that (?:creature|permanent|card)'?s "
+    r"owner can'?t cast spells with the same name as that (?:creature|permanent|card) until your "
+    r"next turn\.?$",
+    re.IGNORECASE,
+)
+
+
+@ABILITY_TEXT.rung("s14")
+@SPELL_TEXT.rung("s14")
+def _parse_return_then_ban_that_name_clause(text: str) -> TargetedClause | None:
+    """Reflector Mage: the bounce, then its owner can't cast that name (CR
+    201.2) until the controller's next turn (CR 611.2a). The name is read as
+    the object last existed on the battlefield (CR 608.2h)."""
+    match = _BOUNCE_AND_BAN_NAME_RE.fullmatch(collapsed(_strip_non_effect_preamble(text)))
+    if match is None:
+        return None
+
+    def effect(game: "Game", stack_object: "StackObject") -> None:
+        controller = game.controller_of(stack_object).username
+        for target in game.resolve_targets(stack_object):
+            if not isinstance(target, CardState):
+                continue
+            name = game.characteristics_of(target).name
+            owner = target.owner
+            game.return_to_hand(target)
+            if name:
+                game.casting_rule_effects.append(
+                    CastingRuleEffect(
+                        kind=CastingRuleKind.NAMED_CANT_CAST,
+                        controller=controller,
+                        source_name=_permanent_id_and_name(stack_object, for_spell=False)[1],
+                        duration=Duration.UNTIL_YOUR_NEXT_TURN,
+                        until_next_turn_of=controller,
+                        restricted_player=owner,
+                        spell_name=name,
+                    )
+                )
+
+    return effect
 
 
 @MIXED_CLAUSE.rung("s34", for_spell=FORWARD)
