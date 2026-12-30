@@ -24,7 +24,9 @@ next end step), Elrond, Moon-Reader's activation ("up to two other",
 "Return those cards"), The Eagles Are Coming! (kicked "any number", next
 upkeep); off-set Displace ("up to two ... then return those cards"), Eerie
 Interlude ("any number ... Return those cards"), Sentinel of the Pearl
-Trident ("you may exile ... If you do, return that card").
+Trident ("you may exile ... If you do, return that card"), Hide on the Ceiling
+("X target artifacts and/or creatures", "Return the exiled cards"), Voyager
+Staff ("Return the exiled card").
 
 CR numbers verified with `mise run rules:find`: 603.7a, 400.7, 302.6,
 610.3c, 603.6a, 603.7c, 111.7, 115.6, 107.1c, 601.2c, 702.33d, 714.2b.
@@ -52,6 +54,8 @@ def test_listed_and_proof_printings_are_handled():
         "Displace",
         "Eerie Interlude",
         "Sentinel of the Pearl Trident",
+        "Hide on the Ceiling",
+        "Voyager Staff",
     ):
         bad = [c for c in card_support(card(name)).clauses if c.outcome not in ("handled",)]
         assert not bad, (name, bad)
@@ -557,3 +561,55 @@ def test_the_flicker_lines_are_no_longer_notices():
         support = str(card_support(card(name)))
         assert "'notice'" not in support, name
         assert "'silent'" not in support, name
+
+
+# -- "return the exiled card(s)" ----------------------------------------------
+
+
+def test_hide_on_the_ceiling_returns_x_exiled_permanents_to_their_owners():
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Hide on the Ceiling"], battlefield=["Island"] * 3)
+        .player("bob", battlefield=["Grizzly Bears", "Ghost Vacuum"], library=["Forest"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    bears = scenario.find("Grizzly Bears", Zone.BATTLEFIELD)
+    vacuum = scenario.find("Ghost Vacuum", Zone.BATTLEFIELD)
+
+    casting = scenario.cast("Hide on the Ceiling")
+    casting.x_value = 2  # CR 107.3a: X is announced before the targets
+    casting.choose_targets([bears, vacuum])
+    casting.determine_cost(x_value=2)
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources(*["Island"] * 3))
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+
+    assert bears.zone is Zone.EXILE
+    assert vacuum.zone is Zone.EXILE
+    _to_end_step(scenario)
+
+    for state in (bears, vacuum):
+        assert state.zone is Zone.BATTLEFIELD
+        assert scenario.game.controller_of(state).username == "bob"
+
+
+def test_voyager_staff_returns_the_exiled_card_at_the_next_end_step():
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Voyager Staff", "Island", "Island"])
+        .player("bob", battlefield=["Grizzly Bears"], library=["Forest"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    staff = scenario.find("Voyager Staff", Zone.BATTLEFIELD)
+    bears = scenario.find("Grizzly Bears", Zone.BATTLEFIELD)
+
+    scenario.will_choose_targets(bears)
+    scenario.activate(staff, *scenario.untapped_sources("Island", "Island"))
+    scenario.pass_until_resolved()
+
+    assert bears.zone is Zone.EXILE
+    _to_end_step(scenario)
+
+    assert bears.zone is Zone.BATTLEFIELD

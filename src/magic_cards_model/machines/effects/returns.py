@@ -1251,7 +1251,7 @@ def _parse_put_creature_from_hand_attacking_then_return(text: str) -> AbilityEff
 #: of Condemnation, Astral Drift all print it verbatim).
 _RETURN_TO_BATTLEFIELD_OWNER_RE = re.compile(
     r"^(?:if you do, )?return (?:it|that card|that creature|that permanent|them"
-    r"|those (?:cards|creatures|permanents)) to the battlefield "
+    r"|those (?:cards|creatures|permanents)|the exiled cards?) to the battlefield "
     # ecl-T8: Morningtide's Light's own "... tapped under their owners'
     # control" - the identical optional "tapped" rider several other
     # zone-return shapes in this module already carry.
