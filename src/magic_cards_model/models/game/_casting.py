@@ -1454,6 +1454,20 @@ class CastingMixin:
         )
         return [mode for mode in legal if mode.text not in already]
 
+    @staticmethod
+    def _record_chosen_modes(source: CardState, modal: ModalProfile, numbers: list[int]) -> None:
+        """Remember on `source` the modes a "choose one that hasn't been chosen"
+        ability has used. Called once the ability is on the stack: a refused
+        announcement is reversed (CR 734.1) and uses up no mode."""
+        instruction = modal.instruction.lower()
+        if "hasn't been chosen" not in instruction:
+            return
+        texts = tuple(modal.mode(number).text for number in numbers)
+        if "hasn't been chosen this turn" in instruction:
+            source.chosen_modal_options_this_turn += texts
+        else:
+            source.chosen_modal_options += texts
+
     def _announce_trigger_modes(
         self: "Game",
         ability: AbilityOnStack,
@@ -1482,11 +1496,7 @@ class CastingMixin:
         stack with none chosen (CR 700.2b) rather than repeating one.
         """
         legal = self._choosable_modes(ability, modal)
-        instruction_lower = modal.instruction.lower()
-        exclusive_this_turn = "hasn't been chosen this turn" in instruction_lower
-        exclusive = exclusive_this_turn or "hasn't been chosen" in instruction_lower
         at_random = modal.chosen_at_random
-        source_state = ability.source(self) if exclusive else None
         # CR 603.3c: a "choose N instead" condition is checked as the ability
         # is put on the stack, the same moment its modes are announced.
         minimum, maximum = modal.allowed_range(
@@ -1540,16 +1550,6 @@ class CastingMixin:
             # CR 700.2b: "If no mode is chosen, the ability is removed from
             # the stack" - "choose up to X -" allows choosing none.
             return False
-        if exclusive and source_state is not None and chosen:
-            if exclusive_this_turn:
-                source_state.chosen_modal_options_this_turn = (
-                    source_state.chosen_modal_options_this_turn
-                    + tuple(mode.text for mode in chosen)
-                )
-            else:
-                source_state.chosen_modal_options = source_state.chosen_modal_options + tuple(
-                    mode.text for mode in chosen
-                )
         slices: list[list[TargetRef]] = []
         scripted = (
             list(scripted_targets)
