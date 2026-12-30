@@ -718,3 +718,15 @@ def test_how_a_land_enters(land, board, pays, tapped, life):
 
     assert played.tapped is tapped
     assert scenario.player("alice").life == life
+
+
+@pytest.mark.parametrize("color", [Color.RED, Color.GREEN])
+def test_cinder_glade_taps_for_either_of_its_land_types(color: Color):
+    """CR 305.6: a Mountain Forest has both intrinsic mana abilities."""
+    scenario = Scenario().player("alice", battlefield=["Cinder Glade"]).player("bob").build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    glade = scenario.find("Cinder Glade", Zone.BATTLEFIELD)
+
+    scenario.activate(glade, color=color)
+
+    assert scenario.player().mana_pool.floating == {color: 1}

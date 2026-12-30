@@ -5712,7 +5712,7 @@ _CONTROLLED_SUBTYPE_COUNT = re.compile(
     r"^you control "
     r"(?:(?P<comparison>at least|more than|fewer than|exactly) (?P<count>[a-z]+)"
     r"|(?P<suffix_count>[a-z]+) or (?P<direction>more|fewer))"
-    r" (?P<other>other )?(?P<subtype>[a-z]+?)s$"
+    r" (?P<other>other )?(?P<subtype>[a-z]+?)s?$"
 )
 
 #: How each comparison word in `_CONTROLLED_SUBTYPE_COUNT` answers.
