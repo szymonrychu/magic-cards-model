@@ -3127,6 +3127,9 @@ def _parse_if_it_was_target_card_quality_rider_clause_pair(
     if rider is None and not for_spell:
         rider = _ability_only_rider(rider_text)
     if rider is None:
+        # Scavenging Ooze: a rider of several instructions joined by "and".
+        rider = _if_it_was_branch(rider_text, for_spell=for_spell)
+    if rider is None:
         return None
 
     def effect(game: "Game", stack_object: "StackObject") -> None:

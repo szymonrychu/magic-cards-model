@@ -147,3 +147,37 @@ def test_consign_to_memory_replicated_once_makes_one_copy():
 
     scenario.resolve_top()  # the original fizzles: its target is already gone
     assert scenario.find("Consign to Memory", Zone.GRAVEYARD, "alice").zone is Zone.GRAVEYARD
+
+
+def test_replicate_answers_a_cast_trigger_and_the_spell_that_made_it():
+    """CR 702.56a with CR 702.16b: Emrakul's protection from instants covers
+    neither its cast trigger nor itself on the stack, so one replicated
+    Consign to Memory counters both."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Emrakul, the Promised End"], battlefield=["Wastes"] * 13)
+        .player("bob", hand=["Consign to Memory"], battlefield=["Island", "Island"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.choose_trigger_targets("Emrakul, the Promised End", ["bob"])
+    emrakul = scenario.cast_onto_stack("Emrakul, the Promised End", username="alice", auto=True)
+    scenario.pass_priority("alice")
+    (trigger,) = [item for item in scenario.game.stack if item is not emrakul]
+
+    casting = scenario.cast("Consign to Memory", username="bob")
+    casting.pay_replicate(1)
+    casting.choose_targets([trigger])
+    payment = casting.begin_paying()
+    scenario.pay_with(payment, *scenario.untapped_sources("Island", "Island", username="bob"))
+    scenario.put_on_stack(casting)
+    scenario.will_take_the_may(True, source="Consign to Memory")
+    scenario.will_choose_targets(emrakul, source="Consign to Memory")
+    scenario.resolve_top()  # the replicate trigger
+    scenario.resolve_top()  # the copy
+    scenario.resolve_top()  # the original
+
+    assert emrakul.zone is Zone.GRAVEYARD
+    assert not scenario.game.stack
+    assert scenario.game.turn.pending_player_control == {}

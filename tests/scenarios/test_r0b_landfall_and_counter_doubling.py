@@ -370,3 +370,34 @@ def test_pollinator_makes_each_colour_on_request():
             scenario.creature(POLLINATOR, "alice"), color=color, tapping_for_cost=[mountain]
         )
         assert scenario.player("alice").mana_pool.floating == {color: 1}
+
+
+def test_mole_man_landfall_makes_a_moloid_that_may_mill_when_it_attacks():
+    """CR 207.2c landfall; the token's quoted ability is a real trigger."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Forest"],
+            battlefield=["Mole Man, Moloid Master"],
+            library=["Island"] * 3,
+        )
+        .player("bob", library=["Island"] * 3)
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.play_land("Forest")
+    scenario.game.put_triggers_on_stack()
+    scenario.resolve_top()
+    moloid = scenario.creature("Moloid", "alice")
+    assert _pt(scenario, moloid) == (1, 1)
+
+    while scenario.turn.turn_number == 1 or scenario.turn.active_player != "alice":
+        scenario.advance()
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    scenario.will_take_the_may()
+    scenario.attack_with(moloid)
+    scenario.game.put_triggers_on_stack()
+    scenario.resolve_top()
+
+    assert len(scenario.player("alice").graveyard) == 1

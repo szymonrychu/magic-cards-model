@@ -216,3 +216,22 @@ def test_it_is_not_a_play_on_the_opponent_s_turn() -> None:
     scenario = board([], bob=[EXPLORER], bob_graveyard=["Forest"])
 
     assert land_actions(scenario, "bob") == []
+
+
+def test_dryad_of_the_ilysian_grove_allows_a_second_land():
+    """CR 305.2."""
+    scenario = board(["Dryad of the Ilysian Grove"], hand=["Forest", "Island", "Swamp"])
+
+    scenario.play_land("Forest")
+    scenario.play_land("Island")
+
+    with pytest.raises(ValueError):
+        scenario.play_land("Swamp")
+
+
+def test_mole_man_allows_a_land_to_be_played_from_the_graveyard():
+    scenario = board(["Mole Man, Moloid Master"], graveyard=["Forest"])
+
+    forest = scenario.play_land("Forest", from_zone=Zone.GRAVEYARD)
+
+    assert forest.zone is Zone.BATTLEFIELD

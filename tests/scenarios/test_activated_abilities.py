@@ -22,8 +22,9 @@ import pytest
 
 from magic_cards_model.machines import Step
 from magic_cards_model.machines.abilities import AbilityKind
+from magic_cards_model.machines.effects import modal_trigger_profile
 from magic_cards_model.machines.triggers import AbilityOnStack
-from magic_cards_model.models import Color, Zone
+from magic_cards_model.models import ActionKind, Color, Zone
 from tests.scenarios.harness import Scenario
 
 
@@ -450,3 +451,80 @@ def test_an_ability_may_only_be_activated_by_the_permanents_controller():
     assert scenario.why_cannot_activate(rites, username="bob") == (
         "bob does not control Vampiric Rites"
     )
+
+
+@pytest.mark.parametrize(
+    ("mode", "target"),
+    [("Destroy target artifact.", "Mind Stone"), ("Destroy target enchantment.", "Blood Moon")],
+)
+def test_insidious_fungus_is_sacrificed_to_destroy_what_the_mode_names(mode, target):
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Insidious Fungus", "Forest", "Forest"])
+        .player("bob", battlefield=["Mind Stone", "Blood Moon"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    fungus = scenario.creature("Insidious Fungus", "alice")
+    destroyed = scenario.find(target, Zone.BATTLEFIELD, "bob")
+    scenario.will_choose_mode(mode)
+
+    scenario.activate(fungus, *scenario.untapped_sources("Forest", "Forest"), targets=[destroyed])
+    scenario.resolve_top()
+
+    assert fungus.zone is Zone.GRAVEYARD
+    assert destroyed.zone is Zone.GRAVEYARD
+
+
+def test_insidious_fungus_draws_and_may_put_a_land_onto_the_battlefield_tapped():
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Island"],
+            library=["Grizzly Bears"],
+            battlefield=["Insidious Fungus", "Forest", "Forest"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    fungus = scenario.creature("Insidious Fungus", "alice")
+    scenario.will_choose_mode(
+        "Draw a card. Then you may put a land card from your hand onto the battlefield tapped."
+    )
+    scenario.will_take_the_may()
+
+    scenario.activate(fungus, *scenario.untapped_sources("Forest", "Forest"))
+    scenario.resolve_top()
+
+    assert [c.name for c in scenario.player("alice").hand] == ["Grizzly Bears"]
+    assert scenario.find("Island", Zone.BATTLEFIELD).tapped
+
+
+@pytest.mark.parametrize(
+    ("board", "numbers"),
+    [([], [3]), (["Mind Stone"], [1, 3]), (["Mind Stone", "Blood Moon"], [1, 2, 3])],
+)
+def test_a_modal_activation_is_one_row_of_the_modes_that_can_be_chosen(board, numbers):
+    """CR 700.2a: a mode with no legal target can't be chosen, and only a
+    chosen mode's targets are announced (CR 700.2c)."""
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Insidious Fungus", "Forest", "Forest"])
+        .player("bob", battlefield=board)
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    game = scenario.game
+    fungus = scenario.creature("Insidious Fungus", "alice")
+    printed = modal_trigger_profile(game.activated_abilities(fungus)[0].effect).modes
+
+    (row,) = [a for a in game.legal_actions("alice") if a.kind is ActionKind.ACTIVATE]
+
+    assert row.modes == tuple(printed[n - 1].text for n in numbers)
+    assert row.target_slots == ()
+    assert game.legal_targets(fungus, "alice", ability_index=0) == ()
+    if 1 in numbers:
+        (artifacts,) = game.legal_targets(fungus, "alice", ability_index=0, modes=[1])
+        assert [a.name for a in artifacts] == ["Mind Stone"]

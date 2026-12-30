@@ -245,3 +245,22 @@ def test_trample_goes_through_when_the_blocker_leaves_combat():
     # 20 starting, +2 from Swords gaining bob life equal to the exiled Bears'
     # power, -6 trample damage from the Dreadmaw going through unblocked.
     assert scenario.player("bob").life == 16
+
+
+@pytest.mark.parametrize("reacher", ["Arboreal Grazer", "Endurance"])
+def test_a_printed_reach_blocks_a_flyer(reacher):
+    """CR 702.17b: a creature with flying may be blocked by one with reach."""
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Serra Angel"])
+        .player("bob", battlefield=[reacher])
+        .build()
+    )
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    angel = scenario.creature("Serra Angel", "alice")
+    scenario.attack_with(angel)
+    scenario.advance()
+
+    scenario.block(angel, scenario.creature(reacher, "bob"))
+
+    assert [blocker.name for blocker in scenario.blockers()] == [reacher]

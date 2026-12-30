@@ -75,7 +75,12 @@ from ..models.player import Player
 from ..models.zone import Zone
 from ..numbers import count_pattern, parse_count
 from ..snapshot import EngineModel
-from .abilities import AbilityKind, parse_abilities, parse_granted_ability_lines
+from .abilities import (
+    AbilityKind,
+    mana_makes_uncounterable,
+    parse_abilities,
+    parse_granted_ability_lines,
+)
 from .layers import Duration
 from .triggers import AbilityOnStack
 from .turn import Step
@@ -381,6 +386,12 @@ def spell_protected_from_countering(game: Any, spell: Any) -> bool:
     if controller is None:
         return False
     if static_uncounterable_source(game, spell) is not None:
+        return True
+    # CR 106.6: mana spent on this spell says it can't be countered.
+    record = game.cast_record_of(spell)
+    if record is not None and any(
+        mana_makes_uncounterable(text, spell.types) for text in record.spend_effects
+    ):
         return True
     spell_id = getattr(spell, "id", None)
     for effect in getattr(game, "casting_rule_effects", []):
