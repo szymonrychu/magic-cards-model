@@ -110,6 +110,7 @@ from ...machines.turn import (
     Step,
 )
 from ...numbers import count_pattern, parse_count
+from ...snapshot import scan_pin
 from ..card import (
     Color,
     Layout,
@@ -1945,37 +1946,40 @@ class CastingMixin:
                 f"{username} cannot play a land, for any reason, if it isn't their turn "
                 f"(CR 305.3); it is {self.turn.active_player}'s turn"
             )
-        banned_by = own_play_prohibition_source(
-            self, username, zone=land.zone if land is not None else Zone.HAND, land=True
-        )
-        if banned_by is not None:
-            return (
-                f"{username} can't play lands: {banned_by} says so, and a prohibition beats "
-                f"any permission (CR 305.1, CR 101.2)"
+        # Nothing below changes the game: one board for all of it, which
+        # `play_land` asks for from inside its command, where none is cached.
+        with scan_pin(self):
+            banned_by = own_play_prohibition_source(
+                self, username, zone=land.zone if land is not None else Zone.HAND, land=True
             )
-        played = self.lands_played.get(username, 0)
-        allowance = self.land_allowance(username)
-        if played >= allowance:
-            return (
-                f"{username} cannot play a land: {played} of the {allowance} they may play "
-                f"this turn already used (CR 305.2a, 305.2b)"
-            )
-        from ...machines.static_cast_bans import land_play_ban_reason
+            if banned_by is not None:
+                return (
+                    f"{username} can't play lands: {banned_by} says so, and a prohibition beats "
+                    f"any permission (CR 305.1, CR 101.2)"
+                )
+            played = self.lands_played.get(username, 0)
+            allowance = self.land_allowance(username)
+            if played >= allowance:
+                return (
+                    f"{username} cannot play a land: {played} of the {allowance} they may play "
+                    f"this turn already used (CR 305.2a, 305.2b)"
+                )
+            from ...machines.static_cast_bans import land_play_ban_reason
 
-        reason = land_play_ban_reason(self, username)
-        if reason is not None or land is None:
-            return reason
-        from ...machines.replacement import cant_enter_reason
+            reason = land_play_ban_reason(self, username)
+            if reason is not None or land is None:
+                return reason
+            from ...machines.replacement import cant_enter_reason
 
-        # CR 614.17: a land that can't enter the battlefield can't be played,
-        # so the land drop is not spent on it. CR 614.17d: it is judged as it
-        # would exist on the battlefield, so with the land face it is played as
-        # up (CR 712.12, the same default `play_land` takes), on a copy.
-        if face is None and not land.card.is_land and land.card.land_face is not None:
-            face = land.card.land_face.name
-        if face is not None:
-            land = land.model_copy(update={"land_face_played": face})
-        return cant_enter_reason(self, land)
+            # CR 614.17: a land that can't enter the battlefield can't be played,
+            # so the land drop is not spent on it. CR 614.17d: it is judged as it
+            # would exist on the battlefield, so with the land face it is played as
+            # up (CR 712.12, the same default `play_land` takes), on a copy.
+            if face is None and not land.card.is_land and land.card.land_face is not None:
+                face = land.card.land_face.name
+            if face is not None:
+                land = land.model_copy(update={"land_face_played": face})
+            return cant_enter_reason(self, land)
 
     def play_permission_for(
         self: "Game", card: CardState, player: str, action: PlayAction = PlayAction.CAST
