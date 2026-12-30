@@ -6912,6 +6912,54 @@ def test_every_handled_activation_resolves_and_does_something(
 
 
 # ---------------------------------------------------------------------------
+# The spell sweep: every instant and sorcery is cast once.
+# ---------------------------------------------------------------------------
+
+
+@cache
+def spell_cards() -> tuple[str, ...]:
+    return tuple(
+        card.name
+        for card in _swept_cards()
+        if re.search("Instant|Sorcery", card.type_line.split("//")[0])
+    )
+
+
+def run_spell_case(name: str) -> Outcome:
+    """Cast on the stock boards until it resolves, changes something and raises no notice
+    (CR 608.2). No golden: the verdict is only that the spell does something."""
+    card = pool()[name]
+    faces = card.card_faces or ()
+    text = (faces[0].oracle_text if faces else card.oracle_text) or ""
+    tried: list[str] = []
+    for variant in (QUIET, BUSY):
+        _STAGING.variant, _STAGING.case, _STAGING.board = variant, None, None
+        _STAGING.material = _target_material(text)
+        try:
+            scenario = _board(hand=(name, "Forest"))
+            _stack_material(scenario)
+            x = 2 if "{X}" in (card.mana_cost or "") else None
+            spell = _cast(scenario, name, x_value=x)
+            _halt_here(scenario)
+            effect, _, delta = _resolve_ours(scenario, spell, golden.Labels(scenario.game))
+        except Exception as error:  # noqa: BLE001 - the next board is tried
+            tried.append(f"{variant}: {type(error).__name__}: {error}"[:200])
+            continue
+        finally:
+            _STAGING.variant, _STAGING.material = QUIET, ()
+        if effect.did_something and not delta["notices"]:
+            return Outcome("executed", repr(effect))
+        tried.append(f"{variant}: notices {delta['notices']}, {effect!r}"[:300])
+    return Outcome("failed", "; ".join(tried))
+
+
+@pytest.mark.parametrize("name", spell_cards())
+def test_every_instant_and_sorcery_resolves_and_does_something(name: str) -> None:
+    outcome = run_spell_case(name)
+    assert outcome.status == "executed", f"{name}: {outcome.detail}"
+
+
+# ---------------------------------------------------------------------------
 # The goldens (`tests/golden/`): what each executed ability did, pinned.
 # ---------------------------------------------------------------------------
 
