@@ -1,4 +1,4 @@
-# Cards the nightly audits (docs/card-audit.md): the owner's deck and the researched cards.
+# Cards the audit checks by default (docs/card-audit.md).
 Abandoned Air Temple
 Abhorrent Oculus
 Abiding Grace

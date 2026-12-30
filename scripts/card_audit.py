@@ -4,7 +4,8 @@
     mise run card:audit -- "Lightning Bolt" "Arbor Elf"
     mise run card:audit -- --shard 0/4        # the committed list, docs/card_audit/listed.txt
 
-A: works, and some scenario test fails when any one of its abilities is disabled.
+A: works, and some scenario test fails when any one of its abilities is disabled
+   (a card with no ability: some scenario test plays with it).
 B: works, but some ability has no such test.
 C: something is wrong or unread.
 D: no stored printing.
@@ -25,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from scripts.card_abilities import REMINDER, faces, mutate, units  # noqa: E402
+from scripts.card_abilities import REMINDER, copy, faces, mutate, units  # noqa: E402
 
 DOCS = ROOT / "docs/card_audit"
 LISTED, BASELINE = DOCS / "listed.txt", DOCS / "a-baseline.txt"
@@ -82,7 +83,8 @@ def in_child(function, *args, seconds: int):
 
 
 class Watch:
-    """A pytest plugin: which tests load the card, and which of them play a game."""
+    """A pytest plugin: which tests load the card, and which of them play a game: change its
+    state after building it."""
 
     def __init__(self, names: set[str], only: set[str] | None) -> None:
         self.names, self.only, self.now = names, only, None
@@ -111,7 +113,7 @@ class Watch:
 
         def ended():
             games, dumps = end()
-            if games:
+            if any(g.model_dump(mode="json") != d for g, d in zip(games, dumps, strict=True)):
                 watch.played.add(watch.now)
             return games, dumps
 
@@ -127,13 +129,15 @@ class Watch:
             self.passed.add(report.nodeid)
 
 
-def run_tests(data: dict, targets: list[str], only: set[str] | None = None) -> dict:
+def run_tests(
+    data: dict, targets: list[str], only: set[str] | None = None, first: bool = False
+) -> dict:
     import pytest
 
     name = patch_pool(data)
     watch = Watch({name, name.split(" //")[0]}, only)
     args = ["-q", "-p", "no:cacheprovider", "-p", "no:xdist", *targets]
-    pytest.main(["-x", *args] if only is not None else args, plugins=[watch])
+    pytest.main(["-x", *args] if first else args, plugins=[watch])
     return vars(watch) | {"now": None, "names": None}
 
 
@@ -217,11 +221,12 @@ def audit_card(name: str, data: dict | None, required: bool) -> dict:
     state, bad = in_child(sweep_cases, data, seconds=300)
     why += bad if state == "ok" else [f"sweep {state}: {bad}"]
     alive = units(card, data)
+    used = bool(alive)  # a card with no ability needs a test that plays with it
     files = scenario_files(data["name"])
     files = files if required else files[:FILE_CAP]
     front = data["name"].split(" //")[0].lower()
     for start in range(0, len(files), 8):
-        if not alive:
+        if not alive and used:
             break
         batch = files[start : start + 8]
         state, base = in_child(run_tests, data, batch, seconds=300)
@@ -234,13 +239,22 @@ def audit_card(name: str, data: dict | None, required: bool) -> dict:
         usable = {
             n for n in base["passed"] & base["played"] if n in base["touched"] or front in n.lower()
         }
+        used = used or bool(usable & base["touched"])
+        if not alive or not usable:
+            continue
+        # The control: a test that fails on the unchanged card under a new id proves nothing.
+        state, control = in_child(run_tests, copy(data), batch, usable, seconds=300)
+        usable &= control["passed"] if state == "ok" else set()
         for unit in list(alive) if usable else []:
-            state, result = in_child(run_tests, mutate(data, unit), batch, usable, seconds=300)
+            mutant = mutate(data, unit)
+            state, result = in_child(run_tests, mutant, batch, usable, True, seconds=300)
             if state == "ok" and result["failed"]:
                 alive.remove(unit)
     if why:
         return row | {"class": "C", "why": why[:5]}
     missing = [f"no test needs: {u['text'][:80]}" for u in alive]
+    if not used:
+        missing = ["no ability, and no game test plays with it"]
     return row | {"class": "B" if missing else "A", "why": missing}
 
 

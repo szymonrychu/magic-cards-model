@@ -14,6 +14,8 @@ ACTIVATED = re.compile(
     r"|Tap|Exile|Remove|Return)[^\".]*?): (?P<effect>.+)$"
 )
 REMINDER = re.compile(r"\s*\([^()]*\)")
+#: CR 305.6: the basic land types, each with its intrinsic mana ability.
+LAND_MANA = {"Plains": "W", "Island": "U", "Swamp": "B", "Mountain": "R", "Forest": "G"}
 
 
 def faces(data: dict) -> list[dict]:
@@ -22,7 +24,7 @@ def faces(data: dict) -> list[dict]:
 
 def units(card, data: dict) -> list[dict]:
     """The printed abilities, one per line, bullet or keyword, each with the neutralised line
-    (None: the line is dropped)."""
+    (None: the line is dropped), and a land's intrinsic mana ability per basic land type."""
     from magic_cards_model.machines.abilities import (
         ActivatedAbility,
         TriggeredAbility,
@@ -33,7 +35,13 @@ def units(card, data: dict) -> list[dict]:
     out: list[dict] = []
     for f, face in enumerate(faces(data)):
         lines = (face.get("oracle_text") or "").split("\n")
-        spell = any(t in face.get("type_line", "") for t in ("Instant", "Sorcery"))
+        type_line = face.get("type_line", "")
+        spell = any(t in type_line for t in ("Instant", "Sorcery"))
+        card_types, _, subtypes = type_line.partition("—")
+        for subtype in subtypes.split() if "Land" in card_types else []:
+            if subtype in LAND_MANA:
+                text = f"{{T}}: Add {{{LAND_MANA[subtype]}}}. ({subtype})"
+                out.append({"face": f, "kind": "intrinsic", "text": text, "subtype": subtype})
         for i, line in enumerate(lines):
             bare = REMINDER.sub("", line).strip()
             trigger, activated = TRIGGER.match(bare), ACTIVATED.match(bare)
@@ -76,11 +84,20 @@ def units(card, data: dict) -> list[dict]:
     return out
 
 
+def copy(data: dict) -> dict:
+    """The printing unchanged but for its id, which the engine caches parses by."""
+    return json.loads(json.dumps(data)) | {"id": str(uuid.uuid4())}
+
+
 def mutate(data: dict, unit: dict) -> dict:
     """The printing with one ability disabled."""
-    data = json.loads(json.dumps(data))
-    data["id"] = str(uuid.uuid4())  # the engine caches parses by printing id
+    data = copy(data)
     face = faces(data)[unit["face"]]
+    if unit["kind"] == "intrinsic":
+        for holder in (data, face):
+            line = re.sub(rf" {unit['subtype']}\b", "", holder["type_line"])
+            holder["type_line"] = re.sub(r" —(?= //|$)", "", line)
+        return data
     lines = face["oracle_text"].split("\n")
     if unit["new"] is None:
         del lines[unit["line"]]
