@@ -36,6 +36,7 @@ from magic_cards_model.machines.reconfigure import (
 from magic_cards_model.models import Zone
 from magic_cards_model.models.action import ActionKind, Affordability
 from magic_cards_model.models.card import Type
+from magic_cards_model.models.card_state import Counter
 from magic_cards_model.support import card_support
 from tests.cards import card
 from tests.scenarios.harness import Scenario, mana_from
@@ -443,3 +444,38 @@ def test_the_offered_attach_row_resolves_through_the_attach_activation():
     attach(scenario, blades, scenario.game.find_by_id(target_id))
 
     assert blades.attached_to == bears.id
+
+
+# -- Lion Sash -----------------------------------------------------------------
+
+
+def test_lion_sash_exiles_a_permanent_card_from_a_graveyard_and_grows():
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Lion Sash", "Plains", "Plains"])
+        .player("bob", graveyard=["Grizzly Bears", "Lightning Bolt"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    sash = scenario.creature("Lion Sash", "alice")
+    bears = scenario.find("Grizzly Bears", Zone.GRAVEYARD, "bob")
+    bolt = scenario.find("Lightning Bolt", Zone.GRAVEYARD, "bob")
+
+    for plains, target in zip(
+        scenario.untapped_sources("Plains", "Plains"), (bears, bolt), strict=True
+    ):
+        scenario.activate(sash, plains, targets=[target])
+        scenario.pass_until_resolved()
+
+    assert (bears.zone, bolt.zone) == (Zone.EXILE, Zone.EXILE)
+    assert pt(scenario, sash) == (2, 2)
+
+
+def test_lion_sash_attached_gives_one_plus_one_for_each_counter():
+    scenario, sash, bear = setup("Lion Sash")
+    scenario.game.add_counters(sash, Counter.PLUS_ONE, 2)
+
+    attach(scenario, sash, bear)
+
+    assert not is_creature(scenario, sash)
+    assert pt(scenario, bear) == (4, 4)

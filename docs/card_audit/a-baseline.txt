@@ -1,12 +1,16 @@
+Abandoned Air Temple
 Abhorrent Oculus
 Abiding Grace
+Abstergo Entertainment
 Acidic Slime
+Adarkar Wastes
 Ajani, Nacatl Pariah
 All Is Dust
 Ancient Stirrings
 Arbor Elf
 Arboreal Grazer
 Archon of Cruelty
+Arena of Glory
 Arid Mesa
 Assassin's Trophy
 Assault Strobe
@@ -16,20 +20,31 @@ Birds of Paradise
 Birthing Ritual
 Bitter Triumph
 Bleachbone Verge
+Blood Crypt
 Blood Moon
 Bloodstained Mire
+Boggart Trawler
+Bojuka Bog
 Bonecrusher Giant
 Boromir, Warden of the Tower
+Boseiju, Who Endures
+Boseiju, Who Shelters All
 Brainstorm
 Breeding Pool
 Brotherhood's End
+Brushland
+Cankerbloom
+Cavern of Souls
 Celestial Purge
+Cephalid Coliseum
 Chalice of the Void
+Cinder Glade
 Cityscape Leveler
 Clarion Conqueror
 Cling to Dust
 Coiling Oracle
 Collector Ouphe
+Commercial District
 Condescend
 Consider
 Consign to Memory
@@ -40,7 +55,9 @@ Culling Ritual
 Curious Farm Animals
 Curious Pair // Treats to Share
 Cursed Totem
+Dalkovan Encampment
 Damping Sphere
+Darkslick Shores
 Dauthi Voidwalker
 Devourer of Destiny
 Dismember
@@ -52,7 +69,9 @@ Dryad Arbor
 Duress
 Edge of Autumn
 Eldrazi Temple
+Elegant Parlor
 Elesh Norn, Mother of Machines
+Embereth Shieldbreaker
 Emeria, the Sky Ruin
 Emperor of Bones
 Endurance
@@ -67,7 +86,10 @@ Faerie Macabre
 Faithless Looting
 Fallaji Archaeologist
 Fatal Push
+Feed the Swarm
 Felidar Guardian
+Fiery Islet
+Flagstones of Trokair
 Flare of Denial
 Flickerwisp
 Flooded Strand
@@ -76,6 +98,7 @@ Force of Negation
 Force of Vigor
 Force of Will
 Forest
+Fulminator Mage
 Galvanic Discharge
 Garruk Wildspeaker
 Gemstone Caverns
@@ -84,18 +107,24 @@ Genesis Device
 Germinate Recruits
 Ghost Quarter
 Giant's Boulder
+Gingerbread Cabin
 Glaring Fleshraker
 Glistening Deluge
+Gloomlake Verge
 Go Blank
 Goblin Bombardment
+Godless Shrine
 Grafdigger's Cage
 Green Sun's Zenith
 Guide of Souls
 Guiding Hydra
+Hallowed Fountain
+Hedge Maze
 Hexhaven Invigorator
 Highly Illogical
 Icetill Explorer
 Ignoble Hierarch
+Indatha Triome
 Inquisition of Kozilek
 Into the Flood Maw
 Island
@@ -103,13 +132,16 @@ Kaito, Bane of Nightmares
 Kami of False Hope
 Karn, Argent Defender
 Karn, the Great Creator
+Knight of Autumn
 Knowledge Pool
 Lava Dart
 Lightning Bolt
+Lion Sash
 Liquimetal Coating
 Living End
 Llanowar Elves
 Lotus Petal
+Lush Portico
 Lórien Revealed
 Madcap Experiment
 Magmatic Hellkite
@@ -118,9 +150,11 @@ March of Otherworldly Light
 Marsh Flats
 Martyr of Sands
 Metallic Rebuke
+Meticulous Archive
 Mind Stone
 Mishra's Bauble
 Mistcaller
+Mistrise Village
 Mistveil Plains
 Misty Rainforest
 Mockingbird
@@ -138,28 +172,37 @@ Omnath, Locus of Creation
 Orcish Bowmasters
 Orim's Chant
 Otawara, Soaring City
+Outland Liberator
 Ovalchase Daredevil
+Overgrown Tomb
 Overlord of the Balemurk
 Persist
 Phelia, Exuberant Shepherd
 Pithing Needle
 Plains
+Polluted Delta
 Ponder
 Portent of Calamity
 Preordain
 Primeval Titan
 Prismatic Ending
+Prosperous Innkeeper
 Pyroclasm
 Ragavan, Nimble Pilferer
 Ranger-Captain of Eos
+Raucous Theater
+Reclamation Sage
 Recruiter of the Guard
 Relic of Progenitus
 Renegade Rallier
 Rest in Peace
+Sacred Foundry
 Saheeli Rai
 Sanctifier en-Vec
+Sanctum of Ugin
 Scalding Tarn
 Serra Ascendant
+Shadowy Backstreet
 Shape Anew
 Shardless Agent
 Sheoldred's Edict
@@ -177,17 +220,20 @@ Static Prison
 Steam Vents
 Stern Scolding
 Stock Up
+Stomping Ground
 Street Wraith
 Strike It Rich
 Striped Riverwinder
 Stubborn Denial
 Subtlety
+Sunbaked Canyon
 Sundering Titan
 Superior Spider-Man
 Surgical Extraction
 Swamp
 Talisman of Impulse
 Talisman of Resilience
+Temple Garden
 Thassa's Oracle
 The Filigree Sylex
 The Stone Brain
@@ -197,7 +243,10 @@ Thought-Knot Seer
 Thoughtseize
 Thraben Charm
 Thraben Inspector
+Thragtusk
+Thrashing Brontodon
 Thrun, Breaker of Silence
+Thundering Falls
 Tishana's Tidebinder
 Tooth and Nail
 Tormod's Crypt
@@ -209,12 +258,14 @@ Ugin's Labyrinth
 Ugin, Eye of the Storms
 Ulamog, the Ceaseless Hunger
 Undercity Sewers
+Underground Mortuary
 Unholy Heat
 Urza's Mine
 Urza's Power Plant
 Urza's Saga
 Urza's Tower
 Utopia Sprawl
+Valakut, the Molten Pinnacle
 Veil of Summer
 Verdant Catacombs
 Verdurous Gearhulk
@@ -237,4 +288,6 @@ Wooded Foothills
 World Breaker
 Wrath of the Skies
 Xenagos, God of Revels
+Yavimaya Coast
 Yavimaya, Cradle of Growth
+Ziatora's Proving Ground

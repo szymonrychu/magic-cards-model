@@ -144,3 +144,33 @@ def test_removing_a_charge_counter_shrinks_the_bonus():
 def test_opaline_bracers_classifies_as_handled():
     clauses = [c for c in classify_clauses(card("Opaline Bracers")) if c.text]
     assert {c.category for c in clauses} == {HANDLED}
+
+
+def test_malefic_scythe_counts_its_own_soul_counters():
+    """ "+1/+1 for each soul counter on this Equipment" - the source's counters,
+    not the creature's (CR 122.1); it enters with one."""
+    scenario = _board("Malefic Scythe")
+    bear = scenario.creature("Grizzly Bears", "alice")
+    scythe = scenario.find("Malefic Scythe", Zone.BATTLEFIELD, "alice")
+    scenario.game.add_counters(scythe, "soul", 2)
+    scenario.game.add_counters(bear, "soul", 5)
+
+    _equip(scenario, "Malefic Scythe", bear, 1)
+
+    assert _pt(scenario, bear) == (4, 4)
+
+
+def test_malefic_scythe_enters_with_a_soul_counter_and_gains_one_on_a_death():
+    scenario = _board("Swamp", "Swamp", hand=["Malefic Scythe"])
+    scenario.cast_and_resolve(
+        "Malefic Scythe", *scenario.untapped_sources("Swamp", "Swamp", username="alice")
+    )
+    bear = scenario.creature("Grizzly Bears", "alice")
+    scythe = _equip(scenario, "Malefic Scythe", bear, 1)
+    assert _pt(scenario, bear) == (3, 3)
+
+    scenario.game.destroy(bear)
+    scenario.game.put_triggers_on_stack()
+    scenario.pass_until_resolved()
+
+    assert scythe.counters.counts["soul"] == 2

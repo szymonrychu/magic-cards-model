@@ -1,0 +1,186 @@
+{
+  "object": "card",
+  "id": "60e53d61-fcc3-4def-8206-052b46f62deb",
+  "oracle_id": "9545f126-062f-4410-a362-e16255a128d6",
+  "multiverse_ids": [
+    534978,
+    534979
+  ],
+  "resource_id": "BC45FFFE8D00DCDE5AEAB2BED3381FD7F88CA00033ED204F939CA751B60997BB",
+  "mtgo_id": 93370,
+  "arena_id": 78549,
+  "tcgplayer_id": 248311,
+  "cardmarket_id": 575069,
+  "name": "Outland Liberator // Frenzied Trapbreaker",
+  "lang": "en",
+  "released_at": "2021-09-24",
+  "uri": "https://api.scryfall.com/cards/60e53d61-fcc3-4def-8206-052b46f62deb",
+  "scryfall_uri": "https://scryfall.com/card/mid/190/outland-liberator-frenzied-trapbreaker?utm_source=api",
+  "layout": "transform",
+  "highres_image": true,
+  "image_status": "highres_scan",
+  "image_updated_at": "2026-07-13T06:53:01Z",
+  "cmc": 2.0,
+  "type_line": "Creature \u2014 Human Werewolf // Creature \u2014 Werewolf",
+  "color_identity": [
+    "G"
+  ],
+  "keywords": [
+    "Transform",
+    "Daybound",
+    "Nightbound"
+  ],
+  "card_faces": [
+    {
+      "object": "card_face",
+      "name": "Outland Liberator",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature \u2014 Human Werewolf",
+      "oracle_text": "{1}, Sacrifice this creature: Destroy target artifact or enchantment.\nDaybound (If a player casts no spells during their own turn, it becomes night next turn.)",
+      "colors": [
+        "G"
+      ],
+      "power": "2",
+      "toughness": "2",
+      "artist_id": "d20672ca-0555-4238-a984-fd171d36b247",
+      "illustration_id": "9e8fd31e-c7c9-4e4c-b9b8-bb819357a256",
+      "image_uris": {
+        "small": "https://cards.scryfall.io/small/front/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.jpg?1783925581",
+        "normal": "https://cards.scryfall.io/normal/front/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.jpg?1783925581",
+        "large": "https://cards.scryfall.io/large/front/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.jpg?1783925581",
+        "png": "https://cards.scryfall.io/png/front/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.png?1783925581",
+        "art_crop": "https://cards.scryfall.io/art_crop/front/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.jpg?1783925581",
+        "border_crop": "https://cards.scryfall.io/border_crop/front/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.jpg?1783925581",
+        "thumb": "https://cards.scryfall.io/thumb/front/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.webp?1783925581",
+        "grid": "https://cards.scryfall.io/grid/front/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.webp?1783925581",
+        "display": "https://cards.scryfall.io/display/front/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.webp?1783925581",
+        "art": "https://cards.scryfall.io/art/front/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.webp?1783925581",
+        "crop": "https://cards.scryfall.io/crop/front/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.webp?1783925581",
+        "jpeg": "https://cards.scryfall.io/normal/front/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.jpg?1783925581"
+      }
+    },
+    {
+      "object": "card_face",
+      "name": "Frenzied Trapbreaker",
+      "mana_cost": "",
+      "type_line": "Creature \u2014 Werewolf",
+      "oracle_text": "{1}, Sacrifice this creature: Destroy target artifact or enchantment.\nWhenever this creature attacks, destroy target artifact or enchantment defending player controls.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)",
+      "colors": [
+        "G"
+      ],
+      "color_indicator": [
+        "G"
+      ],
+      "power": "3",
+      "toughness": "3",
+      "artist_id": "d20672ca-0555-4238-a984-fd171d36b247",
+      "illustration_id": "f6132fcf-dc5f-4b8b-9816-5f5843fa324b",
+      "image_uris": {
+        "small": "https://cards.scryfall.io/small/back/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.jpg?1783925581",
+        "normal": "https://cards.scryfall.io/normal/back/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.jpg?1783925581",
+        "large": "https://cards.scryfall.io/large/back/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.jpg?1783925581",
+        "png": "https://cards.scryfall.io/png/back/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.png?1783925581",
+        "art_crop": "https://cards.scryfall.io/art_crop/back/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.jpg?1783925581",
+        "border_crop": "https://cards.scryfall.io/border_crop/back/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.jpg?1783925581",
+        "thumb": "https://cards.scryfall.io/thumb/back/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.webp?1783925581",
+        "grid": "https://cards.scryfall.io/grid/back/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.webp?1783925581",
+        "display": "https://cards.scryfall.io/display/back/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.webp?1783925581",
+        "art": "https://cards.scryfall.io/art/back/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.webp?1783925581",
+        "crop": "https://cards.scryfall.io/crop/back/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.webp?1783925581",
+        "jpeg": "https://cards.scryfall.io/normal/back/6/0/60e53d61-fcc3-4def-8206-052b46f62deb.jpg?1783925581"
+      }
+    }
+  ],
+  "all_parts": [
+    {
+      "object": "related_card",
+      "id": "9c0f7843-4cbb-4d0f-8887-ec823a9238da",
+      "component": "combo_piece",
+      "name": "Day // Night",
+      "type_line": "Card // Card",
+      "uri": "https://api.scryfall.com/cards/9c0f7843-4cbb-4d0f-8887-ec823a9238da"
+    },
+    {
+      "object": "related_card",
+      "id": "f86b7c7e-825a-4634-8a85-3b56f112188c",
+      "component": "combo_piece",
+      "name": "Outland Liberator // Frenzied Trapbreaker",
+      "type_line": "Creature \u2014 Human Werewolf // Creature \u2014 Werewolf",
+      "uri": "https://api.scryfall.com/cards/f86b7c7e-825a-4634-8a85-3b56f112188c"
+    }
+  ],
+  "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "legal"
+  },
+  "games": [
+    "arena",
+    "paper",
+    "mtgo"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": true,
+  "nonfoil": true,
+  "finishes": [
+    "nonfoil",
+    "foil"
+  ],
+  "oversized": false,
+  "promo": false,
+  "reprint": false,
+  "variation": false,
+  "set_id": "44b8eb8f-fa23-401a-98b5-1fbb9871128e",
+  "set": "mid",
+  "set_name": "Innistrad: Midnight Hunt",
+  "set_type": "expansion",
+  "set_uri": "https://api.scryfall.com/sets/44b8eb8f-fa23-401a-98b5-1fbb9871128e",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amid&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/mid?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/60e53d61-fcc3-4def-8206-052b46f62deb/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A9545f126-062f-4410-a362-e16255a128d6&unique=prints",
+  "collector_number": "190",
+  "digital": false,
+  "rarity": "uncommon",
+  "artist_ids": [
+    "d20672ca-0555-4238-a984-fd171d36b247"
+  ],
+  "border_color": "black",
+  "frame": "2015",
+  "frame_effects": [
+    "sunmoondfc"
+  ],
+  "full_art": false,
+  "textless": false,
+  "booster": true,
+  "story_spotlight": false,
+  "edhrec_rank": 7109,
+  "penny_rank": 1054,
+  "related_uris": {
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=534978&printed=false",
+    "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DOutland%2BLiberator%2B%252F%252F%2BFrenzied%2BTrapbreaker",
+    "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DOutland%2BLiberator%2B%252F%252F%2BFrenzied%2BTrapbreaker",
+    "edhrec": "https://edhrec.com/route/?cc=Outland+Liberator"
+  }
+}

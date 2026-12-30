@@ -1,0 +1,118 @@
+{
+  "object": "card",
+  "id": "03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c",
+  "oracle_id": "c733873e-77db-471f-8061-139db24f7e7c",
+  "multiverse_ids": [
+    696505
+  ],
+  "mtgo_id": 138639,
+  "tcgplayer_id": 624446,
+  "cardmarket_id": 818918,
+  "name": "Cephalid Coliseum",
+  "lang": "en",
+  "released_at": "2025-04-11",
+  "uri": "https://api.scryfall.com/cards/03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c",
+  "scryfall_uri": "https://scryfall.com/card/tdc/349/cephalid-coliseum?utm_source=api",
+  "layout": "normal",
+  "highres_image": false,
+  "image_status": "lowres",
+  "image_updated_at": "2026-07-13T01:43:17Z",
+  "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/0/3/03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c.jpg?1783906997",
+    "normal": "https://cards.scryfall.io/normal/front/0/3/03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c.jpg?1783906997",
+    "large": "https://cards.scryfall.io/large/front/0/3/03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c.jpg?1783906997",
+    "png": "https://cards.scryfall.io/png/front/0/3/03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c.png?1783906997",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/0/3/03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c.jpg?1783906997",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/0/3/03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c.jpg?1783906997",
+    "thumb": "https://cards.scryfall.io/thumb/front/0/3/03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c.webp?1783906997",
+    "grid": "https://cards.scryfall.io/grid/front/0/3/03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c.webp?1783906997",
+    "display": "https://cards.scryfall.io/display/front/0/3/03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c.webp?1783906997",
+    "art": "https://cards.scryfall.io/art/front/0/3/03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c.webp?1783906997",
+    "crop": "https://cards.scryfall.io/crop/front/0/3/03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c.webp?1783906997",
+    "jpeg": "https://cards.scryfall.io/normal/front/0/3/03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c.jpg?1783906997"
+  },
+  "mana_cost": "",
+  "cmc": 0.0,
+  "type_line": "Land",
+  "oracle_text": "{T}: Add {U}. This land deals 1 damage to you.\nThreshold \u2014 {U}, {T}, Sacrifice this land: Target player draws three cards, then discards three cards. Activate only if there are seven or more cards in your graveyard.",
+  "colors": [],
+  "color_identity": [
+    "U"
+  ],
+  "keywords": [
+    "Threshold"
+  ],
+  "produced_mana": [
+    "U"
+  ],
+  "legalities": {
+    "standard": "not_legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "not_legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "not_legal",
+    "vintage": "legal",
+    "penny": "not_legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "not_legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "not_legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "legal",
+    "predh": "legal",
+    "tlr": "legal"
+  },
+  "games": [
+    "paper",
+    "mtgo"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": false,
+  "nonfoil": true,
+  "finishes": [
+    "nonfoil"
+  ],
+  "oversized": false,
+  "promo": false,
+  "reprint": true,
+  "variation": false,
+  "set_id": "bca9779c-0a0b-4ac1-8794-f3fc25549cf4",
+  "set": "tdc",
+  "set_name": "Tarkir: Dragonstorm Commander",
+  "set_type": "commander",
+  "set_uri": "https://api.scryfall.com/sets/bca9779c-0a0b-4ac1-8794-f3fc25549cf4",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Atdc&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/tdc?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/03b9c9ed-fb6f-4f8d-bb1d-7999dec4245c/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3Ac733873e-77db-471f-8061-139db24f7e7c&unique=prints",
+  "collector_number": "349",
+  "digital": false,
+  "rarity": "uncommon",
+  "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+  "artist_ids": [
+    "798f3932-30e0-4420-aa3f-db4d613f89ca"
+  ],
+  "illustration_id": "14e01150-1af1-46f5-a463-e507de626aec",
+  "border_color": "black",
+  "frame": "2015",
+  "full_art": false,
+  "textless": false,
+  "booster": false,
+  "story_spotlight": false,
+  "edhrec_rank": 862,
+  "related_uris": {
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=696505&printed=false",
+    "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DCephalid%2BColiseum",
+    "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DCephalid%2BColiseum",
+    "edhrec": "https://edhrec.com/route/?cc=Cephalid+Coliseum"
+  }
+}
