@@ -19,6 +19,7 @@ One mechanic per file, so the activated half is in `test_activated_abilities.py`
 """
 
 from magic_cards_model.machines import Step
+from magic_cards_model.machines.combat import has_keyword
 from magic_cards_model.machines.triggers import AbilityOnStack
 from magic_cards_model.models import Zone
 from tests.scenarios.harness import Scenario
@@ -623,3 +624,68 @@ def test_an_intervening_if_is_checked_again_on_resolution():
     scenario.pass_until_resolved()
     assert assembly.zone is Zone.BATTLEFIELD, "the ability was removed and did nothing"
     assert scenario.game.stack_is_empty
+
+
+# ---------------------------------------------------------------------------
+# Dies and put-into-a-graveyard triggers (CR 603.6c, 700.4)
+# ---------------------------------------------------------------------------
+
+
+def _bolted(victim: str, **alice):
+    scenario = (
+        Scenario()
+        .player("alice", **alice)
+        .player("bob", hand=["Lightning Bolt"], battlefield=["Mountain"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.pass_priority("alice")
+    target = scenario.creature(victim, "alice")
+    (mountain,) = scenario.untapped_sources("Mountain", username="bob")
+    scenario.cast_and_resolve("Lightning Bolt", mountain, username="bob", targets=[target])
+    return scenario, target
+
+
+def test_haywire_mite_dying_gains_two_life():
+    scenario, mite = _bolted("Haywire Mite", battlefield=["Haywire Mite"])
+    assert mite.zone is Zone.GRAVEYARD
+    scenario.pass_until_resolved()
+
+    assert scenario.player("alice").life == 22
+
+
+def test_wurmcoil_engine_dying_leaves_a_deathtouch_wurm_and_a_lifelink_wurm():
+    scenario = Scenario().player("alice", battlefield=["Wurmcoil Engine"]).player("bob").build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    engine = scenario.creature("Wurmcoil Engine", "alice")
+    engine.damage = 6
+    scenario.state_based_actions()
+    assert engine.zone is Zone.GRAVEYARD
+    scenario.pass_until_resolved()
+
+    wurms = [s for s in scenario.game.battlefield if "Wurm" in s.card.type_line]
+    assert [(w.power, w.toughness) for w in wurms] == [(3, 3), (3, 3)]
+    assert sorted(
+        (has_keyword(w, "deathtouch", scenario.game), has_keyword(w, "lifelink", scenario.game))
+        for w in wurms
+    ) == [(False, True), (True, False)]
+
+
+def test_nihil_spellbomb_in_the_graveyard_may_pay_black_to_draw():
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Nihil Spellbomb", "Swamp"], library=["Forest"])
+        .player("bob", graveyard=["Grizzly Bears"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    bomb = scenario.creature("Nihil Spellbomb", "alice")
+    scenario.will_pay_the_mana_cost(True)
+
+    scenario.activate(bomb, targets=["bob"])
+    while scenario.stack_names():
+        scenario.pass_until_resolved()
+
+    assert scenario.find("Grizzly Bears", Zone.EXILE)
+    assert scenario.find("Forest", Zone.HAND, "alice")
+    assert scenario.creature("Swamp", "alice").tapped

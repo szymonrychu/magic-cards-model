@@ -4,6 +4,7 @@ Abiding Grace
 Abstergo Entertainment
 Acidic Slime
 Adarkar Wastes
+Aether Spellbomb
 Ajani, Nacatl Pariah
 All Is Dust
 Ancient Stirrings
@@ -12,6 +13,7 @@ Arboreal Grazer
 Archon of Cruelty
 Arena of Glory
 Arid Mesa
+Asmoranomardicadaistinaculdacar
 Assassin's Trophy
 Assault Strobe
 Aven Mindcensor
@@ -109,6 +111,7 @@ Force of Negation
 Force of Vigor
 Force of Will
 Forest
+Formidable Speaker
 Fulminator Mage
 Galvanic Discharge
 Garruk Relentless
@@ -119,6 +122,7 @@ Genesis Device
 Germinate Recruits
 Ghost Quarter
 Giant's Boulder
+Gilded Goose
 Gingerbread Cabin
 Glaring Fleshraker
 Glistening Deluge
@@ -134,9 +138,11 @@ Guiding Hydra
 Haliya, Guided by Light
 Hallowed Fountain
 Harbinger of the Seas
+Haywire Mite
 Hedge Maze
 Heritage Reclamation
 Hexhaven Invigorator
+High Noon
 Highly Illogical
 Hurkyl's Recall
 Icetill Explorer
@@ -147,6 +153,7 @@ Into the Flood Maw
 Island
 Kaito, Bane of Nightmares
 Kami of False Hope
+Karn's Sylex
 Karn, Argent Defender
 Karn, the Great Creator
 Ketramose, the New Dawn
@@ -186,6 +193,7 @@ Monstrous Rage
 Mountain
 Mutagenic Growth
 Mystical Dispute
+Nihil Spellbomb
 Nissa, Worldwaker
 Noble Hierarch
 Oblivion Stone
@@ -216,6 +224,7 @@ Preordain
 Primeval Titan
 Prismatic Ending
 Prosperous Innkeeper
+Psychic Frog
 Pyroclasm
 Quantum Riddler
 Ragavan, Nimble Pilferer
@@ -234,6 +243,7 @@ Scalding Tarn
 Seasoned Cryomancer
 Seasoned Pyromancer
 Serra Ascendant
+Shadowspear
 Shadowy Backstreet
 Shape Anew
 Shardless Agent
@@ -272,6 +282,7 @@ Thassa's Oracle
 The Filigree Sylex
 The Stone Brain
 The Ten Rings
+The Underworld Cookbook
 Thought Scour
 Thought-Knot Seer
 Thoughtseize
@@ -323,6 +334,7 @@ Witch Enchanter
 Wooded Foothills
 World Breaker
 Wrath of the Skies
+Wurmcoil Engine
 Xenagos, God of Revels
 Yavimaya Coast
 Yavimaya, Cradle of Growth

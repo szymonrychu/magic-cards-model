@@ -169,3 +169,20 @@ def test_the_cap_dies_with_the_permanent():
 
     assert bolt.zone is Zone.GRAVEYARD
     assert scenario.player("bob").life == 14
+
+
+def test_high_noon_sacrifices_itself_to_deal_five_damage():
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["High Noon", *["Mountain"] * 5])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    noon = scenario.creature("High Noon", "alice")
+
+    scenario.activate(noon, *scenario.untapped_sources(*["Mountain"] * 5), targets=["bob"])
+    assert noon.zone is Zone.GRAVEYARD, "sacrificed as a cost"
+    scenario.pass_until_resolved()
+
+    assert scenario.player("bob").life == 15
