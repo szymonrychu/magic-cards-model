@@ -143,8 +143,9 @@ def test_boggart_trawler_entering_exiles_the_target_players_graveyard():
     )
     scenario.start_at(Step.PRECOMBAT_MAIN)
 
-    scenario.cast_and_resolve("Boggart Trawler", *scenario.untapped_sources(*["Swamp"] * 3))
     scenario.will_choose_targets("bob")
+
+    scenario.cast_and_resolve("Boggart Trawler", *scenario.untapped_sources(*["Swamp"] * 3))
     scenario.game.put_triggers_on_stack()
     scenario.pass_until_resolved()
 
