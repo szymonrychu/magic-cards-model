@@ -17,6 +17,7 @@ Rules, read with `mise run rules:find` in the session that wrote this file:
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from magic_cards_model.models.card_state import Counter
+from magic_cards_model.models.game import DayNight
 from tests.scenarios.harness import Scenario
 
 
@@ -73,6 +74,13 @@ def test_thrashing_brontodon_is_sacrificed_to_destroy_an_artifact():
     stone = on(scenario, "Mind Stone")
     dino = _sacrifice(scenario, "Thrashing Brontodon", stone, "Forest")
     assert (dino.zone, stone.zone) == (Zone.GRAVEYARD, Zone.GRAVEYARD)
+
+
+def test_outland_liberator_is_sacrificed_to_destroy_an_enchantment():
+    scenario = board("Forest", "Outland Liberator", bob=["Glorious Anthem"])
+    anthem = on(scenario, "Glorious Anthem")
+    liberator = _sacrifice(scenario, "Outland Liberator", anthem, "Forest")
+    assert (liberator.zone, anthem.zone) == (Zone.GRAVEYARD, Zone.GRAVEYARD)
 
 
 def test_fulminator_mage_destroys_a_nonbasic_land_only():
@@ -159,3 +167,42 @@ def test_knight_of_autumn_can_gain_four_life():
     scenario = _knight("You gain 4 life.")
     _cast_knight(scenario)
     assert scenario.player("alice").life == 24
+
+
+# -- Frenzied Trapbreaker, the night face --------------------------------------
+
+
+def test_frenzied_trapbreaker_is_sacrificed_to_destroy_an_artifact():
+    scenario = board("Forest", bob=["Mind Stone"], hand=["Outland Liberator"])
+    scenario.game.become_night()
+    liberator = scenario.player("alice").hand[0]
+    scenario.game.put_onto_battlefield(liberator, "alice")
+    stone = on(scenario, "Mind Stone")
+    wolf = _sacrifice(scenario, "Frenzied Trapbreaker", stone, "Forest")
+    assert (wolf.zone, stone.zone) == (Zone.GRAVEYARD, Zone.GRAVEYARD)
+
+
+def test_frenzied_trapbreaker_attacking_destroys_the_defenders_enchantment():
+    scenario = board(hand=["Outland Liberator"], bob=["Glorious Anthem"])
+    scenario.game.become_night()
+    liberator = scenario.player("alice").hand[0]
+    scenario.game.put_onto_battlefield(liberator, "alice")
+    wolf = scenario.creature("Frenzied Trapbreaker", "alice")
+    anthem = on(scenario, "Glorious Anthem")
+    wolf.summoning_sick = False
+    scenario.will_choose_targets(anthem, username="alice")
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    scenario.attack_with(wolf)
+    resolve_all(scenario)
+    assert anthem.zone is Zone.GRAVEYARD
+
+
+def test_outland_liberator_becomes_the_trapbreaker_at_night_and_back():
+    scenario = board("Outland Liberator")
+    liberator = scenario.creature("Outland Liberator", "alice")
+    scenario.state_based_actions()
+    assert scenario.game.day_night is DayNight.DAY
+    scenario.game.become_night()
+    assert liberator.name == "Frenzied Trapbreaker"
+    scenario.game.become_day()
+    assert liberator.name == "Outland Liberator"

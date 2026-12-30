@@ -1109,13 +1109,15 @@ class Game(
     modal activated ability (CR 700.2a), taken back by `activate_ability`
     together with `_announced_targets`. Not persisted, for the same reason."""
     _opened_payments: dict[str, CostPayment] = PrivateAttr(default={})
-    _activation_source_stamps: dict[str, UUID] = PrivateAttr(default={})
-    """The source's `zone_change_stamp` as `begin_activating` opened each
+    _activation_sources: dict[str, tuple[UUID, ActivatedAbility]] = PrivateAttr(default={})
+    """The source's `zone_change_stamp` and the ability announced, as `begin_activating` opened each
     payment - before a cost that moves the source (Pyxis of Pandemonium's own
     "Sacrifice this artifact") made it a new object (CR 400.7). Read once by
     `activate_ability` into `AbilityOnStack.source_stamp`, so the ability
     remembers the object it was activated from (CR 113.7a), the object whose
-    linked pile it reads (CR 607.2a)."""
+    linked pile it reads (CR 607.2a). The ability is kept
+    because a cost that moves a transformed source turns its front face up (CR
+    712.8a), and CR 602.2a created the ability before that."""
     """The payment `begin_activating` opened, keyed like `activations`, for
     `activate_ability` to read back which objects the cost actually moved
     once it is paid (CR 602.2b) - "`<verb>` this way" on the resolving
@@ -2019,6 +2021,9 @@ class Game(
     #:   dispatch a `CardState` already on a decoded battlefield, stack, or
     #:   pending-trigger list could reach.
     #:
+    #: 193: a back-face ability whose cost moves its source resolves with its own
+    #: text, not the front face's (CR 602.2a).
+    #:
     #: Not bumped for a change that cannot affect any state that could
     #: already exist - a docstring, a test, a refactor with no behavioural
     #: delta, or a wholly new mechanic/keyword no printing in the pool used
@@ -2026,7 +2031,7 @@ class Game(
     #: change qualifies, bump it: a spurious bump costs a discarded stale
     #: snapshot on the next decode; a missed one costs a wrong game nobody
     #: detects, which is the entire problem this field exists to solve.
-    CURRENT_SCHEMA_VERSION: ClassVar[int] = 190
+    CURRENT_SCHEMA_VERSION: ClassVar[int] = 193
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.
