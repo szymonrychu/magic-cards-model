@@ -16,6 +16,7 @@ Arid Mesa
 Asmoranomardicadaistinaculdacar
 Assassin's Trophy
 Assault Strobe
+Aven Interrupter
 Aven Mindcensor
 Belladonna Took
 Birds of Paradise
@@ -67,13 +68,16 @@ Darkslick Shores
 Dauthi Voidwalker
 Daze
 Deep Space 9
+Defense Grid
 Devourer of Destiny
 Dismember
 Disruptor Flute
+Doomsday
 Dragon's Rage Channeler
 Dress Down
 Drown in the Loch
 Dryad Arbor
+Dryad of the Ilysian Grove
 Duress
 Edge of Autumn
 Eldrazi Temple
@@ -97,6 +101,7 @@ Extinguisher Battleship
 Faerie Macabre
 Faithless Looting
 Fallaji Archaeologist
+Farseek
 Fatal Push
 Feed the Swarm
 Felidar Guardian
@@ -121,6 +126,7 @@ Generous Ent
 Genesis Device
 Germinate Recruits
 Ghost Quarter
+Ghost Vacuum
 Giant's Boulder
 Gilded Goose
 Gingerbread Cabin
@@ -142,6 +148,7 @@ Haywire Mite
 Hedge Maze
 Heritage Reclamation
 Hexhaven Invigorator
+Hide on the Ceiling
 High Noon
 Highly Illogical
 Hurkyl's Recall
@@ -149,6 +156,7 @@ Icetill Explorer
 Ignoble Hierarch
 Indatha Triome
 Inquisition of Kozilek
+Insidious Fungus
 Into the Flood Maw
 Island
 Kaito, Bane of Nightmares
@@ -181,6 +189,7 @@ Meltdown
 Metallic Rebuke
 Meticulous Archive
 Mind Stone
+Mine Collapse
 Mishra's Bauble
 Mistcaller
 Mistrise Village
@@ -188,15 +197,18 @@ Mistveil Plains
 Misty Rainforest
 Mockingbird
 Mold Shambler
+Mole Man, Moloid Master
 Monastery Swiftspear
 Monstrous Rage
 Mountain
+Murktide Regent
 Mutagenic Growth
 Mystical Dispute
 Nihil Spellbomb
 Nissa, Worldwaker
 Noble Hierarch
 Oblivion Stone
+Obsidian Charmaw
 Obstinate Baloth
 Ocelot Pride
 Oliphaunt
@@ -232,17 +244,21 @@ Ranger-Captain of Eos
 Raucous Theater
 Reclamation Sage
 Recruiter of the Guard
+Reflector Mage
 Relic of Progenitus
 Renegade Rallier
 Rest in Peace
 Sacred Foundry
 Saheeli Rai
+Sakura-Tribe Elder
 Sanctifier en-Vec
 Sanctum of Ugin
 Scalding Tarn
+Scavenging Ooze
 Seasoned Cryomancer
 Seasoned Pyromancer
 Serra Ascendant
+Sevinne's Reclamation
 Shadowspear
 Shadowy Backstreet
 Shape Anew
@@ -251,8 +267,10 @@ Sheoldred's Edict
 Sink into Stupor
 Sire of Seven Deaths
 Skyclave Apparition
+Slickshot Show-Off
 Snow-Covered Island
 Solitude
+Sorcerous Spyglass
 Soulless Jailer
 Sowing Mycospawn
 Spara's Headquarters
@@ -277,9 +295,14 @@ Surgical Extraction
 Swamp
 Talisman of Impulse
 Talisman of Resilience
+Tamiyo, Inquisitive Student
+Teferi, Time Raveler
 Temple Garden
+Temporary Lockdown
+Test of Courage
 Thassa's Oracle
 The Filigree Sylex
+The Legend of Roku
 The Stone Brain
 The Ten Rings
 The Underworld Cookbook
@@ -305,8 +328,10 @@ Ugin, Eye of the Storms
 Ulamog, the Ceaseless Hunger
 Undercity Sewers
 Underground Mortuary
+Underground Sea
 Unearth
 Unholy Heat
+Unlicensed Hearse
 Urza's Mine
 Urza's Power Plant
 Urza's Saga
@@ -327,6 +352,7 @@ Wastes
 Watery Grave
 Way of the Paradox
 Wear
+Weathered Runestone
 White Orchid Phantom
 Windswept Heath
 Wistfulness
@@ -334,6 +360,7 @@ Witch Enchanter
 Wooded Foothills
 World Breaker
 Wrath of the Skies
+Wrenn and Six
 Wurmcoil Engine
 Xenagos, God of Revels
 Yavimaya Coast
