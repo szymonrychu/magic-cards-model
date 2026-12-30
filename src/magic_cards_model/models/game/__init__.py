@@ -2029,7 +2029,8 @@ class Game(
     CURRENT_SCHEMA_VERSION: ClassVar[int] = 188
     #: 188: reported cards (S-833): `CastingRuleKind.NAMED_CANT_CAST` and
     #: `CastingRuleEffect.spell_name`; several printed abilities that resolved
-    #: as nothing now resolve.
+    #: as nothing now resolve; `TargetRequirement.same_graveyard` ("from a
+    #: single graveyard").
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.

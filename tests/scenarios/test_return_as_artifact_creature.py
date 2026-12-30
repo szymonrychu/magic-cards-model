@@ -254,10 +254,7 @@ def _to_next_main(scenario, username="alice"):
     """Pass turns until `username`'s next precombat main phase."""
 
     def there():
-        return (
-            scenario.step is Step.PRECOMBAT_MAIN
-            and scenario.game.turn.active_player == username
-        )
+        return scenario.step is Step.PRECOMBAT_MAIN and scenario.game.turn.active_player == username
 
     start = scenario.game.turn.turns_taken
     while not (there() and scenario.game.turn.turns_taken > start):
