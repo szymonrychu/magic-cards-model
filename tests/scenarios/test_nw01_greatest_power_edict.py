@@ -151,3 +151,22 @@ def test_consumed_by_greed_target_opponent_sacrifices_their_biggest_creature():
 
     assert scenario.find("Colossal Dreadmaw", Zone.GRAVEYARD, "bob") is not None
     assert scenario.creature("Grizzly Bears", "bob").zone is Zone.BATTLEFIELD
+
+
+def test_consumed_by_greed_with_the_gift_promised_returns_the_targeted_creature_card():
+    """CR 702.174m: the graveyard target exists only with the gift promised."""
+    scenario = _board(
+        hand=["Consumed by Greed"],
+        alice_battlefield=["Swamp"] * 3,
+        alice_graveyard=["Hill Giant"],
+        bob_battlefield=["Colossal Dreadmaw"],
+    )
+    spell = scenario.find("Consumed by Greed", Zone.HAND, "alice")
+    giant = scenario.find("Hill Giant", Zone.GRAVEYARD, "alice")
+    swamps = scenario.untapped_sources(*["Swamp"] * 3)
+
+    scenario.game.cast(spell, "alice", targets=["bob", giant], mana_sources=swamps, gift="bob")
+    scenario.resolve_top()
+
+    assert giant.zone is Zone.HAND
+    assert scenario.find("Colossal Dreadmaw", Zone.GRAVEYARD, "bob") is not None

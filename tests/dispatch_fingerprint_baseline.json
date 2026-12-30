@@ -4175,7 +4175,7 @@
         "you gain 5 life.": "parse_mixed_effect",
         "you gain X life and draw X cards, where X is its toughness.": "<none>",
         "you gain X life, where X is the greatest power among Giants you control.": "parse_mixed_effect",
-        "you gain control of target opponent during that player's next turn. After that turn, that player takes an extra turn.": "<none>",
+        "you gain control of target opponent during that player's next turn. After that turn, that player takes an extra turn.": "parse_mixed_effect",
         "you gain half X life and draw half X cards. Round down each time.": "_parse_half_x_life_and_draw_half_x_cards_clause",
         "you gain life equal to its power.": "<none>",
         "you gain life equal to its toughness.": "<none>",

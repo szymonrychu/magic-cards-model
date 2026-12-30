@@ -423,3 +423,28 @@ def test_emrakul_controls_one_turn_and_the_extra_turn_is_the_players_own():
         turns.append((scenario.turn.active_player, scenario.game.controller_of_player("bob")))
 
     assert turns == [("bob", "alice"), ("bob", "bob"), ("alice", "bob")]
+
+
+def test_after_the_stolen_turn_emrakuls_target_takes_an_extra_turn():
+    """CR 500.7: the extra turn comes directly after the controlled one, and
+    is the player's own again."""
+    scenario = emrakul_castable().build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    cast_emrakul(scenario)
+    scenario.resolve_top()  # the trigger
+    scenario.resolve_top()  # Emrakul
+
+    next_turn(scenario)
+    assert scenario.turn.active_player == "bob"
+    assert scenario.game.controller_of_player("bob") == "alice"
+
+    while scenario.step is not Step.END_STEP:
+        scenario.advance()
+    scenario.game.put_triggers_on_stack()
+    while scenario.stack_names():
+        scenario.resolve_top()
+    next_turn(scenario)
+
+    assert scenario.turn.active_player == "bob"
+    assert scenario.turn.taking_extra_turn
+    assert scenario.game.controller_of_player("bob") == "bob"
