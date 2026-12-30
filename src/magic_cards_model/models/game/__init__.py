@@ -2479,6 +2479,9 @@ class Game(
     #: counts ("for each <type> card in your graveyard", "card types among
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
+    #: 196: an annihilator listed after other keywords on a shared keyword line
+    #: is now read, so its trigger sacrifices where an older dump resolved it
+    #: as nothing.
     #: 194: reported cards (S-833, batch D3): a cycling cost that sacrifices a
     #: land can be paid, and "you may exile ..., then return that card" returns
     #: the exiled card, where an older dump resolved it as nothing.
