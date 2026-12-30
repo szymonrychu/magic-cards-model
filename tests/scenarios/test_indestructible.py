@@ -29,6 +29,8 @@ granted in layer 6 counts. What consults it is nothing:
 enforced and they are in `models/game.py`. See `docs/engine-coverage.md`.
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.machines.keywords import (
     indestructible_survives_lethal_damage,
@@ -208,3 +210,31 @@ def test_boromir_is_sacrificed_to_protect_the_team_and_the_ring_tempts():
     )
 
     assert bears.zone is Zone.BATTLEFIELD
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Ketramose, the New Dawn",
+        "Thrun, Breaker of Silence",
+        "Ulamog, the Ceaseless Hunger",
+        "Xenagos, God of Revels",
+    ],
+)
+def test_every_printed_indestructible_permanent_survives_destroy(name: str):
+    """CR 702.12b. Cast on alice's own turn, when Thrun has it."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Vindicate"],
+            battlefield=[name, "Plains", "Swamp", "Swamp"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    target = scenario.find(name, Zone.BATTLEFIELD)
+    scenario.cast_and_resolve("Vindicate", auto=True, targets=[target])
+
+    assert target.zone is Zone.BATTLEFIELD

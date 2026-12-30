@@ -15,6 +15,8 @@ Three things follow, and they are what the corner cases here are about:
   events."
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from tests.scenarios.harness import Scenario
@@ -130,3 +132,31 @@ def test_lifelink_life_gain_can_outrun_the_damage_being_taken():
     assert wurm.zone is Zone.GRAVEYARD
     assert sheoldred.zone is Zone.GRAVEYARD
     assert scenario.player("alice").life == 11
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Enduring Innocence",
+        "Ketramose, the New Dawn",
+        "Ocelot Pride",
+        "Serra Ascendant",
+        "Sire of Seven Deaths",
+        "Solitude",
+        "Wurmcoil Engine",
+    ],
+)
+def test_every_printed_lifelinker_gains_the_damage_it_deals(name: str):
+    """CR 702.15b. Seven cards in exile, so Ketramose may attack."""
+    scenario = (
+        Scenario().player("alice", battlefield=[name], exile=["Forest"] * 7).player("bob").build()
+    )
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    attacker = scenario.creature(name)
+    scenario.attack_with(attacker)
+    scenario.no_blocks()
+    scenario.combat_damage()
+
+    dealt = 20 - scenario.player("bob").life
+    assert dealt > 0
+    assert scenario.player("alice").life == 20 + dealt
