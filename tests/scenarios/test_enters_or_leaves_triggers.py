@@ -202,3 +202,17 @@ def test_prosperous_innkeeper_gains_life_for_another_creature_entering():
     _resolve_all(scenario)
 
     assert scenario.player("alice").life == 21
+
+
+def test_prosperous_innkeeper_ignores_an_opponents_creature_entering():
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Prosperous Innkeeper"])
+        .player("bob", hand=["Grizzly Bears"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.game.put_onto_battlefield(scenario.player("bob").hand[0], "bob")
+
+    assert scenario.pending_triggers == []
+    assert scenario.player("alice").life == 20

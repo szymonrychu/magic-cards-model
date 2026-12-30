@@ -14,6 +14,8 @@ Rules, read with `mise run rules:find` in the session that wrote this file:
   activate.
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from magic_cards_model.models.card_state import Counter
@@ -59,6 +61,26 @@ def test_reclamation_sage_may_destroy_an_enchantment_when_it_enters():
     assert anthem.zone is Zone.GRAVEYARD
 
 
+def test_reclamation_sage_may_destroy_an_artifact_when_it_enters():
+    scenario = board("Forest", "Forest", "Forest", hand=["Reclamation Sage"], bob=["Mind Stone"])
+    stone = on(scenario, "Mind Stone")
+    scenario.will_choose_targets(stone, username="alice")
+    scenario.will_take_the_may(username="alice")
+    scenario.cast_and_resolve("Reclamation Sage", *scenario.untapped_sources(*["Forest"] * 3))
+    resolve_all(scenario)
+    assert stone.zone is Zone.GRAVEYARD
+
+
+def test_reclamation_sage_may_be_declined():
+    scenario = board("Forest", "Forest", "Forest", hand=["Reclamation Sage"], bob=["Mind Stone"])
+    stone = on(scenario, "Mind Stone")
+    scenario.will_choose_targets(stone, username="alice")
+    scenario.will_take_the_may(False, username="alice")
+    scenario.cast_and_resolve("Reclamation Sage", *scenario.untapped_sources(*["Forest"] * 3))
+    resolve_all(scenario)
+    assert stone.zone is Zone.BATTLEFIELD
+
+
 # -- sacrifice to destroy ------------------------------------------------------
 
 
@@ -74,6 +96,13 @@ def test_thrashing_brontodon_is_sacrificed_to_destroy_an_artifact():
     stone = on(scenario, "Mind Stone")
     dino = _sacrifice(scenario, "Thrashing Brontodon", stone, "Forest")
     assert (dino.zone, stone.zone) == (Zone.GRAVEYARD, Zone.GRAVEYARD)
+
+
+def test_thrashing_brontodon_is_sacrificed_to_destroy_an_enchantment():
+    scenario = board("Forest", "Thrashing Brontodon", bob=["Glorious Anthem"])
+    anthem = on(scenario, "Glorious Anthem")
+    dino = _sacrifice(scenario, "Thrashing Brontodon", anthem, "Forest")
+    assert (dino.zone, anthem.zone) == (Zone.GRAVEYARD, Zone.GRAVEYARD)
 
 
 def test_outland_liberator_is_sacrificed_to_destroy_an_enchantment():
@@ -178,7 +207,12 @@ def test_frenzied_trapbreaker_is_sacrificed_to_destroy_an_artifact():
     liberator = scenario.player("alice").hand[0]
     scenario.game.put_onto_battlefield(liberator, "alice")
     stone = on(scenario, "Mind Stone")
-    wolf = _sacrifice(scenario, "Frenzied Trapbreaker", stone, "Forest")
+    wolf = scenario.creature("Frenzied Trapbreaker", "alice")
+    stacked = scenario.activate(wolf, *scenario.untapped_sources("Forest"), targets=[stone])
+    # CR 602.2a: the ability announced is the back face's, though paying the
+    # sacrifice has already turned the card front face up.
+    assert stacked.ability.face == "Frenzied Trapbreaker"
+    resolve_all(scenario)
     assert (wolf.zone, stone.zone) == (Zone.GRAVEYARD, Zone.GRAVEYARD)
 
 
@@ -195,6 +229,20 @@ def test_frenzied_trapbreaker_attacking_destroys_the_defenders_enchantment():
     scenario.attack_with(wolf)
     resolve_all(scenario)
     assert anthem.zone is Zone.GRAVEYARD
+
+
+def test_frenzied_trapbreaker_attacking_cannot_destroy_its_controllers_permanent():
+    scenario = board("Mind Stone", hand=["Outland Liberator"])
+    scenario.game.become_night()
+    liberator = scenario.player("alice").hand[0]
+    scenario.game.put_onto_battlefield(liberator, "alice")
+    wolf = scenario.creature("Frenzied Trapbreaker", "alice")
+    stone = on(scenario, "Mind Stone", "alice")
+    wolf.summoning_sick = False
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    scenario.attack_with(wolf)
+    resolve_all(scenario)
+    assert stone.zone is Zone.BATTLEFIELD
 
 
 def test_outland_liberator_becomes_the_trapbreaker_at_night_and_back():
@@ -242,3 +290,25 @@ def test_feed_the_swarm_destroys_and_costs_life_equal_to_mana_value():
     scenario.state_based_actions()
     assert anthem.zone is Zone.GRAVEYARD
     assert scenario.player("alice").life == 17
+
+
+def test_feed_the_swarm_destroys_an_opponents_creature():
+    scenario = board("Swamp", "Swamp", hand=["Feed the Swarm"], bob=["Grizzly Bears"])
+    bears = on(scenario, "Grizzly Bears")
+    scenario.cast_and_resolve(
+        "Feed the Swarm", *scenario.untapped_sources("Swamp", "Swamp"), targets=[bears]
+    )
+    scenario.state_based_actions()
+    assert bears.zone is Zone.GRAVEYARD
+    assert scenario.player("alice").life == 18
+
+
+@pytest.mark.parametrize("own", ["Grizzly Bears", "Glorious Anthem"])
+def test_feed_the_swarm_cannot_target_your_own_permanent(own):
+    scenario = board("Swamp", "Swamp", own, hand=["Feed the Swarm"], bob=["Grizzly Bears"])
+    mine = on(scenario, own, "alice")
+    with pytest.raises(ValueError):
+        scenario.cast_and_resolve(
+            "Feed the Swarm", *scenario.untapped_sources("Swamp", "Swamp"), targets=[mine]
+        )
+    assert mine.zone is Zone.BATTLEFIELD
