@@ -425,3 +425,195 @@ def test_only_a_mountain_that_did_not_trigger_it_leaving_lowers_the_count(leaver
     scenario.resolve_top()
 
     assert scenario.player("bob").life == life
+
+
+# -- the Valakut deck's own cards ----------------------------------------------
+#
+# Which cards of the RG Valakut deck interact, by rules. Each row is tested in
+# the file of the mechanic it uses.
+#
+# - Dryad makes every land a Mountain: Valakut (any land entering, fetches and
+#   Dryad Arbor included), Mine Collapse's sacrifice, mana of any colour. It
+#   grants types, not "basic": Cinder Glade and basic searches are unaffected.
+# - Several lands at once (Genesis Device, Hexhaven Invigorator): Valakut.
+# - Land entering: Mole Man, Icetill Explorer, Valakut.
+# - Searches: fetches, Farseek, Sakura-Tribe Elder, Genesis Device, Green Sun's
+#   Zenith (Dryad Arbor at X=0), Boseiju's "may search".
+# - Lands onto the battlefield from hand: Arboreal Grazer, Insidious Fungus.
+# - Graveyard: Icetill and Mole Man play lands from it, Wrenn and Six returns
+#   them and grants retrace; surveil and mill feed it; Endurance, Scavenging
+#   Ooze and Test of Courage empty it; Soulless Jailer shuts it.
+# - Removal against the deck's own permanents: Lightning Bolt, Wrenn's -1,
+#   Brotherhood's End, Engineered Explosives, Test of Courage, Fungus,
+#   Boseiju and Mine Collapse.
+# - Taxes and bans: Damping Sphere (second spell, X spells, evoke, alternative
+#   costs; no land here taps for two), Collector Ouphe (Explosives, Genesis
+#   Device's activation but not its entry trigger).
+# - No interaction: Veil of Summer (the deck has no blue or black card).
+
+
+def _deck_board(*, hand=(), battlefield=(), library=(), graveyard=()):
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=list(hand),
+            battlefield=list(battlefield),
+            library=list(library),
+            graveyard=list(graveyard),
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    return scenario
+
+
+def _ping_bob(scenario, times=None):
+    scenario.will_take_the_may(source="Valakut, the Molten Pinnacle", times=times)
+    scenario.will_choose_targets("bob", source="Valakut, the Molten Pinnacle", times=times)
+
+
+def _resolve_stack(scenario):
+    scenario.game.put_triggers_on_stack()
+    while scenario.game.stack:
+        scenario.pass_until_resolved()
+
+
+_FIVE_WITH_DRYAD = [
+    "Valakut, the Molten Pinnacle",
+    "Dryad of the Ilysian Grove",
+    "Forest",
+    "Forest",
+    "Forest",
+    "Forest",
+    "Forest",
+]
+
+
+def test_dryad_arbor_found_by_green_suns_zenith_enters_as_a_mountain_under_dryad():
+    """CR 305.6/613.1d: Dryad's grant reaches a land creature put onto the
+    battlefield by a search, not only a land played."""
+    scenario = _deck_board(
+        hand=["Green Sun's Zenith"], battlefield=_FIVE_WITH_DRYAD, library=["Dryad Arbor"]
+    )
+    _ping_bob(scenario)
+    arbor = scenario.find("Dryad Arbor", Zone.LIBRARY, "alice")
+    scenario.will_choose_cards(arbor)
+
+    scenario.cast_and_resolve("Green Sun's Zenith", scenario.untapped_sources("Forest")[0])
+    _resolve_stack(scenario)
+
+    assert arbor.zone is Zone.BATTLEFIELD
+    assert scenario.player("bob").life == 17
+
+
+def test_a_fetch_land_entering_under_dryad_triggers_valakut_before_it_is_cracked():
+    scenario = _deck_board(hand=["Wooded Foothills"], battlefield=_FIVE_WITH_DRYAD)
+    _ping_bob(scenario)
+
+    scenario.play_land("Wooded Foothills")
+    _resolve_stack(scenario)
+
+    assert scenario.player("bob").life == 17
+
+
+def test_destroying_dryad_in_response_leaves_the_trigger_with_nothing_to_do():
+    """CR 603.4: the five other Mountains are counted again on resolution."""
+    scenario = _deck_board(
+        hand=["Forest", "Test of Courage"],
+        battlefield=_FIVE_WITH_DRYAD,
+    )
+    _ping_bob(scenario)
+    dryad = scenario.find("Dryad of the Ilysian Grove", Zone.BATTLEFIELD)
+    green = scenario.untapped_sources("Forest")[0]
+
+    scenario.play_land("Forest")
+    scenario.game.put_triggers_on_stack()
+    casting = scenario.cast("Test of Courage")
+    casting.choose_modes([2])
+    casting.choose_targets([dryad])
+    scenario.pay_with(casting.begin_paying(), green)
+    scenario.put_on_stack(casting)
+    _resolve_stack(scenario)
+
+    assert dryad.zone is Zone.GRAVEYARD
+    assert scenario.player("bob").life == 20
+
+
+def test_genesis_device_brings_back_six_mountains_that_each_see_the_other_five():
+    """CR 603.6a: lands that enter at once are all on the battlefield when
+    each one's entry is looked at, so six Mountains are six triggers."""
+    lands = ["Mountain"] * 6 + ["Valakut, the Molten Pinnacle"]
+    scenario = _deck_board(
+        battlefield=["Genesis Device", *lands, *["Sol Ring"] * 2, *["Llanowar Elves"] * 2],
+        library=list(lands),
+    )
+    device = scenario.find("Genesis Device", Zone.BATTLEFIELD)
+    in_play = [c for c in scenario.game.battlefield if c.name in lands]
+    found = list(scenario.player("alice").library)
+    scenario.will_choose_cards(*in_play, source="Genesis Device")
+    scenario.will_choose_cards(*found, source="Genesis Device")
+    _ping_bob(scenario)
+
+    scenario.activate(
+        device,
+        *scenario.untapped_sources("Sol Ring", "Sol Ring", "Llanowar Elves", "Llanowar Elves"),
+    )
+    _resolve_stack(scenario)
+
+    assert all(c.zone is Zone.BATTLEFIELD for c in found)
+    assert scenario.player("bob").life == 20 - 6 * 3
+
+
+def test_hexhaven_invigorator_damage_brings_in_lands_that_trigger_valakut():
+    scenario = _deck_board(
+        hand=["Lightning Bolt"],
+        battlefield=[
+            "Valakut, the Molten Pinnacle",
+            "Hexhaven Invigorator",
+            "Mountain",
+            "Mountain",
+            "Mountain",
+            "Mountain",
+        ],
+        library=["Mountain", "Mountain", "Mountain"],
+    )
+    found = list(scenario.player("alice").library)
+    invigorator = scenario.creature("Hexhaven Invigorator", "alice")
+    scenario.will_take_the_may(source="Hexhaven Invigorator")
+    scenario.will_choose_cards(*found, source="Hexhaven Invigorator")
+    _ping_bob(scenario)
+
+    scenario.cast_and_resolve(
+        "Lightning Bolt", scenario.untapped_sources("Mountain")[0], targets=[invigorator]
+    )
+    _resolve_stack(scenario)
+
+    assert all(c.zone is Zone.BATTLEFIELD and c.tapped for c in found)
+    assert scenario.player("bob").life == 20 - 3 * 3
+
+
+def test_valakut_and_mole_man_both_answer_one_land():
+    scenario = _deck_board(
+        hand=["Forest"], battlefield=[*_FIVE_WITH_DRYAD, "Mole Man, Moloid Master"]
+    )
+    _ping_bob(scenario)
+
+    scenario.play_land("Forest")
+    _resolve_stack(scenario)
+
+    assert scenario.player("bob").life == 17
+    assert "Moloid" in scenario.battlefield_names()
+
+
+def test_dryad_grants_land_types_but_not_the_basic_supertype_cinder_glade_counts():
+    """CR 305.8: a land with a basic land type is not thereby a basic land."""
+    scenario = _deck_board(
+        hand=["Cinder Glade"],
+        battlefield=["Dryad of the Ilysian Grove", "Stomping Ground", "Stomping Ground"],
+    )
+
+    glade = scenario.play_land("Cinder Glade")
+
+    assert glade.tapped

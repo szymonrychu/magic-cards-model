@@ -441,3 +441,154 @@ def test_wrenn_and_six_minus_one_deals_one_damage():
     scenario.resolve_top()
 
     assert scenario.player("bob").life == 19
+
+
+# -- Wrenn and Six with the Valakut deck's own cards ---------------------------
+
+
+def _wrenn_with(*, hand=(), battlefield=(), graveyard=(), loyalty=0):
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=list(hand),
+            battlefield=["Wrenn and Six", *battlefield],
+            graveyard=list(graveyard),
+            library=["Grizzly Bears"],
+        )
+        .player("bob", battlefield=["Endurance"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    wrenn = scenario.find("Wrenn and Six", Zone.BATTLEFIELD)
+    if loyalty:
+        wrenn.add_counters("loyalty", loyalty)
+    return scenario, wrenn
+
+
+@pytest.mark.parametrize("creature", ["Dryad Arbor", "Sakura-Tribe Elder"])
+def test_wrenn_and_six_minus_one_kills_the_decks_one_toughness_creatures(creature):
+    scenario, wrenn = _wrenn_with(battlefield=[creature])
+    target = scenario.find(creature, Zone.BATTLEFIELD)
+
+    scenario.activate(wrenn, index=1, targets=[target])
+    scenario.resolve_top()
+
+    assert target.zone is Zone.GRAVEYARD
+
+
+def test_wrenn_and_six_emblem_lets_bolt_be_recast_by_discarding_a_land():
+    """CR 702.81a."""
+    scenario, wrenn = _wrenn_with(
+        hand=["Forest"], battlefield=["Mountain"], graveyard=["Lightning Bolt"], loyalty=4
+    )
+    scenario.activate(wrenn, index=2)
+    scenario.resolve_top()
+    forest = scenario.find("Forest", Zone.HAND, "alice")
+
+    casting = scenario.cast("Lightning Bolt", from_zone=Zone.GRAVEYARD)
+    casting.use_keyword("Retrace", choosing=[forest])
+    casting.choose_targets(["bob"])
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources("Mountain"))
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+
+    assert scenario.player("bob").life == 17
+    assert forest.zone is Zone.GRAVEYARD
+
+
+def test_soulless_jailer_shuts_the_emblems_retrace():
+    scenario, wrenn = _wrenn_with(
+        hand=["Forest"],
+        battlefield=["Mountain", "Soulless Jailer"],
+        graveyard=["Lightning Bolt"],
+        loyalty=4,
+    )
+    scenario.activate(wrenn, index=2)
+    scenario.resolve_top()
+
+    with pytest.raises(ValueError, match="Soulless Jailer"):
+        casting = scenario.cast("Lightning Bolt", from_zone=Zone.GRAVEYARD)
+        casting.use_keyword("Retrace", choosing=[scenario.find("Forest", Zone.HAND, "alice")])
+        casting.choose_targets(["bob"])
+        scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources("Mountain"))
+        scenario.put_on_stack(casting)
+
+
+def test_soulless_jailer_leaves_wrenns_plus_one_working():
+    """The card goes to the hand, not onto the battlefield."""
+    scenario, wrenn = _wrenn_with(battlefield=["Soulless Jailer"], graveyard=["Wooded Foothills"])
+    fetch = scenario.find("Wooded Foothills", Zone.GRAVEYARD, "alice")
+
+    scenario.activate(wrenn, index=0, targets=[fetch])
+    scenario.resolve_top()
+
+    assert fetch.zone is Zone.HAND
+
+
+@pytest.mark.parametrize("empties", ["Scavenging Ooze", "Endurance"])
+def test_wrenns_plus_one_loses_its_target_to_the_decks_graveyard_hate(empties):
+    """CR 608.2b: the land card left the graveyard before the ability resolved."""
+    scenario, wrenn = _wrenn_with(
+        hand=["Endurance"],
+        battlefield=["Scavenging Ooze", "Forest", "Forest", "Forest"],
+        graveyard=["Forest"],
+    )
+    land = scenario.find("Forest", Zone.GRAVEYARD, "alice")
+    scenario.activate(wrenn, index=0, targets=[land])
+
+    if empties == "Scavenging Ooze":
+        ooze = scenario.creature("Scavenging Ooze", "alice")
+        scenario.activate(ooze, *scenario.untapped_sources("Forest"), targets=[land])
+        scenario.resolve_top()
+    else:
+        scenario.will_choose_targets("alice", source="Endurance")
+        scenario.cast_and_resolve("Endurance", *scenario.untapped_sources(*["Forest"] * 3))
+        scenario.pass_until_resolved()
+    scenario.resolve_top()
+
+    assert land.zone is not Zone.HAND
+
+
+def test_scavenging_ooze_grows_on_a_dryad_arbor_in_the_graveyard():
+    """CR 205.2b: a land creature card is a creature card."""
+    scenario, _ = _wrenn_with(battlefield=["Scavenging Ooze", "Forest"], graveyard=["Dryad Arbor"])
+    ooze = scenario.creature("Scavenging Ooze", "alice")
+    arbor = scenario.find("Dryad Arbor", Zone.GRAVEYARD, "alice")
+
+    scenario.activate(ooze, *scenario.untapped_sources("Forest"), targets=[arbor])
+    scenario.resolve_top()
+
+    assert arbor.zone is Zone.EXILE
+    assert ooze.counters["+1/+1"] == 1
+    assert scenario.player("alice").life == 21
+
+
+def test_veil_of_summer_does_not_stop_the_decks_red_and_green():
+    """Hexproof from blue and from black only (CR 702.11d): the opponent's Veil
+    stops alice's black spell and leaves Wrenn and Six free to target them."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Thoughtseize"],
+            battlefield=["Wrenn and Six", "Swamp"],
+            library=["Grizzly Bears"],
+        )
+        .player("bob", hand=["Veil of Summer"], battlefield=["Forest"], library=["Forest"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.pass_priority()
+    scenario.cast_and_resolve(
+        "Veil of Summer",
+        *scenario.untapped_sources("Forest", username="bob"),
+        username="bob",
+    )
+    with pytest.raises(ValueError):
+        scenario.cast("Thoughtseize", targets=["bob"])
+
+    scenario.activate(scenario.find("Wrenn and Six", Zone.BATTLEFIELD), index=1, targets=["bob"])
+    scenario.resolve_top()
+
+    assert scenario.player("bob").life == 19

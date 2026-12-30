@@ -823,8 +823,9 @@ def _parse_search_same_name_as_each_tapped_permanent(text: str) -> Effect | None
                     source_id=source_id_of(spell),
                 )
             )
-        for state in found:
-            game.put_onto_battlefield(state, caster.username)
+        with game.entering_together():  # CR 603.6a: one arrival, together
+            for state in found:
+                game.put_onto_battlefield(state, caster.username)
         game.shuffle_library(opponent)
 
     return effect

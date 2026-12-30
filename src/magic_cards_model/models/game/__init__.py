@@ -2026,7 +2026,7 @@ class Game(
     #: change qualifies, bump it: a spurious bump costs a discarded stale
     #: snapshot on the next decode; a missed one costs a wrong game nobody
     #: detects, which is the entire problem this field exists to solve.
-    CURRENT_SCHEMA_VERSION: ClassVar[int] = 186
+    CURRENT_SCHEMA_VERSION: ClassVar[int] = 187
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.
@@ -2476,6 +2476,9 @@ class Game(
     #: counts ("for each <type> card in your graveyard", "card types among
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
+    #: 187: cards a search puts onto the battlefield together enter as one event
+    #: (CR 603.6a), so each entry trigger sees every newcomer; and playing a land
+    #: that can't enter the battlefield (CR 614.17d) is now refused.
     #: 186: "has base power and toughness N/N,
     #: gains <keyword>, and is a <creature type>" sets the creature types (CR
     #: 205.1a), "untap this land instead" offers the untap, and "if any of that

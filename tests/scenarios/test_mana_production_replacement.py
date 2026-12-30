@@ -210,3 +210,79 @@ def test_every_clause_is_handled(name):
     outcomes = classify_clauses(card(name))
     assert outcomes
     assert {outcome.category for outcome in outcomes} == {HANDLED}, outcomes
+
+
+# -- Damping Sphere against the Valakut deck's own cards -----------------------
+
+
+def _after_one_spell(*, hand, forests=5, library=()):
+    """Damping Sphere out and one Bolt already cast this turn."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Lightning Bolt", *hand],
+            battlefield=["Damping Sphere", "Mountain", *["Forest"] * forests],
+            library=list(library),
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.cast_and_resolve(
+        "Lightning Bolt",
+        scenario.untapped_sources("Mountain")[0],
+        targets=["bob"],
+    )
+    return scenario
+
+
+def _total(scenario, name: str, **kwargs):
+    casting = scenario.cast(name, **kwargs)
+    casting.determine_cost()
+    return str(casting.total_cost)
+
+
+@pytest.mark.parametrize(
+    ("spell", "cost"),
+    [("Farseek", "{2}{G}"), ("Arboreal Grazer", "{1}{G}"), ("Genesis Device", "{3}{G}")],
+)
+def test_damping_sphere_taxes_the_decks_second_spell(spell, cost):
+    scenario = _after_one_spell(hand=[spell])
+
+    assert _total(scenario, spell) == cost
+
+
+def test_damping_sphere_taxes_x_spells_on_top_of_x():
+    """CR 601.2f: X is part of the cost the increase is added to."""
+    scenario = _after_one_spell(hand=["Green Sun's Zenith"], library=["Dryad Arbor"])
+    casting = scenario.cast("Green Sun's Zenith")
+
+    casting.determine_cost(x_value=2)
+
+    assert str(casting.total_cost) == "{3}{G}"
+
+
+def test_damping_sphere_taxes_an_evoked_endurance():
+    """CR 118.9d: an alternative cost is still increased."""
+    scenario = _after_one_spell(hand=["Endurance", "Farseek"])
+    casting = scenario.cast("Endurance")
+    casting.use_alternative_cost(choosing=[scenario.find("Farseek", Zone.HAND, "alice")])
+
+    casting.determine_cost()
+
+    assert str(casting.total_cost) == "{1}, Exile a green card from your hand"
+
+
+def test_a_taxed_zero_engineered_explosives_counts_the_colour_that_paid_the_tax():
+    """CR 702.44a: sunburst counts colours of mana spent to cast it, and the
+    increase is part of the cost."""
+    scenario = _after_one_spell(hand=["Engineered Explosives"])
+    casting = scenario.cast("Engineered Explosives")
+    casting.determine_cost(x_value=0)
+    scenario.pay_with(casting.begin_paying(), scenario.untapped_sources("Forest")[0])
+    scenario.put_on_stack(casting)
+
+    explosives = scenario.resolve_top()
+
+    assert explosives.counters["charge"] == 1
