@@ -231,3 +231,14 @@ def test_battle_display_destroys_an_artifact_and_the_knight_is_cast_later():
     scenario.put_on_stack(knight)
     resolve_all(scenario)
     assert scenario.creature("Embereth Shieldbreaker", "alice").zone is Zone.BATTLEFIELD
+
+
+def test_feed_the_swarm_destroys_and_costs_life_equal_to_mana_value():
+    scenario = board("Swamp", "Swamp", hand=["Feed the Swarm"], bob=["Glorious Anthem"])
+    anthem = on(scenario, "Glorious Anthem")
+    scenario.cast_and_resolve(
+        "Feed the Swarm", *scenario.untapped_sources("Swamp", "Swamp"), targets=[anthem]
+    )
+    scenario.state_based_actions()
+    assert anthem.zone is Zone.GRAVEYARD
+    assert scenario.player("alice").life == 17
