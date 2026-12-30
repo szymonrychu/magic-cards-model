@@ -1031,11 +1031,11 @@ _activated_abilities_cache: dict[tuple[UUID, str | None], list[ActivatedAbility]
 def activated_abilities_of(card: Card, face: str | None = None) -> list[ActivatedAbility]:
     """Every activated ability printed on a card (CR 113.3b, 602.1).
 
-    A land with a basic land type prints no mana ability of its own - it is
-    reminder text, which `parse_abilities` correctly does not treat as rules
-    text - so `intrinsic_land_ability` (CR 305.6) is appended after whatever
-    else it prints. That is what lets `Game.activate_ability` tap a Forest, or
-    a Mistveil Plains, and not only pay a mana cost with it through the
+    A basic land prints none of its own - its mana ability is reminder text,
+    which `parse_abilities` correctly does not treat as rules text - so a card
+    with the basic supertype and no printed activated ability falls back to
+    `intrinsic_land_ability` (CR 305.6). That is what lets `Game.activate_ability`
+    tap a Forest at all, not only pay a mana cost with it through the
     `tap_for_mana` shortcut.
 
     `face` narrows the list to the abilities printed on one face, and is how a
@@ -1064,7 +1064,7 @@ def activated_abilities_of(card: Card, face: str | None = None) -> list[Activate
         and ability.station_threshold is None
         and ability.level_band is None
     ]
-    result = _with_intrinsic(printed, card, face)
+    result = printed or ([intrinsic] if (intrinsic := intrinsic_land_ability(card, face)) else [])
     _activated_abilities_cache[key] = result
     return result
 
@@ -1217,25 +1217,20 @@ def activated_abilities_from_lines(
 ) -> list[ActivatedAbility]:
     """`rewritten_ability_lines`' output read as activated abilities (CR 602.1).
 
-    The same intrinsic mana ability `activated_abilities_of` adds (CR 305.6).
+    The same fallback `activated_abilities_of` applies: a basic land prints no
+    activated ability of its own (its mana ability is reminder text), so a
+    computed line list that parses to nothing falls back to
+    `intrinsic_land_ability` (CR 305.6).
     """
     abilities = [
         ability
         for ability in parse_granted_ability_lines(lines)
         if isinstance(ability, ActivatedAbility)
     ]
-    return _with_intrinsic(abilities, card, face)
-
-
-def _with_intrinsic(
-    abilities: list[ActivatedAbility], card: Card, face: str | None
-) -> list[ActivatedAbility]:
-    """`abilities`, plus a basic land type's mana ability when none of them makes
-    mana (CR 305.6). Appended, so a printed ability keeps its index."""
-    if any(ability.mana is not None for ability in abilities):
+    if abilities:
         return abilities
     intrinsic = intrinsic_land_ability(card, face)
-    return abilities if intrinsic is None else [*abilities, intrinsic]
+    return [intrinsic] if intrinsic is not None else []
 
 
 def granted_triggered_abilities_of(texts: Sequence[str]) -> list[TriggeredAbility]:

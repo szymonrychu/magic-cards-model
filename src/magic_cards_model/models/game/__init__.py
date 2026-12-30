@@ -3477,12 +3477,10 @@ class Game(
     bullet. A version-98 Case would decode unsolved forever and its "Solved"
     abilities would never be available. Refused instead.
 
-    Bumped 190 -> 192 (S-833, CR 305.6): a land with a basic land type and a
-    printed non-mana activated ability (Mistveil Plains) now also lists the
-    type's mana ability, after the printed ones, so an index into its
-    abilities can mean a different ability than a version-190 state meant.
-    "Target player draws N cards, then discards N cards" (Cephalid Coliseum)
-    also now has that player, not the controller, discard.
+    Bumped 190 -> 192 (S-833, CR 608.2c): "Target player draws N cards, then
+    discards N cards" (Cephalid Coliseum) now has that player, not the
+    controller, discard, so a version-190 state can hold a pending ability read
+    the old way.
     """
 
     @model_validator(mode="before")
