@@ -71,6 +71,7 @@ FETCHLANDS = {
     "Wooded Foothills": ("Mountain", "Forest"),
     "Misty Rainforest": ("Forest", "Island"),
     "Verdant Catacombs": ("Swamp", "Forest"),
+    "Polluted Delta": ("Island", "Swamp"),
 }
 
 
@@ -115,11 +116,11 @@ def test_a_fetchland_puts_the_found_land_onto_the_battlefield():
 
 
 def test_every_fetchland_in_the_pool_fetches_end_to_end():
-    """Each of the nine real fetchland fixtures, one at a time: life paid, the
+    """Each of the ten real fetchland fixtures, one at a time: life paid, the
     land itself sacrificed to the graveyard, the correct land found on the
     battlefield, and the library both shuffled and one card smaller.
 
-    None of these nine has a row in `ACTIVATED_EFFECTS` any more - this is
+    None of these ten has a row in `ACTIVATED_EFFECTS` any more - this is
     `activated_effect_for`'s fallback to `parse_search_and_put_effect` doing the
     whole card, for every printed pair of types in the pool, not just Arid Mesa.
     """

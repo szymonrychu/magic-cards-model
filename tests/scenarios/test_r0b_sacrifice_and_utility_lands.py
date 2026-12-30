@@ -837,3 +837,114 @@ def test_duergar_hedge_mage_with_one_plains_has_no_trigger():
     )
 
     assert scenario.stack_names() == []
+
+
+# -- sacrifice to draw, without Horizon Canopy's life cost on it -------------
+
+
+@pytest.mark.parametrize("name", ["Fiery Islet", "Sunbaked Canyon"])
+def test_a_horizon_land_sacrifices_itself_to_draw_a_card(name):
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=[name, "Wastes"], library=["Forest"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    land, wastes = scenario.untapped_sources(name, "Wastes")
+
+    scenario.activate(land, wastes, index=1, sacrificing=[land])
+    scenario.pass_until_resolved()
+
+    assert land.zone is Zone.GRAVEYARD
+    assert _names(scenario.player("alice").hand) == ["Forest"]
+    assert scenario.player("alice").life == 20
+
+
+# -- Cephalid Coliseum -------------------------------------------------------
+
+
+def _coliseum_board(in_graveyard: int) -> Scenario:
+    return (
+        Scenario()
+        .player(
+            "alice",
+            battlefield=["Cephalid Coliseum", "Island"],
+            graveyard=["Swamp"] * in_graveyard,
+        )
+        .player("bob", hand=["Plains"], library=["Forest", "Forest", "Forest"])
+    )
+
+
+def test_coliseum_threshold_has_a_player_draw_three_then_discard_three():
+    scenario = _coliseum_board(7).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    land, island = scenario.untapped_sources("Cephalid Coliseum", "Island")
+
+    scenario.activate(land, island, index=1, sacrificing=[land], targets=["bob"])
+    scenario.pass_until_resolved()
+
+    bob = scenario.player("bob")
+    assert land.zone is Zone.GRAVEYARD
+    assert len(bob.library) == 0
+    assert len(bob.hand) == 1
+    assert len(bob.graveyard) == 3
+
+
+def test_coliseum_threshold_is_refused_with_six_cards_in_the_graveyard():
+    scenario = _coliseum_board(6).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    land = scenario.find("Cephalid Coliseum", Zone.BATTLEFIELD)
+
+    assert scenario.why_cannot_activate(land, index=1) is not None
+
+
+# -- Abandoned Air Temple ----------------------------------------------------
+
+
+def test_air_temple_puts_a_counter_on_each_creature_you_control():
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            battlefield=["Abandoned Air Temple", *["Plains"] * 4, *["Llanowar Elves"] * 2],
+        )
+        .player("bob", battlefield=["Llanowar Elves"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    temple = scenario.find("Abandoned Air Temple", Zone.BATTLEFIELD)
+
+    scenario.activate(temple, *scenario.untapped_sources(*["Plains"] * 4), index=1)
+    scenario.pass_until_resolved()
+
+    powers = {
+        name: [
+            c.power
+            for c in scenario.game.permanents_controlled_by(name)
+            if c.name == "Llanowar Elves"
+        ]
+        for name in ("alice", "bob")
+    }
+    assert powers == {"alice": [2, 2], "bob": [1]}
+
+
+# -- Gingerbread Cabin -------------------------------------------------------
+
+
+@pytest.mark.parametrize(("forests", "food"), [(3, 1), (2, 0)])
+def test_gingerbread_cabin_makes_food_only_when_it_enters_untapped(forests, food):
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Gingerbread Cabin"], battlefield=["Forest"] * forests)
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.play_land("Gingerbread Cabin")
+    scenario.game.put_triggers_on_stack()
+    while scenario.game.stack:
+        scenario.pass_until_resolved()
+
+    assert scenario.battlefield_names().count("Food Token") == food

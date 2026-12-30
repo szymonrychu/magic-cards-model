@@ -2026,7 +2026,7 @@ class Game(
     #: change qualifies, bump it: a spurious bump costs a discarded stale
     #: snapshot on the next decode; a missed one costs a wrong game nobody
     #: detects, which is the entire problem this field exists to solve.
-    CURRENT_SCHEMA_VERSION: ClassVar[int] = 190
+    CURRENT_SCHEMA_VERSION: ClassVar[int] = 192
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.
@@ -3476,6 +3476,11 @@ class Game(
     designation) - a field added to a persisted model, the bump rule's first
     bullet. A version-98 Case would decode unsolved forever and its "Solved"
     abilities would never be available. Refused instead.
+
+    Bumped 190 -> 192 (S-833, CR 608.2c): "Target player draws N cards, then
+    discards N cards" (Cephalid Coliseum) now has that player, not the
+    controller, discard, so a version-190 state can hold a pending ability read
+    the old way.
     """
 
     @model_validator(mode="before")
