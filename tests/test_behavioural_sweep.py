@@ -1007,13 +1007,6 @@ def _objects(scenario: PlayedScenario) -> list[Any]:
     return found
 
 
-def _satisfied(scenario: PlayedScenario, requirement: TargetRequirement) -> bool:
-    return any(
-        requirement.rejects(candidate, ALICE, scenario.game, None) is None
-        for candidate in _objects(scenario)
-    )
-
-
 def _quick_fit(card: Card, requirement: TargetRequirement) -> bool:
     """A cheap pre-filter on the printed characteristics a requirement
     names, before the engine's own `rejects` is asked on a real board."""
@@ -1097,7 +1090,6 @@ def _enters_exile_material(name: str) -> tuple[Material, ...]:
     return ()
 
 
-@cache
 def _legal_count(scenario: PlayedScenario, requirement: TargetRequirement) -> int:
     """How many objects could fill `requirement` together (CR 601.2c): all
     from one player's graveyard when it says "from a single graveyard"."""
@@ -1109,6 +1101,7 @@ def _legal_count(scenario: PlayedScenario, requirement: TargetRequirement) -> in
     return max((owners.count(owner) for owner in set(owners)), default=0)
 
 
+@cache
 def _target_material(text: str) -> tuple[Material, ...]:
     """Real printings to add to the board so each target requirement of
     `text` has a legal candidate, found by the engine's own
