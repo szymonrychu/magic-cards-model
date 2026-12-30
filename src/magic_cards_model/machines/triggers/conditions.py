@@ -4998,10 +4998,6 @@ def intervening_if_answer(
     if creatures_died is not None:
         return creatures_died
 
-    other_subtype_count = _controls_at_least_other_subtype_count_holds(game, clause, source)
-    if other_subtype_count is not None:
-        return other_subtype_count
-
     if clause == "you descended this turn":
         # CR 700.11: "This means that a permanent card has been put into
         # that player's graveyard from anywhere this turn." Broodrage
@@ -5095,7 +5091,7 @@ def intervening_if_answer(
     if sacrificed is not None:
         return sacrificed
 
-    subtype_count = _controlled_subtype_count_holds(game, clause, source)
+    subtype_count = _controlled_subtype_count_holds(game, clause, source, ability, event)
     if subtype_count is not None:
         return subtype_count
 
@@ -5441,39 +5437,6 @@ def _creatures_died_this_turn_holds(game: "Game", clause: str) -> bool | None:
     return game.creatures_died_this_turn >= needed
 
 
-#: Roiling Canopy's "you control at least five other Forests" (CR 205.3i's
-#: land subtype) - the counted twin of the "you control no [subtype]s other
-#: than this [type]" shape already read above, generalised the same way: a
-#: subtype word and a count, not a fixed number or a fixed subtype.
-_CONTROL_AT_LEAST_OTHER_SUBTYPE = re.compile(
-    rf"^you control at least (?P<count>{COUNT}) other (?P<subtype>\w+?)s?$"
-)
-
-
-def _controls_at_least_other_subtype_count_holds(
-    game: "Game", clause: str, source: CardState
-) -> bool | None:
-    match = _CONTROL_AT_LEAST_OTHER_SUBTYPE.match(clause)
-    if match is None:
-        return None
-    needed = parse_count(match.group("count"), article=False)
-    if needed is None:
-        return None
-    subtype = match.group("subtype").lower()
-    controller = controller_of_source(game, source)
-    # CR 613.5: the computed subtypes, not the printed line - a land that is
-    # a Forest only because of an animating/typechanging effect still counts,
-    # and one that lost the subtype does not.
-    board = game.computed_board()
-    others = [
-        state
-        for state in game.permanents_controlled_by(controller)
-        if state.id != source.id
-        and any(word.lower() == subtype for word in board.of(state).subtypes)
-    ]
-    return len(others) >= needed
-
-
 #: "if Kona is tapped" / "if this creature is untapped" - a clause about the
 #: source's own tap state. The subject is either CR 700.7's "this [something]"
 #: or CR 201.5's self-reference by printed name, which CR 201.5c lets a card
@@ -5729,11 +5692,10 @@ _NO_SPELLS_LAST_TURN = re.compile(r"^no spells were cast last turn$")
 #: player casting two is what it wants, not two spells between them.
 _SPELLS_CAST_LAST_TURN = re.compile(r"^a player cast (?P<count>\w+) or more spells last turn$")
 
-#: Valakut, the Molten Pinnacle's clause: "you control at least five other
-#: Mountains". A board count of permanents with a named subtype (CR 205.3i's
-#: land types here, but the shape is subtype-generic), optionally excluding the
-#: ability's own source - which is what "other" means, and what makes Valakut
-#: need *six* Mountains on the battlefield rather than five.
+#: "you control at least five other Mountains" (Valakut, the Molten Pinnacle;
+#: Roiling Canopy's Forests). A board count of permanents with a named subtype
+#: (CR 205.3i's land types here, but the shape is subtype-generic), optionally
+#: "other" than the object the trigger condition names.
 #:
 #: `clause` reaches this lowercased, so the subtype cannot be told apart by
 #: capitalization the way `_ENTERING_SUBTYPE` tells it apart. That is safe
@@ -5764,24 +5726,29 @@ _SUBTYPE_COUNT_COMPARISONS = {
 }
 
 
-def _controlled_subtype_count_holds(game: "Game", clause: str, source: CardState) -> bool | None:
+def _controlled_subtype_count_holds(
+    game: "Game",
+    clause: str,
+    source: CardState,
+    ability: TriggeredAbility,
+    event: "GameEvent | None",
+) -> bool | None:
     """CR 603.4's clause as "how many <subtype>s do you control right now".
 
-    Valakut, the Molten Pinnacle's "if you control at least five other
-    Mountains". Two things make this more than a name count:
+    Two things make this more than a name count:
 
     - **CR 613.5** - the subtypes counted are the *computed* ones, so every
       land is a Mountain while Blood Moon is out, and every land you control is
-      one while Dryad of the Ilysian Grove is. That is the whole Valakut combo,
-      and reading `CardState.subtypes` here would miss all of it.
-    - **CR 608.2a** - this same clause is asked again as the ability resolves,
-      and the count is taken live both times, so a board that shrank in between
-      answers False the second time and the ability is removed from the stack
-      doing nothing.
+      one while Dryad of the Ilysian Grove is.
+    - **CR 603.4** - this same clause is asked again as the ability resolves,
+      and the count is taken live both times.
 
-    "Other" excludes the source itself (CR 700.4's "other" is "any object
-    other than the object being referred to"). `None`, not False, when the
-    clause is not this shape, so anything else still reaches `_fail_closed`.
+    "Other" is other than the object referred to. Where the trigger condition
+    names that object ("a Mountain you control enters, ... other Mountains")
+    it is the permanent that entered, so the source counts if it is one
+    (Valakut's ruling of 2009-10-01); elsewhere it is the source. `None`, not
+    False, when the clause is not this shape, so anything else still reaches
+    `_fail_closed`.
     """
     match = _CONTROLLED_SUBTYPE_COUNT.match(clause)
     if match is None:
@@ -5799,9 +5766,14 @@ def _controlled_subtype_count_holds(game: "Game", clause: str, source: CardState
     controller = source.controller or game.active_player.username
     card_type = _card_type_for_word(subtype)
 
+    excluded = source.id
+    entering = _required_entering_subtype(ability.condition)
+    if event is not None and isinstance(entering, str) and entering.lower() in (subtype, f"{subtype}s"):
+        excluded = event.subject_id
+
     count = 0
     for state in game.permanents_controlled_by(controller):
-        if match.group("other") and state.id == source.id:
+        if match.group("other") and state.id == excluded:
             continue
         characteristics = game.characteristics_of(state)
         if card_type is not None:

@@ -40,13 +40,14 @@ type="rules")` in the session that wrote this file:
   rule at "and any" on every phrasing tried in this session**, and nothing here
   relies on the missing tail; the rules-text clause that does come back is what
   the Blood Moon test below rests on.
-- **CR 700.4** - ""Other" means any object other than the object being referred
-  to", which is what makes "five **other** Mountains" exclude Valakut itself
-  and so demand six Mountains on the battlefield.
+- **Valakut's ruling of 2009-10-01** (Scryfall) - "five or more Mountains
+  other than that new one", both when it triggers and when it resolves; the
+  new one leaving in between does not change the count.
 - **CR 205.3i** - Mountain is a land type (a subtype), not a card type, which
   is why reading this condition needs the subtype and not the type line.
 """
 
+import pytest
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from tests.scenarios.harness import Scenario
@@ -83,13 +84,13 @@ def _mountains(scenario, username="alice"):
 
 
 def test_a_sixth_mountain_entering_triggers_valakut():
-    """Five *other* Mountains besides Valakut (CR 700.4) - four already there
-    and the fifth entering - so CR 603.4's condition is true and the ability
-    triggers."""
+    """Five Mountains *other* than the one entering (CR 603.4, Valakut's ruling
+    of 2009-10-01) are already there, so the sixth triggers it."""
     scenario = _scenario(
         hand=["Mountain"],
         battlefield=[
             "Valakut, the Molten Pinnacle",
+            "Mountain",
             "Mountain",
             "Mountain",
             "Mountain",
@@ -103,15 +104,8 @@ def test_a_sixth_mountain_entering_triggers_valakut():
 
 
 def test_one_mountain_short_does_not_trigger_it():
-    """The same board one Mountain short, so CR 603.4's clause is false and the
-    ability never triggers - the count is a real count.
-
-    Note Valakut prints the type line "Land" with **no** Mountain subtype, so
-    on a board of plain Mountains it is not one of the things being counted and
-    CR 700.4's "other" changes nothing. The "other" only bites once something
-    has made Valakut itself a Mountain, which is
-    `test_under_dryad_valakut_itself_does_not_count` below.
-    """
+    """Four Mountains besides the entering one: the fifth does not trigger it
+    (CR 603.4). Valakut prints no Mountain subtype, so it is not counted."""
     scenario = _scenario(
         hand=["Mountain"],
         battlefield=[
@@ -119,9 +113,10 @@ def test_one_mountain_short_does_not_trigger_it():
             "Mountain",
             "Mountain",
             "Mountain",
+            "Mountain",
         ],
     )
-    assert len(_mountains(scenario)) == 3, "Valakut is a plain Land, not a Mountain"
+    assert len(_mountains(scenario)) == 4, "Valakut is a plain Land, not a Mountain"
 
     scenario.play_land("Mountain")
     scenario.game.put_triggers_on_stack()
@@ -193,6 +188,7 @@ def test_the_trigger_deals_three_to_a_chosen_target():
             "Mountain",
             "Mountain",
             "Mountain",
+            "Mountain",
         ],
     )
     scenario.will_choose_targets("bob", source="Valakut, the Molten Pinnacle")
@@ -236,7 +232,8 @@ def test_a_forest_entering_under_dryad_fires_the_trigger():
     """The combo, end to end: the land that enters is a Forest on the card and
     a Mountain on the board, so the *condition* is met by a land that prints no
     red mana - and the five other lands already out meet the intervening *if*
-    the same way."""
+    the same way, Valakut among them: it is a
+    Mountain other than the one that entered."""
     scenario = _scenario(
         hand=["Forest"],
         battlefield=[
@@ -248,7 +245,7 @@ def test_a_forest_entering_under_dryad_fires_the_trigger():
             "Wastes",
         ],
     )
-    assert len(_mountains(scenario)) == 5, "Valakut plus four, so four *other* Mountains"
+    assert len(_mountains(scenario)) == 5, "Valakut plus four, all other than the Forest to come"
 
     scenario.will_choose_targets("bob", source="Valakut, the Molten Pinnacle")
     scenario.play_land("Forest")
@@ -279,36 +276,6 @@ def test_under_dryad_one_land_short_still_does_not_trigger():
     scenario.game.put_triggers_on_stack()
 
     assert scenario.stack_names() == []
-
-
-def test_under_dryad_valakut_itself_does_not_count():
-    """CR 700.4's "other", finally load-bearing.
-
-    Under Dryad, Valakut *is* a Mountain, so a board with exactly five
-    Mountains on it - Valakut and four others, once the fifth land enters -
-    would satisfy "at least five Mountains" but not "at least five **other**
-    Mountains". It must not trigger, and the count that matters is five
-    besides Valakut, meaning six Mountains in play.
-    """
-    scenario = _scenario(
-        hand=["Forest"],
-        battlefield=[
-            "Dryad of the Ilysian Grove",
-            "Valakut, the Molten Pinnacle",
-            "Island",
-            "Swamp",
-            "Plains",
-        ],
-    )
-    scenario.play_land("Forest")
-
-    mountains = _mountains(scenario)
-    assert len(mountains) == 5, "five Mountains, one of which is Valakut"
-    assert _valakut(scenario) in mountains
-
-    scenario.game.put_triggers_on_stack()
-
-    assert scenario.stack_names() == [], "only four *other* Mountains"
 
 
 def test_dryad_does_not_make_itself_a_mountain():
@@ -434,3 +401,26 @@ def test_blood_moon_takes_valakuts_trigger_away_entirely():
     scenario.game.put_triggers_on_stack()
 
     assert scenario.stack_names() == [], "the trigger is not there to fire"
+
+
+# --------------------------------------------------------------------------
+# Which Mountain "other" leaves out
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("leaver", "life"), [("entering", 17), ("another", 20)])
+def test_only_a_mountain_that_did_not_trigger_it_leaving_lowers_the_count(leaver, life):
+    """The 2009-10-01 ruling's two cases, checked as it resolves (CR 603.4)."""
+    scenario = _scenario(
+        hand=["Mountain"], battlefield=["Valakut, the Molten Pinnacle"] + ["Mountain"] * 5
+    )
+    old = {state.id for state in _mountains(scenario)}
+    scenario.will_choose_targets("bob", source="Valakut, the Molten Pinnacle")
+    scenario.play_land("Mountain")
+    scenario.game.put_triggers_on_stack()
+
+    leaving = next(m for m in _mountains(scenario) if (m.id in old) == (leaver == "another"))
+    scenario.game.put_into_graveyard(leaving)
+    scenario.resolve_top()
+
+    assert scenario.player("bob").life == life
