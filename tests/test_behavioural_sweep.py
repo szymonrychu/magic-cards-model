@@ -6518,6 +6518,9 @@ def _activate(
     targets = (
         _pick(scenario, action.target_slots, text=ability.effect) if action is not None else []
     )
+    if re.search(r"\bchoose one\b", ability.effect, re.IGNORECASE):
+        # Insidious Fungus: each mode lists a slot, one mode takes targets.
+        targets = targets[:1]
     choices = _cost_choices(scenario, source, index, x_value, off_zone=False)
     sacrificing = choices.get("sacrificing")
     if sacrificing is None and re.search(r"sacrifice (this|~)", ability.cost.lower()):
