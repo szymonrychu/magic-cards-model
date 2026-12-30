@@ -986,12 +986,28 @@ class StackPriorityMixin:
             # Boiling Rock Rioter's "Exile target card from a graveyard" is
             # not a target its creature spell needs. `Casting.targeting` reads
             # the spell the same way when the cast is actually made.
-            profile = spell_profile_for_text(text, card.card if option is None else None)
-            if (
-                profile.understood
-                and profile.requirements
-                and profile.min_targets > 0
-                and not self._legal_target_candidates(profile, caster, card.id)
+            # CR 601.2c: a target an optional cost brings is chosen only if
+            # that cost is paid, so one payable choice with fillable targets
+            # is enough (teamwork is not offered to a cast made here).
+            kicked = kicked_instead_target_text(text)
+            teamwork = teamwork_instead_target_text(text)
+            if kicked is not None:
+                profiles = [profile_for_text(sentence) for sentence in kicked]
+            elif teamwork is not None:
+                profiles = [profile_for_text(teamwork[0])]
+            else:
+                read = spell_profile_for_text(text, card.card if option is None else None)
+                profiles = [read.for_gift_promise(False), read.for_gift_promise(True)]
+            if not any(
+                not profile.understood
+                or profile.min_targets == 0
+                or self._every_requirement_fillable(
+                    profile,
+                    self._legal_target_candidates(profile, caster, card.id),
+                    caster,
+                    card.id,
+                )
+                for profile in profiles
             ):
                 return False
         taken: set[UUID] = set()

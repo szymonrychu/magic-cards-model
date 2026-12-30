@@ -30,10 +30,12 @@ Boromir, Warden of the Tower
 Boseiju, Who Endures
 Boseiju, Who Shelters All
 Brainstorm
+Brazen Borrower
 Breeding Pool
 Brotherhood's End
 Brushland
 Cankerbloom
+Captain James T. Kirk
 Cavern of Souls
 Celestial Purge
 Cephalid Coliseum
@@ -77,6 +79,7 @@ Emeria, the Sky Ruin
 Emperor of Bones
 Emrakul, the Aeons Torn
 Endurance
+Enduring Innocence
 Engineered Explosives
 Ensnaring Bridge
 Ephemerate
@@ -117,14 +120,17 @@ Go Blank
 Goblin Bombardment
 Godless Shrine
 Grafdigger's Cage
+Gran-Gran
 Green Sun's Zenith
 Guide of Souls
 Guiding Hydra
 Haliya, Guided by Light
 Hallowed Fountain
 Hedge Maze
+Heritage Reclamation
 Hexhaven Invigorator
 Highly Illogical
+Hurkyl's Recall
 Icetill Explorer
 Ignoble Hierarch
 Indatha Triome
@@ -137,7 +143,9 @@ Karn, Argent Defender
 Karn, the Great Creator
 Knight of Autumn
 Knowledge Pool
+Kozilek's Command
 Lava Dart
+Leyline Binding
 Leyline of the Void
 Lightning Bolt
 Lion Sash
@@ -153,6 +161,7 @@ Malevolent Rumble
 March of Otherworldly Light
 Marsh Flats
 Martyr of Sands
+Meltdown
 Metallic Rebuke
 Meticulous Archive
 Mind Stone
@@ -171,6 +180,7 @@ Mystical Dispute
 Nissa, Worldwaker
 Noble Hierarch
 Oblivion Stone
+Obstinate Baloth
 Ocelot Pride
 Oliphaunt
 Omnath, Locus of Creation
@@ -185,6 +195,7 @@ Overlord of the Balemurk
 Persist
 Pest Control
 Phelia, Exuberant Shepherd
+Pick Your Poison
 Pithing Needle
 Plains
 Polluted Delta

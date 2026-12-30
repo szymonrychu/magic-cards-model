@@ -371,3 +371,70 @@ def test_flame_of_keld_three_still_adds_two_to_a_red_source_you_control():
 
     assert scenario.player("bob").life == 15
     assert wurm.zone is Zone.GRAVEYARD  # 5 damage to a 6/4; 3 would not kill it
+
+
+# -- Captain James T. Kirk: "choose one. If you have no cards in hand ..." -----
+
+KIRK = "Captain James T. Kirk"
+LOOT = "Discard a card, then draw a card."
+OFFICER = "Create a 1/1 red Officer creature token."
+PUMP = "Creatures you control get +1/+0 until end of turn."
+
+
+def _kirk(hand: list[str], *modes: str):
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=[KIRK], hand=hand, library=["Mountain"] * 3)
+        .player("bob")
+        .build()
+    )
+    _choose(scenario, *modes)
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    kirk = scenario.creature(KIRK, "alice")
+    scenario.attack_with(kirk)
+    scenario.game.put_triggers_on_stack()
+    _resolve_all(scenario)
+    return scenario, kirk
+
+
+def _officers(scenario) -> list:
+    return [s for s in scenario.game.battlefield if s.name == "Officer Token"]
+
+
+def test_kirk_attacking_with_a_card_in_hand_chooses_one_mode_to_loot():
+    scenario, kirk = _kirk(["Island"], LOOT)
+
+    alice = scenario.player("alice")
+    assert [c.name for c in alice.graveyard] == ["Island"]
+    assert [c.name for c in alice.hand] == ["Mountain"]
+    assert _officers(scenario) == []
+    assert len(_mode_questions(scenario)) == 1
+    assert scenario.game.characteristics_of(kirk).power == 2
+
+
+def test_kirk_with_an_empty_hand_may_choose_every_mode():
+    """Modes resolve in printed order (CR 608.2c): nothing to discard but the
+    draw still happens, then the token, which the pump also reaches."""
+    scenario, kirk = _kirk([], LOOT, OFFICER, PUMP)
+
+    assert [c.name for c in scenario.player("alice").hand] == ["Mountain"]
+    (officer,) = _officers(scenario)
+    assert scenario.game.characteristics_of(officer).power == 2
+    assert scenario.game.characteristics_of(kirk).power == 3
+
+
+def test_kirk_entering_creates_an_officer():
+    scenario = (
+        Scenario()
+        .player("alice", hand=[KIRK, "Island"], battlefield=["Mountain"] * 3)
+        .player("bob")
+        .build()
+    )
+    scenario.will_choose_mode(OFFICER, username="alice")
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_and_resolve(KIRK, *scenario.untapped_sources(*["Mountain"] * 3))
+    scenario.game.put_triggers_on_stack()
+    _resolve_all(scenario)
+
+    assert len(_officers(scenario)) == 1

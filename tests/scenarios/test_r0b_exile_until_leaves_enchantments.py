@@ -385,3 +385,36 @@ def test_dimensional_exile_leaving_before_its_trigger_resolves_exiles_nothing():
 
     assert aura.zone is Zone.GRAVEYARD
     assert angel.zone is Zone.BATTLEFIELD
+
+
+# --------------------------------------------------------------------------
+# Leyline Binding
+# --------------------------------------------------------------------------
+
+
+def test_leyline_binding_exiles_a_nonland_permanent_until_it_leaves():
+    """CR 610.3: any mana value, no creature needed; it returns when the
+    Binding leaves. One basic land type, so the spell costs {4}{W}."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Leyline Binding"], battlefield=["Plains"] * 5)
+        .player("bob", battlefield=["Serra Angel", "Forest"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    angel = scenario.creature("Serra Angel", "bob")
+
+    scenario.choose_trigger_targets("Leyline Binding", [angel])
+    binding = scenario.cast_and_resolve(
+        "Leyline Binding", *scenario.untapped_sources(*["Plains"] * 5)
+    )
+    settle(scenario)
+
+    assert angel.zone is Zone.EXILE
+
+    scenario.game.destroy(binding)
+    settle(scenario)
+
+    assert angel.zone is Zone.BATTLEFIELD
+    assert scenario.game.controller_of(angel).username == "bob"

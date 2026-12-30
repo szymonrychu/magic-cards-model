@@ -846,7 +846,24 @@ class TriggersDecisionsMixin:
         profile = profile_for_text(mode_effect_body(mode))
         if not profile.understood or not profile.requirements or profile.min_targets == 0:
             return True
-        return bool(self._legal_target_candidates(profile, ability.controller, ability.source_id))
+        candidates = self._legal_target_candidates(profile, ability.controller, ability.source_id)
+        return self._every_requirement_fillable(
+            profile, candidates, ability.controller, ability.source_id
+        )
+
+    def _every_requirement_fillable(
+        self: "Game",
+        profile: TargetingProfile,
+        candidates: "list[Targetable | AbilityOnStack]",
+        controller: str,
+        source_id: UUID | None,
+    ) -> bool:
+        """CR 601.2c: whether each requirement of `profile` has at least as
+        many of `candidates` as it must take. "Up to" requires none."""
+        return all(
+            sum(r.rejects(c, controller, self, source_id) is None for c in candidates) >= r.minimum
+            for r in profile.requirements
+        )
 
     def _order_triggers_by_controller(
         self: "Game", ordered: list[AbilityOnStack]
@@ -1161,8 +1178,9 @@ class TriggersDecisionsMixin:
           nothing;
         - nothing satisfies it and the requirement was mandatory
           (`profile.min_targets` > 0, a plain "target permanent" with no
-          "up to") - `None`, so the caller never puts the ability where it
-          would sit doing nothing: CR 603.3d removes a triggered ability from
+          "up to"), or has fewer legal candidates than it requires ("two
+          target permanents" with one) - `None`, so the caller never puts
+          the ability where it would sit doing nothing: CR 603.3d removes a triggered ability from
           the stack in this case, and CR 601.2e/602.2b makes an activation
           with no legal target for a mandatory requirement illegal to begin
           at all (the same refusal `Game.cast_during_resolution` already gives
@@ -1187,7 +1205,8 @@ class TriggersDecisionsMixin:
         candidates = self._legal_target_candidates(profile, controller, source_id)
         if excluding:
             candidates = [c for c in candidates if TargetRef.coerce(c) not in excluding]
-        if not candidates:
+        fillable = self._every_requirement_fillable(profile, candidates, controller, source_id)
+        if not candidates or not fillable:
             self.targeting_notices.append(
                 TargetingNotice(
                     kind=TargetingNoticeKind.NO_LEGAL_TARGET,
@@ -1196,8 +1215,10 @@ class TriggersDecisionsMixin:
                     text=text,
                 )
             )
-            return None if profile.min_targets > 0 else []
+            return [] if fillable else None
 
+        # One object may serve two instances of "target" (CR 601.2c), so the
+        # distinct candidates can be fewer than the targets required.
         minimum = min(profile.min_targets, len(candidates))
         across = any(
             r.distinct_controllers

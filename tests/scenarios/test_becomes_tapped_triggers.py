@@ -311,3 +311,28 @@ def test_magda_does_not_trigger_for_a_non_dwarf_creature_tapping():
     scenario.game.put_triggers_on_stack()
 
     assert scenario.stack_names() == []
+
+
+# --------------------------------------------------------------------------
+# Gran-Gran
+# --------------------------------------------------------------------------
+
+
+def test_gran_gran_loots_when_it_becomes_tapped():
+    """Draw, then discard: the card drawn can be the one discarded."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", battlefield=["Gran-Gran"], library=["Plains", "Island"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    scenario.attack_with(scenario.creature("Gran-Gran", "alice"))
+    scenario.game.put_triggers_on_stack()
+    scenario.resolve_top()
+
+    alice = scenario.player("alice")
+    assert [c.name for c in alice.graveyard] == ["Plains"]
+    assert alice.hand == []
+    assert [c.name for c in alice.library] == ["Island"]

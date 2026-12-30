@@ -2482,6 +2482,10 @@ class Game(
     #: 196: an annihilator listed after other keywords on a shared keyword line
     #: is now read, so its trigger sacrifices where an older dump resolved it
     #: as nothing.
+    #: 195: a target requirement with fewer legal candidates than it takes is
+    #: unfillable (CR 601.2c, 603.3d): such a trigger is removed and such a
+    #: spell or activation refused, where an older build let it go on the stack
+    #: with fewer targets, so a replayed command log can differ.
     #: 194: reported cards (S-833, batch D3): a cycling cost that sacrifices a
     #: land can be paid, and "you may exile ..., then return that card" returns
     #: the exiled card, where an older dump resolved it as nothing.

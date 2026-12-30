@@ -23,6 +23,8 @@ Every CR number here was looked up with `mise run rules:find` in the session
 that wrote this file: CR 701.21a, 608.2d, 101.4, 111.1, 700.2a, 115.10a.
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.machines.decisions import DecisionKind
 from magic_cards_model.models import Zone
@@ -307,3 +309,33 @@ def test_clip_wings_with_no_flyer_sacrifices_nothing():
     scenario.cast_and_resolve("Clip Wings", *forests, username="alice")
 
     assert bears.zone is Zone.BATTLEFIELD
+
+
+# -- Pick Your Poison: artifact, enchantment, or creature with flying --------
+
+
+@pytest.mark.parametrize(
+    ("mode", "sacrificed"),
+    [(1, "Sol Ring"), (2, "Leyline Binding"), (3, "Serra Angel")],
+)
+def test_pick_your_poison_mode_sacrifices_only_its_kind(mode: int, sacrificed: str):
+    """CR 700.2a, 701.21a: each mode takes one permanent of its own kind from
+    the opponent and nothing of the caster's."""
+    kinds = ["Sol Ring", "Leyline Binding", "Serra Angel"]
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Pick Your Poison"], battlefield=["Forest", *kinds])
+        .player("bob", battlefield=[*kinds, "Grizzly Bears"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    casting = scenario.cast("Pick Your Poison")
+    casting.choose_modes([mode])
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources("Forest"))
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+
+    assert [c.name for c in scenario.player("bob").graveyard] == [sacrificed]
+    assert scenario.player("alice").graveyard[0].name == "Pick Your Poison"
+    assert len(scenario.player("alice").graveyard) == 1

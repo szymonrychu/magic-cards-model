@@ -451,3 +451,38 @@ def test_explosives_at_zero_takes_moloid_tokens_and_spares_dryad_arbor():
     names = scenario.battlefield_names()
     assert "Moloid" not in names
     assert "Dryad Arbor" in names
+
+
+# -- Meltdown: destroy each artifact with mana value X or less ----------------
+
+
+def test_meltdown_destroys_only_artifacts_with_mana_value_x_or_less():
+    """X=1: Memnite (0) and Sol Ring (1) go, on both sides of the board. An
+    artifact costing more and a cheap nonartifact creature stay."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Meltdown"],
+            battlefield=["Mountain", "Mountain", "Sol Ring"],
+        )
+        .player("bob", battlefield=["Memnite", "Steel Hellkite", "Llanowar Elves"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    ring = scenario.find("Sol Ring", Zone.BATTLEFIELD, "alice")
+    memnite = scenario.creature("Memnite", "bob")
+    hellkite = scenario.creature("Steel Hellkite", "bob")
+    elves = scenario.creature("Llanowar Elves", "bob")
+
+    casting = scenario.cast("Meltdown")
+    payment = casting.determine_cost(x_value=1)
+    casting.begin_paying()
+    scenario.pay_with(payment, *scenario.untapped_sources("Mountain", "Mountain"))
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+
+    assert memnite.zone is Zone.GRAVEYARD
+    assert ring.zone is Zone.GRAVEYARD
+    assert hellkite.zone is Zone.BATTLEFIELD
+    assert elves.zone is Zone.BATTLEFIELD
