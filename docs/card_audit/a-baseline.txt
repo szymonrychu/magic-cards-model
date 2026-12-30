@@ -1,14 +1,19 @@
 Abandoned Air Temple
+Abhorrent Oculus
 Abiding Grace
 Abstergo Entertainment
+Acidic Slime
 Adarkar Wastes
 Ajani, Nacatl Pariah
 All Is Dust
 Ancient Stirrings
+Arboreal Grazer
+Archon of Cruelty
 Arena of Glory
 Arid Mesa
 Assassin's Trophy
 Assault Strobe
+Aven Mindcensor
 Belladonna Took
 Birds of Paradise
 Birthing Ritual
@@ -31,6 +36,8 @@ Celestial Purge
 Cephalid Coliseum
 Chalice of the Void
 Cinder Glade
+Cityscape Leveler
+Clarion Conqueror
 Cling to Dust
 Coiling Oracle
 Collector Ouphe
@@ -56,8 +63,10 @@ Dryad Arbor
 Duress
 Eldrazi Temple
 Elegant Parlor
+Elesh Norn, Mother of Machines
 Emeria, the Sky Ruin
 Emperor of Bones
+Endurance
 Engineered Explosives
 Ensnaring Bridge
 Ephemerate
@@ -65,12 +74,14 @@ Eternal Witness
 Expedition Map
 Expressive Iteration
 Extinguisher Battleship
+Faerie Macabre
 Faithless Looting
 Fallaji Archaeologist
 Fatal Push
 Fiery Islet
 Flagstones of Trokair
 Flare of Denial
+Flickerwisp
 Flooded Strand
 Flow State
 Force of Negation
@@ -79,6 +90,7 @@ Force of Will
 Forest
 Galvanic Discharge
 Gemstone Caverns
+Generous Ent
 Genesis Device
 Germinate Recruits
 Ghost Quarter
@@ -96,6 +108,7 @@ Guide of Souls
 Guiding Hydra
 Hallowed Fountain
 Hedge Maze
+Hexhaven Invigorator
 Icetill Explorer
 Ignoble Hierarch
 Indatha Triome
@@ -116,6 +129,7 @@ Lotus Petal
 Lush Portico
 Lórien Revealed
 Madcap Experiment
+Magmatic Hellkite
 Malevolent Rumble
 March of Otherworldly Light
 Marsh Flats
@@ -130,6 +144,7 @@ Mistveil Plains
 Misty Rainforest
 Mockingbird
 Mold Shambler
+Monastery Swiftspear
 Monstrous Rage
 Mountain
 Mutagenic Growth
@@ -137,6 +152,7 @@ Mystical Dispute
 Nissa, Worldwaker
 Noble Hierarch
 Oblivion Stone
+Ocelot Pride
 Omnath, Locus of Creation
 Orcish Bowmasters
 Orim's Chant
@@ -144,12 +160,14 @@ Otawara, Soaring City
 Overgrown Tomb
 Overlord of the Balemurk
 Persist
+Phelia, Exuberant Shepherd
 Pithing Needle
 Plains
 Polluted Delta
 Ponder
 Portent of Calamity
 Preordain
+Primeval Titan
 Prismatic Ending
 Pyroclasm
 Ragavan, Nimble Pilferer
@@ -169,9 +187,12 @@ Shape Anew
 Shardless Agent
 Sheoldred's Edict
 Sink into Stupor
+Sire of Seven Deaths
 Skyclave Apparition
 Snow-Covered Island
+Solitude
 Soulless Jailer
+Sowing Mycospawn
 Spara's Headquarters
 Spell Pierce
 Spell Snare
@@ -184,6 +205,7 @@ Street Wraith
 Strike It Rich
 Striped Riverwinder
 Stubborn Denial
+Subtlety
 Sunbaked Canyon
 Sundering Titan
 Superior Spider-Man
@@ -200,6 +222,7 @@ Thought-Knot Seer
 Thoughtseize
 Thraben Charm
 Thraben Inspector
+Thrun, Breaker of Silence
 Thundering Falls
 Tishana's Tidebinder
 Tooth and Nail
@@ -207,6 +230,7 @@ Tormod's Crypt
 Torpor Orb
 Toxic Deluge
 Trinisphere
+Ugin's Binding
 Ugin's Labyrinth
 Ugin, Eye of the Storms
 Ulamog, the Ceaseless Hunger
@@ -232,11 +256,14 @@ Wastes
 Watery Grave
 Way of the Paradox
 Wear
+White Orchid Phantom
 Windswept Heath
 Wistfulness
 Witch Enchanter
 Wooded Foothills
+World Breaker
 Wrath of the Skies
+Xenagos, God of Revels
 Yavimaya Coast
 Yavimaya, Cradle of Growth
 Ziatora's Proving Ground

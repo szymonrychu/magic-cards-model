@@ -25,6 +25,8 @@ quality. Counterspell countered Supreme Verdict - a wrong board state, not an
 absent one.
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.machines.casting_restrictions import cannot_be_countered
 from magic_cards_model.models import Zone
@@ -105,3 +107,22 @@ def test_a_counterspell_resolves_against_supreme_verdict_and_does_nothing():
     scenario.resolve_top()
     assert verdict.zone is Zone.GRAVEYARD
     assert [c.name for c in scenario.game.battlefield if c.name == "Grizzly Bears"] == []
+
+
+@pytest.mark.parametrize("name", ["Emrakul, the Aeons Torn", "Thrun, Breaker of Silence"])
+def test_every_printed_uncounterable_spell_survives_counterspell(name: str):
+    """CR 101.2."""
+    scenario = (
+        Scenario()
+        .player("alice", hand=[name], battlefield=["Forest"] * 15, library=["Forest"])
+        .player("bob", hand=["Counterspell"], battlefield=["Island", "Island"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    spell = scenario.cast_onto_stack(name, auto=True)
+    scenario.pass_priority("alice")
+    scenario.cast_and_resolve("Counterspell", username="bob", auto=True, targets=[spell])
+    while spell.zone is Zone.STACK:
+        scenario.pass_until_resolved()
+
+    assert spell.zone is Zone.BATTLEFIELD

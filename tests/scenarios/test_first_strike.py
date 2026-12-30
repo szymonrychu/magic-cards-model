@@ -10,6 +10,8 @@ That ordering is the whole point: state-based actions run between the two
 steps, so a creature killed by first strike never strikes back.
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from tests.scenarios.harness import Scenario
@@ -171,3 +173,19 @@ def test_first_strike_damage_counts_toward_lethal_in_the_second_step():
 
     scenario.game.combat_damage_step()
     assert bears.zone is Zone.GRAVEYARD
+
+
+@pytest.mark.parametrize("name", ["Ocelot Pride", "Sire of Seven Deaths", "White Orchid Phantom"])
+def test_every_printed_first_striker_kills_before_it_is_struck(name: str):
+    """CR 702.7b: the card blocks, its attacker dies first and deals nothing."""
+    scenario = duel("Llanowar Elves", name).build()
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    elves = scenario.creature("Llanowar Elves")
+    blocker = scenario.creature(name, "bob")
+    scenario.attack_with(elves)
+    scenario.block(elves, blocker)
+    scenario.combat_damage()
+
+    assert elves.zone is Zone.GRAVEYARD
+    assert blocker.zone is Zone.BATTLEFIELD
+    assert blocker.damage == 0
