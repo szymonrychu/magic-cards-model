@@ -582,6 +582,20 @@ def own_optional_cost(oracle_text: str) -> "ManaCost | None":
     return None if cost is None or cost.x_count else cost
 
 
+_UNSPENT_RE = re.compile(
+    r"^When you cast this spell, if \{(?P<symbol>[WUBRGC])\} wasn't spent to cast it",
+    re.MULTILINE,
+)
+
+
+def own_unspent_color(oracle_text: str) -> Color | None:
+    """The mana a card's own cast trigger wants left out of its cost
+    (`ManaSpend.keep_unspent`): Wumpus Aberration's "if {C} wasn't spent to
+    cast it". `None` without such a clause."""
+    match = _UNSPENT_RE.search(oracle_text)
+    return None if match is None else Color(match.group("symbol"))
+
+
 class ManaColorRule(EngineModel):
     """CR 609.4b through a static ability that re-reads what colour specific
     mana counts as: Celestial Dawn's "You may spend white mana as though it
@@ -645,6 +659,9 @@ class ManaSpend(EngineModel):
     may_pay: ManaCost | None = None
     """What the spell's own cast or enters trigger lets its caster pay next
     (`own_optional_cost`), which automatic payment tries to leave mana for."""
+    keep_unspent: Color | None = None
+    """The mana the spell's own trigger asks not to be paid with
+    (`own_unspent_color`), which automatic payment avoids where it can."""
 
     types: SortedFrozenSet[Type] = frozenset()
     subtypes: SortedFrozenSet[str] = frozenset()
@@ -776,6 +793,7 @@ class ManaSpend(EngineModel):
             update={
                 "card_id": getattr(card, "id", None),
                 "may_pay": own_optional_cost(getattr(card, "oracle_text", "") or ""),
+                "keep_unspent": own_unspent_color(getattr(card, "oracle_text", "") or ""),
                 "mana_value": float(base) + x_count * x_value,
                 "x_in_cost": x_count > 0,
                 "has_foretell": _FORETELL_LINE_RE.search(getattr(card, "oracle_text", "") or "")

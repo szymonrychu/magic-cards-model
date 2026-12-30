@@ -320,3 +320,28 @@ def test_auto_tap_keeps_the_spells_own_optional_trigger_cost_payable(
 )
 def test_which_optional_trigger_costs_are_the_spells_own(text, cost):
     assert own_optional_cost(text) == (cost and ManaCost.parse(cost))
+
+
+@pytest.mark.parametrize(
+    ("forests", "tapped", "triggers"),
+    [
+        # "if {C} wasn't spent to cast it": the Wastes stays out of the cost.
+        (4, ["Forest"] * 4, ["Wumpus Aberration's triggered ability"]),
+        # Without a fourth coloured source the spell is still paid.
+        (3, ["Forest"] * 3 + ["Wastes"], []),
+    ],
+)
+def test_auto_tap_leaves_out_the_mana_the_cast_trigger_wants_unspent(forests, tapped, triggers):
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Wumpus Aberration"], battlefield=["Wastes", *["Forest"] * forests])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_onto_stack("Wumpus Aberration", username="alice", auto=True)
+
+    alice = scenario.game.permanents_controlled_by("alice")
+    assert sorted(s.name for s in alice if s.tapped) == tapped
+    assert scenario.stack_names()[1:] == triggers
