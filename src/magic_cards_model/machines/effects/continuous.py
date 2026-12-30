@@ -12859,10 +12859,11 @@ def _parse_group_loses_keyword_clause(clause: str, *, for_spell: bool) -> Target
     return effect
 
 
+@SPELL_TEXT.rung("s10")
 @ABILITY_TEXT.rung("s33")
 def _parse_group_loses_keyword_text(text: str) -> AbilityEffect | None:
-    """`_parse_group_loses_keyword_clause` on the whole ability text, ahead of
-    the clause split: "lose hexproof and indestructible" is one instruction."""
+    """`_parse_group_loses_keyword_clause` on the whole ability or spell text,
+    ahead of the clause split: "lose hexproof and indestructible" is one instruction."""
     return _parse_group_loses_keyword_clause(text, for_spell=False)
 
 

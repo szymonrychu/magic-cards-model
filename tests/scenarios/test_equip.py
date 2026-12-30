@@ -426,10 +426,14 @@ def test_equipment_state_based_actions_leave_a_karn_animated_host_alone():
     assert equipped_creature(scenario.game, cutter) is ring
 
 
-def _shadowspear(bob: list[str]):
+def _shadowspear(bob: list[str], hand: list[str] | None = None):
     scenario = (
         Scenario()
-        .player("alice", battlefield=["Shadowspear", "Grizzly Bears", *["Mountain"] * 3])
+        .player(
+            "alice",
+            hand=hand or [],
+            battlefield=["Shadowspear", "Grizzly Bears", *["Mountain"] * 3],
+        )
         .player("bob", battlefield=bob)
         .build()
     )
@@ -453,16 +457,104 @@ def test_shadowspear_equips_for_two_and_grants_size_trample_and_lifelink():
 def test_shadowspear_strips_hexproof_and_indestructible_from_opponents_permanents():
     """CR 702.11b, 702.12b: once stripped, the Scout can be targeted and the
     Myr's lethal damage destroys it."""
-    scenario = _shadowspear(["Gladecover Scout", "Darksteel Myr"])
+    scenario = _shadowspear(["Gladecover Scout", "Darksteel Myr"], hand=["Lightning Bolt"])
     spear = scenario.find("Shadowspear", Zone.BATTLEFIELD, "alice")
     scout = scenario.creature("Gladecover Scout", "bob")
     myr = scenario.creature("Darksteel Myr", "bob")
-    (mountain,) = scenario.untapped_sources("Mountain")
+    first, second, _third = scenario.untapped_sources(*["Mountain"] * 3)
 
-    scenario.activate(spear, mountain, index=0)
+    with pytest.raises(ValueError):
+        scenario.cast_and_resolve("Lightning Bolt", second, targets=[scout])
+    scenario.activate(spear, first, index=0)
     scenario.pass_until_resolved()
+    scenario.cast_and_resolve("Lightning Bolt", second, targets=[scout])
 
-    assert not has_keyword(scout, "hexproof", scenario.game)
+    assert scout.zone is Zone.GRAVEYARD
     myr.damage = 1
     scenario.state_based_actions()
     assert myr.zone is Zone.GRAVEYARD
+
+
+def test_bonds_of_mortality_strips_hexproof_and_indestructible_from_opponents_creatures():
+    """CR 613.1f: the second printing of the group keyword loss, on creatures."""
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Bonds of Mortality", "Darksteel Myr", "Forest"])
+        .player("bob", battlefield=["Gladecover Scout", "Darksteel Myr"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    bonds = scenario.find("Bonds of Mortality", Zone.BATTLEFIELD, "alice")
+
+    scenario.activate(bonds, *scenario.untapped_sources("Forest"), index=0)
+    scenario.pass_until_resolved()
+
+    theirs = scenario.creature("Darksteel Myr", "bob")
+    assert not has_keyword(scenario.creature("Gladecover Scout", "bob"), "hexproof", scenario.game)
+    assert not has_keyword(theirs, "indestructible", scenario.game)
+    assert has_keyword(scenario.creature("Darksteel Myr", "alice"), "indestructible", scenario.game)
+
+
+def test_whiteout_takes_flying_from_all_creatures():
+    """The group keyword loss as a whole spell (CR 613.1f)."""
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Whiteout"], battlefield=["Ornithopter", "Forest", "Forest"])
+        .player("bob", battlefield=["Ornithopter"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_and_resolve("Whiteout", *scenario.untapped_sources("Forest", "Forest"))
+
+    for owner in ("alice", "bob"):
+        assert not has_keyword(scenario.creature("Ornithopter", owner), "flying", scenario.game)
+
+
+def test_exterminatus_strips_indestructible_from_opponents_before_destroying():
+    """CR 608.2c: the loss applies first, so the opponent's Myr is destroyed
+    and the caster's survives."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Exterminatus"],
+            battlefield=["Darksteel Myr", *["Plains"] * 4, *["Swamp"] * 3],
+        )
+        .player("bob", battlefield=["Darksteel Myr"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    mine = scenario.creature("Darksteel Myr", "alice")
+    theirs = scenario.creature("Darksteel Myr", "bob")
+
+    scenario.cast_and_resolve(
+        "Exterminatus", *scenario.untapped_sources(*["Plains"] * 4, *["Swamp"] * 3)
+    )
+
+    assert theirs.zone is Zone.GRAVEYARD
+    assert mine.zone is Zone.BATTLEFIELD
+
+
+def test_heroic_intervention_protects_every_permanent_you_control():
+    """CR 702.11b, 702.12b: "Permanents" is not a subtype; a land is covered
+    too, and the opponent's permanents are not."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice", hand=["Heroic Intervention"], battlefield=["Grizzly Bears", "Forest", "Forest"]
+        )
+        .player("bob", battlefield=["Grizzly Bears"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    mine = scenario.creature("Grizzly Bears", "alice")
+    theirs = scenario.creature("Grizzly Bears", "bob")
+    forests = scenario.untapped_sources("Forest", "Forest")
+
+    scenario.cast_and_resolve("Heroic Intervention", *forests)
+
+    for permanent in (mine, *forests):
+        assert has_keyword(permanent, "hexproof", scenario.game)
+        assert has_keyword(permanent, "indestructible", scenario.game)
+    assert not has_keyword(theirs, "indestructible", scenario.game)

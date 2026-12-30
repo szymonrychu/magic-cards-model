@@ -2481,7 +2481,8 @@ class Game(
     #: an older dump would have resolved the same text as a no-op.
     #: 197: "target creature deals N damage to itself" damages the target, not
     #: the source, and "permanents your opponents control lose hexproof and
-    #: indestructible" applies, where an older dump resolved both differently.
+    #: indestructible" applies, where an older dump resolved both differently;
+    #: "Permanents you control gain ..." is no longer read as a subtype list.
     #: 196: an annihilator listed after other keywords on a shared keyword line
     #: is now read, so its trigger sacrifices where an older dump resolved it
     #: as nothing.
