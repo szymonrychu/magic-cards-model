@@ -2830,7 +2830,10 @@ def _enchanted_host(scenario: PlayedScenario, condition: str | None) -> CardStat
     ]
     if not candidates:
         return None
-    pick = min(candidates, key=lambda card: (len(card.oracle_text or ""), card.name))
+    pick = min(
+        candidates,
+        key=lambda card: (_new_to_pool(card), len(card.oracle_text or ""), card.name),
+    )
     host = card_state(pick.name, Zone.BATTLEFIELD, controller=ALICE, owner=ALICE)
     host.bind_to_game(scenario.game)
     scenario.game.battlefield.append(host)
