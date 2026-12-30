@@ -4650,7 +4650,7 @@ def _target_and_same_name_pump_builder(power: int, toughness: int) -> EffectBuil
 #: permanent a resolving permanent spell becomes is the same object it was on
 #: the stack, which is why "it gains haste" reaches the creature at all).
 _MANA_SPEND_EFFECT_RE = re.compile(
-    r"^if that mana is spent on an? (?P<what>[a-z]+) spell, "
+    r"^if (?:any of )?that mana is spent on an? (?P<what>[a-z]+) spell, "
     r"it gains (?P<keyword>[a-z ]+) until end of turn\.?$",
     re.IGNORECASE,
 )

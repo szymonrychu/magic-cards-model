@@ -32,7 +32,7 @@
   "mana_cost": "",
   "cmc": 0.0,
   "type_line": "Land",
-  "oracle_text": "Forsaken Crossroads enters the battlefield tapped.\nAs Forsaken Crossroads enters the battlefield, choose a color.\nWhen Forsaken Crossroads enters the battlefield, scry 1. If you weren't the starting player, you may untap Forsaken Crossroads instead.\n{T}: Add one mana of the chosen color.",
+  "oracle_text": "This land enters tapped. As it enters, choose a color.\nWhen this land enters, scry 1. If you weren't the starting player, you may untap this land instead.\n{T}: Add one mana of the chosen color.",
   "colors": [],
   "color_identity": [],
   "keywords": [

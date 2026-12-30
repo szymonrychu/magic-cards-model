@@ -34,7 +34,7 @@
   "mana_cost": "{G}{G}",
   "cmc": 2.0,
   "type_line": "Creature \u2014 Human Werewolf",
-  "oracle_text": "Pack tactics \u2014 Whenever this creature attacks, if you attacked with creatures with total power 6 or greater this combat, draw a card.\n{3}{G}: Until end of turn, this creature has base power and toughness 5/3, gains trample, and isn't a Human.",
+  "oracle_text": "Pack tactics \u2014 Whenever this creature attacks, if you attacked with creatures with total power 6 or greater this combat, draw a card.\n{3}{G}: Until end of turn, this creature has base power and toughness 5/3, gains trample, and is a Werewolf.",
   "power": "3",
   "toughness": "3",
   "colors": [

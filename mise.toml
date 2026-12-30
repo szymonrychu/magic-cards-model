@@ -31,6 +31,10 @@ run = "uv run pytest --ignore=tests/test_behavioural_sweep.py -n 6"
 description = "Add and prove cards: card check|new|find|set (see scripts/card.py --help)"
 run = "uv run python scripts/card.py"
 
+[tasks."card:text"]
+description = "Stored card text against Scryfall's bulk data (docs/card-text.md): mise run card:text [-- --write]"
+run = "uv run python scripts/card_text.py"
+
 # One CI shard of the quick suite (same scope as `test`: everything but the
 # behavioural sweep). Files are split by scripts/ci_shard.py (balanced on
 # tests/ci_weights.json); the workflow runs SHARD_COUNT of these in parallel.

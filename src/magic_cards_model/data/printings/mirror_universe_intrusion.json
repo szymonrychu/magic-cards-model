@@ -33,7 +33,7 @@
   "mana_cost": "{1}{U}{B}",
   "cmc": 3.0,
   "type_line": "Sorcery",
-  "oracle_text": "Kicker {4}{U}{B} (You may pay an additional 4 as you cast this spell.)\nCreate a token that's a copy of target creature an opponent controls, except it has menace. If this spell was kicked, instead for each creature target opponent controls, create a token that's a copy of that creature, except it has menace.",
+  "oracle_text": "Kicker {4}{U}{B} (You may pay an additional {4}{U}{B} as you cast this spell.)\nCreate a token that's a copy of target creature an opponent controls, except it has menace. If this spell was kicked, instead for each creature target opponent controls, create a token that's a copy of that creature, except it has menace.",
   "colors": [
     "B",
     "U"
