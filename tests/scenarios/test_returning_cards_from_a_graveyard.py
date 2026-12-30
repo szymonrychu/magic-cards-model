@@ -1037,3 +1037,28 @@ def test_aftermath_analyst_returns_only_lands_and_taps_them():
     assert mountain.tapped is True
     assert bolt.zone is Zone.GRAVEYARD, "not a land card"
     assert analyst.zone is Zone.GRAVEYARD, "sacrificed as the cost was paid"
+
+
+@pytest.mark.parametrize("taken", [True, False])
+def test_ovalchase_daredevil_may_return_when_an_artifact_enters(taken):
+    """A trigger that functions from the graveyard (CR 113.6k)."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player(
+            "alice",
+            graveyard=["Ovalchase Daredevil"],
+            hand=["Ornithopter"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    daredevil = scenario.find("Ovalchase Daredevil", Zone.GRAVEYARD, "alice")
+    scenario.will_take_the_may(taken, username="alice")
+
+    scenario.cast_and_resolve("Ornithopter")
+    scenario.game.put_triggers_on_stack()
+    scenario.pass_until_resolved()
+
+    assert daredevil.zone is (Zone.HAND if taken else Zone.GRAVEYARD)
