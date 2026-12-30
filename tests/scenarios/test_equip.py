@@ -29,6 +29,7 @@ see `docs/engine-coverage.md`.
 import pytest
 
 from magic_cards_model.machines import Step
+from magic_cards_model.machines.combat import has_keyword
 from magic_cards_model.machines.keywords import (
     attachment_state_based_actions,
     equip_activation,
@@ -423,3 +424,45 @@ def test_equipment_state_based_actions_leave_a_karn_animated_host_alone():
 
     assert equipment_state_based_actions(scenario.game) == []
     assert equipped_creature(scenario.game, cutter) is ring
+
+
+def _shadowspear(bob: list[str]):
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Shadowspear", "Grizzly Bears", *["Mountain"] * 3])
+        .player("bob", battlefield=bob)
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    return scenario
+
+
+def test_shadowspear_equips_for_two_and_grants_size_trample_and_lifelink():
+    scenario = _shadowspear([])
+    spear = scenario.find("Shadowspear", Zone.BATTLEFIELD, "alice")
+    bears = scenario.creature("Grizzly Bears", "alice")
+
+    equip(scenario, spear, bears).resolve()
+
+    computed = scenario.game.characteristics_of(bears)
+    assert (computed.power, computed.toughness) == (3, 3)
+    assert has_keyword(bears, "trample", scenario.game)
+    assert has_keyword(bears, "lifelink", scenario.game)
+
+
+def test_shadowspear_strips_hexproof_and_indestructible_from_opponents_permanents():
+    """CR 702.11b, 702.12b: once stripped, the Scout can be targeted and the
+    Myr's lethal damage destroys it."""
+    scenario = _shadowspear(["Gladecover Scout", "Darksteel Myr"])
+    spear = scenario.find("Shadowspear", Zone.BATTLEFIELD, "alice")
+    scout = scenario.creature("Gladecover Scout", "bob")
+    myr = scenario.creature("Darksteel Myr", "bob")
+    (mountain,) = scenario.untapped_sources("Mountain")
+
+    scenario.activate(spear, mountain, index=0)
+    scenario.pass_until_resolved()
+
+    assert not has_keyword(scout, "hexproof", scenario.game)
+    myr.damage = 1
+    scenario.state_based_actions()
+    assert myr.zone is Zone.GRAVEYARD

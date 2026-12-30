@@ -905,7 +905,7 @@ _MASS_SUBJECT_RE = re.compile(
 #: creature types already gets from a bare type list everywhere else in this
 #: file.
 _MASS_SUBTYPE_SUBJECT_RE = re.compile(
-    r"^(?![Cc]reatures?\b)(?!(?:Artifacts|Enchantments|Lands|Planeswalkers|Battles)\b)"
+    r"^(?![Cc]reatures?\b)(?!(?:Artifacts|Enchantments|Lands|Permanents|Planeswalkers|Battles)\b)"
     r"(?P<subtypes>[A-Z][a-z]+(?:(?:,\s*(?:and )?| and )[A-Z][a-z]+)*) "
     r"(?P<whose>you control|your opponents control)\b"
 )
@@ -12812,12 +12812,14 @@ def _lose_keyword_until_end_of_turn(
     )
 
 
-#: "All `<group>` lose `<keyword>` until end of turn." - Hour of
-#: Devastation's opening sentence. CR 613.1f's removal, which does change a
-#: characteristic: CR 611.2c fixes the set as the effect begins, so a
-#: creature that arrives later keeps its indestructible.
+#: "All `<group>` lose `<keyword>` until end of turn." (Hour of Devastation's
+#: opening sentence) and "`<Group>` your opponents control lose `<keyword>`
+#: and `<keyword>` until end of turn." (Shadowspear). CR 613.1f's removal,
+#: which does change a characteristic: CR 611.2c fixes the set as the effect
+#: begins, so a creature that arrives later keeps its indestructible.
 _GROUP_LOSES_KEYWORD_RE = re.compile(
-    r"^all (?P<group>[a-z ]+?) lose (?P<keyword>[a-z]+(?: [a-z]+)?) until end of turn\.?$",
+    r"^(?:all (?P<group>[a-z ]+?)|(?P<theirs>[a-z ]+?) your opponents control) lose "
+    r"(?P<keywords>[a-z]+(?: strike)?(?: and [a-z]+(?: strike)?)?) until end of turn\.?$",
     re.IGNORECASE,
 )
 
@@ -12829,10 +12831,11 @@ def _parse_group_loses_keyword_clause(clause: str, *, for_spell: bool) -> Target
     match = _GROUP_LOSES_KEYWORD_RE.fullmatch(collapsed(clause))
     if match is None:
         return None
-    keyword = _losable_keyword(match.group("keyword"))
-    if keyword is None:
+    keywords = [_losable_keyword(word) for word in match.group("keywords").split(" and ")]
+    if None in keywords:
         return None
-    in_group = _parse_mass_type_qualifier(match.group("group"))
+    theirs = match.group("theirs")
+    in_group = _parse_mass_type_qualifier(theirs or match.group("group"))
     if in_group is None:
         return None
 
@@ -12842,11 +12845,25 @@ def _parse_group_loses_keyword_clause(clause: str, *, for_spell: bool) -> Target
             if isinstance(stack_object, CardState)
             else stack_object.source_name
         )
+        controller = game.controller_of(stack_object).username
         board = game.computed_board()
-        for permanent in [p for p in game.battlefield if in_group(board.of(p))]:
-            _lose_keyword_until_end_of_turn(game, permanent, keyword, source_name)
+        for permanent in [
+            p
+            for p in game.battlefield
+            if in_group(board.of(p))
+            and (theirs is None or game.controller_of(p).username != controller)
+        ]:
+            for keyword in keywords:
+                _lose_keyword_until_end_of_turn(game, permanent, keyword, source_name)
 
     return effect
+
+
+@ABILITY_TEXT.rung("s33")
+def _parse_group_loses_keyword_text(text: str) -> AbilityEffect | None:
+    """`_parse_group_loses_keyword_clause` on the whole ability text, ahead of
+    the clause split: "lose hexproof and indestructible" is one instruction."""
+    return _parse_group_loses_keyword_clause(text, for_spell=False)
 
 
 #: "`<antecedent>`. `<it/that noun>` loses `<keyword>` until end of turn." -
