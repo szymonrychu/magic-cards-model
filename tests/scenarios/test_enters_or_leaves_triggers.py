@@ -168,3 +168,37 @@ def test_thragtusk_leaving_leaves_a_beast_behind():
 
     beast = scenario.creature("Beast Token", "alice")
     assert (beast.power, beast.toughness) == (3, 3)
+
+
+def _innkeeper_board(*hand: str) -> Scenario:
+    scenario = (
+        Scenario()
+        .player("alice", hand=list(hand), battlefield=["Forest"] * 4)
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    return scenario
+
+
+def test_prosperous_innkeeper_entering_creates_a_treasure():
+    scenario = _innkeeper_board("Prosperous Innkeeper")
+    scenario.cast_and_resolve(
+        "Prosperous Innkeeper", *scenario.untapped_sources("Forest", "Forest")
+    )
+    _resolve_all(scenario)
+
+    assert scenario.battlefield_names().count("Treasure Token") == 1
+    assert scenario.player("alice").life == 20
+
+
+def test_prosperous_innkeeper_gains_life_for_another_creature_entering():
+    scenario = _innkeeper_board("Prosperous Innkeeper", "Grizzly Bears")
+    scenario.cast_and_resolve(
+        "Prosperous Innkeeper", *scenario.untapped_sources("Forest", "Forest")
+    )
+    _resolve_all(scenario)
+    scenario.cast_and_resolve("Grizzly Bears", *scenario.untapped_sources("Forest", "Forest"))
+    _resolve_all(scenario)
+
+    assert scenario.player("alice").life == 21
