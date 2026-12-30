@@ -2144,6 +2144,9 @@ class StackPriorityMixin:
                 # modes only. No mode chosen removes the ability.
                 if not self._announce_trigger_modes(ability, modal):
                     continue
+                source = ability.source(self)
+                if source is not None:
+                    self._record_chosen_modes(source, modal, ability.modes)
                 self.stack.append(ability)
                 self._emit_ability_becomes_target(ability)
                 if not modal.chosen_at_random:
