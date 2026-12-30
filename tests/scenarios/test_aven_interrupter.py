@@ -46,7 +46,7 @@ def test_the_zone_tax_reads_one_zone_or_both():
 
 
 def test_entering_exiles_the_spell_and_plots_it():
-    """CR 718: the exiled spell does nothing and is plotted for its owner."""
+    """CR 702.170c: the exiled spell does nothing and is plotted for its owner."""
     scenario = (
         Scenario()
         .player("alice", hand=["Aven Interrupter"], battlefield=["Plains"] * 3)

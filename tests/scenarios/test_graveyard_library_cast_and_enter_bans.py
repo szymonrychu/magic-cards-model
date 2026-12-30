@@ -240,7 +240,11 @@ def test_the_ban_dies_with_the_permanent():
 def test_weathered_runestone_stops_casting_from_a_graveyard():
     scenario = (
         Scenario()
-        .player("alice", battlefield=["Weathered Runestone"])
+        .player(
+            "alice",
+            graveyard=["Faithless Looting"],
+            battlefield=["Weathered Runestone", "Mountain", "Mountain", "Mountain"],
+        )
         .player(
             "bob",
             hand=["Faithless Looting", "Mountain", "Mountain"],
@@ -250,6 +254,8 @@ def test_weathered_runestone_stops_casting_from_a_graveyard():
         .build()
     )
     scenario.start_at(Step.PRECOMBAT_MAIN)
+    with pytest.raises(ValueError, match="Weathered Runestone"):
+        scenario.cast("Faithless Looting", from_zone=Zone.GRAVEYARD, username="alice")
     scenario.advance()
     while not (scenario.turn.active_player == "bob" and scenario.step is Step.PRECOMBAT_MAIN):
         scenario.advance()

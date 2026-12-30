@@ -17,8 +17,9 @@ Rules, read with `mise run rules:find` in the session that wrote this file:
 import pytest
 
 from magic_cards_model.machines import Step
+from magic_cards_model.machines.decisions import DecisionKind
 from magic_cards_model.models import Zone
-from magic_cards_model.models.card_state import Counter
+from magic_cards_model.models.card_state import Counter, TargetRef
 from magic_cards_model.models.game import DayNight
 from tests.scenarios.harness import Scenario
 
@@ -362,17 +363,22 @@ def test_heritage_reclamation_third_mode_draws_with_no_target():
     assert [c.name for c in scenario.player("alice").hand] == ["Island"]
 
 
-def test_obsidian_charmaw_destroys_a_nonbasic_land_of_an_opponent():
+def test_obsidian_charmaw_targets_only_nonbasic_lands_of_an_opponent():
     scenario = (
         Scenario()
-        .player("alice", hand=["Obsidian Charmaw"], battlefield=["Mountain"] * 5)
-        .player("bob", battlefield=["Underground Sea", "Island"])
+        .player(
+            "alice", hand=["Obsidian Charmaw"], battlefield=["Mountain"] * 5 + ["Underground Sea"]
+        )
+        .player("bob", battlefield=["Underground Sea", "Abandoned Air Temple", "Island"])
         .build()
     )
     scenario.start_at(Step.PRECOMBAT_MAIN)
 
-    scenario.cast_and_resolve("Obsidian Charmaw", auto=True)
+    sea = scenario.find("Underground Sea", Zone.BATTLEFIELD, "bob")
+    temple = scenario.find("Abandoned Air Temple", Zone.BATTLEFIELD, "bob")
+    scenario.cast_and_resolve("Obsidian Charmaw", *scenario.untapped_sources(*["Mountain"] * 5))
     scenario.pass_until_resolved()
 
-    assert scenario.find("Island", Zone.BATTLEFIELD, "bob")
-    assert scenario.find("Underground Sea", Zone.GRAVEYARD, "bob")
+    (asked,) = [d for d in scenario.game.decisions.asked if d.kind is DecisionKind.CHOOSE_TARGETS]
+    assert set(asked.targets) == {TargetRef.to_card(sea), TargetRef.to_card(temple)}
+    assert [land.zone for land in (sea, temple)].count(Zone.GRAVEYARD) == 1

@@ -3969,6 +3969,9 @@ def _parse_crew_once_each_turn(text: str, common: dict) -> KeywordAbility | None
     )
 
 
+_KEYWORD_PARAMETER_TAIL = re.compile(r" (?:\d+|(?:\{[^}]+\})+)$")
+
+
 def _parse_keywords(text: str, keywords: list[str], common: dict) -> list[Ability]:
     """Read a line that is nothing but keywords (CR 702).
 
@@ -3989,8 +3992,10 @@ def _parse_keywords(text: str, keywords: list[str], common: dict) -> list[Abilit
     if crew_once is not None:
         return [crew_once]
 
-    # Longest first, so `First strike` wins over any shorter prefix.
-    known = sorted(keywords, key=len, reverse=True)
+    # Longest first, so `First strike` wins over any shorter prefix. A created
+    # token lists a keyword with its number or cost (`Firebending 4`), where
+    # Scryfall lists the name alone, so that parameter comes off first.
+    known = sorted((_KEYWORD_PARAMETER_TAIL.sub("", k) for k in keywords), key=len, reverse=True)
 
     em_dash = _parse_keyword_cost(text, known, common)
     if em_dash is not None:

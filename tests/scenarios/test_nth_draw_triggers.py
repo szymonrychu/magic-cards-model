@@ -196,4 +196,5 @@ def test_tamiyo_seasoned_scholar_shrinks_her_attackers_until_her_next_turn():
     scenario.attack_with(bears, defending=tamiyo)
     scenario.pass_until_resolved()
 
-    assert scenario.game.computed_board().of(bears).power == 1
+    shrunk = scenario.game.computed_board().of(bears)
+    assert (shrunk.power, shrunk.toughness) == (1, 2)

@@ -1133,7 +1133,7 @@ def test_sorcerous_spyglass_stops_the_named_sources_abilities():
     scenario = (
         Scenario()
         .player("alice", hand=["Sorcerous Spyglass"], battlefield=["Island"] * 2)
-        .player("bob", hand=["Mountain"], battlefield=["Prodigal Sorcerer", "Grizzly Bears"])
+        .player("bob", hand=["Mountain"], battlefield=["Prodigal Sorcerer", "Icy Manipulator"])
         .build()
     )
     scenario.start_at(Step.PRECOMBAT_MAIN)
@@ -1145,3 +1145,5 @@ def test_sorcerous_spyglass_stops_the_named_sources_abilities():
     scenario.cast_and_resolve("Sorcerous Spyglass", auto=True)
 
     assert scenario.why_cannot_activate(pinger, username="bob") is not None
+    icy = scenario.find("Icy Manipulator", Zone.BATTLEFIELD, "bob")
+    assert scenario.why_cannot_activate(icy, username="bob") is None
