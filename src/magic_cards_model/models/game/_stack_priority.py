@@ -991,7 +991,12 @@ class StackPriorityMixin:
                 profile.understood
                 and profile.requirements
                 and profile.min_targets > 0
-                and not self._legal_target_candidates(profile, caster, card.id)
+                and not self._every_requirement_fillable(
+                    profile,
+                    self._legal_target_candidates(profile, caster, card.id),
+                    caster,
+                    card.id,
+                )
             ):
                 return False
         taken: set[UUID] = set()
