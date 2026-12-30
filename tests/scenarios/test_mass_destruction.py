@@ -379,3 +379,71 @@ def test_mana_value_of_an_mdfc_land_is_its_own_land_faces_not_the_spell_faces():
 
     assert valakut.land_face_played == "Valakut Stoneforge"
     assert scenario.game.characteristics_of(valakut).mana_value == 0
+
+
+# -- the Valakut deck's sweepers against its own permanents --------------------
+
+
+def _own_board(*battlefield, hand=()):
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=list(battlefield), hand=list(hand), library=["Forest"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    return scenario
+
+
+def test_brotherhoods_end_destroys_the_decks_own_cheap_artifacts():
+    """A land has mana value 0 but is no artifact; a Genesis Device is 3."""
+    artifacts = ["Damping Sphere", "Engineered Explosives", "Genesis Device", "Soulless Jailer"]
+    scenario = _own_board(*artifacts, "Dryad Arbor", *["Mountain"] * 3, hand=["Brotherhood's End"])
+    casting = scenario.cast("Brotherhood's End")
+    casting.choose_modes([2])
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources(*["Mountain"] * 3))
+    scenario.put_on_stack(casting)
+
+    scenario.resolve_top()
+
+    assert not set(artifacts) & set(scenario.battlefield_names())
+    assert "Dryad Arbor" in scenario.battlefield_names()
+
+
+def test_brotherhoods_end_damage_takes_the_decks_small_creatures_and_wrenn():
+    """CR 120.3c, 704.5g, 704.5i: Endurance and Dryad have toughness 4."""
+    dies = ["Dryad Arbor", "Sakura-Tribe Elder", "Arboreal Grazer", "Wrenn and Six"]
+    lives = ["Dryad of the Ilysian Grove", "Endurance"]
+    scenario = _own_board(*dies, *lives, *["Mountain"] * 3, hand=["Brotherhood's End"])
+    casting = scenario.cast("Brotherhood's End")
+    casting.choose_modes([1])
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources(*["Mountain"] * 3))
+    scenario.put_on_stack(casting)
+
+    scenario.resolve_top()
+
+    names = scenario.battlefield_names()
+    assert not set(dies) & set(names)
+    assert set(lives) <= set(names)
+
+
+def test_explosives_at_zero_takes_moloid_tokens_and_spares_dryad_arbor():
+    """CR 202.3a, 305.1: both have mana value 0; only one is a land."""
+    scenario = _own_board(
+        "Mole Man, Moloid Master", "Engineered Explosives", "Dryad Arbor", "Forest", "Forest",
+        hand=["Forest"],
+    )
+    scenario.play_land("Forest")
+    scenario.game.put_triggers_on_stack()
+    scenario.pass_until_resolved()
+    assert "Moloid" in scenario.battlefield_names()
+
+    scenario.activate(
+        scenario.find("Engineered Explosives", Zone.BATTLEFIELD),
+        *scenario.untapped_sources("Forest", "Forest"),
+    )
+    scenario.pass_until_resolved()
+
+    names = scenario.battlefield_names()
+    assert "Moloid" not in names
+    assert "Dryad Arbor" in names

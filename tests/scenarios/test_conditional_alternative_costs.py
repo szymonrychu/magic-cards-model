@@ -205,3 +205,65 @@ def test_mine_collapse_costs_a_mountain_on_your_own_turn_and_deals_five():
 
     assert mountain.zone is Zone.GRAVEYARD
     assert crab.zone is Zone.GRAVEYARD, "a 1/5 dies only to all 5"
+
+
+# -- Mine Collapse with the Valakut deck's own cards ---------------------------
+
+
+def _collapse(scenario, fodder, target):
+    casting = scenario.cast("Mine Collapse")
+    casting.use_alternative_cost(choosing=[fodder])
+    casting.choose_targets([target])
+    casting.begin_paying().pay()
+    scenario.put_on_stack(casting)
+    scenario.game.put_triggers_on_stack()
+
+
+@pytest.mark.parametrize("fodder", ["Forest", "Dryad Arbor", "Valakut, the Molten Pinnacle"])
+def test_dryad_makes_every_land_a_mountain_mine_collapse_can_sacrifice(fodder):
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Mine Collapse"],
+            battlefield=["Dryad of the Ilysian Grove", "Arboreal Grazer", fodder],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    land = scenario.find(fodder, Zone.BATTLEFIELD)
+
+    _collapse(scenario, land, scenario.creature("Arboreal Grazer", "alice"))
+    scenario.pass_until_resolved()
+
+    assert land.zone is Zone.GRAVEYARD
+    assert scenario.find("Arboreal Grazer", Zone.GRAVEYARD, "alice")
+
+
+def test_mine_collapse_on_hexhaven_fetches_up_to_five_lands():
+    """CR 120.3e: five damage is marked on the 6/6, which survives it."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Mine Collapse"],
+            battlefield=["Hexhaven Invigorator", "Mountain"],
+            library=["Forest"] * 6,
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    found = list(scenario.player("alice").library)[:5]
+    invigorator = scenario.creature("Hexhaven Invigorator", "alice")
+    scenario.will_take_the_may()
+    scenario.will_choose_cards(*found)
+
+    _collapse(scenario, scenario.find("Mountain", Zone.BATTLEFIELD), invigorator)
+    scenario.pass_until_resolved()
+    scenario.game.put_triggers_on_stack()
+    scenario.pass_until_resolved()
+
+    assert invigorator.zone is Zone.BATTLEFIELD
+    assert [c.zone for c in found] == [Zone.BATTLEFIELD] * 5
