@@ -2762,6 +2762,11 @@ def cycling_activation(
                 for part in cost.components
             ],
         )
+        if pool:
+            raise ValueError(
+                f"{card.name}'s {ability.keyword} cost {ability.cost!r} has no sacrifice for "
+                f"{', '.join(state.name or '?' for state in pool)} to pay ({KeywordRule.CYCLING})"
+            )
     # CR 702.29a: discarding the card is part of the activation cost, not the
     # effect - which is what makes a cycled card findable in the graveyard by
     # the time the draw happens.
@@ -5473,17 +5478,18 @@ def off_zone_activation(
         )
     entry = pool[index]
     if entry.family == "cycling":
-        if targets or sacrificing or discarding or exiling:
+        if targets or discarding or exiling:
             # CR 702.29a spells the whole ability out - "[Cost], Discard this
             # card: Draw a card." - so there is nothing here for a target, a
-            # sacrifice, or a second discard to be *for*. Refused rather than
+            # second discard or an exile to be *for*. Refused rather than
             # quietly dropped, per this project's fail-closed rule for a
-            # lookup that would otherwise default.
+            # lookup that would otherwise default. A sacrifice can be part of
+            # [Cost], so `cycling_activation` judges it.
             raise ValueError(
-                f"{card.name}'s {entry.keyword} ability takes no targets and no object costs "
-                f"({KeywordRule.CYCLING})"
+                f"{card.name}'s {entry.keyword} ability takes no targets and no discard or "
+                f"exile costs ({KeywordRule.CYCLING})"
             )
-        return cycling_activation(game, card, player, entry.index)
+        return cycling_activation(game, card, player, entry.index, sacrificing=sacrificing)
     if entry.family == "scavenge":
         if sacrificing or discarding or exiling:
             raise ValueError(

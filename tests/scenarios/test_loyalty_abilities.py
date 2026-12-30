@@ -659,15 +659,11 @@ def test_veil_of_summer_does_not_stop_the_decks_red_and_green():
     assert scenario.player("bob").life == 19
 
 
-def _walker_board(walker: str, **alice) -> Scenario:
+def _walker_board(walker: str, *, manual: bool = True, **alice) -> Scenario:
     alice["battlefield"] = [walker, *alice.get("battlefield", [])]
     alice.setdefault("library", ["Island"] * 3)
-    return (
-        Scenario()
-        .manual_turn_based_actions()
-        .player("alice", **alice)
-        .player("bob", library=["Island"] * 3)
-    )
+    scenario = Scenario().manual_turn_based_actions() if manual else Scenario()
+    return scenario.player("alice", **alice).player("bob", library=["Island"] * 3)
 
 
 def test_garruks_plus_one_untaps_two_lands():
@@ -702,7 +698,9 @@ def test_garruks_minus_one_makes_a_three_three_beast():
 
 def test_garruks_minus_four_is_refused_below_four_and_then_pumps_the_team():
     """CR 606.6, and "+3/+3 and gain trample until end of turn"."""
-    scenario = _walker_board("Garruk Wildspeaker", battlefield=["Grizzly Bears"]).build()
+    scenario = _walker_board(
+        "Garruk Wildspeaker", manual=False, battlefield=["Grizzly Bears"]
+    ).build()
     scenario.start_at(Step.PRECOMBAT_MAIN)
     garruk = scenario.find("Garruk Wildspeaker", Zone.BATTLEFIELD)
     bears = scenario.creature("Grizzly Bears")
@@ -714,6 +712,11 @@ def test_garruks_minus_four_is_refused_below_four_and_then_pumps_the_team():
 
     assert (bears.power, bears.toughness) == (5, 5)
     assert "trample" in " ".join(scenario.game.characteristics_of(bears).abilities).lower()
+    turn = scenario.game.turn.turns_taken
+    while scenario.game.turn.turns_taken == turn:
+        scenario.advance()
+    assert (bears.power, bears.toughness) == (2, 2)
+    assert "trample" not in " ".join(scenario.game.characteristics_of(bears).abilities).lower()
 
 
 def test_saheelis_plus_one_scries_and_damages_each_opponent():
@@ -729,6 +732,7 @@ def test_saheelis_plus_one_scries_and_damages_each_opponent():
     assert scenario.player("bob").life == 19
     assert scenario.player("alice").life == 20
     assert scenario.player("alice").library[0].name == "Forest"
+    assert saheeli.loyalty == 4
 
 
 def test_saheelis_minus_two_copies_a_creature_as_a_hasty_artifact():
@@ -742,6 +746,9 @@ def test_saheelis_minus_two_copies_a_creature_as_a_hasty_artifact():
     scenario.pass_until_resolved()
 
     (token,) = [p for p in scenario.game.battlefield if p.token]
+    assert saheeli.loyalty == 1
+    assert (token.name, token.power, token.toughness) == (original.name, 2, 2)
+    assert Type.CREATURE in token.types
     assert Type.ARTIFACT in token.types
     assert "haste" in " ".join(scenario.game.characteristics_of(token).abilities).lower()
     while scenario.step is not Step.END_STEP:
@@ -770,3 +777,19 @@ def test_saheelis_minus_seven_puts_three_differently_named_artifacts_into_play()
 
     assert all(card_state.zone is Zone.BATTLEFIELD for card_state in wanted)
     assert len(scenario.player("alice").library) == 2
+
+
+def test_saheelis_minus_seven_refuses_a_second_card_of_the_same_name():
+    scenario = _walker_board("Saheeli Rai", library=["Sol Ring", "Sol Ring", "Mind Stone"]).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    saheeli = scenario.find("Saheeli Rai", Zone.BATTLEFIELD)
+    saheeli.add_counters(Counter.LOYALTY, 4)
+    first, second = [c for c in scenario.player("alice").library if c.name == "Sol Ring"]
+    scenario.will_choose_cards(first, username="alice")
+    scenario.will_choose_cards(second, username="alice")
+
+    scenario.activate(saheeli, index=2)
+    with pytest.raises((AssertionError, ValueError)):
+        scenario.pass_until_resolved()
+
+    assert second.zone is Zone.LIBRARY

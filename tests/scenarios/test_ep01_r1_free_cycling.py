@@ -57,6 +57,16 @@ def test_typecycling_is_replaced_as_well():
     assert barrens.zone is Zone.GRAVEYARD
 
 
+def test_a_free_cycling_cost_takes_no_sacrifice():
+    scenario = _board(["Edge of Autumn", "Street Wraith", "Ash Barrens", *FILLER[:4]])
+    edge = scenario.find("Edge of Autumn", Zone.HAND, "alice")
+    perspectives = scenario.find("New Perspectives", Zone.BATTLEFIELD, "alice")
+    with pytest.raises(ValueError, match="no sacrifice"):
+        cycle(scenario.game, edge, "alice", sacrificing=[perspectives])
+    assert edge.zone is Zone.HAND
+    assert perspectives.zone is Zone.BATTLEFIELD
+
+
 def test_with_six_cards_in_hand_the_cost_is_the_printed_one():
     scenario = _board(["Censor", "Street Wraith", *FILLER[:4]])
     censor = scenario.find("Censor", Zone.HAND, "alice")

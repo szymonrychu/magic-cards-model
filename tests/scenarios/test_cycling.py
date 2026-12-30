@@ -44,6 +44,7 @@ from magic_cards_model.machines.keywords import (
     cycle,
     cycling_abilities,
     cycling_activation,
+    off_zone_activation,
 )
 from magic_cards_model.models import CardState, Zone
 from tests.cards import card
@@ -472,3 +473,36 @@ def test_edge_of_autumn_cycles_by_sacrificing_a_land():
     assert edge.zone is Zone.GRAVEYARD
     assert forest.zone is Zone.GRAVEYARD
     assert [state.name for state in scenario.player("alice").hand] == ["Lightning Bolt"]
+
+
+def test_edge_of_autumn_cycles_through_the_off_zone_action():
+    """`ACTIVATE_OFF_ZONE`'s entry point passes the sacrificed land on."""
+    scenario = board(
+        hand=["Edge of Autumn"], library=["Lightning Bolt"], battlefield=["Forest"]
+    ).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    edge = scenario.find("Edge of Autumn", Zone.HAND, "alice")
+    forest = scenario.find("Forest", Zone.BATTLEFIELD, "alice")
+
+    activation = off_zone_activation(scenario.game, edge, "alice", 0, sacrificing=[forest])
+    activation.begin_paying().pay()
+    activation.activate()
+
+    assert forest.zone is Zone.GRAVEYARD
+    assert edge.zone is Zone.GRAVEYARD
+
+
+@pytest.mark.parametrize(
+    ("name", "given"), [("Edge of Autumn", 2), ("Censor", 1)], ids=["two-lands", "mana-cost"]
+)
+def test_a_sacrifice_the_cycling_cost_does_not_take_is_refused(name, given):
+    scenario = board(hand=[name], battlefield=["Forest"] * 2).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    cycler = scenario.find(name, Zone.HAND, "alice")
+    lands = scenario.game.permanents_controlled_by("alice")[:given]
+
+    with pytest.raises(ValueError, match="no sacrifice"):
+        off_zone_activation(scenario.game, cycler, "alice", 0, sacrificing=lands)
+
+    assert cycler.zone is Zone.HAND
+    assert all(land.zone is Zone.BATTLEFIELD for land in lands)
