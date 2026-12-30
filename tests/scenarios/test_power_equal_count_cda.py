@@ -154,3 +154,38 @@ def test_unlicensed_hearse_counts_the_cards_exiled_with_it_from_one_graveyard():
     chars = scenario.game.computed_board().of(hearse)
     assert Type.CREATURE in chars.types
     assert (chars.power, chars.toughness) == (2, 2)
+
+
+def _griffnaut_cast():
+    scenario = (
+        Scenario()
+        .player(
+            "alice", hand=["Griffnaut Tracker"], battlefield=["Plains"] * 4, graveyard=["Shock"]
+        )
+        .player("bob", graveyard=["Craw Wurm", "Lightning Bolt"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    casting = scenario.cast("Griffnaut Tracker")
+    casting.determine_cost()
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources(*["Plains"] * 4))
+    scenario.put_on_stack(casting)
+    cards = [scenario.find("Shock", Zone.GRAVEYARD, "alice")]
+    cards += [scenario.find(n, Zone.GRAVEYARD, "bob") for n in ("Craw Wurm", "Lightning Bolt")]
+    return scenario, *cards
+
+
+def test_griffnaut_tracker_takes_its_two_cards_from_a_single_graveyard():
+    """Unlicensed Hearse's "from a single graveyard" on another printing."""
+    scenario, shock, wurm, _bolt = _griffnaut_cast()
+    with pytest.raises(ValueError, match="single graveyard"):
+        scenario.choose_trigger_targets("Griffnaut Tracker", [shock, wurm])
+        scenario.resolve_top()
+
+    scenario, shock, wurm, bolt = _griffnaut_cast()
+    scenario.choose_trigger_targets("Griffnaut Tracker", [wurm, bolt])
+    scenario.pass_until_resolved()
+    scenario.pass_until_resolved()
+
+    assert wurm.zone is Zone.EXILE and bolt.zone is Zone.EXILE
+    assert shock.zone is Zone.GRAVEYARD

@@ -1,0 +1,127 @@
+{
+  "object": "card",
+  "id": "95f5d048-226f-49a4-a2ce-a6fa99aa9e8a",
+  "oracle_id": "6eff5e17-946b-4433-9f48-88f103844c42",
+  "multiverse_ids": [
+    646580
+  ],
+  "mtgo_id": 121522,
+  "arena_id": 88937,
+  "tcgplayer_id": 534123,
+  "cardmarket_id": 752455,
+  "name": "Griffnaut Tracker",
+  "lang": "en",
+  "released_at": "2024-02-09",
+  "uri": "https://api.scryfall.com/cards/95f5d048-226f-49a4-a2ce-a6fa99aa9e8a",
+  "scryfall_uri": "https://scryfall.com/card/mkm/17/griffnaut-tracker?utm_source=api",
+  "layout": "normal",
+  "highres_image": true,
+  "image_status": "highres_scan",
+  "image_updated_at": "2026-07-13T03:22:06Z",
+  "image_uris": {
+    "small": "https://cards.scryfall.io/small/front/9/5/95f5d048-226f-49a4-a2ce-a6fa99aa9e8a.jpg?1783912926",
+    "normal": "https://cards.scryfall.io/normal/front/9/5/95f5d048-226f-49a4-a2ce-a6fa99aa9e8a.jpg?1783912926",
+    "large": "https://cards.scryfall.io/large/front/9/5/95f5d048-226f-49a4-a2ce-a6fa99aa9e8a.jpg?1783912926",
+    "png": "https://cards.scryfall.io/png/front/9/5/95f5d048-226f-49a4-a2ce-a6fa99aa9e8a.png?1783912926",
+    "art_crop": "https://cards.scryfall.io/art_crop/front/9/5/95f5d048-226f-49a4-a2ce-a6fa99aa9e8a.jpg?1783912926",
+    "border_crop": "https://cards.scryfall.io/border_crop/front/9/5/95f5d048-226f-49a4-a2ce-a6fa99aa9e8a.jpg?1783912926",
+    "thumb": "https://cards.scryfall.io/thumb/front/9/5/95f5d048-226f-49a4-a2ce-a6fa99aa9e8a.webp?1783912926",
+    "grid": "https://cards.scryfall.io/grid/front/9/5/95f5d048-226f-49a4-a2ce-a6fa99aa9e8a.webp?1783912926",
+    "display": "https://cards.scryfall.io/display/front/9/5/95f5d048-226f-49a4-a2ce-a6fa99aa9e8a.webp?1783912926",
+    "art": "https://cards.scryfall.io/art/front/9/5/95f5d048-226f-49a4-a2ce-a6fa99aa9e8a.webp?1783912926",
+    "crop": "https://cards.scryfall.io/crop/front/9/5/95f5d048-226f-49a4-a2ce-a6fa99aa9e8a.webp?1783912926",
+    "jpeg": "https://cards.scryfall.io/normal/front/9/5/95f5d048-226f-49a4-a2ce-a6fa99aa9e8a.jpg?1783912926"
+  },
+  "mana_cost": "{3}{W}",
+  "cmc": 4.0,
+  "type_line": "Creature \u2014 Human Detective",
+  "oracle_text": "Flying\nWhen this creature enters, exile up to two target cards from a single graveyard.",
+  "power": "3",
+  "toughness": "2",
+  "colors": [
+    "W"
+  ],
+  "color_identity": [
+    "W"
+  ],
+  "keywords": [
+    "Flying"
+  ],
+  "legalities": {
+    "standard": "legal",
+    "future": "not_legal",
+    "historic": "legal",
+    "timeless": "legal",
+    "gladiator": "legal",
+    "pioneer": "legal",
+    "modern": "legal",
+    "legacy": "legal",
+    "pauper": "legal",
+    "vintage": "legal",
+    "penny": "legal",
+    "commander": "legal",
+    "oathbreaker": "legal",
+    "standardbrawl": "legal",
+    "brawl": "legal",
+    "competitivebrawl": "legal",
+    "alchemy": "not_legal",
+    "paupercommander": "legal",
+    "duel": "legal",
+    "oldschool": "not_legal",
+    "premodern": "not_legal",
+    "predh": "not_legal",
+    "tlr": "not_legal"
+  },
+  "games": [
+    "paper",
+    "mtgo",
+    "arena"
+  ],
+  "reserved": false,
+  "game_changer": false,
+  "foil": true,
+  "nonfoil": true,
+  "finishes": [
+    "nonfoil",
+    "foil"
+  ],
+  "oversized": false,
+  "promo": false,
+  "reprint": false,
+  "variation": false,
+  "set_id": "2b17794b-15c3-4796-ad6f-0887a0eceeca",
+  "set": "mkm",
+  "set_name": "Murders at Karlov Manor",
+  "set_type": "expansion",
+  "set_uri": "https://api.scryfall.com/sets/2b17794b-15c3-4796-ad6f-0887a0eceeca",
+  "set_search_uri": "https://api.scryfall.com/cards/search?order=set&q=e%3Amkm&unique=prints",
+  "scryfall_set_uri": "https://scryfall.com/sets/mkm?utm_source=api",
+  "rulings_uri": "https://api.scryfall.com/cards/95f5d048-226f-49a4-a2ce-a6fa99aa9e8a/rulings",
+  "prints_search_uri": "https://api.scryfall.com/cards/search?order=released&q=oracleid%3A6eff5e17-946b-4433-9f48-88f103844c42&unique=prints",
+  "collector_number": "17",
+  "digital": false,
+  "rarity": "common",
+  "card_back_id": "0aeebaf5-8c7d-4636-9e82-8c27447861f7",
+  "artist_ids": [
+    "ffd063ae-c097-4f26-b2e6-b1e2137708bc"
+  ],
+  "illustration_id": "954ec290-4ccb-4321-ad04-383e5970dbe3",
+  "border_color": "black",
+  "frame": "2015",
+  "full_art": false,
+  "textless": false,
+  "booster": true,
+  "story_spotlight": false,
+  "edhrec_rank": 28156,
+  "preview": {
+    "source": "Wizards of the Coast",
+    "source_uri": "",
+    "previewed_at": "2024-01-22"
+  },
+  "related_uris": {
+    "gatherer": "https://gatherer.wizards.com/Pages/Card/Details.aspx?multiverseid=646580&printed=false",
+    "tcgplayer_infinite_articles": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Farticles&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Farticles%3FproductLineName%3Dmagic%26q%3DGriffnaut%2BTracker",
+    "tcgplayer_infinite_decks": "https://partner.tcgplayer.com/c/4931599/1830156/21018?subId1=api&trafcat=tcgplayer.com%2Fsearch%2Fdecks&u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fdecks%3FproductLineName%3Dmagic%26q%3DGriffnaut%2BTracker",
+    "edhrec": "https://edhrec.com/route/?cc=Griffnaut+Tracker"
+  }
+}
