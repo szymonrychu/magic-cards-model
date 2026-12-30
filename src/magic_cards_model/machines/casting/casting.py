@@ -22,6 +22,7 @@ from ...numbers import VariableX, parse_amount, parse_count
 from ...phrases import with_indefinite_article
 from ...snapshot import EngineModel
 from ..abilities import (
+    MANA_CANT_BE_COUNTERED_RE,
     AbilityKind,
     TriggerEvent,
     parse_granted_ability_lines,
@@ -5121,14 +5122,20 @@ class Casting(EngineModel):
                 # additional effect on the spell it was spent on. Which mana
                 # paid is only knowable here, at CR 601.2h, and only from the
                 # settled payment - the pool has already been debited.
-                spend_effects=[
-                    tagged.effect.text
-                    for tagged in (
-                        self.payment.mana_payment.spend_effects_spent
-                        if self.payment is not None and self.payment.mana_payment is not None
-                        else []
-                    )
-                ],
+                spend_effects=(
+                    [
+                        *(t.effect.text for t in self.payment.mana_payment.spend_effects_spent),
+                        # A restriction sentence that also gives the spell
+                        # something (Cavern of Souls) travels as a restriction.
+                        *(
+                            r.restriction.text
+                            for r in self.payment.mana_payment.restricted_spent
+                            if MANA_CANT_BE_COUNTERED_RE.search(r.restriction.text)
+                        ),
+                    ]
+                    if self.payment is not None and self.payment.mana_payment is not None
+                    else []
+                ),
                 treasure_mana_spent=(
                     sum(self.payment.mana_payment.treasure_spent.values())
                     if self.payment is not None and self.payment.mana_payment is not None

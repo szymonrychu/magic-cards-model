@@ -630,6 +630,8 @@ _RIDER_OPPONENTS_LIFE = re.compile(
 #: restrictions" row in docs/engine-coverage.md), not an unreadable
 #: CR 405.6c rider, and must not make `Game.why_cannot_activate` refuse the
 #: whole ability the way a genuine unreadable rider does.
+#: "..., and that spell can't be countered." (Cavern of Souls, Delighted Halfling).
+MANA_CANT_BE_COUNTERED_RE = re.compile(r"\bthat spell can'?t be countered\b", re.IGNORECASE)
 _SPEND_EFFECT_ON_SPELL = re.compile(r"^if (?:that|this) mana is spent on\b", re.IGNORECASE)
 
 
