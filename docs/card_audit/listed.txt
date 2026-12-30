@@ -1,0 +1,369 @@
+# Cards the nightly audits (docs/card-audit.md): the owner's deck and the researched cards.
+Abandoned Air Temple
+Abhorrent Oculus
+Abiding Grace
+Abstergo Entertainment
+Acidic Slime
+Adarkar Wastes
+Aether Spellbomb
+Ajani, Nacatl Pariah
+All Is Dust
+Ancient Stirrings
+Arbor Elf
+Arboreal Grazer
+Archon of Cruelty
+Arena of Glory
+Arid Mesa
+Asmoranomardicadaistinaculdacar
+Assassin's Trophy
+Assault Strobe
+Aven Interrupter
+Aven Mindcensor
+Belladonna Took
+Birds of Paradise
+Birthing Ritual
+Bitter Triumph
+Bleachbone Verge
+Blood Crypt
+Blood Moon
+Bloodstained Mire
+Boggart Trawler
+Bojuka Bog
+Bonecrusher Giant
+Boromir, Warden of the Tower
+Boseiju, Who Endures
+Boseiju, Who Shelters All
+Brainstorm
+Brazen Borrower
+Breeding Pool
+Brotherhood's End
+Brushland
+Cankerbloom
+Captain James T. Kirk
+Cavern of Souls
+Celestial Purge
+Cephalid Coliseum
+Chalice of the Void
+Cinder Glade
+Cityscape Leveler
+Clarion Conqueror
+Cling to Dust
+Coiling Oracle
+Collector Ouphe
+Colossal Skyturtle
+Commercial District
+Condescend
+Consider
+Consign to Memory
+Containment Priest
+Cori-Steel Cutter
+Counterspell
+Culling Ritual
+Curious Farm Animals
+Curious Pair
+Cursed Totem
+Dalkovan Encampment
+Damping Sphere
+Dark Ritual
+Darkslick Shores
+Dauthi Voidwalker
+Daze
+Deep Space 9
+Defense Grid
+Devourer of Destiny
+Dismember
+Disruptor Flute
+Doomsday
+Dragon's Rage Channeler
+Dress Down
+Drown in the Loch
+Dryad Arbor
+Dryad of the Ilysian Grove
+Duress
+Edge of Autumn
+Eldrazi Temple
+Elegant Parlor
+Elesh Norn, Mother of Machines
+Elvish Mystic
+Embereth Shieldbreaker
+Emeria, the Sky Ruin
+Emperor of Bones
+Emrakul, the Aeons Torn
+Emrakul, the Promised End
+Endurance
+Enduring Innocence
+Engineered Explosives
+Ensnaring Bridge
+Ephemerate
+Eternal Witness
+Expedition Map
+Expressive Iteration
+Extinguisher Battleship
+Faerie Macabre
+Faithless Looting
+Fallaji Archaeologist
+Farseek
+Fatal Push
+Feed the Swarm
+Felidar Guardian
+Fiery Islet
+Flagstones of Trokair
+Flare of Denial
+Flickerwisp
+Flooded Strand
+Flow State
+Flusterstorm
+Force of Negation
+Force of Vigor
+Force of Will
+Forest
+Formidable Speaker
+Fulminator Mage
+Galvanic Discharge
+Garruk Relentless
+Garruk Wildspeaker
+Gemstone Caverns
+Generous Ent
+Genesis Device
+Germinate Recruits
+Ghost Quarter
+Ghost Vacuum
+Giant's Boulder
+Gilded Goose
+Gingerbread Cabin
+Glaring Fleshraker
+Glistening Deluge
+Gloomlake Verge
+Go Blank
+Goblin Bombardment
+Godless Shrine
+Grafdigger's Cage
+Gran-Gran
+Green Sun's Zenith
+Guide of Souls
+Guiding Hydra
+Haliya, Guided by Light
+Hallowed Fountain
+Harbinger of the Seas
+Haywire Mite
+Hedge Maze
+Heritage Reclamation
+Hexhaven Invigorator
+Hide on the Ceiling
+High Noon
+Highly Illogical
+Hurkyl's Recall
+Icetill Explorer
+Ignoble Hierarch
+Indatha Triome
+Inquisition of Kozilek
+Insidious Fungus
+Into the Flood Maw
+Island
+Kaito, Bane of Nightmares
+Kami of False Hope
+Karn's Sylex
+Karn, Argent Defender
+Karn, the Great Creator
+Ketramose, the New Dawn
+Knight of Autumn
+Knowledge Pool
+Kozilek's Command
+Lava Dart
+Leyline Binding
+Leyline of the Void
+Lightning Bolt
+Lion Sash
+Liquimetal Coating
+Living End
+Llanowar Elves
+Lotus Petal
+Lush Portico
+Lórien Revealed
+Madcap Experiment
+Magmatic Hellkite
+Malevolent Rumble
+March of Otherworldly Light
+Marsh Flats
+Martyr of Sands
+Meltdown
+Metallic Rebuke
+Meticulous Archive
+Mind Stone
+Mine Collapse
+Mishra's Bauble
+Mistcaller
+Mistrise Village
+Mistveil Plains
+Misty Rainforest
+Mockingbird
+Mold Shambler
+Mole Man, Moloid Master
+Monastery Swiftspear
+Monstrous Rage
+Mountain
+Murktide Regent
+Mutagenic Growth
+Mystical Dispute
+Nihil Spellbomb
+Nissa, Worldwaker
+Noble Hierarch
+Oblivion Stone
+Obsidian Charmaw
+Obstinate Baloth
+Ocelot Pride
+Oliphaunt
+Omnath, Locus of Creation
+Orcish Bowmasters
+Orim's Chant
+Otawara, Soaring City
+Otherworldly Gaze
+Outland Liberator
+Ovalchase Daredevil
+Overgrown Tomb
+Overgrowth
+Overlord of the Balemurk
+Persist
+Personal Tutor
+Pest Control
+Phelia, Exuberant Shepherd
+Pick Your Poison
+Pithing Needle
+Plains
+Polluted Delta
+Ponder
+Portent of Calamity
+Preordain
+Primeval Titan
+Prismatic Ending
+Prosperous Innkeeper
+Psychic Frog
+Pyroclasm
+Quantum Riddler
+Ragavan, Nimble Pilferer
+Ranger-Captain of Eos
+Raucous Theater
+Reclamation Sage
+Recruiter of the Guard
+Reflector Mage
+Relic of Progenitus
+Renegade Rallier
+Rest in Peace
+Sacred Foundry
+Saheeli Rai
+Sakura-Tribe Elder
+Sanctifier en-Vec
+Sanctum of Ugin
+Scalding Tarn
+Scavenging Ooze
+Seasoned Cryomancer
+Seasoned Pyromancer
+Serra Ascendant
+Sevinne's Reclamation
+Shadowspear
+Shadowy Backstreet
+Shape Anew
+Shardless Agent
+Sheoldred's Edict
+Sink into Stupor
+Sire of Seven Deaths
+Skyclave Apparition
+Slickshot Show-Off
+Snow-Covered Island
+Solitude
+Sorcerous Spyglass
+Soulless Jailer
+Sowing Mycospawn
+Spara's Headquarters
+Spell Pierce
+Spell Snare
+Starfield Shepherd
+Starfield Vocalist
+Static Prison
+Steam Vents
+Stern Scolding
+Stock Up
+Stomping Ground
+Street Wraith
+Strike It Rich
+Striped Riverwinder
+Stubborn Denial
+Subtlety
+Sunbaked Canyon
+Sundering Titan
+Superior Spider-Man
+Surgical Extraction
+Swamp
+Talisman of Impulse
+Talisman of Resilience
+Tamiyo, Inquisitive Student
+Teferi, Time Raveler
+Temple Garden
+Temporary Lockdown
+Test of Courage
+Thassa's Oracle
+The Filigree Sylex
+The Legend of Roku
+The Stone Brain
+The Ten Rings
+The Underworld Cookbook
+Thought Scour
+Thought-Knot Seer
+Thoughtseize
+Thraben Charm
+Thraben Inspector
+Thragtusk
+Thrashing Brontodon
+Thrun, Breaker of Silence
+Thundering Falls
+Tishana's Tidebinder
+Tooth and Nail
+Tormod's Crypt
+Torpor Orb
+Toxic Deluge
+Trinisphere
+Troll of Khazad-dûm
+Ugin's Binding
+Ugin's Labyrinth
+Ugin, Eye of the Storms
+Ulamog, the Ceaseless Hunger
+Undercity Sewers
+Underground Mortuary
+Underground Sea
+Unearth
+Unholy Heat
+Unlicensed Hearse
+Urza's Mine
+Urza's Power Plant
+Urza's Saga
+Urza's Tower
+Utopia Sprawl
+Valakut, the Molten Pinnacle
+Veil of Summer
+Verdant Catacombs
+Verdurous Gearhulk
+Vexing Bauble
+Violent Outburst
+Violent Urge
+Voice of Victory
+Waker of Waves
+Walking Ballista
+Warping Wail
+Wastes
+Watery Grave
+Way of the Paradox
+Wear
+Weathered Runestone
+White Orchid Phantom
+Windswept Heath
+Wistfulness
+Witch Enchanter
+Wooded Foothills
+World Breaker
+Wrath of the Skies
+Wrenn and Six
+Wurmcoil Engine
+Xenagos, God of Revels
+Yavimaya Coast
+Yavimaya, Cradle of Growth
+Ziatora's Proving Ground
