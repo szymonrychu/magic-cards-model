@@ -1122,7 +1122,7 @@
         "Exile target card from a graveyard. If a creature card was exiled this way, create a Food token.": "_parse_revealed_this_way_ability",
         "Exile target card from a graveyard. If it was a creature card, create a 1/1 white Human Soldier creature token.": "parse_mixed_effect",
         "Exile target card from a graveyard. If it was a creature card, create a 2/2 black Zombie creature token.": "parse_mixed_effect",
-        "Exile target card from a graveyard. If it was a creature card, put a +1/+1 counter on this creature and you gain 1 life.": "<none>",
+        "Exile target card from a graveyard. If it was a creature card, put a +1/+1 counter on this creature and you gain 1 life.": "parse_mixed_effect",
         "Exile target card from a graveyard. When a creature card is exiled this way, put a +1/+1 counter on target creature you control.": "_parse_exile_target_card_reflexive_creature_counter",
         "Exile target creature blocking or blocked by Sisters of Stone Death.": "parse_mixed_effect",
         "Exile target creature card from a graveyard that was put there this turn. Create a token that's a copy of it, except it's a Nightmare in addition to its other types. Then exile all other Nightmare tokens you control.": "<none>",
