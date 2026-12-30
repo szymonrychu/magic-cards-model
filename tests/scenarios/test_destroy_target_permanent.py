@@ -74,6 +74,21 @@ def test_thrashing_brontodon_is_sacrificed_to_destroy_an_artifact():
     assert (dino.zone, stone.zone) == (Zone.GRAVEYARD, Zone.GRAVEYARD)
 
 
+def test_fulminator_mage_destroys_a_nonbasic_land_only():
+    scenario = board("Fulminator Mage", bob=["Stomping Ground", "Forest"])
+    mage = scenario.creature("Fulminator Mage", "alice")
+    ground, forest = on(scenario, "Stomping Ground"), on(scenario, "Forest")
+    (legal,) = scenario.game.legal_targets(mage, "alice", ability_index=0)
+    assert list(legal) == [ground]
+    scenario.activate(mage, targets=[ground])
+    resolve_all(scenario)
+    assert (mage.zone, ground.zone, forest.zone) == (
+        Zone.GRAVEYARD,
+        Zone.GRAVEYARD,
+        Zone.BATTLEFIELD,
+    )
+
+
 # -- Cankerbloom's three modes -------------------------------------------------
 
 

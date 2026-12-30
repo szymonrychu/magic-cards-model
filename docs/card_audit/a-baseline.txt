@@ -58,6 +58,7 @@ Force of Negation
 Force of Vigor
 Force of Will
 Forest
+Fulminator Mage
 Galvanic Discharge
 Gemstone Caverns
 Genesis Device
