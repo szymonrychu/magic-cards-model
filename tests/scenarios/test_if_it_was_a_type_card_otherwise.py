@@ -17,8 +17,10 @@ With its only target gone before it resolves, the spell or ability does not
 resolve at all (CR 608.2b), so neither branch runs.
 """
 
+import pytest
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Color, Zone
+from magic_cards_model.models.card_state import Counter
 from tests.scenarios.harness import Scenario
 
 
@@ -267,3 +269,27 @@ def test_klothys_with_its_target_gone_does_neither():
     assert scenario.player("alice").life == 20
     assert scenario.player("bob").life == 20
     assert scenario.player("alice").mana_pool.floating == {}
+
+
+@pytest.mark.parametrize(
+    ("card", "counters", "life"), [("Grizzly Bears", 1, 21), ("Lightning Bolt", 0, 20)]
+)
+def test_scavenging_ooze_rider_without_an_otherwise_takes_both_instructions(card, counters, life):
+    """No "Otherwise" sentence, and a rider joined by "and": the counter and
+    the life both come for a creature card, neither for another card."""
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Scavenging Ooze", "Forest"])
+        .player("bob", graveyard=[card])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    ooze = scenario.creature("Scavenging Ooze", "alice")
+    exiled = scenario.find(card, Zone.GRAVEYARD, "bob")
+
+    scenario.activate(ooze, *scenario.untapped_sources("Forest"), targets=[exiled])
+    scenario.resolve_top()
+
+    assert exiled.zone is Zone.EXILE
+    assert ooze.counter_count(Counter.PLUS_ONE) == counters
+    assert scenario.player("alice").life == life
