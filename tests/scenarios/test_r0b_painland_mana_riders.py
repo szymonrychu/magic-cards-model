@@ -159,3 +159,24 @@ def test_a_colour_not_on_offer_refuses_without_tapping_the_source(name, one, two
     scenario.activate(source, index=1, color=one)
     assert scenario.player("alice").mana_pool.floating == {one: 1}
     assert scenario.player("alice").life == 19
+
+
+@pytest.mark.parametrize(
+    ("color", "life"), [(Color.COLORLESS, 20), (Color.RED, 19), (Color.GREEN, 19)]
+)
+def test_talisman_of_impulse_hurts_only_for_coloured_mana(color, life):
+    """CR 605.1a mana abilities: {C} is free, {R} or {G} costs 1 damage."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", battlefield=["Talisman of Impulse"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    talisman = scenario.find("Talisman of Impulse", Zone.BATTLEFIELD)
+
+    scenario.activate(talisman, index=0 if color is Color.COLORLESS else 1, color=color)
+
+    assert scenario.player("alice").mana_pool.total == 1
+    assert scenario.player("alice").life == life
