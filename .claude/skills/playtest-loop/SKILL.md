@@ -118,7 +118,7 @@ digraph loop {
     "Players play" [shape=box];
     "Report filed?" [shape=diamond];
     "Stop THAT match only" [shape=box];
-    "Adjudicate (opus)" [shape=box];
+    "Adjudicate" [shape=box];
     "Real defect?" [shape=diamond];
     "Fix in worktree (sonnet)" [shape=box];
     "Merge + verify" [shape=box];
@@ -132,7 +132,7 @@ digraph loop {
     "Boot matchups" -> "Players play" -> "Report filed?";
     "Report filed?" -> "Stop THAT match only" [label="yes"];
     "Report filed?" -> "3 clean AND sweeper clean?" [label="game ended clean"];
-    "Stop THAT match only" -> "Adjudicate (opus)" -> "Real defect?";
+    "Stop THAT match only" -> "Adjudicate" -> "Real defect?";
     "Real defect?" -> "Fix in worktree (sonnet)" [label="yes"];
     "Real defect?" -> "Boot matchups" [label="no - tell the player why"];
     "Fix in worktree (sonnet)" -> "Merge + verify" -> "Boot matchups";
@@ -271,7 +271,7 @@ same wrong report again.
 
 ### 5. Adjudicate
 
-**Model: opus** (adjudication is research). Read-only. It establishes the ruling
+**Model: sonnet**; opus only for a hard or disputed ruling. Read-only. It establishes the ruling
 from the CR, finds the root cause, scopes how many cards share the mechanic,
 and lists the ways a naive fix would produce a wrong-but-plausible board.
 
