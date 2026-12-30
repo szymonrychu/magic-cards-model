@@ -2871,7 +2871,7 @@ class ActivationMixin:
         if announced is not None or key in self._announced_modes:
             self._announced_targets[key] = (announced or [], payment)
         self._opened_payments[key] = payment
-        self._activation_source_stamps[key] = permanent.zone_change_stamp
+        self._activation_sources[key] = (permanent.zone_change_stamp, ability)
         return payment
 
     def _activated_source_types(self: "Game", permanent: CardState) -> tuple[Type, ...]:
@@ -3031,12 +3031,10 @@ class ActivationMixin:
             announced_modes = self._announced_modes.pop(handoff, None)
             opened = self._opened_payments.pop(handoff, None)
             paid = opened if opened is not None and opened.step is CostStep.PAID else None
-            opened_stamp = self._activation_source_stamps.pop(handoff, None)
-            source_stamp = (
-                opened_stamp
-                if paid is not None and opened_stamp is not None
-                else permanent.zone_change_stamp
-            )
+            source = self._activation_sources.pop(handoff, None)
+            source_stamp = permanent.zone_change_stamp
+            if paid is not None and source is not None:
+                source_stamp, ability = source
             if paid is not None and paid.waterbend_generic is not None:
                 # CR 701.67c: "An ability that triggers whenever a player
                 # waterbends triggers whenever that player pays a waterbend

@@ -1108,14 +1108,17 @@ class Game(
     """The modes (and each one's targets) `begin_activating` announced for a
     modal activated ability (CR 700.2a), taken back by `activate_ability`
     together with `_announced_targets`. Not persisted, for the same reason."""
+    _activation_sources: dict[str, tuple[UUID, ActivatedAbility]] = PrivateAttr(default={})
+    """The source's `zone_change_stamp` and the ability announced, as
+    `begin_activating` opened each payment - before a cost that moves the source
+    (Pyxis of Pandemonium's own "Sacrifice this artifact") made it a new object
+    (CR 400.7). Read once by `activate_ability` into
+    `AbilityOnStack.source_stamp`, so the ability remembers the object it was
+    activated from (CR 113.7a), the object whose linked pile it reads (CR
+    607.2a). The ability is kept because a cost that moves a transformed source
+    turns its front face up (CR 712.6a), and CR 602.2a created the ability
+    before that."""
     _opened_payments: dict[str, CostPayment] = PrivateAttr(default={})
-    _activation_source_stamps: dict[str, UUID] = PrivateAttr(default={})
-    """The source's `zone_change_stamp` as `begin_activating` opened each
-    payment - before a cost that moves the source (Pyxis of Pandemonium's own
-    "Sacrifice this artifact") made it a new object (CR 400.7). Read once by
-    `activate_ability` into `AbilityOnStack.source_stamp`, so the ability
-    remembers the object it was activated from (CR 113.7a), the object whose
-    linked pile it reads (CR 607.2a)."""
     """The payment `begin_activating` opened, keyed like `activations`, for
     `activate_ability` to read back which objects the cost actually moved
     once it is paid (CR 602.2b) - "`<verb>` this way" on the resolving
@@ -2026,7 +2029,7 @@ class Game(
     #: change qualifies, bump it: a spurious bump costs a discarded stale
     #: snapshot on the next decode; a missed one costs a wrong game nobody
     #: detects, which is the entire problem this field exists to solve.
-    CURRENT_SCHEMA_VERSION: ClassVar[int] = 192
+    CURRENT_SCHEMA_VERSION: ClassVar[int] = 193
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.
@@ -2476,6 +2479,10 @@ class Game(
     #: counts ("for each <type> card in your graveyard", "card types among
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
+    #: 193: a back-face ability whose cost moves its source is stacked as
+    #: announced, its `face` the back face's, not the front face's ability at
+    #: the same index (CR 602.2a); a pump "for each <kind> counter on this
+    #: <permanent>" counts the source's counters instead of nothing.
     #: 190: reported cards (S-833): `CastingRuleKind.NAMED_CANT_CAST` and
     #: `CastingRuleEffect.spell_name`; several printed abilities that resolved
     #: as nothing now resolve; `TargetRequirement.same_graveyard` ("from a

@@ -31,6 +31,7 @@ Brainstorm
 Breeding Pool
 Brotherhood's End
 Brushland
+Cankerbloom
 Cavern of Souls
 Celestial Purge
 Cephalid Coliseum
@@ -64,6 +65,7 @@ Duress
 Eldrazi Temple
 Elegant Parlor
 Elesh Norn, Mother of Machines
+Embereth Shieldbreaker
 Emeria, the Sky Ruin
 Emperor of Bones
 Endurance
@@ -78,6 +80,7 @@ Faerie Macabre
 Faithless Looting
 Fallaji Archaeologist
 Fatal Push
+Feed the Swarm
 Fiery Islet
 Flagstones of Trokair
 Flare of Denial
@@ -88,6 +91,7 @@ Force of Negation
 Force of Vigor
 Force of Will
 Forest
+Fulminator Mage
 Galvanic Discharge
 Gemstone Caverns
 Generous Ent
@@ -119,9 +123,11 @@ Kaito, Bane of Nightmares
 Kami of False Hope
 Karn, Argent Defender
 Karn, the Great Creator
+Knight of Autumn
 Knowledge Pool
 Lava Dart
 Lightning Bolt
+Lion Sash
 Liquimetal Coating
 Living End
 Llanowar Elves
@@ -157,6 +163,7 @@ Omnath, Locus of Creation
 Orcish Bowmasters
 Orim's Chant
 Otawara, Soaring City
+Outland Liberator
 Overgrown Tomb
 Overlord of the Balemurk
 Persist
@@ -169,10 +176,12 @@ Portent of Calamity
 Preordain
 Primeval Titan
 Prismatic Ending
+Prosperous Innkeeper
 Pyroclasm
 Ragavan, Nimble Pilferer
 Ranger-Captain of Eos
 Raucous Theater
+Reclamation Sage
 Recruiter of the Guard
 Relic of Progenitus
 Renegade Rallier
@@ -222,6 +231,8 @@ Thought-Knot Seer
 Thoughtseize
 Thraben Charm
 Thraben Inspector
+Thragtusk
+Thrashing Brontodon
 Thrun, Breaker of Silence
 Thundering Falls
 Tishana's Tidebinder
