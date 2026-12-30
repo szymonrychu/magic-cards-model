@@ -324,3 +324,20 @@ def test_soulless_jailer_stops_the_decks_own_lands_returning_from_the_graveyard(
         scenario.play_land("Forest", from_zone=Zone.GRAVEYARD)
 
     assert scenario.find("Forest", Zone.GRAVEYARD, "alice")
+
+
+@pytest.mark.parametrize("hoser", ["Grafdigger's Cage", "Weathered Runestone"])
+def test_a_modal_land_face_is_judged_as_the_land_it_would_be(hoser: str) -> None:
+    """CR 614.17d, CR 712.12: Disciple of Freyalise // Garden of Freyalise is a
+    creature card in the graveyard, but it would be a land on the battlefield."""
+    card_name = "Disciple of Freyalise // Garden of Freyalise"
+    scenario = _valakut_board(battlefield=["Icetill Explorer", hoser], graveyard=[card_name])
+    card_state = scenario.find(card_name, Zone.GRAVEYARD, "alice")
+
+    assert [zone for _, zone in land_actions(scenario)] == [Zone.GRAVEYARD]
+    assert card_state.land_face_played is None
+
+    scenario.will_pay_the_life(False)
+    scenario.play_land(card_name, from_zone=Zone.GRAVEYARD)
+
+    assert card_state.zone is Zone.BATTLEFIELD

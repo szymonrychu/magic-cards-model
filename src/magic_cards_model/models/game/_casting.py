@@ -1908,7 +1908,7 @@ class CastingMixin:
         return None
 
     def why_cannot_play_land(
-        self: "Game", username: str, land: CardState | None = None
+        self: "Game", username: str, land: CardState | None = None, face: str | None = None
     ) -> str | None:
         """Why `username` cannot play a land right now, or None (CR 305.1-305.3).
 
@@ -1968,7 +1968,13 @@ class CastingMixin:
         from ...machines.replacement import cant_enter_reason
 
         # CR 614.17: a land that can't enter the battlefield can't be played,
-        # so the land drop is not spent on it.
+        # so the land drop is not spent on it. CR 614.17d: it is judged as it
+        # would exist on the battlefield, so with the land face it is played as
+        # up (CR 712.12, the same default `play_land` takes), on a copy.
+        if face is None and not land.card.is_land and land.card.land_face is not None:
+            face = land.card.land_face.name
+        if face is not None:
+            land = land.model_copy(update={"land_face_played": face})
         return cant_enter_reason(self, land)
 
     def play_permission_for(
@@ -2466,7 +2472,7 @@ class CastingMixin:
             land_face = chosen
         if not land.card.is_land and land_face is None:
             raise ValueError(f"{land.name} is not a land")
-        refusal = self.why_cannot_play_land(username, land)
+        refusal = self.why_cannot_play_land(username, land, face)
         if refusal is not None:
             raise ValueError(refusal)
         permission: PlayPermission | None = None

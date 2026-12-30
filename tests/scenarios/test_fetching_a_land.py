@@ -821,26 +821,64 @@ def test_farseek_finds_the_decks_mountain_duals_tapped(land):
     assert scenario.find(land, Zone.BATTLEFIELD).tapped
 
 
-def test_dryad_does_not_make_library_cards_mountains_or_nonbasics_basic():
-    """CR 305.8, CR 613.1d: the grant is for lands on the battlefield, and it
-    gives types, not the basic supertype Sakura-Tribe Elder asks for."""
+def _dryad_board(*, hand=(), library):
     scenario = (
         Scenario()
         .player(
             "alice",
-            hand=["Farseek"],
+            hand=list(hand),
             battlefield=["Dryad of the Ilysian Grove", "Sakura-Tribe Elder", "Forest", "Forest"],
-            library=["Forest", "Stomping Ground"],
+            library=library,
         )
         .player("bob")
         .build()
     )
     scenario.start_at(Step.PRECOMBAT_MAIN)
+    # The grant is live: a Forest on the battlefield is also a Mountain.
+    forest = scenario.find("Forest", Zone.BATTLEFIELD, "alice")
+    assert "Mountain" in scenario.game.computed_board().of(forest).subtypes
+    return scenario
+
+
+def test_dryad_does_not_make_library_cards_mountains():
+    """CR 305.7, CR 613.1d: the grant is for lands on the battlefield."""
+    scenario = _dryad_board(hand=["Farseek"], library=["Forest"])
+
+    scenario.cast_and_resolve("Farseek", *scenario.untapped_sources("Forest", "Forest"))
+
+    assert [c.name for c in scenario.player("alice").library] == ["Forest"]
+
+
+def test_dryad_does_not_make_nonbasic_lands_basic():
+    """CR 305.8: it gives land types, not the basic supertype Sakura-Tribe
+    Elder asks for."""
+    scenario = _dryad_board(library=["Stomping Ground"])
 
     scenario.will_pay_the_life(False)
     scenario.activate(scenario.creature("Sakura-Tribe Elder", "alice"))
     scenario.resolve_top()
-    scenario.cast_and_resolve("Farseek", *scenario.untapped_sources("Forest", "Forest"))
 
-    assert [c.name for c in scenario.player("alice").library] == []
-    assert scenario.find("Stomping Ground", Zone.BATTLEFIELD)
+    assert [c.name for c in scenario.player("alice").library] == ["Stomping Ground"]
+
+
+def test_dichotomancy_s_found_cards_enter_together():
+    """CR 603.6a: one instruction, one event, so the Soul Warden put second
+    still sees the Grizzly Bears put first."""
+    permanents = ["Grizzly Bears", "Soul Warden"]
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Dichotomancy"], battlefield=["Island"] * 9)
+        .player("bob", battlefield=permanents, library=permanents)
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    for name in permanents:
+        scenario.find(name, Zone.BATTLEFIELD, "bob").tapped = True
+
+    scenario.cast_and_resolve(
+        "Dichotomancy", *scenario.untapped_sources(*["Island"] * 9), targets=["bob"]
+    )
+    while scenario.game.stack:  # bob's own Soul Warden triggers too
+        scenario.resolve_top()
+
+    assert scenario.player("alice").life == 21

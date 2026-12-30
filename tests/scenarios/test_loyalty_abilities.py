@@ -565,11 +565,30 @@ def test_scavenging_ooze_grows_on_a_dryad_arbor_in_the_graveyard():
 
 
 def test_veil_of_summer_does_not_stop_the_decks_red_and_green():
-    """Hexproof from blue and from black only (CR 702.11d)."""
-    scenario, wrenn = _wrenn_with(hand=["Veil of Summer"], battlefield=["Forest"])
-    scenario.cast_and_resolve("Veil of Summer", *scenario.untapped_sources("Forest"))
+    """Hexproof from blue and from black only (CR 702.11d): the opponent's Veil
+    stops alice's black spell and leaves Wrenn and Six free to target them."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Thoughtseize"],
+            battlefield=["Wrenn and Six", "Swamp"],
+            library=["Grizzly Bears"],
+        )
+        .player("bob", hand=["Veil of Summer"], battlefield=["Forest"], library=["Forest"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.pass_priority()
+    scenario.cast_and_resolve(
+        "Veil of Summer",
+        *scenario.untapped_sources("Forest", username="bob"),
+        username="bob",
+    )
+    with pytest.raises(ValueError):
+        scenario.cast("Thoughtseize", targets=["bob"])
 
-    scenario.activate(wrenn, index=1, targets=["alice"])
+    scenario.activate(scenario.find("Wrenn and Six", Zone.BATTLEFIELD), index=1, targets=["bob"])
     scenario.resolve_top()
 
-    assert scenario.player("alice").life == 19
+    assert scenario.player("bob").life == 19

@@ -2477,7 +2477,8 @@ class Game(
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
     #: 187: cards a search puts onto the battlefield together enter as one event
-    #: (CR 603.6a), so each entry trigger sees every newcomer.
+    #: (CR 603.6a), so each entry trigger sees every newcomer; and playing a land
+    #: that can't enter the battlefield (CR 614.17d) is now refused.
     #: 185: "other <subtype>s" in an entry trigger's intervening "if" is other than
     #: the permanent that entered, not the source (Valakut), and "If it was a
     #: <type> card, <two instructions>" resolves where it did nothing.
