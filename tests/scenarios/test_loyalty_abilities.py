@@ -49,9 +49,10 @@ take CR 605.3b's shortcut has to be shown arriving the long way instead.
 import pytest
 
 from magic_cards_model.machines import Step
+from magic_cards_model.machines.targeting import profile_for_text
 from magic_cards_model.machines.triggers import AbilityOnStack
 from magic_cards_model.models import Zone
-from magic_cards_model.models.card import Color
+from magic_cards_model.models.card import Color, Type
 from magic_cards_model.models.card_state import Counter, TargetRef
 from tests.scenarios.harness import Scenario
 
@@ -441,3 +442,79 @@ def test_wrenn_and_six_minus_one_deals_one_damage():
     scenario.resolve_top()
 
     assert scenario.player("bob").life == 19
+
+
+# -- Nissa, Worldwaker ------------------------------------------------------
+
+
+def _nissa_board(**alice):
+    return Scenario().player("alice", **alice).player("bob", battlefield=["Forest"]).build()
+
+
+def test_nissas_plus_one_untaps_forests_that_are_not_creatures():
+    """CR 305.6: "Forests" names a land type, so the targets need not be
+    creatures (they used to have to be)."""
+    scenario = _nissa_board(battlefield=["Nissa, Worldwaker", "Forest", "Forest", "Mountain"])
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    nissa = scenario.find("Nissa, Worldwaker", Zone.BATTLEFIELD)
+    forests = [
+        c for c in scenario.game.battlefield if c.name == "Forest" and c.controller == "alice"
+    ]
+    mountain = scenario.creature("Mountain", "alice")
+    for land in (*forests, mountain):
+        land.tapped = True
+
+    with pytest.raises(ValueError):
+        scenario.activate(nissa, index=1, targets=[mountain])
+    scenario.activate(nissa, index=1, targets=forests)
+    scenario.pass_until_resolved()
+
+    assert not any(forest.tapped for forest in forests)
+    assert mountain.tapped
+
+
+def test_nissas_ultimate_puts_the_basic_lands_in_as_4_4_tramplers_that_are_still_lands():
+    scenario = _nissa_board(
+        battlefield=["Nissa, Worldwaker"], library=["Forest", "Mountain", "Grizzly Bears"]
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    nissa = scenario.find("Nissa, Worldwaker", Zone.BATTLEFIELD)
+    scenario.game.add_counters(nissa, Counter.LOYALTY, 7)
+
+    scenario.activate(nissa, index=2)
+    scenario.pass_until_resolved()
+
+    lands = [scenario.creature(name, "alice") for name in ("Forest", "Mountain")]
+    for land in lands:
+        assert land.zone is Zone.BATTLEFIELD
+        computed = scenario.game.computed_board().of(land)
+        assert (computed.power, computed.toughness) == (4, 4)
+        assert {Type.LAND, Type.CREATURE} <= set(computed.types)
+        assert "elemental" in [subtype.lower() for subtype in computed.subtypes]
+        assert any(line.lower() == "trample" for line in computed.abilities)
+    assert [c.name for c in scenario.player("alice").library] == ["Grizzly Bears"]
+
+
+def test_nissas_first_ability_makes_a_land_a_4_4_tramples_that_stays_a_land():
+    scenario = _nissa_board(battlefield=["Nissa, Worldwaker", "Mountain"])
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    nissa = scenario.find("Nissa, Worldwaker", Zone.BATTLEFIELD)
+    mountain = scenario.creature("Mountain", "alice")
+
+    scenario.activate(nissa, index=0, targets=[mountain])
+    scenario.pass_until_resolved()
+
+    computed = scenario.game.computed_board().of(mountain)
+    assert (computed.power, computed.toughness) == (4, 4)
+    assert {Type.LAND, Type.CREATURE} <= set(computed.types)
+
+
+def test_a_plural_land_type_target_is_a_land_on_another_card():
+    """Volcanic Eruption's "Destroy X target Mountains" reads as Forests do."""
+    scenario = Scenario().player("alice", hand=["Volcanic Eruption"]).player("bob").build()
+    text = scenario.find("Volcanic Eruption", Zone.HAND).card.oracle_text
+
+    (requirement,) = profile_for_text(text.split(".")[0] + ".").requirements
+
+    assert requirement.card_types == {Type.LAND}
+    assert requirement.required_subtypes == {"mountain"}

@@ -5346,6 +5346,15 @@ def _excludes_source(prefix: str) -> bool:
 _SUBTYPE_WORD_RE = re.compile(r"^[A-Z][a-zA-Z]*(?:-[A-Z][a-zA-Z]*)*$")
 
 
+def _basic_land_type(raw: str) -> str | None:
+    """The CR 305.6 basic land type a capitalized word names, lower-cased:
+    "Forest", "Forests" (Nissa, Worldwaker), "Plains" (itself its plural)."""
+    if raw in BASIC_LAND_TYPES:
+        return raw.lower()
+    singular = raw.removesuffix("s")
+    return singular.lower() if singular in BASIC_LAND_TYPES else None
+
+
 def _is_bare_subtype_word(raw: str, lowered: str) -> bool:
     """Whether one word, as originally capitalized, is a CR 205.3m creature
     type standing in for the elided noun "creature" - the single-item case
@@ -5370,7 +5379,7 @@ def _is_bare_subtype_word(raw: str, lowered: str) -> bool:
         lowered in _ALL_NOUNS
         or lowered in _SUPERTYPE_NOUNS
         or lowered in _COLOR_WORDS
-        or raw in BASIC_LAND_TYPES
+        or _basic_land_type(raw) is not None
     )
 
 
@@ -5440,14 +5449,14 @@ def _read_one_compound_item(raw_item: list[str], lower_item: list[str]) -> dict[
             "required_subtypes": frozenset(),
             "required_colors": frozenset(colors),
         }
-    if remaining_raw[0] in BASIC_LAND_TYPES:
+    if (land_type := _basic_land_type(remaining_raw[0])) is not None:
         # CR 305.6's five basic land types, standing in for the elided noun
         # "land" - Nissa's Defeat's own "target Forest" among its own
         # compound list, the land-subtype twin of the creature-type elision
         # `_is_bare_subtype_word` reads below.
         return {
             "card_types": frozenset({Type.LAND}),
-            "required_subtypes": frozenset({word}),
+            "required_subtypes": frozenset({land_type}),
             "required_colors": frozenset(colors),
         }
     if _is_bare_subtype_word(remaining_raw[0], word):
@@ -6070,7 +6079,7 @@ def _read_phrase(prefix: str, suffix: str, *, strict: bool = False) -> TargetReq
                 excludes_source = True
             index += 1
             continue
-        elif raw_words[index] in BASIC_LAND_TYPES and (
+        elif (land_type := _basic_land_type(raw_words[index])) is not None and (
             index + 1 >= len(words) or words[index + 1] in {"or", "and", ","}
         ):
             # CR 305.6's five basic land types, standing in for the elided
@@ -6088,7 +6097,7 @@ def _read_phrase(prefix: str, suffix: str, *, strict: bool = False) -> TargetReq
             # "target Forest card in your graveyard" from swallowing a real
             # following noun the way `_is_bare_subtype_word`'s own docstring
             # already guards against for creature types.
-            required_subtypes.add(word)
+            required_subtypes.add(land_type)
             card_types.add(Type.LAND)
             subtype_elided_types.add(Type.LAND)
             allows_cards = True
