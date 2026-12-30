@@ -409,3 +409,35 @@ def test_activating_tamiyos_minus_x_pays_the_chosen_amount():
 
     scenario.activate(tamiyo, index=1, x_value=2, targets=[binned])
     assert tamiyo.loyalty == 3
+
+
+def _wrenn_board() -> Scenario:
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Wrenn and Six"], graveyard=["Forest"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    return scenario
+
+
+def test_wrenn_and_six_plus_one_returns_a_land_card():
+    scenario = _wrenn_board()
+    wrenn = scenario.find("Wrenn and Six", Zone.BATTLEFIELD)
+    forest = scenario.find("Forest", Zone.GRAVEYARD, "alice")
+
+    scenario.activate(wrenn, index=0, targets=[forest])
+    scenario.resolve_top()
+
+    assert forest.zone is Zone.HAND
+
+
+def test_wrenn_and_six_minus_one_deals_one_damage():
+    scenario = _wrenn_board()
+    wrenn = scenario.find("Wrenn and Six", Zone.BATTLEFIELD)
+
+    scenario.activate(wrenn, index=1, targets=["bob"])
+    scenario.resolve_top()
+
+    assert scenario.player("bob").life == 19

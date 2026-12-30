@@ -73,6 +73,7 @@ from ...machines.layers import (
     CANT_ACTIVATE_ABILITIES_TEXT,
 )
 from ...machines.modes import (
+    Mode,
     substitute_x,
     x_restriction_refusal,
 )
@@ -2603,6 +2604,36 @@ class ActivationMixin:
             profile, [TargetRef.coerce(target) for target in targets], controller, permanent.id
         )
 
+    def choosable_activation_modes(
+        self: "Game", permanent: CardState, controller: str, ability: ActivatedAbility
+    ) -> tuple[Mode, ...] | None:
+        """The modes `controller` could choose activating a modal ability of
+        `permanent` now (CR 700.2a). `None` when the ability is not modal, and
+        empty when too few can be chosen to activate it at all (CR 602.2b)."""
+        modal = modal_trigger_profile(ability.effect)
+        if modal is None:
+            return None
+        announcing = self._activation_on_stack(permanent, controller, ability)
+        legal = self._choosable_modes(announcing, modal)
+        minimum, _maximum = modal.allowed_range(
+            alternative=self.modal_alternative_applies(
+                modal, controller, permanent.id, permanent.name
+            )
+        )
+        return tuple(legal) if len(legal) >= max(minimum, 1) else ()
+
+    @staticmethod
+    def _activation_on_stack(
+        permanent: CardState, controller: str, ability: ActivatedAbility
+    ) -> AbilityOnStack:
+        return AbilityOnStack(
+            kind=AbilityKind.ACTIVATED,
+            ability=ability,
+            source_id=permanent.id,
+            source_name=permanent.name,
+            controller=controller,
+        )
+
     def _announce_activation_modes(
         self: "Game",
         permanent: CardState,
@@ -2625,13 +2656,7 @@ class ActivationMixin:
         modal = modal_trigger_profile(ability.effect)
         if modal is None:
             return None
-        announcing = AbilityOnStack(
-            kind=AbilityKind.ACTIVATED,
-            ability=ability,
-            source_id=permanent.id,
-            source_name=permanent.name,
-            controller=controller,
-        )
+        announcing = self._activation_on_stack(permanent, controller, ability)
         if not self._announce_trigger_modes(announcing, modal, targets or None):
             raise ValueError(
                 f"{permanent.name}'s ability has no mode that can be chosen, so it cannot be "

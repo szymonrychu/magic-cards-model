@@ -67,6 +67,7 @@ from ...machines.delayed import (
 from ...machines.effects import (
     NO_FURTHER_MODES,
     ConditionalClauseNotice,
+    modal_trigger_profile,
     mode_effect_body,
 )
 from ...machines.keywords import (
@@ -1437,6 +1438,22 @@ class CastingMixin:
             return True
         return bool(self._legal_target_candidates(profile, caster, card.id))
 
+    def _choosable_modes(self: "Game", ability: AbilityOnStack, modal: ModalProfile) -> list[Mode]:
+        """The modes that can be chosen for `ability` right now: each has a
+        legal target for every mandatory target it names (CR 700.2a, 700.2b),
+        and none was chosen before where the instruction excludes that."""
+        legal = [mode for mode in modal.modes if self._trigger_mode_is_legal(ability, mode)]
+        instruction = modal.instruction.lower()
+        source = ability.source(self) if "hasn't been chosen" in instruction else None
+        if source is None:
+            return legal
+        already = (
+            source.chosen_modal_options_this_turn
+            if "hasn't been chosen this turn" in instruction
+            else source.chosen_modal_options
+        )
+        return [mode for mode in legal if mode.text not in already]
+
     def _announce_trigger_modes(
         self: "Game",
         ability: AbilityOnStack,
@@ -1464,19 +1481,12 @@ class CastingMixin:
         an all-illegal set already is, and the ability is removed from the
         stack with none chosen (CR 700.2b) rather than repeating one.
         """
-        legal = [mode for mode in modal.modes if self._trigger_mode_is_legal(ability, mode)]
+        legal = self._choosable_modes(ability, modal)
         instruction_lower = modal.instruction.lower()
         exclusive_this_turn = "hasn't been chosen this turn" in instruction_lower
         exclusive = exclusive_this_turn or "hasn't been chosen" in instruction_lower
         at_random = modal.chosen_at_random
         source_state = ability.source(self) if exclusive else None
-        if exclusive and source_state is not None:
-            already = (
-                source_state.chosen_modal_options_this_turn
-                if exclusive_this_turn
-                else source_state.chosen_modal_options
-            )
-            legal = [mode for mode in legal if mode.text not in already]
         # CR 603.3c: a "choose N instead" condition is checked as the ability
         # is put on the stack, the same moment its modes are announced.
         minimum, maximum = modal.allowed_range(
@@ -1753,7 +1763,20 @@ class CastingMixin:
         if ability_index is not None:
             ability = self.activated_abilities(state)[ability_index]
             effect = getattr(ability, "effect", None) or getattr(ability, "text", "")
-            return profile_for_text(substitute_x(effect, x_value))
+            modal_ability = modal_trigger_profile(effect)
+            if modal_ability is None:
+                return profile_for_text(substitute_x(effect, x_value))
+            if not modes:
+                # As a modal spell: no targets until a mode is named (CR 700.2c).
+                return TargetingProfile(understood=False)
+            parsed = [
+                profile_for_text(substitute_x(mode_effect_body(mode), x_value))
+                for mode in modal_ability.resolve(modes)
+            ]
+            return TargetingProfile(
+                requirements=tuple(r for profile in parsed for r in profile.requirements),
+                understood=all(profile.understood for profile in parsed),
+            )
         if state.prepare_spell_face:
             prepare_face = state.card.prepare_spell
             if prepare_face is not None:

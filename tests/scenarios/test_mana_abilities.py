@@ -672,3 +672,61 @@ def test_a_granted_bare_tap_ability_is_not_confused_with_a_printed_one_that_cost
     assert hall.tapped
     assert scenario.player().life == 20
     assert scenario.player().mana_pool.is_empty
+
+
+# --------------------------------------------------------------------------
+# Lands: the printed mana ability and how the land enters
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("land", "color"),
+    [("Boseiju, Who Endures", Color.GREEN), ("Valakut, the Molten Pinnacle", Color.RED)],
+)
+def test_a_printed_tap_for_one_mana(land: str, color: Color):
+    scenario = Scenario().player("alice", battlefield=[land]).player("bob").build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.activate(scenario.find(land, Zone.BATTLEFIELD))
+
+    assert scenario.player().mana_pool.floating == {color: 1}
+
+
+@pytest.mark.parametrize(
+    ("land", "board", "pays", "tapped", "life"),
+    [
+        ("Commercial District", [], None, True, 20),
+        ("Valakut, the Molten Pinnacle", [], None, True, 20),
+        ("Cinder Glade", ["Forest"], None, True, 20),
+        ("Cinder Glade", ["Forest", "Mountain"], None, False, 20),
+        ("Stomping Ground", [], True, False, 18),
+        ("Stomping Ground", [], False, True, 20),
+    ],
+)
+def test_how_a_land_enters(land, board, pays, tapped, life):
+    scenario = (
+        Scenario()
+        .player("alice", hand=[land], battlefield=board, library=["Forest"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    if pays is not None:
+        scenario.will_pay_the_life(pays)
+
+    played = scenario.play_land(land)
+
+    assert played.tapped is tapped
+    assert scenario.player("alice").life == life
+
+
+@pytest.mark.parametrize("color", [Color.RED, Color.GREEN])
+def test_cinder_glade_taps_for_either_of_its_land_types(color: Color):
+    """CR 305.6: a Mountain Forest has both intrinsic mana abilities."""
+    scenario = Scenario().player("alice", battlefield=["Cinder Glade"]).player("bob").build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    glade = scenario.find("Cinder Glade", Zone.BATTLEFIELD)
+
+    scenario.activate(glade, color=color)
+
+    assert scenario.player().mana_pool.floating == {color: 1}
