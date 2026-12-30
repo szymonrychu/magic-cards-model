@@ -7194,6 +7194,10 @@ def _keep_only_mode(game: Game, spell: CardState, mode: int) -> None:
             "mode_targets": [record.mode_targets[i] for i in kept if i < len(record.mode_targets)],
         }
     )
+    # `spell_fizzles` judges `spell.targets`: not the removed modes' (CR 608.2b).
+    if record.mode_targets:
+        slices = game.cast_records[spell.zone_change_stamp].mode_targets
+        spell.targets = [target for slice_ in slices for target in slice_]
 
 
 def _try_spell(name: str, plan: _SpellPlan, only: int | None = None) -> tuple[str | None, bool]:
@@ -7250,9 +7254,9 @@ def run_spell_case(name: str) -> Outcome:
             for plan in _spell_plans(card, modes):
                 why, retry = _try_spell(name, plan)
                 if why is None and len(modes) > 1:
-                    alone = {number: _try_spell(name, plan, number)[0] for number in modes}
-                    covered.update(number for number, reason in alone.items() if reason is None)
-                    why, retry = alone[mode], True
+                    alone = {number: _try_spell(name, plan, number) for number in modes}
+                    covered.update(n for n, (reason, _) in alone.items() if reason is None)
+                    why, retry = alone[mode]
                 if why is None or not retry:
                     break
             if why is None:
@@ -7327,6 +7331,17 @@ def test_a_dead_mode_of_a_mode_set_is_not_executed(
     monkeypatch.setattr(Game, "_resolve_top", without_the_mode)
     outcome = run_spell_case(name)
     assert f"mode {dead}: " in outcome.detail, outcome
+
+
+def test_a_crash_of_a_mode_resolved_alone_is_not_retried(monkeypatch: pytest.MonkeyPatch) -> None:
+    def crashes_once(_: str, plan: _SpellPlan, only: int | None = None) -> tuple[str | None, bool]:
+        if only == 1 and plan.variant == QUIET and not plan.last_targets:
+            return "resolution RuntimeError: boom", False
+        return None, True
+
+    monkeypatch.setitem(globals(), "_try_spell", crashes_once)
+    outcome = run_spell_case("Cryptic Command")
+    assert outcome.detail == "mode 1: resolution RuntimeError: boom", outcome
 
 
 @pytest.mark.parametrize("name", spell_cards())
