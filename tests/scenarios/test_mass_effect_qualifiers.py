@@ -349,3 +349,24 @@ def test_the_battle_of_bywater_destroys_power_three_or_greater_then_counts_survi
     assert small.zone is Zone.BATTLEFIELD
     foods = [p for p in scenario.game.permanents_controlled_by("alice") if "Food" in p.subtypes]
     assert len(foods) == 1
+
+
+def test_pest_control_destroys_only_nonland_permanents_of_mana_value_one_or_less():
+    """CR 202.3: lands have mana value 0 and are excluded by "nonland"."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Pest Control"], battlefield=["Plains", "Swamp", "Sol Ring"])
+        .player("bob", battlefield=["Llanowar Elves", "Grizzly Bears", "Forest"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_and_resolve("Pest Control", *scenario.untapped_sources("Plains", "Swamp"))
+
+    assert sorted(_names(scenario.game.battlefield)) == [
+        "Forest",
+        "Grizzly Bears",
+        "Plains",
+        "Swamp",
+    ]

@@ -2029,7 +2029,7 @@ class Game(
     #: change qualifies, bump it: a spurious bump costs a discarded stale
     #: snapshot on the next decode; a missed one costs a wrong game nobody
     #: detects, which is the entire problem this field exists to solve.
-    CURRENT_SCHEMA_VERSION: ClassVar[int] = 195
+    CURRENT_SCHEMA_VERSION: ClassVar[int] = 196
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.
@@ -2479,6 +2479,9 @@ class Game(
     #: counts ("for each <type> card in your graveyard", "card types among
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
+    #: 196: an annihilator listed after other keywords on a shared keyword line
+    #: is now read, so its trigger sacrifices where an older dump resolved it
+    #: as nothing.
     #: 195: a target requirement with fewer legal candidates than it takes is
     #: unfillable (CR 601.2c, 603.3d): such a trigger is removed and such a
     #: spell or activation refused, where an older build let it go on the stack

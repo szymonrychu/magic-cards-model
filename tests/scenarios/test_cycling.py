@@ -506,3 +506,38 @@ def test_a_sacrifice_the_cycling_cost_does_not_take_is_refused(name, given):
 
     assert cycler.zone is Zone.HAND
     assert all(land.zone is Zone.BATTLEFIELD for land in lands)
+
+
+@pytest.mark.parametrize(
+    ("name", "land"), [("Oliphaunt", "Mountain"), ("Troll of Khazad-dûm", "Swamp")]
+)
+def test_a_printed_typecycling_fetches_its_land_type(name: str, land: str):
+    """CR 702.29e: the search finds a card of the named type and no other."""
+    scenario = board(hand=[name], library=["Forest", land], battlefield=["Island"]).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    creature = scenario.find(name, Zone.HAND, "alice")
+    cycle(scenario.game, creature, "alice", pay_with(*scenario.untapped_sources("Island")))
+
+    assert creature.zone is Zone.GRAVEYARD
+    assert [state.name for state in scenario.player("alice").hand] == [land]
+
+
+@pytest.mark.parametrize("name", ["Unearth", "Pest Control"])
+def test_a_printed_cycling_sorcery_is_traded_for_a_card(name: str):
+    """CR 702.29a: {2}, discard, draw."""
+    scenario = board(
+        hand=[name], library=["Lightning Bolt"], battlefield=["Island", "Island"]
+    ).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    spell = scenario.find(name, Zone.HAND, "alice")
+    cycle(
+        scenario.game,
+        spell,
+        "alice",
+        pay_with(*scenario.untapped_sources("Island", "Island")),
+    )
+
+    assert spell.zone is Zone.GRAVEYARD
+    assert [state.name for state in scenario.player("alice").hand] == ["Lightning Bolt"]

@@ -291,3 +291,21 @@ def test_declining_the_caverns_exiles_nothing() -> None:
     assert scenario.game.battlefield == []
     assert scenario.game.exile == []
     assert len(scenario.player("bob").hand) == 2
+
+
+def test_leyline_of_the_void_begun_on_the_battlefield_exiles_from_the_first_turn() -> None:
+    """CR 103.6a, then CR 614.1a."""
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Leyline of the Void"], library=["Forest"] * 3)
+        .player("bob", hand=["Grizzly Bears"], library=["Mountain"] * 3)
+        .build()
+    )
+    will_take(scenario, "alice", "Leyline of the Void")
+    scenario.game.take_opening_hand_actions()
+    bears = scenario.find("Grizzly Bears", Zone.HAND, "bob")
+
+    scenario.game.discard_cards("bob", [bears])
+
+    assert [state.name for state in scenario.game.battlefield] == ["Leyline of the Void"]
+    assert bears.zone is Zone.EXILE

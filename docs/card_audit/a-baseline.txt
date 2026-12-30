@@ -47,6 +47,7 @@ Clarion Conqueror
 Cling to Dust
 Coiling Oracle
 Collector Ouphe
+Colossal Skyturtle
 Commercial District
 Condescend
 Consider
@@ -80,6 +81,7 @@ Elesh Norn, Mother of Machines
 Embereth Shieldbreaker
 Emeria, the Sky Ruin
 Emperor of Bones
+Emrakul, the Aeons Torn
 Endurance
 Enduring Innocence
 Engineered Explosives
@@ -128,6 +130,7 @@ Gran-Gran
 Green Sun's Zenith
 Guide of Souls
 Guiding Hydra
+Haliya, Guided by Light
 Hallowed Fountain
 Hedge Maze
 Heritage Reclamation
@@ -151,6 +154,7 @@ Knowledge Pool
 Kozilek's Command
 Lava Dart
 Leyline Binding
+Leyline of the Void
 Lightning Bolt
 Lion Sash
 Liquimetal Coating
@@ -190,15 +194,18 @@ Oblivion Stone
 Obsidian Charmaw
 Obstinate Baloth
 Ocelot Pride
+Oliphaunt
 Omnath, Locus of Creation
 Orcish Bowmasters
 Orim's Chant
 Otawara, Soaring City
+Otherworldly Gaze
 Outland Liberator
 Ovalchase Daredevil
 Overgrown Tomb
 Overlord of the Balemurk
 Persist
+Pest Control
 Phelia, Exuberant Shepherd
 Pick Your Poison
 Pithing Needle
@@ -211,6 +218,7 @@ Primeval Titan
 Prismatic Ending
 Prosperous Innkeeper
 Pyroclasm
+Quantum Riddler
 Ragavan, Nimble Pilferer
 Ranger-Captain of Eos
 Raucous Theater
@@ -227,6 +235,8 @@ Sanctifier en-Vec
 Sanctum of Ugin
 Scalding Tarn
 Scavenging Ooze
+Seasoned Cryomancer
+Seasoned Pyromancer
 Serra Ascendant
 Sevinne's Reclamation
 Shadowy Backstreet
@@ -245,6 +255,8 @@ Sowing Mycospawn
 Spara's Headquarters
 Spell Pierce
 Spell Snare
+Starfield Shepherd
+Starfield Vocalist
 Static Prison
 Steam Vents
 Stern Scolding
@@ -287,6 +299,7 @@ Tormod's Crypt
 Torpor Orb
 Toxic Deluge
 Trinisphere
+Troll of Khazad-dûm
 Ugin's Binding
 Ugin's Labyrinth
 Ugin, Eye of the Storms
@@ -294,6 +307,7 @@ Ulamog, the Ceaseless Hunger
 Undercity Sewers
 Underground Mortuary
 Underground Sea
+Unearth
 Unholy Heat
 Unlicensed Hearse
 Urza's Mine
