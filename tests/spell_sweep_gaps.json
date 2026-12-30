@@ -1,0 +1,12 @@
+{
+  "Ancestral Vision": "driver gap: no mana cost (CR 118.6), cast only through suspend, which the spell sweep does not drive",
+  "Blazing Hope": "driver gap: no board gives a creature power at least the controller's life total",
+  "Brought Back": "engine gap: 'choose up to two target permanent cards ... put there from the battlefield this turn. Return them' is unread",
+  "Evermind": "driver gap: no mana cost (CR 118.6), reached only by splice, which the spell sweep does not drive",
+  "Inevitable Betrayal": "driver gap: no mana cost (CR 118.6), cast only through suspend, which the spell sweep does not drive",
+  "Living End": "driver gap: no mana cost (CR 118.6), cast only through suspend, which the spell sweep does not drive",
+  "Long Rest": "engine gap: returning X cards with different mana values, and the life total clause, are unread",
+  "Molten Exhale": "engine gap: 'as though it had flash if you behold a Dragon' is unread and takes the damage sentence with it",
+  "Reenact the Crime": "driver gap: no board puts a nonland card into a graveyard in the turn the spell is cast with its mana untapped",
+  "Specter's Shriek": "engine gap: 'you may choose a nonland card from it. If you do, ...' and the nonblack rider are unread"
+}

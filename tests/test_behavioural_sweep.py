@@ -100,6 +100,7 @@ from magic_cards_model.machines.casting import (
     MarkedExile,
     keyword_cast_options,
     kicker_costs,
+    mandatory_additional_costs,
     optional_additional_costs,
     remove_suspend_time_counter,
 )
@@ -130,7 +131,8 @@ from magic_cards_model.machines.layers import (
     only_this_incarnation,
     set_controller,
 )
-from magic_cards_model.machines.legal_actions import legal_actions
+from magic_cards_model.machines.legal_actions import _target_slots, blocked_casts, legal_actions
+from magic_cards_model.machines.modes import modal_profile
 from magic_cards_model.machines.special_actions import locked_doors
 from magic_cards_model.machines.speed import effective_speed, increase_speed
 from magic_cards_model.machines.state_triggers import reads_state_condition, state_condition_holds
@@ -6113,6 +6115,12 @@ def _prepare(scenario: PlayedScenario, source: CardState, ability: ActivatedAbil
         _settle(scenario)
         while game.stack:
             game.resolve_top()
+    _stack_an_ability(scenario, profile)
+
+
+def _stack_an_ability(scenario: PlayedScenario, profile: Any) -> None:
+    """A stock ability on the stack for a "target ability" requirement
+    (CR 115.1c)."""
     if any(Type.CREATURE in r.ability_source_types for r in profile.requirements):
         fanatic = _first(scenario, _CREATURE_TARGETING_TOOL, ALICE)
         scenario.activate(fanatic, sacrificing=[fanatic], targets=[BOB])
@@ -6123,31 +6131,14 @@ def _prepare(scenario: PlayedScenario, source: CardState, ability: ActivatedAbil
             scenario.activate(tool, auto=True, targets=_pick(scenario, action.target_slots))
 
 
-def _cost_choices(
-    scenario: PlayedScenario, source: CardState, index: int, x_value: int, *, off_zone: bool
+def _component_choices(
+    scenario: PlayedScenario, source: CardState, components: list[Any]
 ) -> dict[str, list[CardState]]:
-    """The objects each "sacrifice/discard/exile/tap [something]" cost piece
-    is paid with (CR 601.2b): the first ones the cost's own `CardRequirement`
-    accepts, never the source itself unless the cost names it, lands last."""
+    """The first objects each component's own `CardRequirement` accepts."""
     game = scenario.game
-    threshold = _symbol_threshold(game.activated_abilities(source)[index])
-    if threshold is not None:
-        # "Exile any number of <colour> cards from your graveyard with N or
-        # more <colour> mana symbols ..." (CR 118.3): every card of that
-        # colour in the graveyard, which is as many symbols as there are.
-        quality, _color, _needed = threshold
-        return {
-            "exiling": [
-                card for card in game.player(ALICE).graveyard if quality in card.card.colors
-            ]
-        }
-    try:
-        total = game.activation_cost(source, index, ALICE, x_value=x_value)
-    except ValueError:
-        return {}
     chosen: dict[str, list[CardState]] = {}
     taken: set[Any] = set()
-    for component in total.components:
+    for component in components:
         keyword = _COST_KEYWORDS.get(component.kind)
         if keyword is None or component.cards or component.required <= 0:
             continue
@@ -6203,6 +6194,31 @@ def _cost_choices(
         taken.update(c.id for c in picked)
         chosen.setdefault(keyword, []).extend(picked)
     return chosen
+
+
+def _cost_choices(
+    scenario: PlayedScenario, source: CardState, index: int, x_value: int, *, off_zone: bool
+) -> dict[str, list[CardState]]:
+    """The objects each "sacrifice/discard/exile/tap [something]" cost piece
+    is paid with (CR 601.2b): the first ones the cost's own `CardRequirement`
+    accepts, never the source itself unless the cost names it, lands last."""
+    game = scenario.game
+    threshold = _symbol_threshold(game.activated_abilities(source)[index])
+    if threshold is not None:
+        # "Exile any number of <colour> cards from your graveyard with N or
+        # more <colour> mana symbols ..." (CR 118.3): every card of that
+        # colour in the graveyard, which is as many symbols as there are.
+        quality, _color, _needed = threshold
+        return {
+            "exiling": [
+                card for card in game.player(ALICE).graveyard if quality in card.card.colors
+            ]
+        }
+    try:
+        total = game.activation_cost(source, index, ALICE, x_value=x_value)
+    except ValueError:
+        return {}
+    return _component_choices(scenario, source, total.components)
 
 
 def _cost_material(case: Case) -> tuple[Material, ...]:
@@ -6925,35 +6941,256 @@ def spell_cards() -> tuple[str, ...]:
     )
 
 
+#: A target that only exists during combat.
+_COMBAT_TEXT_RE = re.compile(
+    r"\battacking\b|\bblocking\b|target blocked|during combat|dealt damage this turn",
+    re.IGNORECASE,
+)
+#: Mode choices and X values tried, at most this many casts per card.
+_SPELL_ATTEMPTS = 6
+
+
+class _SpellPlan(NamedTuple):
+    variant: str
+    modes: tuple[int, ...]
+    x: int
+    #: Take each target slot's candidates from the back of the list.
+    last_targets: bool = False
+
+
+def _mode_sets(card: Card) -> list[tuple[int, ...]]:
+    """The mode choices to announce (CR 700.2a): the fewest modes allowed, in
+    printed order; none for a card that is not modal."""
+    modal = modal_profile(card)
+    if modal is None:
+        return [()]
+    numbers = [mode.number for mode in modal.modes]
+    if not modal.understood or modal.pawprint_budget is not None:
+        return [(number,) for number in numbers] or [()]
+    return list(itertools.combinations(numbers, max(1, modal.minimum)))
+
+
+def _spell_plans(card: Card) -> list[_SpellPlan]:
+    sets = _mode_sets(card)
+    cost = _spell_mana_cost(card)
+    plans = [_SpellPlan(QUIET, sets[0], 2), _SpellPlan(BUSY, sets[0], 2)]
+    plans += [_SpellPlan(QUIET, modes, 2) for modes in sets[1:4]]
+    if "{X}" in cost:
+        plans.append(_SpellPlan(QUIET, sets[0], 1))
+    plans.append(_SpellPlan(QUIET, sets[0], 2, last_targets=True))
+    return plans[:_SPELL_ATTEMPTS]
+
+
+def _spell_mana_cost(card: Card) -> str:
+    """The cast face's mana cost: a modal double-faced card has none of its own."""
+    faces = card.card_faces or ()
+    return card.mana_cost or (faces[0].mana_cost if faces else None) or ""
+
+
+def _spell_lands(card: Card) -> tuple[str, ...]:
+    """A basic per coloured pip of a colour-heavy cost: the stock three of a
+    colour are not enough for four pips, nor for three beside a probe spell."""
+    pips = re.findall(r"\{([WUBRG])\}", _spell_mana_cost(card))
+    if not pips or max(map(pips.count, pips)) < _LANDS.count("Plains"):
+        return ()
+    return tuple(_BASIC_OF[colour] for colour in pips)
+
+
+def _spell_permanents(card: Card, text: str) -> tuple[str, ...]:
+    """What casting itself asks for: a legendary creature for a legendary
+    instant or sorcery (CR 205.4e), and the permanents of "Cast this spell
+    only if you control N or more <subtype>"."""
+    found: list[str] = []
+    if "Legendary" in card.type_line:
+        found.append(_board_candidates(legendary=True)[0])
+    only = re.search(r"Cast this spell only if (you control [^.]+)\.", text)
+    counted = _controlled_count(only.group(1)) if only else None
+    if counted is not None:
+        printing = _subtype_printing(counted[1].removesuffix("s"))
+        found += [printing] * counted[0] if printing else []
+    return tuple(found)
+
+
+def _spell_material(card: Card, modes: tuple[int, ...]) -> tuple[Material, ...]:
+    faces = card.card_faces or ()
+    text = (faces[0].oracle_text if faces else card.oracle_text) or ""
+    modal = modal_profile(card)
+    texts = [text] + [mode.text for mode in (modal.modes if modal else ()) if mode.number in modes]
+    return tuple(dict.fromkeys(m for part in texts for m in _target_material(part)))
+
+
+def _spell_costs(
+    scenario: PlayedScenario, spell: CardState, x: int, face: str | None
+) -> tuple[list[Any], dict[str, list[CardState]]]:
+    """The printed additional costs' components and the objects to pay them
+    with (CR 601.2b, CR 118.8a)."""
+    costs = mandatory_additional_costs(spell, ALICE, x, face=face)
+    components = [c for cost in costs for c in cost.components]
+    return components, _component_choices(scenario, spell, components)
+
+
+def _combat_board(scenario: PlayedScenario, text: str) -> None:
+    """A Grizzly Bears of the controller's attacking, blocked by the opponent's -
+    or unblocked and through combat damage, for "dealt damage this turn"."""
+    scenario.turn.advance_to(Step.DECLARE_ATTACKERS)
+    scenario.game.sync_priority_with_step()
+    attacker = _last(scenario, "Grizzly Bears", Zone.BATTLEFIELD, ALICE)
+    scenario.attack_with(attacker, defending=BOB)
+    scenario.turn.advance_to(Step.DECLARE_BLOCKERS)
+    scenario.game.sync_priority_with_step()
+    if "dealt damage this turn" in text:
+        scenario.no_blocks()
+        scenario.combat_damage()
+    else:
+        scenario.block(attacker, _last(scenario, "Grizzly Bears", Zone.BATTLEFIELD, BOB))
+    _settle(scenario)
+
+
+def _cast_spell(scenario: PlayedScenario, name: str, plan: _SpellPlan) -> CardState:
+    """Announce `name` as `legal_actions` offers it: the face, the modes, X,
+    the objects its additional costs take, then targets read for that
+    announcement (CR 601.2b-c)."""
+    game = scenario.game
+    spell = _last(scenario, name, Zone.HAND, ALICE)
+    if "any player may pay" in (spell.card.oracle_text or ""):
+        # "If a player does, counter this spell": nobody does.
+        game.decisions.add(ScriptedAnswer(kind=DecisionKind.PAY_LIFE, value=False, uses=None))
+    actions = [
+        a for a in legal_actions(game, ALICE) if a.kind is ActionKind.CAST and a.card_id == spell.id
+    ]
+    if not actions:
+        reasons = [b.reason for b in blocked_casts(game, ALICE) if b.card_id == spell.id]
+        raise _Unavailable(f"no cast action: {reasons}")
+    action = min(actions, key=lambda a: (a.alternative_cost is not None, a.keyword is not None))
+    _, objects = _spell_costs(scenario, spell, plan.x, action.spell_face)
+    casting = scenario.cast(spell.name, ALICE, **objects)
+    if action.spell_face:
+        casting.cast_as_split_half(action.spell_face)
+    if action.alternative_cost is not None or action.keyword is not None:
+        casting.use_keyword(action.keyword or action.alternative_cost)
+    if "blight X" in (spell.card.oracle_text or ""):
+        casting.pay_blight(_first(scenario, "Icehide Golem", ALICE))
+    x = plan.x if action.x_range or "{X}" in _spell_mana_cost(spell.card) else None
+    casting.choose_modes(list(plan.modes), x_value=x)
+    profile = casting.targeting
+    if profile.understood and profile.requirements:
+        slots = _target_slots(game, ALICE, casting.spell, profile, source_is_spell=True)
+        if plan.last_targets:
+            slots = tuple(
+                slot.model_copy(
+                    update={
+                        "candidates": slot.candidates[::-1],
+                        "player_candidates": slot.player_candidates[::-1],
+                    }
+                )
+                for slot in slots
+            )
+        if "controlled by different players" in (spell.card.oracle_text or ""):
+            slots = tuple(_alternate_controllers(game, slot) for slot in slots)
+        picked = _pick(scenario, slots, text=spell.card.oracle_text or "")
+        # An ability on the stack is no card, so `_pick` cannot look it up.
+        casting.choose_targets(picked or list(slots[0].candidates[:1]))
+    if x is not None:
+        casting.determine_cost(x_value=x)
+    payment = casting.begin_paying()
+    payment.auto_tap(game.permanents_controlled_by(ALICE))
+    payment.pay()
+    return scenario.put_on_stack(casting)
+
+
+def _alternate_controllers(game: Game, slot: Any) -> Any:
+    """`slot` with the opponent's candidate second, so the first two differ."""
+    ordered = list(slot.candidates)
+    first = game.controller_of(game.find_by_id(ordered[0])).username if ordered else None
+    for index, other in enumerate(ordered):
+        if game.controller_of(game.find_by_id(other)).username != first:
+            ordered.insert(1, ordered.pop(index))
+            break
+    return slot.model_copy(update={"candidates": tuple(ordered)})
+
+
+@cache
+def _spell_cost_material(name: str) -> tuple[Material, ...]:
+    """What an additional cost needs that the stock board lacks."""
+    saved = _STAGING.variant, _STAGING.material
+    _STAGING.variant, _STAGING.material = QUIET, ()
+    try:
+        scenario = _board(hand=(name,))
+        spell = _last(scenario, name, Zone.HAND, ALICE)
+        components, chosen = _spell_costs(scenario, spell, 2, None)
+        material: list[Material] = []
+        for component in components:
+            keyword = _COST_KEYWORDS.get(component.kind)
+            if keyword is None or len(chosen.get(keyword, [])) >= component.required:
+                continue
+            found = _cost_card(component)
+            if found is not None:
+                material += [found] * (component.required - len(chosen.get(keyword, [])))
+        return tuple(material)
+    except (ValueError, _Unavailable):
+        return ()
+    finally:
+        _STAGING.variant, _STAGING.material = saved
+
+
 def run_spell_case(name: str) -> Outcome:
     """Cast on the stock boards until it resolves, changes something and raises no notice
     (CR 608.2). No golden: the verdict is only that the spell does something."""
     card = pool()[name]
     faces = card.card_faces or ()
     text = (faces[0].oracle_text if faces else card.oracle_text) or ""
+    combat = "Instant" in card.type_line and _COMBAT_TEXT_RE.search(text) is not None
     tried: list[str] = []
-    for variant in (QUIET, BUSY):
-        _STAGING.variant, _STAGING.case, _STAGING.board = variant, None, None
-        _STAGING.material = _target_material(text)
+    for plan in _spell_plans(card):
+        _STAGING.variant, _STAGING.case, _STAGING.board = plan.variant, None, None
         try:
-            scenario = _board(hand=(name, "Forest"))
+            material = _spell_material(card, plan.modes) + _spell_cost_material(name)
+            _STAGING.variant, _STAGING.material = plan.variant, material
+            bears = ("Grizzly Bears",) if combat else ()
+            mine = bears + _spell_lands(card) + _spell_permanents(card, text)
+            scenario = _board(
+                hand=(name, "Forest"), battlefield=mine, bob_battlefield=bears, busy=not combat
+            )
             _stack_material(scenario)
-            x = 2 if "{X}" in (card.mana_cost or "") else None
-            spell = _cast(scenario, name, x_value=x)
+            _stack_an_ability(scenario, profile_for_text(text))
+            if combat:
+                _combat_board(scenario, text.lower())
+            spell = _cast_spell(scenario, name, plan)
             _halt_here(scenario)
             effect, _, delta = _resolve_ours(scenario, spell, golden.Labels(scenario.game))
-        except Exception as error:  # noqa: BLE001 - the next board is tried
-            tried.append(f"{variant}: {type(error).__name__}: {error}"[:200])
+        except Exception as error:  # noqa: BLE001 - the next plan is tried
+            tried.append(f"{plan.variant}: {type(error).__name__}: {error}"[:200])
             continue
         finally:
             _STAGING.variant, _STAGING.material = QUIET, ()
         if effect.did_something and not delta["notices"]:
             return Outcome("executed", repr(effect))
-        tried.append(f"{variant}: notices {delta['notices']}, {effect!r}"[:300])
+        tried.append(f"{plan.variant}: notices {delta['notices']}, {effect!r}"[:300])
     return Outcome("failed", "; ".join(tried))
 
 
-@pytest.mark.parametrize("name", spell_cards())
+#: Spells the sweep cannot resolve yet, by card, each with what is missing:
+#: `engine gap` or `driver gap`. `xfail(strict=True)` as `KNOWN_ENGINE_GAPS`:
+#: the day one resolves, its row has to go.
+SPELL_KNOWN_GAPS: dict[str, str] = json.loads(
+    (Path(__file__).parent / "spell_sweep_gaps.json").read_text()
+)
+
+
+def _spell_params() -> list[Any]:
+    return [
+        pytest.param(name, marks=pytest.mark.xfail(reason=SPELL_KNOWN_GAPS[name], strict=True))
+        if name in SPELL_KNOWN_GAPS
+        else name
+        for name in spell_cards()
+    ]
+
+
+def test_every_spell_gap_names_a_swept_card() -> None:
+    assert set(SPELL_KNOWN_GAPS) <= set(spell_cards())
+
+
+@pytest.mark.parametrize("name", _spell_params())
 def test_every_instant_and_sorcery_resolves_and_does_something(name: str) -> None:
     outcome = run_spell_case(name)
     assert outcome.status == "executed", f"{name}: {outcome.detail}"

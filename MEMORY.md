@@ -14,3 +14,4 @@ The log up to 2026-12 is `docs/archive/MEMORY-2026-12.md` (also in any-rag:
 - 2026-10-14 `card_support` on the Scryfall bulk and on the printings pool can disagree on keywords (Beacon Bolt, Whispering Madness): check both.
 - 2026-12-26 S-252: an unread clause may be a clause file keyed by its text (`docs/adding-cards.md`).
 - 2026-12-26 S-252: PRs run lint plus a selection; full suite, sweep and generated files are nightly. A red nightly is fixed first.
+- 2026-12-30 The sweep casts every instant and sorcery; a spell it cannot resolve has a row in `tests/spell_sweep_gaps.json` (strict xfail).
