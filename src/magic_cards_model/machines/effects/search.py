@@ -537,13 +537,14 @@ _SEARCH_AND_EXILE_THE_REST_RE = re.compile(
 )
 
 
-def parse_search_and_exile_the_rest(
-    text: str, *, for_spell: bool
-) -> "tuple[TargetedClause, str] | None":
-    """The effect for `_SEARCH_AND_EXILE_THE_REST_RE`'s two sentences and the
-    text left after them. One search of both zones (CR 701.23a) for a quantity
-    of cards, so as many as there are must be found (CR 701.23d); they are
-    arranged in the order their owner likes (CR 401.4)."""
+@MIXED_CLAUSES.rung("s1", for_spell=FORWARD)
+def _parse_search_and_exile_the_rest(text: str, *, for_spell: bool) -> list[TargetedClause] | None:
+    """`_SEARCH_AND_EXILE_THE_REST_RE`'s two sentences, then whatever follows.
+    One search of both zones (CR 701.23a) for a quantity of cards, so as many
+    as there are must be found (CR 701.23d); they are arranged in the order
+    their owner likes (CR 401.4)."""
+    from .dispatch import _parse_mixed_clauses
+
     if "and exile the rest" not in text.lower():
         return None
     match = _SEARCH_AND_EXILE_THE_REST_RE.fullmatch(text.strip())
@@ -590,7 +591,9 @@ def parse_search_and_exile_the_rest(
             chosen = [by_id[card_id] for card_id in order]
         game.put_cards_into_library(chosen)
 
-    return effect, match.group("after") or ""
+    after = match.group("after")
+    following = _parse_mixed_clauses(after, for_spell=for_spell) if after else []
+    return None if following is None else [effect, *following]
 
 
 #: "Search your library for a `<quality>` card, reveal it, put it into your

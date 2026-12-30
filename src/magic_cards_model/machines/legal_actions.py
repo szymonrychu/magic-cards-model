@@ -728,7 +728,7 @@ _CASTABLE_TYPES = frozenset(
 
 
 def _why_cannot_cast_face(
-    game: Any, player: str, card: CardState, face_name: str | None
+    game: Any, player: str, card: CardState, face_name: str | None, *, face_down: bool = False
 ) -> str | None:
     """Both of CR 601.3's per-face questions as one, for one enumerated row,
     or None if this face may be cast right now.
@@ -758,7 +758,7 @@ def _why_cannot_cast_face(
     """
     return (
         why_cannot_cast_now(card, player, game, face=face_name)
-        or why_cannot_cast_restriction(card, player, game, face=face_name)
+        or why_cannot_cast_restriction(card, player, game, face=face_name, face_down=face_down)
         # CR 702.127a: an aftermath half is cast from a graveyard or not at all.
         or aftermath_face_refusal(card.card, face_name, card.zone)
     )
@@ -1096,7 +1096,13 @@ def _cast_actions(
             option_refusal = (
                 why_cannot_cast_restriction(card, player, game, face=None)
                 if option.timing is CastTiming.OWN_DECLARE_BLOCKERS
-                else _why_cannot_cast_face(game, player, card, None)
+                else _why_cannot_cast_face(
+                    game,
+                    player,
+                    card,
+                    None,
+                    face_down=option.keyword.lower() in ("morph", "megamorph", "disguise"),
+                )
             )
             if option_refusal is not None:
                 _record_blocked(blocked, card, None, option_refusal)

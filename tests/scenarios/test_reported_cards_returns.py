@@ -3,7 +3,9 @@
 import pytest
 
 from magic_cards_model.machines import Step
+from magic_cards_model.machines.casting import why_cannot_cast_restriction
 from magic_cards_model.models import Zone
+from magic_cards_model.models.action import ActionKind
 from tests.scenarios.harness import Scenario
 
 PLAINS = ["Plains"] * 6
@@ -26,24 +28,71 @@ def _settle(built):
         built.pass_until_resolved()
 
 
-def test_reflector_mage_returns_the_creature_and_bans_its_name_for_its_owner():
+def _bounce_with_reflector_mage(creature, lands):
     built = _main(
         Scenario()
-        .player("alice", hand=["Reflector Mage"], battlefield=["Plains", "Island", "Island"])
-        .player("bob", battlefield=["Grizzly Bears", "Forest", "Forest"])
+        .player(
+            "alice",
+            hand=["Reflector Mage"],
+            library=["Plains"] * 3,
+            battlefield=["Plains", "Island", "Island"],
+        )
+        .player("bob", library=["Forest"] * 3, battlefield=[creature, *["Forest"] * lands])
     )
-    bears = built.find("Grizzly Bears", Zone.BATTLEFIELD)
-    built.will_choose_targets(bears)
+    target = built.find(creature, Zone.BATTLEFIELD)
+    built.will_choose_targets(target)
     built.cast_and_resolve("Reflector Mage", *built.untapped_sources("Plains", "Island", "Island"))
     _settle(built)
+    assert target.zone is Zone.HAND
+    return built, target
 
-    assert bears.zone is Zone.HAND
-    ban = [e for e in built.game.casting_rule_effects if e.spell_name == "Grizzly Bears"]
-    assert ban and ban[0].restricted_player == "bob"
-    from magic_cards_model.machines.casting import why_cannot_cast_restriction
 
-    assert "Grizzly Bears" in why_cannot_cast_restriction(bears, "bob", built.game)
+def _main_phase_of(built, username):
+    while built.turn.active_player != username or built.step is not Step.PRECOMBAT_MAIN:
+        built.advance()
+
+
+def _casts(built, card):
+    return [
+        action.keyword
+        for action in built.game.legal_actions("bob")
+        if action.kind is ActionKind.CAST and action.card_id == card.id
+    ]
+
+
+def test_reflector_mage_bans_the_name_for_its_owner_until_your_next_turn():
+    built, bears = _bounce_with_reflector_mage("Grizzly Bears", 2)
+
     assert why_cannot_cast_restriction(bears, "alice", built.game) is None
+    _main_phase_of(built, "bob")
+    assert _casts(built, bears) == []
+    with pytest.raises(ValueError, match="can't cast spells named Grizzly Bears"):
+        built.cast("Grizzly Bears", username="bob")
+    assert bears.zone is Zone.HAND
+
+    _main_phase_of(built, "alice")
+    assert why_cannot_cast_restriction(bears, "bob", built.game) is None
+    _main_phase_of(built, "bob")
+    assert _casts(built, bears) == [None]
+
+
+def test_a_name_ban_does_not_stop_a_face_down_cast():
+    """A face-down spell has no name (CR 708.2a, CR 708.4)."""
+    built, protector = _bounce_with_reflector_mage("Den Protector", 3)
+    _main_phase_of(built, "bob")
+
+    assert [keyword.lower() for keyword in _casts(built, protector)] == ["megamorph"]
+    lands = built.untapped_sources(*["Forest"] * 3, username="bob")
+    casting = built.cast("Den Protector", username="bob")
+    with pytest.raises(ValueError, match="can't cast spells named Den Protector"):
+        built.pay_with(casting.begin_paying(), *lands)
+        built.put_on_stack(casting)
+    casting.cancel()
+
+    casting = built.cast("Den Protector", username="bob")
+    casting.use_keyword("Megamorph")
+    built.pay_with(casting.begin_paying(), *lands)
+    assert built.put_on_stack(casting).zone is Zone.STACK
 
 
 def test_temporary_lockdown_exiles_cheap_nonland_permanents_until_it_leaves():
@@ -104,6 +153,32 @@ def test_ugins_binding_in_the_graveyard_returns_every_opposing_nonland_permanent
     assert wurm.zone is Zone.HAND
 
 
+def test_ugins_binding_that_left_the_graveyard_and_returned_is_not_exiled():
+    """It is a new object (CR 400.7), not the card whose ability triggered."""
+    built = _main(
+        Scenario()
+        .player(
+            "alice",
+            hand=["Ulamog, the Ceaseless Hunger"],
+            graveyard=["Ugin's Binding"],
+            battlefield=["Wastes"] * 10,
+        )
+        .player("bob", battlefield=["Grizzly Bears", "Craw Wurm", "Forest"])
+    )
+    wurm = built.find("Craw Wurm", Zone.BATTLEFIELD)
+    binding = built.find("Ugin's Binding", Zone.GRAVEYARD)
+    built.will_choose_targets(
+        built.find("Forest", Zone.BATTLEFIELD), built.find("Grizzly Bears", Zone.BATTLEFIELD)
+    )
+    built.cast_onto_stack("Ulamog, the Ceaseless Hunger", *built.untapped_sources(*["Wastes"] * 10))
+    built.game.exile_cards([binding])
+    built.game.put_into_graveyard(binding)
+    _settle(built)
+
+    assert binding.zone is Zone.GRAVEYARD
+    assert wurm.zone is Zone.BATTLEFIELD
+
+
 def test_sevinnes_reclamation_returns_a_permanent_card():
     built = _main(
         Scenario().player(
@@ -139,7 +214,6 @@ def test_sevinnes_reclamation_cast_from_the_graveyard_copies_itself():
     built.put_on_stack(casting)
     _settle(built)
 
-    assert bears.zone is Zone.BATTLEFIELD
     assert bears.zone is Zone.BATTLEFIELD
     assert ring.zone is Zone.BATTLEFIELD
     assert spell.zone is Zone.EXILE

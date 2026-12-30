@@ -3784,7 +3784,11 @@ def _parse_reflexive_exile_this_card_clause(text: str) -> AbilityEffect | None:
 
     def effect(game: "Game", ability: AbilityOnStack) -> None:
         card = ability.source(game)
-        if card is None or card.zone is not Zone.GRAVEYARD:
+        if (
+            card is None
+            or card.zone is not Zone.GRAVEYARD
+            or card.zone_change_stamp != ability.source_stamp
+        ):
             return
         if not game.ask(
             Decision(

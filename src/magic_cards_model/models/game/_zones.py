@@ -2629,7 +2629,7 @@ class ZonesMixin:
                 # already there, and no record of a position survives that.
                 for owner in {id(p): p for p in map(self._owner_of, moved)}.values():
                     owner.note_library_changed()
-            self._record_cards_seen_going_into_libraries(newly_in_library, seen_going_in)
+            self._record_cards_seen_going_into_libraries(moved, seen_going_in)
             for gone in left_battlefield:
                 self.emit(
                     GameEvent(

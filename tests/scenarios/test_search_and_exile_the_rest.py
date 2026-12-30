@@ -77,3 +77,12 @@ def test_a_library_that_cant_be_searched_is_still_exiled():
     assert _names(scenario.player("alice").library) == ["Grizzly Bears"]
     assert sorted(_names(scenario.game.exile)) == sorted(LIBRARY)
     assert scenario.find("Grizzly Bears", Zone.LIBRARY)
+
+
+def test_the_opponent_does_not_learn_where_the_graveyard_card_went():
+    """CR 401.4: five cards go into a specific position at once, so their order
+    is not revealed, though the one from the graveyard was public."""
+    scenario = _cast_doomsday(library=LIBRARY[:4], graveyard=["Grizzly Bears"])
+
+    assert len(scenario.player("alice").library) == 5
+    assert not [c for c in scenario.game.known_to("bob") if c.zone is Zone.LIBRARY]
