@@ -742,3 +742,28 @@ def test_on_battlefield_only_for_battlefield_cards():
     assert giant_growth.zone is Zone.STACK
     assert not on_battlefield(giant_growth)
     assert not on_battlefield(scenario.player("alice"))
+
+
+@pytest.mark.parametrize(
+    ("name", "spell", "land"),
+    [
+        ("Emrakul, the Aeons Torn", "Lightning Bolt", "Mountain"),
+        ("Emrakul, the Promised End", "Lightning Bolt", "Mountain"),
+        ("Sanctifier en-Vec", "Lightning Bolt", "Mountain"),
+        ("Striped Riverwinder", "Lightning Bolt", "Mountain"),
+    ],
+)
+def test_every_printed_protection_or_hexproof_refuses_the_target(name: str, spell: str, land: str):
+    """CR 702.16b, CR 702.11b."""
+    scenario = (
+        Scenario()
+        .player("alice", hand=[spell], battlefield=[land])
+        .player("bob", battlefield=[name])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    target = scenario.creature(name, "bob")
+
+    with pytest.raises(ValueError):
+        scenario.cast_onto_stack(spell, auto=True, targets=[target])
+    assert target.damage == 0

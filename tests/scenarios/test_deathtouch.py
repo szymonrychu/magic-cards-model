@@ -17,6 +17,8 @@ with deathtouch deals damage from" - which this engine cannot show, because
 `Game.deal_damage` carries no source (see `docs/engine-coverage.md`).
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.machines.combat import lethal_for
 from magic_cards_model.models import Zone
@@ -152,3 +154,21 @@ def test_deathtouch_damage_is_forgotten_when_the_creature_changes_zones():
     assert wurm.zone is Zone.GRAVEYARD
     assert not wurm.dealt_deathtouch_damage
     assert wurm.damage == 0
+
+
+@pytest.mark.parametrize("name", ["Acidic Slime", "Wurmcoil Engine"])
+def test_every_printed_deathtoucher_destroys_a_tougher_creature(name: str):
+    """CR 704.5h: neither deals the seven damage Elesh Norn's toughness takes."""
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Elesh Norn, Mother of Machines"])
+        .player("bob", battlefield=[name])
+        .build()
+    )
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    norn = scenario.creature("Elesh Norn, Mother of Machines")
+    scenario.attack_with(norn)
+    scenario.block(norn, scenario.creature(name, "bob"))
+    scenario.combat_damage()
+
+    assert norn.zone is Zone.GRAVEYARD

@@ -20,6 +20,7 @@ layers, so nothing grants or removes them.
 import pytest
 
 from magic_cards_model.machines import Step
+from magic_cards_model.machines.keywords import equip_activation
 from magic_cards_model.models import Zone
 from tests.scenarios.harness import Scenario
 
@@ -264,3 +265,140 @@ def test_a_printed_reach_blocks_a_flyer(reacher):
     scenario.block(angel, scenario.creature(reacher, "bob"))
 
     assert [blocker.name for blocker in scenario.blockers()] == [reacher]
+
+
+# -- the keyword table: every listed card printing one of these (S-833) ------
+
+FLYERS = [
+    "Abhorrent Oculus",
+    "Archon of Cruelty",
+    "Aven Interrupter",
+    "Aven Mindcensor",
+    "Birds of Paradise",
+    "Brazen Borrower",
+    "Clarion Conqueror",
+    "Colossal Skyturtle",
+    "Emrakul, the Aeons Torn",
+    "Emrakul, the Promised End",
+    "Faerie Macabre",
+    "Flickerwisp",
+    "Gilded Goose",
+    "Magmatic Hellkite",
+    "Mockingbird",
+    "Murktide Regent",
+    "Obsidian Charmaw",
+    "Quantum Riddler",
+    "Slickshot Show-Off",
+    "Starfield Shepherd",
+    "Subtlety",
+    "Tamiyo, Inquisitive Student",
+    "White Orchid Phantom",
+]
+REACHERS = [
+    "Arboreal Grazer",
+    "Endurance",
+    "Generous Ent",
+    "Sire of Seven Deaths",
+    "World Breaker",
+]
+TRAMPLERS = [
+    "Cityscape Leveler",
+    "Emrakul, the Promised End",
+    "Oliphaunt",
+    "Primeval Titan",
+    "Sire of Seven Deaths",
+    "Thrun, Breaker of Silence",
+    "Verdurous Gearhulk",
+]
+MENACERS = ["Ketramose, the New Dawn", "Sire of Seven Deaths"]
+
+
+@pytest.mark.parametrize("name", FLYERS)
+def test_a_printed_flyer_is_not_blocked_from_the_ground(name: str):
+    """CR 702.9b."""
+    scenario = duel(name, "Watchwolf").build()
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    flyer = scenario.creature(name)
+    scenario.attack_with(flyer)
+
+    assert not scenario.game.can_block(scenario.creature("Watchwolf", "bob"), flyer)
+
+
+@pytest.mark.parametrize("name", REACHERS)
+def test_a_printed_reacher_blocks_a_flyer(name: str):
+    """CR 702.17b."""
+    scenario = duel("Wind Drake", name).build()
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    drake = scenario.creature("Wind Drake")
+    scenario.attack_with(drake)
+    scenario.block(drake, scenario.creature(name, "bob"))
+
+    assert [blocker.name for blocker in scenario.blockers()] == [name]
+
+
+@pytest.mark.parametrize("name", TRAMPLERS)
+def test_a_printed_trampler_carries_damage_over_its_blocker(name: str):
+    """CR 702.19b: the excess over lethal reaches the player. Two flying 0/1s,
+    for the trampler that flies and the one with menace."""
+    scenario = duel(name, "Birds of Paradise", "Birds of Paradise").build()
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    attacker = scenario.creature(name)
+    scenario.attack_with(attacker)
+    scenario.block(
+        attacker, *scenario.creatures("Birds of Paradise", "Birds of Paradise", username="bob")
+    )
+    scenario.combat_damage()
+
+    assert scenario.player("bob").life < 20
+
+
+def test_shadowspear_gives_the_equipped_creature_trample():
+    """Shadowspear: "Equipped creature gets +1/+1 and has trample and lifelink"."""
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Grizzly Bears", "Shadowspear", "Forest", "Forest"])
+        .player("bob", battlefield=["Llanowar Elves"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    bears = scenario.creature("Grizzly Bears")
+    spear = scenario.find("Shadowspear", Zone.BATTLEFIELD)
+    activation = equip_activation(scenario.game, spear, bears, "alice")
+    scenario.auto_pay(activation.begin_paying(), username="alice")
+    activation.activate()
+    scenario.pass_until_resolved()
+    scenario.advance()
+    scenario.advance()
+    scenario.attack_with(bears)
+    scenario.block(bears, scenario.creature("Llanowar Elves", "bob"))
+    scenario.combat_damage()
+
+    assert scenario.player("bob").life == 18
+    assert scenario.player("alice").life == 23
+
+
+@pytest.mark.parametrize("name", MENACERS)
+def test_one_creature_cannot_block_a_printed_menace(name: str):
+    """CR 702.111b. Seven cards in exile, so Ketramose may attack."""
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=[name], exile=["Forest"] * 7)
+        .player("bob", battlefield=["Giant Spider"])
+        .build()
+    )
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    attacker = scenario.creature(name)
+    scenario.attack_with(attacker)
+
+    with pytest.raises(ValueError, match="menace"):
+        scenario.block(attacker, scenario.creature("Giant Spider", "bob"))
+
+
+def test_brazen_borrower_blocks_only_flyers():
+    """ "This creature can block only creatures with flying." """
+    scenario = duel("Watchwolf", "Brazen Borrower").build()
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    wolf = scenario.creature("Watchwolf")
+    scenario.attack_with(wolf)
+
+    assert not scenario.game.can_block(scenario.creature("Brazen Borrower", "bob"), wolf)

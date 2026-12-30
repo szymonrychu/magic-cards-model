@@ -128,3 +128,35 @@ def test_endurance_is_cast_during_the_opponents_turn():
     )
 
     assert endurance.zone is Zone.BATTLEFIELD
+
+
+@pytest.mark.parametrize(
+    ("name", "land"),
+    [
+        ("Aven Interrupter", "Plains"),
+        ("Aven Mindcensor", "Plains"),
+        ("Brazen Borrower", "Island"),
+        ("Containment Priest", "Plains"),
+        ("Disruptor Flute", "Island"),
+        ("Dress Down", "Island"),
+        ("Endurance", "Forest"),
+        ("Leyline Binding", "Plains"),
+        ("Orcish Bowmasters", "Swamp"),
+        ("Phelia, Exuberant Shepherd", "Plains"),
+        ("Solitude", "Plains"),
+        ("Subtlety", "Island"),
+        ("Tishana's Tidebinder", "Island"),
+    ],
+)
+def test_every_printed_flash_card_is_cast_in_the_upkeep(name: str, land: str):
+    """CR 702.8a: any time an instant could be cast."""
+    scenario = (
+        Scenario()
+        .player("alice", hand=[name], battlefield=[land] * 7, library=["Forest"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.UPKEEP)
+    scenario.cast_onto_stack(name, auto=True)
+
+    assert scenario.stack_names() == [name]
