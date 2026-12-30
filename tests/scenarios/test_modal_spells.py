@@ -1131,3 +1131,36 @@ def test_frontline_rush_pumps_by_the_number_of_creatures_controlled():
     assert scenario.game.power_of(bears) == 2 + 3
     assert scenario.game.toughness_of(bears) == 2 + 3
     assert scenario.game.mode_notices == []
+
+
+def test_kozileks_command_exiles_up_to_x_cards_from_graveyards():
+    """ "Exile up to X target cards from graveyards": either graveyard, and no
+    more than X of them."""
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Kozilek's Command"], battlefield=["Wastes"] * 4, graveyard=["Opt"])
+        .player("bob", graveyard=["Lightning Bolt", "Island"], library=["Forest"] * 3)
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    opt = scenario.find("Opt", Zone.GRAVEYARD, "alice")
+    bolt = scenario.find("Lightning Bolt", Zone.GRAVEYARD, "bob")
+    island = scenario.find("Island", Zone.GRAVEYARD, "bob")
+
+    refused = scenario.cast("Kozilek's Command")
+    refused.choose_modes([2, 4], x_value=2)
+    with pytest.raises(ValueError):
+        refused.choose_targets(["bob", opt, bolt, island])
+
+    casting = scenario.cast("Kozilek's Command")
+    casting.choose_modes([2, 4], x_value=2)
+    casting.choose_targets(["bob", opt, bolt])
+    payment = casting.determine_cost()
+    scenario.auto_pay(payment, username=casting.caster)
+    casting.begin_paying()
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+
+    assert opt.zone is Zone.EXILE
+    assert bolt.zone is Zone.EXILE
+    assert island.zone is Zone.GRAVEYARD

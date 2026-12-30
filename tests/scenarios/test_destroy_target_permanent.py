@@ -312,3 +312,51 @@ def test_feed_the_swarm_cannot_target_your_own_permanent(own):
             "Feed the Swarm", *scenario.untapped_sources("Swamp", "Swamp"), targets=[mine]
         )
     assert mine.zone is Zone.BATTLEFIELD
+
+
+# -- Heritage Reclamation: three modes ----------------------------------------
+
+
+def _reclamation(mode: int, pick):
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Heritage Reclamation"],
+            battlefield=["Forest", "Forest"],
+            library=["Island"] * 3,
+        )
+        .player("bob", battlefield=["Sol Ring", "Leyline Binding"], graveyard=["Opt", "Island"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    target = pick(scenario)
+    casting = scenario.cast("Heritage Reclamation")
+    casting.choose_modes([mode])
+    casting.choose_targets(target)
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources("Forest", "Forest"))
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+    return scenario, target
+
+
+@pytest.mark.parametrize(("mode", "name"), [(1, "Sol Ring"), (2, "Leyline Binding")])
+def test_heritage_reclamation_destroys_the_artifact_or_enchantment(mode: int, name: str):
+    scenario, (target,) = _reclamation(mode, lambda s: [s.find(name, Zone.BATTLEFIELD, "bob")])
+
+    assert target.zone is Zone.GRAVEYARD
+    assert scenario.player("alice").hand == []
+
+
+def test_heritage_reclamation_exiles_a_graveyard_card_and_draws():
+    scenario, (target,) = _reclamation(3, lambda s: [s.find("Opt", Zone.GRAVEYARD, "bob")])
+
+    assert target.zone is Zone.EXILE
+    assert [c.name for c in scenario.player("alice").hand] == ["Island"]
+
+
+def test_heritage_reclamation_third_mode_draws_with_no_target():
+    """ "Exile up to one target card": zero targets is legal and still draws."""
+    scenario, _ = _reclamation(3, lambda s: [])
+
+    assert [c.name for c in scenario.player("alice").hand] == ["Island"]

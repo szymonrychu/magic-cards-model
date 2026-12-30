@@ -4895,6 +4895,11 @@ def spell_profile_for_text(text: str, card: Card | None = None) -> TargetingProf
 _GIFT_PROMISED_INSTEAD_CLAUSE = re.compile(
     r"\bif the gift was promised,\s*instead\b.*?(?=[.;]|$)", re.IGNORECASE | re.DOTALL
 )
+#: CR 702.174m without "instead": a target the promise adds ("If the gift was
+#: promised, return target creature card ...", Consumed by Greed).
+_GIFT_PROMISED_ADDED_CLAUSE = re.compile(
+    r"\bif the gift was promised,(?!\s*instead\b)[^.;]*", re.IGNORECASE
+)
 
 
 #: CR 701.41a: "Support N" on an instant or sorcery spell means "Put a +1/+1
@@ -5030,6 +5035,7 @@ def _parse(oracle_text: str, spell_only: bool = True) -> TargetingProfile:
         )
         text = _BARE_ANOTHER_TARGET.sub(_PLACEHOLDER, _ANY_OTHER_TARGET.sub(_PLACEHOLDER, text))
     promised_spans = [match.span() for match in _GIFT_PROMISED_INSTEAD_CLAUSE.finditer(text)]
+    added_spans = [match.span() for match in _GIFT_PROMISED_ADDED_CLAUSE.finditer(text)]
 
     scan = list(_TARGET_WORD.finditer(text))
     for position, match in enumerate(scan):
@@ -5145,6 +5151,8 @@ def _parse(oracle_text: str, spell_only: bool = True) -> TargetingProfile:
             # "a second/third target creature" (Serpentine Spike, CR 115.3) is
             # "another target creature" counted: never one already chosen.
             requirement = requirement.model_copy(update={"distinct_from_prior_requirement": True})
+        if any(start <= match.start() < end for start, end in added_spans):
+            requirement = requirement.model_copy(update={"only_if_gift_promised": True})
         requirements.append(requirement)
 
     return TargetingProfile(requirements=tuple(requirements), division=division)

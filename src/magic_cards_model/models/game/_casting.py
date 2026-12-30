@@ -1437,7 +1437,8 @@ class CastingMixin:
         profile = profile_for_text(mode_effect_body(mode))
         if not profile.understood or not profile.requirements or profile.min_targets == 0:
             return True
-        return bool(self._legal_target_candidates(profile, caster, card.id))
+        candidates = self._legal_target_candidates(profile, caster, card.id)
+        return self._every_requirement_fillable(profile, candidates, caster, card.id)
 
     def _choosable_modes(self: "Game", ability: AbilityOnStack, modal: ModalProfile) -> list[Mode]:
         """The modes that can be chosen for `ability` right now: each has a

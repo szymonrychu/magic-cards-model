@@ -263,3 +263,23 @@ def test_mentor_makes_food_for_its_controller_only():
     _dies(scenario, "Vinereap Mentor")
     _resolve(scenario)
     assert _tokens(scenario, "Food Token", "bob") == []
+
+
+def test_obstinate_baloth_gains_its_controller_four_life_on_entering():
+    """CR 603.6a: "When this creature enters, you gain 4 life." - the caster
+    only, and only once the trigger has resolved."""
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Obstinate Baloth"], battlefield=["Forest"] * 4)
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_and_resolve("Obstinate Baloth", *scenario.untapped_sources(*["Forest"] * 4))
+    assert scenario.player("alice").life == 20
+    scenario.game.put_triggers_on_stack()
+    scenario.pass_until_resolved()
+
+    assert scenario.player("alice").life == 24
+    assert scenario.player("bob").life == 20
