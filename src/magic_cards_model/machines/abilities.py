@@ -109,7 +109,7 @@ Deliberate limits, all of them visible as tests:
 
 import functools
 import re
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from enum import StrEnum
 from typing import TYPE_CHECKING, Annotated, Any, Literal, NamedTuple
 from uuid import UUID
@@ -619,6 +619,16 @@ _RIDER_GAIN_LIFE = re.compile(r"^you gain (?P<n>\d+) life\.?$", re.IGNORECASE)
 _RIDER_OPPONENTS_LIFE = re.compile(
     r"^each opponent (?P<verb>gains|loses) (?P<n>\d+) life\.?$", re.IGNORECASE
 )
+#: "..., and that spell can't be countered." (Cavern of Souls, Delighted Halfling).
+MANA_CANT_BE_COUNTERED_RE = re.compile(r"\bthat spell can'?t be countered\b", re.IGNORECASE)
+#: "If that mana is spent on an instant or sorcery spell, that spell can't be
+#: countered." (Boseiju, Who Shelters All).
+_MANA_UNCOUNTERABLE_IF_RE = re.compile(
+    r"^if (?:that|this) mana is spent on an? (?P<kinds>[a-z ]+?) spell, "
+    r"that spell can'?t be countered\.?$",
+    re.IGNORECASE,
+)
+
 #: Arena of Glory's "If that mana is spent on a creature spell, it gains
 #: haste until end of turn." CR 106.6's *other* two things a mana-producing
 #: sentence can do beyond restricting spend: "have an additional effect that
@@ -631,6 +641,23 @@ _RIDER_OPPONENTS_LIFE = re.compile(
 #: CR 405.6c rider, and must not make `Game.why_cannot_activate` refuse the
 #: whole ability the way a genuine unreadable rider does.
 _SPEND_EFFECT_ON_SPELL = re.compile(r"^if (?:that|this) mana is spent on\b", re.IGNORECASE)
+
+
+def mana_makes_uncounterable(sentence: str, types: Iterable[Type]) -> bool:
+    """Whether mana carrying `sentence`, spent on a spell of `types`, makes it
+    uncounterable (CR 106.6). A restriction sentence has no further condition:
+    the mana could not have been spent otherwise. An "if that mana is spent on
+    ..." sentence holds only for the card types it names, and one this cannot
+    read protects nothing."""
+    if not MANA_CANT_BE_COUNTERED_RE.search(sentence):
+        return False
+    if not _SPEND_EFFECT_ON_SPELL.match(sentence):
+        return True
+    match = _MANA_UNCOUNTERABLE_IF_RE.fullmatch(sentence.strip())
+    if match is None:
+        return False
+    named = match.group("kinds").lower().split(" or ")
+    return any(card_type.value.lower() in named for card_type in types)
 
 
 def _parse_mana_rider(rest: str) -> tuple[ManaAbilityRider | None, str | None, str | None]:

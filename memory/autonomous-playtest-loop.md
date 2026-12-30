@@ -1,6 +1,6 @@
 ---
 name: autonomous-playtest-loop
-description: The self-driving playtest loop - two agents play, reports stop the game, an opus agent confirms the rule, a sonnet agent fixes it globally, repeat
+description: The self-driving playtest loop - two agents play, reports stop the game, a sonnet agent confirms the rule, a sonnet agent fixes it globally, repeat
 metadata:
   type: project
 ---
@@ -25,8 +25,8 @@ tournament lists, never `statistics_archetypes` core_cards).
    report must carry what happened plus the ruling (looked up with
    spellslinger), and NO code suggestions.
 4. `scripts/watch_reports.py` polls `/api/games/{id}/log` for `report_problem`
-   and returns on the first one. On a report: stop the game, dispatch an OPUS
-   agent (fable if genuinely hard) to re-check the rule against the CR, then a
+   and returns on the first one. On a report: stop the game, dispatch a SONNET
+   agent (opus if the ruling is hard or disputed) to re-check the rule against the CR, then a
    SONNET agent to write scenario tests and fix it. Review both with subagents.
 5. A game that finishes clean still gets reviewed - a HAIKU agent summarizes the
    log and the issues it spots feed the same loop.
@@ -43,7 +43,8 @@ of wall-clock, which is the point.
   numerous and least demanding role, and there are now six of them at a time)
 - implementation and review: sonnet
 - game-log summary: haiku
-- rule investigation and problem confirmation: opus, fable when very complicated
+- rule investigation and problem confirmation: sonnet, opus when the ruling is hard or disputed
+  (owner, 2026-12-30)
 
 **Never idle while a game runs** (added 2026-08-30 by the user: "work on known
 gaps while players are busy"). A game takes tens of minutes of agent wall-clock;
