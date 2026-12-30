@@ -140,3 +140,22 @@ def _cast_knight(scenario):
     )
     resolve_all(scenario)
     return scenario.creature("Knight of Autumn", "alice")
+
+
+def test_knight_of_autumn_can_take_two_counters():
+    knight = _cast_knight(_knight("Put two +1/+1 counters on this creature."))
+    assert knight.counters.counts[Counter.PLUS_ONE] == 2
+
+
+def test_knight_of_autumn_can_destroy_an_artifact():
+    scenario = _knight("Destroy target artifact or enchantment.", "Mind Stone")
+    stone = on(scenario, "Mind Stone")
+    scenario.will_choose_targets(stone, username="alice")
+    _cast_knight(scenario)
+    assert stone.zone is Zone.GRAVEYARD
+
+
+def test_knight_of_autumn_can_gain_four_life():
+    scenario = _knight("You gain 4 life.")
+    _cast_knight(scenario)
+    assert scenario.player("alice").life == 24
