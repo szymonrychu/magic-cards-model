@@ -2,6 +2,7 @@ Abiding Grace
 Ajani, Nacatl Pariah
 All Is Dust
 Ancient Stirrings
+Arbor Elf
 Arid Mesa
 Assassin's Trophy
 Assault Strobe
@@ -13,6 +14,7 @@ Bleachbone Verge
 Blood Moon
 Bloodstained Mire
 Bonecrusher Giant
+Boromir, Warden of the Tower
 Brainstorm
 Breeding Pool
 Brotherhood's End
@@ -21,12 +23,15 @@ Chalice of the Void
 Cling to Dust
 Coiling Oracle
 Collector Ouphe
+Condescend
+Consider
 Consign to Memory
 Containment Priest
 Cori-Steel Cutter
 Counterspell
 Culling Ritual
 Curious Farm Animals
+Curious Pair // Treats to Share
 Cursed Totem
 Damping Sphere
 Dauthi Voidwalker
@@ -38,6 +43,7 @@ Dress Down
 Drown in the Loch
 Dryad Arbor
 Duress
+Edge of Autumn
 Eldrazi Temple
 Emeria, the Sky Ruin
 Emperor of Bones
@@ -51,6 +57,7 @@ Extinguisher Battleship
 Faithless Looting
 Fallaji Archaeologist
 Fatal Push
+Felidar Guardian
 Flare of Denial
 Flooded Strand
 Flow State
@@ -59,6 +66,7 @@ Force of Vigor
 Force of Will
 Forest
 Galvanic Discharge
+Garruk Wildspeaker
 Gemstone Caverns
 Genesis Device
 Germinate Recruits
@@ -72,6 +80,7 @@ Grafdigger's Cage
 Green Sun's Zenith
 Guide of Souls
 Guiding Hydra
+Highly Illogical
 Icetill Explorer
 Ignoble Hierarch
 Inquisition of Kozilek
@@ -113,6 +122,7 @@ Omnath, Locus of Creation
 Orcish Bowmasters
 Orim's Chant
 Otawara, Soaring City
+Ovalchase Daredevil
 Overlord of the Balemurk
 Persist
 Pithing Needle
@@ -128,6 +138,7 @@ Recruiter of the Guard
 Relic of Progenitus
 Renegade Rallier
 Rest in Peace
+Saheeli Rai
 Sanctifier en-Vec
 Scalding Tarn
 Serra Ascendant
@@ -153,6 +164,7 @@ Sundering Titan
 Superior Spider-Man
 Surgical Extraction
 Swamp
+Talisman of Impulse
 Talisman of Resilience
 Thassa's Oracle
 The Filigree Sylex
@@ -181,6 +193,7 @@ Urza's Tower
 Utopia Sprawl
 Veil of Summer
 Verdant Catacombs
+Verdurous Gearhulk
 Vexing Bauble
 Violent Outburst
 Violent Urge
