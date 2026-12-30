@@ -430,7 +430,11 @@ def test_brotherhoods_end_damage_takes_the_decks_small_creatures_and_wrenn():
 def test_explosives_at_zero_takes_moloid_tokens_and_spares_dryad_arbor():
     """CR 202.3a, 305.1: both have mana value 0; only one is a land."""
     scenario = _own_board(
-        "Mole Man, Moloid Master", "Engineered Explosives", "Dryad Arbor", "Forest", "Forest",
+        "Mole Man, Moloid Master",
+        "Engineered Explosives",
+        "Dryad Arbor",
+        "Forest",
+        "Forest",
         hand=["Forest"],
     )
     scenario.play_land("Forest")

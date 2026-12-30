@@ -266,7 +266,8 @@ def _settle(scenario):
 def test_dryad_and_icetill_explorer_each_add_a_land_play():
     """CR 305.2: the two permissions add up to three lands a turn."""
     scenario = _valakut_board(
-        hand=["Forest"] * 4, battlefield=["Dryad of the Ilysian Grove", "Icetill Explorer"],
+        hand=["Forest"] * 4,
+        battlefield=["Dryad of the Ilysian Grove", "Icetill Explorer"],
         library=["Grizzly Bears"] * 4,
     )
 

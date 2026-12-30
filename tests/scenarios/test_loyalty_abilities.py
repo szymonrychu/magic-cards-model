@@ -529,12 +529,11 @@ def test_soulless_jailer_leaves_wrenns_plus_one_working():
 @pytest.mark.parametrize("empties", ["Scavenging Ooze", "Endurance"])
 def test_wrenns_plus_one_loses_its_target_to_the_decks_graveyard_hate(empties):
     """CR 608.2b: the land card left the graveyard before the ability resolved."""
-    if empties == "Scavenging Ooze":
-        scenario, wrenn = _wrenn_with(battlefield=["Scavenging Ooze", "Forest"], graveyard=["Forest"])
-    else:
-        scenario, wrenn = _wrenn_with(
-            hand=["Endurance"], battlefield=["Forest"] * 3, graveyard=["Forest"]
-        )
+    scenario, wrenn = _wrenn_with(
+        hand=["Endurance"],
+        battlefield=["Scavenging Ooze", "Forest", "Forest", "Forest"],
+        graveyard=["Forest"],
+    )
     land = scenario.find("Forest", Zone.GRAVEYARD, "alice")
     scenario.activate(wrenn, index=0, targets=[land])
 
