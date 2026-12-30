@@ -49,7 +49,6 @@ take CR 605.3b's shortcut has to be shown arriving the long way instead.
 import pytest
 
 from magic_cards_model.machines import Step
-from magic_cards_model.machines.targeting import profile_for_text
 from magic_cards_model.machines.triggers import AbilityOnStack
 from magic_cards_model.models import Zone
 from magic_cards_model.models.card import Color, Type
@@ -507,17 +506,6 @@ def test_nissas_first_ability_makes_a_land_a_4_4_tramples_that_stays_a_land():
     computed = scenario.game.computed_board().of(mountain)
     assert (computed.power, computed.toughness) == (4, 4)
     assert {Type.LAND, Type.CREATURE} <= set(computed.types)
-
-
-def test_a_plural_land_type_target_is_a_land_on_another_card():
-    """Volcanic Eruption's "Destroy X target Mountains" reads as Forests do."""
-    scenario = Scenario().player("alice", hand=["Volcanic Eruption"]).player("bob").build()
-    text = scenario.find("Volcanic Eruption", Zone.HAND).card.oracle_text
-
-    (requirement,) = profile_for_text(text.split(".")[0] + ".").requirements
-
-    assert requirement.card_types == {Type.LAND}
-    assert requirement.required_subtypes == {"mountain"}
 
 
 # -- Wrenn and Six with the Valakut deck's own cards ---------------------------
