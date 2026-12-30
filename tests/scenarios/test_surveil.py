@@ -315,3 +315,21 @@ def test_dragons_rage_channeler_does_not_surveil_on_a_creature_spell():
 
     assert scenario.questions_asked() == []
     assert scenario.player("alice").graveyard == []
+
+
+def test_consider_surveils_one_and_then_draws_a_card():
+    """CR 701.25a then the draw, in printed order: the binned card is not drawn."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Consider"], battlefield=["Island"], library=["Mountain", "Forest"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    (mountain,) = scenario.top_of_library(1)
+    scenario.surveil_to_graveyard(mountain)
+
+    scenario.cast_and_resolve("Consider", *scenario.untapped_sources("Island"))
+
+    assert mountain.zone is Zone.GRAVEYARD
+    assert [state.name for state in scenario.player("alice").hand] == ["Forest"]
