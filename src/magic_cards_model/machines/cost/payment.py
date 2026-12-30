@@ -43,6 +43,7 @@ from ...numbers import (
 )
 from ...snapshot import EngineModel, announce_mutation, mutation_landed, scan_pin
 from ..abilities import (
+    MANA_CANT_BE_COUNTERED_RE,
     ActivatedAbility,
     CostKind,
     ManaAbility,
@@ -2548,12 +2549,13 @@ def _keep_useful_mana(
 
     Compared in this order: least life lost (CR 405.6c); the spell's own
     optional trigger cost (`ManaSpend.may_pay`) still payable from what stays
-    untapped; fewest colours left short for the cards in hand; least surplus
-    mana; and the least valuable sources tapped. A source is worth more for colours
-    the hand needs, scarcer ones counting more; then for being a creature; for an
-    ability besides making mana; for each colour it makes; for being snow; for how much
-    mana a land makes for anything, so a Tron piece outlasts two Wastes; and for having no CR 106.6
-    restricted mana this payment could use up.
+    untapped; fewest colours left short for the cards in hand; mana that makes
+    this spell uncounterable (CR 106.6) spent; least surplus mana; and the least
+    valuable sources tapped. A source is worth more for colours the hand needs,
+    scarcer ones counting more; then for being a creature; for an ability besides
+    making mana; for each colour it makes; for being snow; for how much mana a
+    land makes for anything, so a Tron piece outlasts two Wastes; and for having
+    no CR 106.6 restricted mana this payment could use up.
 
     A few greedy passes rather than a search over every subset: painful mana
     is given up wherever the rest still pays, worst first, then each pass drops
@@ -2650,6 +2652,21 @@ def _keep_useful_mana(
         if spared_plan is not None:
             grouped, plan = without, spared_plan
 
+    def protects(restriction: Any) -> bool:
+        # Only alternatives this spell may spend are left, so no type to check.
+        return restriction is not None and bool(MANA_CANT_BE_COUNTERED_RE.search(restriction.text))
+
+    guards = {id(source) for source, alts in grouped if any(protects(r) for _c, r in alts)}
+    if guards:
+        # A guarding source taps for its guarding mana wherever that still pays.
+        guarded = [
+            (source, [a for a in alts if protects(a[1])] if id(source) in guards else alts)
+            for source, alts in grouped
+        ]
+        guarded_plan = solve(guarded)
+        if guarded_plan is not None:
+            grouped, plan = guarded, guarded_plan
+
     amounts = {id(source): max(len(option) for option, _r in alts) for source, alts in grouped}
     first_tapped = {id(source) for source, _made, _restriction in plan}
     # Equal sources go in battlefield order, never set order, and the ones the
@@ -2686,7 +2703,7 @@ def _keep_useful_mana(
             for options in _candidate_options(may_pay, None)
         )
 
-    def rank(found: "TapPlan") -> tuple[int, bool, int, int, list[Any]]:
+    def rank(found: "TapPlan") -> tuple[int, bool, int, bool, int, list[Any]]:
         tapped = {id(source) for source, _made, _restriction in found}
         short = 0
         for color, wanted in pips.items():
@@ -2696,15 +2713,19 @@ def _keep_useful_mana(
             sum(life_of(*entry) for entry in found),
             trigger_unpaid(tapped),
             short,
+            not any(protects(restriction) for _source, _made, restriction in found),
             sum(len(made) for _source, made, _restriction in found),
             sorted((values[key] for key in tapped), reverse=True),
         )
 
     keys: list[Callable[[int], tuple[Any, ...]]] = [
-        lambda key: (values[key][:4], -amounts[key], ties[key]),
+        lambda key: (values[key][:5], -amounts[key], ties[key]),
         lambda key: (amounts[key], values[key], ties[key]),
         lambda key: (hand[key], amounts[key], values[key], ties[key]),
     ]
+    if guards:
+        # Gives up every other source first.
+        keys.append(lambda key: (key not in guards, values[key], ties[key]))
     if may_pay is not None:
         # The trigger's colours weighed like the hand's, then above them.
         keys += [
