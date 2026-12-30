@@ -527,6 +527,72 @@ def _parse_search_lands_then_animate(text: str, *, for_spell: bool) -> list[Targ
     return [effect]
 
 
+#: "Search your library and graveyard for five cards and exile the rest. Put
+#: the chosen cards on top of your library in any order." (Doomsday), then any
+#: further sentences, read as usual.
+_SEARCH_AND_EXILE_THE_REST_RE = re.compile(
+    rf"^search your library and graveyard for (?P<count>{COUNT}) cards? and exile the rest\.\s+"
+    r"put the chosen cards on top of your library in any order\.?(?:\s+(?P<after>.+))?$",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def parse_search_and_exile_the_rest(
+    text: str, *, for_spell: bool
+) -> "tuple[TargetedClause, str] | None":
+    """The effect for `_SEARCH_AND_EXILE_THE_REST_RE`'s two sentences and the
+    text left after them. One search of both zones (CR 701.23a) for a quantity
+    of cards, so as many as there are must be found (CR 701.23d); they are
+    arranged in the order their owner likes (CR 401.4)."""
+    if "and exile the rest" not in text.lower():
+        return None
+    match = _SEARCH_AND_EXILE_THE_REST_RE.fullmatch(text.strip())
+    if match is None:
+        return None
+    count = parse_count(match.group("count"))
+    if count is None:
+        return None
+
+    def effect(game: "Game", stack_object: "StackObject") -> None:
+        controller = game.controller_of(stack_object)
+        source = stack_object.name if for_spell else stack_object.source_name  # type: ignore[union-attr]
+        source_id = source_id_of(stack_object)
+        chosen = game.search_library(
+            controller,
+            lambda _state: True,
+            count=count,
+            also=(Zone.GRAVEYARD,),
+            remove=False,
+            shuffle=False,
+            source=source,
+            source_id=source_id,
+            caused_by=controller.username,
+        )
+        chosen_ids = {state.id for state in chosen}
+        game.exile_cards(
+            [s for s in (*controller.library, *controller.graveyard) if s.id not in chosen_ids]
+        )
+        if len(chosen) > 1:
+            order = game.ask(
+                Decision(
+                    kind=DecisionKind.CHOOSE_CARDS,
+                    player=controller.username,
+                    prompt="order the chosen cards for the top of your library, top first",
+                    source=source,
+                    source_id=source_id,
+                    amount=len(chosen),
+                    cards=tuple(state.id for state in chosen),
+                    card_labels=tuple(state.name for state in chosen),
+                )
+            )
+            assert isinstance(order, tuple)
+            by_id = {state.id: state for state in chosen}
+            chosen = [by_id[card_id] for card_id in order]
+        game.put_cards_into_library(chosen)
+
+    return effect, match.group("after") or ""
+
+
 #: "Search your library for a `<quality>` card, reveal it, put it into your
 #: hand or graveyard, then shuffle." - Dina's Guidance. `_SEARCH_AND_PUT_RE`'s
 #: own `dest` group never reads this: it offers "into your hand", "into your

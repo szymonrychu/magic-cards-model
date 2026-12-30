@@ -4632,6 +4632,13 @@ def _parse_mixed_clauses(text: str, *, for_spell: bool) -> list[TargetedClause] 
         # anaphora back to the first, exactly like every other reflexive
         # pair `split_effect_clauses` would otherwise cut apart.
         return [exile_graveyard_then_creature_rider]
+    exile_the_rest = parse_search_and_exile_the_rest(text, for_spell=for_spell)
+    if exile_the_rest is not None:
+        # Read whole: "the rest" and "the chosen cards" are the first
+        # sentence's find.
+        effect, after = exile_the_rest
+        following = _parse_mixed_clauses(after, for_spell=for_spell) if after else []
+        return None if following is None else [effect, *following]
     # Read whole: the second sentence's "It"/"That player" is the first
     # sentence's target, with a CR 611.2b duration tied to the source.
     for whole_text_reader in (
@@ -6815,6 +6822,7 @@ from .search import (  # noqa: E402
     _parse_search_that_many_battlefield_clause,
     _read_search_count,
     _search_descriptions,
+    parse_search_and_exile_the_rest,
     parse_search_exile_then_play_whole_text,
 )
 from .text import (  # noqa: E402
