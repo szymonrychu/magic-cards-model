@@ -82,7 +82,7 @@ def test_roiling_canopy_does_not_trigger_with_fewer_than_five_other_forests():
         Scenario()
         .player(
             "alice",
-            battlefield=["Roiling Canopy"] + ["Forest"] * 3 + ["Grizzly Bears"],
+            battlefield=["Roiling Canopy"] + ["Forest"] * 4 + ["Grizzly Bears"],
             hand=["Forest"],
         )
         .player("bob")

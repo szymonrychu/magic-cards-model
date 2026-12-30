@@ -709,3 +709,42 @@ def test_magmatic_hellkite_with_no_basic_land_still_destroys_the_target():
     assert pool.zone is Zone.GRAVEYARD
     assert scenario.player("bob").library != []
     assert [state.card.name for state in scenario.player("bob").library] == ["Grizzly Bears"]
+
+
+def test_farseek_finds_a_swamp_and_not_a_forest():
+    """A sorcery naming four land types: Forest is not one of them."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Farseek"],
+            battlefield=["Forest", "Forest"],
+            library=["Forest", "Swamp"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_and_resolve("Farseek", *scenario.untapped_sources("Forest", "Forest"))
+
+    swamp = scenario.find("Swamp", Zone.BATTLEFIELD)
+    assert swamp.tapped
+
+
+def test_sakura_tribe_elder_trades_itself_for_a_basic_land():
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Sakura-Tribe Elder"], library=["Stomping Ground", "Forest"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    elder = scenario.creature("Sakura-Tribe Elder", "alice")
+
+    scenario.activate(elder)
+    scenario.resolve_top()
+
+    assert elder.zone is Zone.GRAVEYARD
+    assert scenario.find("Forest", Zone.BATTLEFIELD).tapped
+    assert "Stomping Ground" not in scenario.battlefield_names()

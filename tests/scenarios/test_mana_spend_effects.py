@@ -12,8 +12,8 @@ second, and the one printing in the pool that carries it (oracle text confirmed
 with `resolve_cards` this session):
 
     Arena of Glory
-    {R}, {T}, Exert this land: Add {R}{R}. If that mana is spent on a creature
-    spell, it gains haste until end of turn.
+    {R}, {T}, Exert this land: Add {R}{R}. If any of that mana is spent on a
+    creature spell, it gains haste until end of turn.
 
 Two rules keep that sentence out of the machinery that already exists:
 
@@ -50,14 +50,14 @@ def test_the_arenas_exert_ability_records_its_spend_effect():
     """CR 106.6's second clause, kept as the printed sentence.
 
     Read off the ability's own trailing text, not off a per-card table: the
-    shape is "If that mana is spent on ...", which is how WOTC templates every
+    shape is "If (any of) that mana is spent on ...", which is how WOTC templates every
     card in this family.
     """
     plain, exerted = parse_mana_abilities(card("Arena of Glory"))
 
     assert plain.spend_effect is None
     assert exerted.spend_effect == (
-        "If that mana is spent on a creature spell, it gains haste until end of turn."
+        "If any of that mana is spent on a creature spell, it gains haste until end of turn."
     )
     assert exerted.options == [[Color.RED, Color.RED]]
 
@@ -113,3 +113,28 @@ def test_a_creature_cast_with_the_arenas_mana_gains_haste():
 
     assert hound.zone is Zone.BATTLEFIELD
     assert has_keyword(hound, Keyword.HASTE, scenario.game)
+
+
+def test_each_creature_spell_that_took_one_of_the_two_red_mana_gains_haste():
+    """ "If any of that mana": one of the {R}{R} is enough, for each spell."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player(
+            "alice",
+            hand=["Frenzied Goblin", "Frenzied Goblin"],
+            battlefield=["Arena of Glory", "Mountain"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.activate(scenario.find("Mountain", Zone.BATTLEFIELD))
+    scenario.activate(scenario.find("Arena of Glory", Zone.BATTLEFIELD), index=1)
+    first = scenario.cast_and_resolve("Frenzied Goblin")
+    second = scenario.cast_and_resolve("Frenzied Goblin")
+
+    assert first is not second
+    for goblin in (first, second):
+        assert has_keyword(goblin, Keyword.HASTE, scenario.game)

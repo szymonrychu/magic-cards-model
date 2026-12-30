@@ -1519,6 +1519,12 @@ def _battlefield_ability_actions(
         if game.why_cannot_activate(permanent, index, player) is not None:
             continue
         is_mana = getattr(ability, "mana", None) is not None
+        # A modal ability is one row, like a modal spell: the modes that can be
+        # chosen (CR 700.2a), their targets asked of `Game.legal_targets`.
+        modes = None if is_mana else game.choosable_activation_modes(permanent, player, ability)
+        if modes == ():
+            continue
+        mode_texts = tuple(mode.text for mode in modes or ())
         # `Action` has no field for a `CardState`/live object, so the choice a
         # caller would need to pass to `Game.activate_ability(..., color=...)`
         # has to be named here as plain data - see `Action.color_options`'s
@@ -1583,6 +1589,7 @@ def _battlefield_ability_actions(
                     affordable=Affordability.UNKNOWN,
                     unaffordable_reason=str(error),
                     target_slots=target_slots,
+                    modes=mode_texts,
                 )
             )
             continue
@@ -1624,6 +1631,7 @@ def _battlefield_ability_actions(
                 unaffordable_reason=reason,
                 pays_with=pays_with,
                 target_slots=target_slots,
+                modes=mode_texts,
             )
         )
     return actions

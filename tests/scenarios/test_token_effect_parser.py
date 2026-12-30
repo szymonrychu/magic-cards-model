@@ -864,7 +864,7 @@ def test_face_yourself_copies_with_haste_and_a_granted_sacrifice_trigger():
     """On-set: Face Yourself: "For each creature target player controls,
     create a token that's a copy of that creature, except it has haste and
     'At the beginning of the end step, if you don't control a planeswalker,
-    sacrifice this creature.'" Differently worded from Clone Legion (a mixed
+    sacrifice this token.'" Differently worded from Clone Legion (a mixed
     keyword-then-quoted-ability tail neither existing copy-tail reader
     handles alone) - proof `_parse_copy_added_ability_lines` reads both
     halves of the mix.
@@ -888,8 +888,14 @@ def test_face_yourself_copies_with_haste_and_a_granted_sacrifice_trigger():
     assert has_keyword(copy, Keyword.HASTE, scenario.game)
     assert (
         "At the beginning of the end step, if you don't control a planeswalker, "
-        "sacrifice this creature." in (copy.card.oracle_text or "")
+        "sacrifice this token." in (copy.card.oracle_text or "")
     )
+
+    while scenario.step is not Step.END_STEP:
+        scenario.advance()
+    scenario.game.put_triggers_on_stack()
+    scenario.pass_until_resolved()
+    assert copy not in scenario.game.permanents_controlled_by("alice")
 
 
 # --------------------------------------------------------------------------

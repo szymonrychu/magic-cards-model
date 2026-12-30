@@ -1,5 +1,5 @@
 {
-  "ability": "When this enchantment enters, look at the top five cards of your library. Put a land card from among them onto the battlefield tapped and the rest into your graveyard.",
+  "ability": "When this enchantment enters, reveal the top five cards of your library. Put a land card from among them onto the battlefield tapped and the rest into your graveyard.",
   "action": {
     "controller": "alice",
     "modes": [],
