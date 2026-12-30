@@ -36,7 +36,9 @@
   "oracle_text": "This spell costs {X} less to cast, where X is the total mana value of historic permanents you control. (Artifacts, legendaries, and Sagas are historic.)\nEquipped creature gets +10/+0 and has vigilance.\nEquip legendary creature {2}",
   "colors": [],
   "color_identity": [],
-  "keywords": [],
+  "keywords": [
+    "Equip"
+  ],
   "legalities": {
     "standard": "not_legal",
     "future": "not_legal",
