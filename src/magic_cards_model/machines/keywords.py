@@ -2705,7 +2705,13 @@ def cycling_abilities(card: Card) -> list[KeywordAbility]:
 
 
 def cycling_activation(
-    game: Any, card: CardState, player: str, index: int = 0, *, x_value: int = 0
+    game: Any,
+    card: CardState,
+    player: str,
+    index: int = 0,
+    *,
+    x_value: int = 0,
+    sacrificing: list[CardState] | None = None,
 ) -> KeywordActivation:
     """Build the activation for a card's cycling ability (CR 702.29a).
 
@@ -2722,6 +2728,10 @@ def cycling_activation(
     `{X}{1}{U}`), announced with the activation (CR 107.3a) and carried on the
     `AbilityOnStack` and on the cycle event (CR 107.3k: independent of any
     other X of the card).
+
+    `sacrificing` pays a printed "Cycling—Sacrifice a land" (CR 601.2b: the
+    object is chosen as the ability is announced); without it such a cost
+    refuses to be paid.
     """
     printed = cycling_abilities(effective_card(game, card))
     if index >= len(printed):
@@ -2741,6 +2751,22 @@ def cycling_activation(
         cost = TotalCost()
     elif cost.mana is not None and cost.mana.x_count:
         cost = TotalCost(mana=cost.mana.with_x(x_value), components=list(cost.components))
+    if sacrificing:
+        pool = list(sacrificing)
+        cost = TotalCost(
+            mana=cost.mana,
+            components=[
+                part.model_copy(update={"cards": [pool.pop(0) for _ in pool[: part.required]]})
+                if part.kind is ComponentKind.SACRIFICE and not part.cards
+                else part
+                for part in cost.components
+            ],
+        )
+        if pool:
+            raise ValueError(
+                f"{card.name}'s {ability.keyword} cost {ability.cost!r} has no sacrifice for "
+                f"{', '.join(state.name or '?' for state in pool)} to pay ({KeywordRule.CYCLING})"
+            )
     # CR 702.29a: discarding the card is part of the activation cost, not the
     # effect - which is what makes a cycled card findable in the graveyard by
     # the time the draw happens.
@@ -2872,6 +2898,7 @@ def cycle(
     payment_hook: Callable[[CostPayment], None] | None = None,
     index: int = 0,
     x_value: int = 0,
+    sacrificing: list[CardState] | None = None,
 ) -> Any:
     """Activate and resolve a cycling ability, when nobody responds.
 
@@ -2882,7 +2909,9 @@ def cycle(
     `resolve` - is the one to reach for when the scenario is about the window in
     between, because a cycling ability uses the stack and can be responded to.
     """
-    activation = cycling_activation(game, card, player, index, x_value=x_value)
+    activation = cycling_activation(
+        game, card, player, index, x_value=x_value, sacrificing=sacrificing
+    )
     payment = activation.begin_paying()
     if payment_hook is not None:
         payment_hook(payment)
@@ -5449,17 +5478,18 @@ def off_zone_activation(
         )
     entry = pool[index]
     if entry.family == "cycling":
-        if targets or sacrificing or discarding or exiling:
+        if targets or discarding or exiling:
             # CR 702.29a spells the whole ability out - "[Cost], Discard this
             # card: Draw a card." - so there is nothing here for a target, a
-            # sacrifice, or a second discard to be *for*. Refused rather than
+            # second discard or an exile to be *for*. Refused rather than
             # quietly dropped, per this project's fail-closed rule for a
-            # lookup that would otherwise default.
+            # lookup that would otherwise default. A sacrifice can be part of
+            # [Cost], so `cycling_activation` judges it.
             raise ValueError(
-                f"{card.name}'s {entry.keyword} ability takes no targets and no object costs "
-                f"({KeywordRule.CYCLING})"
+                f"{card.name}'s {entry.keyword} ability takes no targets and no discard or "
+                f"exile costs ({KeywordRule.CYCLING})"
             )
-        return cycling_activation(game, card, player, entry.index)
+        return cycling_activation(game, card, player, entry.index, sacrificing=sacrificing)
     if entry.family == "scavenge":
         if sacrificing or discarding or exiling:
             raise ValueError(

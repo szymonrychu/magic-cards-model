@@ -33,6 +33,8 @@ tested at a time; the section at the bottom runs it through their triggered
 abilities, which have `machines/effects.py` entries now.
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from tests.scenarios.harness import Scenario
@@ -202,7 +204,22 @@ def test_surveilling_an_empty_library_asks_and_does_nothing():
 # "Whenever you cast a noncreature spell, surveil 1" (Dragon's Rage Channeler).
 
 
-def test_a_surveil_land_entering_surveils_one():
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Commercial District",
+        "Elegant Parlor",
+        "Hedge Maze",
+        "Lush Portico",
+        "Meticulous Archive",
+        "Raucous Theater",
+        "Shadowy Backstreet",
+        "Thundering Falls",
+        "Undercity Sewers",
+        "Underground Mortuary",
+    ],
+)
+def test_a_surveil_land_entering_surveils_one(name):
     """CR 603.6a's enters-the-battlefield trigger, whose whole effect is
     CR 701.25a's surveil.
 
@@ -214,7 +231,7 @@ def test_a_surveil_land_entering_surveils_one():
     scenario = (
         Scenario()
         .manual_turn_based_actions()
-        .player("alice", library=["Forest", "Island"], hand=["Elegant Parlor"])
+        .player("alice", library=["Forest", "Island"], hand=[name])
         .player("bob")
         .build()
     )
@@ -222,8 +239,8 @@ def test_a_surveil_land_entering_surveils_one():
     (forest,) = scenario.top_of_library(1)
     scenario.surveil_to_graveyard(forest)
 
-    parlor = scenario.play_land("Elegant Parlor", "alice")
-    assert parlor.tapped, "CR 614.1c applied as it entered"
+    land = scenario.play_land(name, "alice")
+    assert land.tapped, "CR 614.1c applied as it entered"
     scenario.game.put_triggers_on_stack()  # CR 603.3
     scenario.resolve_top()
 
@@ -315,3 +332,21 @@ def test_dragons_rage_channeler_does_not_surveil_on_a_creature_spell():
 
     assert scenario.questions_asked() == []
     assert scenario.player("alice").graveyard == []
+
+
+def test_consider_surveils_one_and_then_draws_a_card():
+    """CR 701.25a then the draw, in printed order: the binned card is not drawn."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Consider"], battlefield=["Island"], library=["Mountain", "Forest"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    (mountain,) = scenario.top_of_library(1)
+    scenario.surveil_to_graveyard(mountain)
+
+    scenario.cast_and_resolve("Consider", *scenario.untapped_sources("Island"))
+
+    assert mountain.zone is Zone.GRAVEYARD
+    assert [state.name for state in scenario.player("alice").hand] == ["Forest"]

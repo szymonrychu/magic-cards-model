@@ -1007,13 +1007,6 @@ def _objects(scenario: PlayedScenario) -> list[Any]:
     return found
 
 
-def _satisfied(scenario: PlayedScenario, requirement: TargetRequirement) -> bool:
-    return any(
-        requirement.rejects(candidate, ALICE, scenario.game, None) is None
-        for candidate in _objects(scenario)
-    )
-
-
 def _quick_fit(card: Card, requirement: TargetRequirement) -> bool:
     """A cheap pre-filter on the printed characteristics a requirement
     names, before the engine's own `rejects` is asked on a real board."""
@@ -1097,6 +1090,17 @@ def _enters_exile_material(name: str) -> tuple[Material, ...]:
     return ()
 
 
+def _legal_count(scenario: PlayedScenario, requirement: TargetRequirement) -> int:
+    """How many objects could fill `requirement` together (CR 601.2c): all
+    from one player's graveyard when it says "from a single graveyard"."""
+    owners = [
+        getattr(candidate, "owner", None) if requirement.same_graveyard else None
+        for candidate in _objects(scenario)
+        if requirement.rejects(candidate, ALICE, scenario.game, None) is None
+    ]
+    return max((owners.count(owner) for owner in set(owners)), default=0)
+
+
 @cache
 def _target_material(text: str) -> tuple[Material, ...]:
     """Real printings to add to the board so each target requirement of
@@ -1112,7 +1116,8 @@ def _target_material(text: str) -> tuple[Material, ...]:
         stock = _board()
         material: list[Material] = []
         for requirement in profile.requirements:
-            if _satisfied(stock, requirement):
+            missing = max(1, requirement.minimum) - _legal_count(stock, requirement)
+            if missing <= 0:
                 continue
             if Type.CREATURE in requirement.ability_source_types:
                 material.append(Material(_CREATURE_TARGETING_TOOL, ALICE, Zone.BATTLEFIELD))
@@ -1136,7 +1141,7 @@ def _target_material(text: str) -> tuple[Material, ...]:
                 continue
             found = _find_material(requirement)
             if found is not None:
-                material.append(found)
+                material += [found] * missing
         return tuple(material)
     finally:
         _STAGING.variant, _STAGING.material = saved
@@ -2818,7 +2823,10 @@ def _enchanted_host(scenario: PlayedScenario, condition: str | None) -> CardStat
     ]
     if not candidates:
         return None
-    pick = min(candidates, key=lambda card: (len(card.oracle_text or ""), card.name))
+    pick = min(
+        candidates,
+        key=lambda card: (_new_to_pool(card), len(card.oracle_text or ""), card.name),
+    )
     host = card_state(pick.name, Zone.BATTLEFIELD, controller=ALICE, owner=ALICE)
     host.bind_to_game(scenario.game)
     scenario.game.battlefield.append(host)

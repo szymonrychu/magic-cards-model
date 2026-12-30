@@ -267,6 +267,28 @@ def test_a_printed_reach_blocks_a_flyer(reacher):
     assert [blocker.name for blocker in scenario.blockers()] == [reacher]
 
 
+def test_verdurous_gearhulk_tramples_over_its_blocker():
+    """CR 702.19b: damage past lethal goes to the defending player."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", battlefield=["Verdurous Gearhulk"])
+        .player("bob", battlefield=["Grizzly Bears"])
+        .build()
+    )
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    gearhulk = scenario.creature("Verdurous Gearhulk")
+    bears = scenario.creature("Grizzly Bears", "bob")
+    scenario.attack_with(gearhulk)
+    scenario.start_at(Step.DECLARE_BLOCKERS)
+    scenario.block(gearhulk, bears)
+    scenario.start_at(Step.COMBAT_DAMAGE)
+
+    scenario.combat_damage()
+
+    assert scenario.player("bob").life == 18
+
+
 # -- the keyword table: every listed card printing one of these (S-833) ------
 
 FLYERS = [

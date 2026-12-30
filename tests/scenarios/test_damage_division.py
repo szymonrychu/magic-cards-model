@@ -659,3 +659,25 @@ def test_urenis_etb_divides_x_damage_among_any_number_of_opponents_creatures():
 
     assert first.zone is Zone.GRAVEYARD
     assert second.zone is Zone.GRAVEYARD
+
+
+def test_verdurous_gearhulk_distributes_four_counters_as_it_enters():
+    """CR 601.2d through CR 603.3d: each chosen creature gets its share."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player(
+            "alice", hand=["Verdurous Gearhulk"], battlefield=["Grizzly Bears"] + ["Forest"] * 5
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    bears = scenario.creature("Grizzly Bears")
+
+    scenario.will_choose_targets(bears, username="alice")
+    scenario.cast_and_resolve("Verdurous Gearhulk", *scenario.untapped_sources(*["Forest"] * 5))
+    scenario.game.put_triggers_on_stack()
+    scenario.pass_until_resolved()
+
+    assert bears.counter_count("+1/+1") == 4

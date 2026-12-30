@@ -125,3 +125,29 @@ def test_a_player_at_two_life_cannot_pay_and_is_never_asked():
 
     assert bog.tapped
     assert scenario.player("alice").life == 2
+
+
+def test_boggart_trawler_entering_exiles_the_target_players_graveyard():
+    """The creature face's enters trigger (CR 603.6a): all of that graveyard,
+    and nobody else's."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Boggart Trawler"],
+            battlefield=["Swamp"] * 3,
+            graveyard=["Forest"],
+        )
+        .player("bob", graveyard=["Island", "Plains"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.will_choose_targets("bob")
+
+    scenario.cast_and_resolve("Boggart Trawler", *scenario.untapped_sources(*["Swamp"] * 3))
+    scenario.game.put_triggers_on_stack()
+    scenario.pass_until_resolved()
+
+    assert scenario.player("bob").graveyard == []
+    assert [c.name for c in scenario.player("alice").graveyard] == ["Forest"]

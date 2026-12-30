@@ -87,6 +87,13 @@ _ARTIFACT_CREATURE_RE = re.compile(
 
 # -- counts -------------------------------------------------------------------
 
+#: "for each +1/+1 counter on this Equipment" (Lion Sash): the source's own
+#: counters of one kind (CR 122.1), whatever the pump lands on.
+_OWN_COUNTER_RE = re.compile(
+    r"^(?P<counter>[a-z0-9+/-]+) counters? on this "
+    r"(?:creature|permanent|artifact|enchantment|equipment|aura|land)$"
+)
+
 _SELF_HOSTS = {"it", "him", "her", "them"}
 _COLOR_WORD = {
     "white": Color.WHITE,
@@ -244,6 +251,7 @@ def count_for(
     from .layers.model import (
         CountByObjectId,
         CountCountersOnIt,
+        CountCountersOnObject,
         CountOwnCharacteristic,
         CountOwnManaSymbols,
         FixedCount,
@@ -260,6 +268,8 @@ def count_for(
         return CountOwnCharacteristic(measure="bushido", cap=cap)
     if cap is not None:
         return None
+    if (own := _OWN_COUNTER_RE.fullmatch(text)) is not None:
+        return CountCountersOnObject(object_id=source.id, counter=own["counter"])
     if (match := _MANA_SYMBOL_RE.fullmatch(text)) is not None:
         return CountOwnManaSymbols(
             colors=(_COLOR_WORD[match["color"]],),

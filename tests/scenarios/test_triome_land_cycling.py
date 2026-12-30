@@ -26,6 +26,7 @@ from tests.scenarios.harness import Scenario, mana_from
 
 SPARA = "Spara's Headquarters"
 ZAGOTH = "Zagoth Triome"
+ZIATORA = "Ziatora's Proving Ground"
 
 
 def _board(**kwargs) -> Scenario:
@@ -100,7 +101,7 @@ def test_cycling_cost_is_three_generic_and_functions_only_in_hand():
     assert cycling_abilities(land.card)
 
 
-@pytest.mark.parametrize("name", [SPARA, ZAGOTH])
+@pytest.mark.parametrize("name", [SPARA, ZAGOTH, ZIATORA])
 def test_cycling_a_triome_discards_it_and_draws_a_card(name):
     scenario = _board(hand=[name], library=["Lightning Bolt"], battlefield=["Mountain"] * 3).build()
     scenario.start_at(Step.PRECOMBAT_MAIN)

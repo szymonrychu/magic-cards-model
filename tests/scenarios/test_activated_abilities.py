@@ -528,3 +528,26 @@ def test_a_modal_activation_is_one_row_of_the_modes_that_can_be_chosen(board, nu
     if 1 in numbers:
         (artifacts,) = game.legal_targets(fungus, "alice", ability_index=0, modes=[1])
         assert [a.name for a in artifacts] == ["Mind Stone"]
+
+
+def test_arbor_elf_untaps_a_forest_and_only_a_forest():
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", battlefield=["Arbor Elf", "Forest", "Island"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    elf = scenario.creature("Arbor Elf")
+    forest = scenario.find("Forest", Zone.BATTLEFIELD)
+    island = scenario.find("Island", Zone.BATTLEFIELD)
+    forest.tap()
+
+    with pytest.raises(ValueError):
+        scenario.activate(elf, targets=[island])
+    scenario.activate(elf, targets=[forest])
+    scenario.pass_until_resolved()
+
+    assert forest.untapped
+    assert elf.tapped

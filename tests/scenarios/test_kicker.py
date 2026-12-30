@@ -487,3 +487,55 @@ def test_every_optional_additional_cost_in_the_pool_is_enumerated():
         # {N}" (CR 701.67a, `Casting.pay_waterbend`).
         ("waterbend", "CR 701.67a", False),
     }
+
+
+@pytest.mark.parametrize("kicked", [False, True])
+def test_highly_illogical_reaches_an_expensive_spell_only_when_kicked(kicked):
+    """CR 702.33: unkicked, mana value 2 or less; kicked, "instead counter
+    target spell"."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Hill Giant"], battlefield=["Mountain"] * 4)
+        .player("bob", hand=["Highly Illogical"], battlefield=["Island"] * 4)
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    giant = scenario.cast_onto_stack("Hill Giant", username="alice", auto=True)
+    scenario.pass_priority("alice")
+    casting = scenario.cast("Highly Illogical", username="bob")
+    if not kicked:
+        with pytest.raises(ValueError):
+            casting.choose_targets([giant])
+        return
+    casting.pay_kicker()
+    casting.choose_targets([giant])
+    scenario.pay_with(
+        casting.begin_paying(), *scenario.untapped_sources(*["Island"] * 4, username="bob")
+    )
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+
+    assert giant.zone is Zone.GRAVEYARD
+
+
+def test_highly_illogical_counters_a_cheap_spell_unkicked():
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Grizzly Bears"], battlefield=["Forest"] * 2)
+        .player("bob", hand=["Highly Illogical"], battlefield=["Island"] * 2)
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    bears = scenario.cast_onto_stack("Grizzly Bears", username="alice", auto=True)
+    scenario.pass_priority("alice")
+
+    scenario.cast_and_resolve(
+        "Highly Illogical",
+        *scenario.untapped_sources("Island", "Island", username="bob"),
+        username="bob",
+        targets=[bears],
+    )
+
+    assert bears.zone is Zone.GRAVEYARD

@@ -862,3 +862,66 @@ def test_stubborn_denial_counters_outright_with_a_big_creature():
     assert opt.zone is Zone.GRAVEYARD
     assert alice.mana_pool.total == 1, "nobody was asked to pay: the upgrade replaced that outcome"
     assert not [q for q in scenario.game.decisions.asked if q.source == "Stubborn Denial"]
+
+
+def test_condescend_counters_unless_x_is_paid_and_then_scries_two():
+    """CR 118.12a for the "unless", CR 701.22a for the "Scry 2" that follows."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Opt"], battlefield=["Island"])
+        .player(
+            "bob",
+            hand=["Condescend"],
+            battlefield=["Island", "Island", "Island"],
+            library=["Mountain", "Forest", "Swamp"],
+        )
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    opt = scenario.cast_onto_stack("Opt", username="alice", auto=True)
+    scenario.pass_priority("alice")
+    (mountain, forest) = scenario.top_of_library(2, username="bob")
+    scenario.scry_bottoming(mountain, forest, username="bob")
+
+    casting = scenario.cast("Condescend", username="bob", targets=[opt])
+    casting.determine_cost(x_value=2)
+    scenario.pay_with(
+        casting.begin_paying(), *scenario.untapped_sources(*["Island"] * 3, username="bob")
+    )
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+
+    assert opt.zone is Zone.GRAVEYARD, "alice has no way to pay {2}"
+    (decision,) = [q for q in scenario.game.decisions.asked if q.kind is DecisionKind.PAY_MANA]
+    assert decision.amount == 2
+    assert [state.name for state in scenario.player("bob").library] == [
+        "Swamp",
+        "Mountain",
+        "Forest",
+    ]
+
+
+def test_daze_is_cast_by_returning_an_island_and_counters_unless_one_is_paid():
+    """CR 118.9: returning an Island replaces the mana cost. CR 118.12a."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Opt"], battlefield=["Island"])
+        .player("bob", hand=["Daze"], battlefield=["Island"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    opt = scenario.cast_onto_stack("Opt", username="alice", auto=True)
+    scenario.pass_priority("alice")
+    island = scenario.find("Island", Zone.BATTLEFIELD, "bob")
+
+    casting = scenario.cast("Daze", username="bob")
+    casting.use_alternative_cost(choosing=[island])
+    casting.choose_targets([opt])
+    casting.begin_paying().pay()
+    scenario.put_on_stack(casting)
+    assert island.zone is Zone.HAND, "the Island was the cost"
+    scenario.resolve_top()
+
+    assert opt.zone is Zone.GRAVEYARD

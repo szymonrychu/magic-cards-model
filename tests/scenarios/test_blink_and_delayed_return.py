@@ -32,6 +32,8 @@ CR numbers verified with `mise run rules:find`: 603.7a, 400.7, 302.6,
 610.3c, 603.6a, 603.7c, 111.7, 115.6, 107.1c, 601.2c, 702.33d, 714.2b.
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from magic_cards_model.models.card_state import Counter
@@ -613,3 +615,50 @@ def test_voyager_staff_returns_the_exiled_card_at_the_next_end_step():
     _to_end_step(scenario)
 
     assert bears.zone is Zone.BATTLEFIELD
+
+
+def test_felidar_guardian_blinks_another_permanent_at_once():
+    """CR 400.7: the returned permanent is a new object, so a tapped land comes
+    back untapped."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Felidar Guardian"], battlefield=["Island"] + ["Plains"] * 4)
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    island = scenario.find("Island", Zone.BATTLEFIELD, "alice")
+    island.tap()
+    stamp = island.zone_change_stamp
+    scenario.will_choose_targets(island, username="alice")
+
+    scenario.cast_and_resolve("Felidar Guardian", *scenario.untapped_sources(*["Plains"] * 4))
+    _settle(scenario)
+
+    returned = scenario.find("Island", Zone.BATTLEFIELD, "alice")
+    assert returned.zone_change_stamp != stamp
+    assert returned.untapped
+
+
+@pytest.mark.parametrize("taken", [True, False])
+def test_restoration_angel_may_blink_a_creature(taken):
+    """The same "you may exile ..., then return that card" on a second card:
+    nothing moves when the may is declined."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Restoration Angel"], battlefield=["Grizzly Bears"] + ["Plains"] * 4)
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    bears = scenario.creature("Grizzly Bears")
+    stamp = bears.zone_change_stamp
+    scenario.will_choose_targets(bears, username="alice")
+    scenario.will_take_the_may(taken, username="alice")
+
+    scenario.cast_and_resolve("Restoration Angel", *scenario.untapped_sources(*["Plains"] * 4))
+    _settle(scenario)
+
+    assert (scenario.creature("Grizzly Bears").zone_change_stamp != stamp) is taken

@@ -1108,14 +1108,17 @@ class Game(
     """The modes (and each one's targets) `begin_activating` announced for a
     modal activated ability (CR 700.2a), taken back by `activate_ability`
     together with `_announced_targets`. Not persisted, for the same reason."""
+    _activation_sources: dict[str, tuple[UUID, ActivatedAbility]] = PrivateAttr(default={})
+    """The source's `zone_change_stamp` and the ability announced, as
+    `begin_activating` opened each payment - before a cost that moves the source
+    (Pyxis of Pandemonium's own "Sacrifice this artifact") made it a new object
+    (CR 400.7). Read once by `activate_ability` into
+    `AbilityOnStack.source_stamp`, so the ability remembers the object it was
+    activated from (CR 113.7a), the object whose linked pile it reads (CR
+    607.2a). The ability is kept because a cost that moves a transformed source
+    turns its front face up (CR 712.6a), and CR 602.2a created the ability
+    before that."""
     _opened_payments: dict[str, CostPayment] = PrivateAttr(default={})
-    _activation_source_stamps: dict[str, UUID] = PrivateAttr(default={})
-    """The source's `zone_change_stamp` as `begin_activating` opened each
-    payment - before a cost that moves the source (Pyxis of Pandemonium's own
-    "Sacrifice this artifact") made it a new object (CR 400.7). Read once by
-    `activate_ability` into `AbilityOnStack.source_stamp`, so the ability
-    remembers the object it was activated from (CR 113.7a), the object whose
-    linked pile it reads (CR 607.2a)."""
     """The payment `begin_activating` opened, keyed like `activations`, for
     `activate_ability` to read back which objects the cost actually moved
     once it is paid (CR 602.2b) - "`<verb>` this way" on the resolving
@@ -2480,6 +2483,13 @@ class Game(
     #: unfillable (CR 601.2c, 603.3d): such a trigger is removed and such a
     #: spell or activation refused, where an older build let it go on the stack
     #: with fewer targets, so a replayed command log can differ.
+    #: 194: reported cards (S-833, batch D3): a cycling cost that sacrifices a
+    #: land can be paid, and "you may exile ..., then return that card" returns
+    #: the exiled card, where an older dump resolved it as nothing.
+    #: 193: a back-face ability whose cost moves its source is stacked as
+    #: announced, its `face` the back face's, not the front face's ability at
+    #: the same index (CR 602.2a); a pump "for each <kind> counter on this
+    #: <permanent>" counts the source's counters instead of nothing.
     #: 190: reported cards (S-833): `CastingRuleKind.NAMED_CANT_CAST` and
     #: `CastingRuleEffect.spell_name`; several printed abilities that resolved
     #: as nothing now resolve; `TargetRequirement.same_graveyard` ("from a
@@ -3480,6 +3490,11 @@ class Game(
     designation) - a field added to a persisted model, the bump rule's first
     bullet. A version-98 Case would decode unsolved forever and its "Solved"
     abilities would never be available. Refused instead.
+
+    Bumped 190 -> 192 (S-833, CR 608.2c): "Target player draws N cards, then
+    discards N cards" (Cephalid Coliseum) now has that player, not the
+    controller, discard, so a version-190 state can hold a pending ability read
+    the old way.
     """
 
     @model_validator(mode="before")
