@@ -92,3 +92,25 @@ def test_auto_payment_spends_the_mana_that_makes_the_spell_uncounterable():
     assert cavern.tapped
     spell = scenario.find("Grizzly Bears", Zone.STACK)
     assert spell_protected_from_countering(scenario.game, spell)
+
+
+@pytest.mark.parametrize("held", ["Counterspell", "Harnessed Lightning"])
+def test_cavern_is_not_saved_for_a_card_that_cannot_spend_its_colours(held):
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Grizzly Bears", held],
+            battlefield=["Forest", "Forest", "Cavern of Souls"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    (cavern,) = scenario.untapped_sources("Cavern of Souls")
+    cavern.choice = Choice(kind=ChoiceKind.CREATURE_TYPE, value="Bear")
+    scenario.cast_onto_stack("Grizzly Bears", username="alice", auto=True)
+
+    assert cavern.tapped
+    spell = scenario.find("Grizzly Bears", Zone.STACK)
+    assert spell_protected_from_countering(scenario.game, spell)

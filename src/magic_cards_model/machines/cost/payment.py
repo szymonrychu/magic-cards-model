@@ -2455,19 +2455,23 @@ def _best_flow_plan(
 # --------------------------------------------------------------------------
 
 
-def _hand_pips(context: "CostPayment | _SpendContext") -> _MultiSet[Color]:
-    """How many mana symbols of each colour ({C} among them) the cards in the
-    payer's hand print. The spell being cast is left out by its id: it is still
-    in hand while `legal_actions` reports the plan and on the stack while
-    `auto_tap` pays (CR 601.2a), and both must answer alike."""
-    pips: _MultiSet[Color] = _MultiSet()
+def _hand_pips(
+    context: "CostPayment | _SpendContext",
+) -> list[tuple[ManaSpend, _MultiSet[Color]]]:
+    """For each card in the payer's hand, what casting it would spend mana on
+    and how many mana symbols of each colour ({C} among them) it prints. The
+    spell being cast is left out by its id: it is still in hand while
+    `legal_actions` reports the plan and on the stack while `auto_tap` pays
+    (CR 601.2a), and both must answer alike."""
+    pips: list[tuple[ManaSpend, _MultiSet[Color]]] = []
     if context.game is None or context.payer is None:
         return pips
     casting = context.spend.card_id if context.spend is not None else None
     for card in context.game.player(context.payer).hand:
         cost = None if card.id == casting else ManaCost.try_parse(card.mana_cost or "")
         if cost is not None:
-            pips.update(color for symbol in cost.symbols for color in symbol.colors)
+            colors = _MultiSet(color for symbol in cost.symbols for color in symbol.colors)
+            pips.append((ManaSpend.casting(card, zone=Zone.HAND), colors))
     return pips
 
 
@@ -2549,7 +2553,8 @@ def _keep_useful_mana(
 
     Compared in this order: least life lost (CR 405.6c); the spell's own
     optional trigger cost (`ManaSpend.may_pay`) still payable from what stays
-    untapped; fewest colours left short for the cards in hand; mana that makes
+    untapped; fewest colours left short for the cards in hand, restricted mana
+    counting only for the cards that may spend it (CR 106.6); mana that makes
     this spell uncounterable (CR 106.6) spent; least surplus mana; and the least
     valuable sources tapped. A source is worth more for colours the hand needs,
     scarcer ones counting more; then for being a creature; for an ability besides
@@ -2570,16 +2575,31 @@ def _keep_useful_mana(
     activations = {id(source): _activations_of(source, game) for source, _alts in grouped}
     scanned = [row for row in scanned if id(row[0]) in activations]
     colors: dict[int, set[Color]] = {}
-    for source, options, _restriction, _any, _index in scanned:
-        colors.setdefault(id(source), set()).update(
+    produced: list[tuple[int, Any, set[Color]]] = []
+    for source, options, restriction, _any, _index in scanned:
+        made = {
             c
             for option in options
             for c in (option.palette if isinstance(option, MixedProduction) else option)
-        )
-    pips = _hand_pips(context)
-    makers = {c: sum(c in made for made in colors.values()) for c in pips}
+        }
+        colors.setdefault(id(source), set()).update(made)
+        produced.append((id(source), restriction, made))
+    # The symbols in hand, by colour and then by the sources that can make that
+    # colour for the card printing them.
+    needs: dict[Color, _MultiSet[frozenset[int]]] = {}
+    for spend, symbols in _hand_pips(context):
+        usable = [
+            (key, made)
+            for key, restriction, made in produced
+            if restriction is None or restriction.allows(spend)
+        ]
+        for color, wanted in symbols.items():
+            able = frozenset(key for key, made in usable if color in made)
+            needs.setdefault(color, _MultiSet())[able] += wanted
+    makers = {color: frozenset[int]().union(*groups) for color, groups in needs.items()}
     hand = {
-        key: sum(1 / makers[c] for c in sorted(made) if c in pips) for key, made in colors.items()
+        key: sum(1 / len(makers[c]) for c in sorted(made) if key in makers.get(c, ()))
+        for key, made in colors.items()
     }
     wants = {c for symbol in may_pay.symbols for c in symbol.colors} if may_pay else set()
     trigger = {
@@ -2706,9 +2726,15 @@ def _keep_useful_mana(
     def rank(found: "TapPlan") -> tuple[int, bool, int, bool, int, list[Any]]:
         tapped = {id(source) for source, _made, _restriction in found}
         short = 0
-        for color, wanted in pips.items():
-            open_ = makers[color] - sum(color in colors[key] for key in tapped)
-            short += max(0, wanted - open_)
+        for color, groups in needs.items():
+            # The worst served of the card sets that share their sources.
+            short += max(
+                0,
+                *(
+                    sum(n for able, n in groups.items() if able <= pool) - len(pool - tapped)
+                    for pool in (*groups, makers[color])
+                ),
+            )
         return (
             sum(life_of(*entry) for entry in found),
             trigger_unpaid(tapped),
