@@ -17,5 +17,6 @@ class PutOntoBattlefield(Step):
         return [("put that card", "put it", "put those cards"), ("onto the battlefield",)]
 
     def run(self, context):
-        for card in context.results[self.cards]:
-            context.game.put_onto_battlefield(card, context.you.username)
+        with context.game.entering_together():  # CR 603.6a: one arrival, together
+            for card in context.results[self.cards]:
+                context.game.put_onto_battlefield(card, context.you.username)

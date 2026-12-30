@@ -822,13 +822,14 @@ def _parse_search_split_destination_clause(
         # call - nothing here re-checks `state.zone`: it is stale (still
         # reading whatever zone the card was in before the search), not a
         # zone list membership `controller.move` could still act on.
-        for state in states:
-            if zone is Zone.HAND:
-                controller.add(state, Zone.HAND)
-            elif zone is Zone.GRAVEYARD:
-                game.put_into_graveyard(state)
-            else:
-                game.put_onto_battlefield(state, controller.username, tapped=tapped)
+        with game.entering_together():  # CR 603.6a: one arrival, together
+            for state in states:
+                if zone is Zone.HAND:
+                    controller.add(state, Zone.HAND)
+                elif zone is Zone.GRAVEYARD:
+                    game.put_into_graveyard(state)
+                else:
+                    game.put_onto_battlefield(state, controller.username, tapped=tapped)
 
     def effect(game: "Game", stack_object: "StackObject") -> None:
         controller = game.controller_of(stack_object)
@@ -1246,11 +1247,12 @@ def _parse_search_distinct_names_clause(clause: str, *, for_spell: bool) -> Targ
         if reveal:
             for state in found:
                 game.reveal(state, source=source)
-        for state in found:
-            if to_hand:
-                player.add(state, Zone.HAND)
-            else:
-                game.put_onto_battlefield(state, player.username, tapped=tapped)
+        with game.entering_together():  # CR 603.6a: one arrival, together
+            for state in found:
+                if to_hand:
+                    player.add(state, Zone.HAND)
+                else:
+                    game.put_onto_battlefield(state, player.username, tapped=tapped)
         game.shuffle_library(player)
 
     return effect

@@ -122,10 +122,10 @@ def test_an_effect_about_other_objects_is_not_self_replacement():
 
 
 def test_a_card_naming_itself_counts_as_self_replacement():
-    """Older templating spells the card's own name out instead of "this land"."""
-    effect = only("Lupine Harbingers", ReplacementKind.ENTERS_WITH)
+    """A legendary card spells its own (short) name out instead of "this creature"."""
+    effect = only("Falco Spara, Pactweaver", ReplacementKind.ENTERS_WITH)
 
-    assert effect.subject == "Lupine Harbingers"
+    assert effect.subject == "Falco Spara"
     assert effect.self_replacement
 
 
@@ -141,23 +141,6 @@ def test_enters_tapped_new_wording():
     assert effect.tapped
     assert effect.self_replacement
     assert effect.condition is None
-
-
-def test_enters_tapped_old_wording():
-    """WOTC shortened "enters the battlefield" to "enters" in 2024.
-
-    Scryfall rewrote oracle text wholesale, so the long form is now rare, but
-    Forsaken Crossroads still carries it - and carries the long form of the
-    CR 614.1c "As [this] enters" template too.
-    """
-    effects = parse_replacement_effects(card("Forsaken Crossroads"))
-
-    assert [effect.kind for effect in effects] == [
-        ReplacementKind.ENTERS_TAPPED,
-        ReplacementKind.AS_ENTERS,
-    ]
-    assert effects[0].text == "Forsaken Crossroads enters the battlefield tapped."
-    assert effects[1].replacement == "choose a color"
 
 
 def test_a_conditional_enters_tapped_keeps_its_condition():

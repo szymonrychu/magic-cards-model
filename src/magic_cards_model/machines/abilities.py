@@ -640,7 +640,9 @@ _MANA_UNCOUNTERABLE_IF_RE = re.compile(
 #: restrictions" row in docs/engine-coverage.md), not an unreadable
 #: CR 405.6c rider, and must not make `Game.why_cannot_activate` refuse the
 #: whole ability the way a genuine unreadable rider does.
-_SPEND_EFFECT_ON_SPELL = re.compile(r"^if (?:that|this) mana is spent on\b", re.IGNORECASE)
+_SPEND_EFFECT_ON_SPELL = re.compile(
+    r"^if (?:any of )?(?:that|this) mana is spent on\b", re.IGNORECASE
+)
 
 
 def mana_makes_uncounterable(sentence: str, types: Iterable[Type]) -> bool:

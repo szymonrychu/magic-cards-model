@@ -397,3 +397,54 @@ def test_phyrexian_revoker_refuses_a_land_name():
 
     with pytest.raises(ValueError, match="nonland"):
         scenario.put_onto_battlefield(REVOKER, "alice")
+
+
+# -- Collector Ouphe against the Valakut deck's own cards ----------------------
+
+
+def _ouphe_board(*battlefield, library=()):
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Collector Ouphe", *battlefield], library=list(library))
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    return scenario
+
+
+@pytest.mark.parametrize("artifact", ["Engineered Explosives", "Genesis Device"])
+def test_collector_ouphe_stops_the_decks_own_artifact_abilities(artifact):
+    scenario = _ouphe_board(artifact, *["Forest"] * 5)
+
+    reason = scenario.why_cannot_activate(scenario.find(artifact, Zone.BATTLEFIELD))
+
+    assert reason is not None and "Collector Ouphe" in reason
+
+
+def test_collector_ouphe_leaves_genesis_devices_entry_search_alone():
+    """CR 602.1, 603.6a: the entry ability is triggered, not activated."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Genesis Device"],
+            battlefield=["Collector Ouphe", "Forest", "Forest", "Forest"],
+            library=["Mountain"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_and_resolve("Genesis Device", *scenario.untapped_sources(*["Forest"] * 3))
+    scenario.pass_until_resolved()
+
+    assert scenario.find("Mountain", Zone.BATTLEFIELD).tapped
+
+
+@pytest.mark.parametrize("source", ["Wooded Foothills", "Insidious Fungus"])
+def test_collector_ouphe_leaves_lands_and_creatures_alone(source):
+    scenario = _ouphe_board(source, "Forest", "Forest")
+
+    assert scenario.why_cannot_activate(scenario.find(source, Zone.BATTLEFIELD)) is None
