@@ -7002,7 +7002,12 @@ def _evoke_effect(game: Any, ability: AbilityOnStack) -> CardState | None:
     not a permanent to sacrifice.
     """
     source = ability.source(game)
-    if source is None or source.zone is not Zone.BATTLEFIELD:
+    if (
+        source is None
+        or source.zone is not Zone.BATTLEFIELD
+        # CR 400.7: one that left and came back (flickered) is a new object.
+        or source.zone_change_stamp != ability.source_stamp
+    ):
         return None
     return game.sacrifice(source)
 

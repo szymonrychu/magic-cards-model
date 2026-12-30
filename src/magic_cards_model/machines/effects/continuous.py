@@ -11277,6 +11277,85 @@ def _parse_target_blocks_self_if_able_clause(text: str) -> TargetedClause | None
     return effect
 
 
+#: "<target> loses all abilities until your next turn. If it's a creature, it
+#: also has base power and toughness 2/2 until your next turn." (Azure
+#: Beastbinder), and the one-sentence forms "Until end of turn, target creature
+#: loses all abilities and has base power and toughness 0/1." (Ovinize) and
+#: "... loses all abilities and has base power and toughness 0/1 until end of
+#: turn." (Warkite Marauder).
+_TARGET_LOSES_ABILITIES_RE = re.compile(
+    r"^(?:until (?P<lead>your next turn|end of turn), )?"
+    r"(?P<phrase>(?:up to one )?target [a-z, ]+?) loses all abilities"
+    r"(?: and has base power and toughness (?P<power>\d+)/(?P<toughness>\d+))?"
+    r"(?: until (?P<trail>your next turn|end of turn))?"
+    r"(?:\. if it's a creature, it also has base power and toughness "
+    r"(?P<rider_power>\d+)/(?P<rider_toughness>\d+) until (?P<rider>your next turn|end of turn))?"
+    r"\.?$",
+    re.IGNORECASE,
+)
+
+
+@ABILITY_TEXT.rung("s11")
+@SPELL_TEXT.rung("s10")
+def _parse_target_loses_abilities_clause(text: str) -> TargetedClause | None:
+    """`_TARGET_LOSES_ABILITIES_RE`'s shape: CR 613.1f's removal in layer 6 and
+    CR 613.4b's base power and toughness in layer 7b, on exactly this object
+    (CR 400.7), for the printed duration (CR 611.2a)."""
+    match = _TARGET_LOSES_ABILITIES_RE.fullmatch(collapsed(text))
+    if match is None:
+        return None
+    lead, trail = match.group("lead"), match.group("trail")
+    rider = match.group("rider")
+    duration_text = (lead or trail or "").lower()
+    if bool(lead) == bool(trail) or (rider and rider.lower() != duration_text):
+        return None
+    phrase = match.group("phrase")
+    if not _targets_understood(phrase, count_agnostic=True):
+        return None
+    power = match.group("power") or match.group("rider_power")
+    toughness = match.group("toughness") or match.group("rider_toughness")
+
+    def effect(game: "Game", stack_object: "StackObject") -> None:
+        controller = game.controller_of(stack_object).username
+        name = (
+            stack_object.card.name
+            if isinstance(stack_object, CardState)
+            else stack_object.source_name
+        )
+        next_turn = duration_text == "your next turn"
+        lasting = Duration.UNTIL_YOUR_NEXT_TURN if next_turn else Duration.UNTIL_END_OF_TURN
+        store = continuous_effects(game)
+        for target in game.resolve_targets(stack_object):
+            if not isinstance(target, CardState) or target.zone is not Zone.BATTLEFIELD:
+                continue
+            changes = [(Layer.ABILITY, None, lose_all_abilities, "loses all abilities")]
+            if power is not None and game.characteristics_of(target).is_creature:
+                changes.append(
+                    (
+                        Layer.POWER_TOUGHNESS,
+                        Sublayer.SET,
+                        set_power_toughness(int(power), int(toughness)),
+                        f"has base P/T {power}/{toughness}",
+                    )
+                )
+            timestamp = store.tick()
+            for layer, sublayer, modification, what in changes:
+                store.add(
+                    ContinuousEffect(
+                        description=f"{name}: {target.name} {what}",
+                        layer=layer,
+                        sublayer=sublayer,
+                        timestamp=timestamp,
+                        duration=lasting,
+                        until_next_turn_of=controller if next_turn else None,
+                        selector=only_this_incarnation(target, target.zone_change_stamp),
+                        modification=modification,
+                    )
+                )
+
+    return effect
+
+
 #: "[Until your next turn, ]<target> attacks [a player ](each combat|this
 #: turn) if able[ this turn]." - Nahiri, the Unforgiving's +1 and Heckling
 #: Fiends' activated ability: a CR 508.1d requirement put on a target by a
