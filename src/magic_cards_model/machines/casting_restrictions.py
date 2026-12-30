@@ -76,8 +76,8 @@ from ..models.zone import Zone
 from ..numbers import count_pattern, parse_count
 from ..snapshot import EngineModel
 from .abilities import (
-    MANA_CANT_BE_COUNTERED_RE,
     AbilityKind,
+    mana_makes_uncounterable,
     parse_abilities,
     parse_granted_ability_lines,
 )
@@ -390,7 +390,7 @@ def spell_protected_from_countering(game: Any, spell: Any) -> bool:
     # CR 106.6: mana spent on this spell says it can't be countered.
     record = game.cast_record_of(spell)
     if record is not None and any(
-        MANA_CANT_BE_COUNTERED_RE.search(text) for text in record.spend_effects
+        mana_makes_uncounterable(text, spell.types) for text in record.spend_effects
     ):
         return True
     spell_id = getattr(spell, "id", None)
