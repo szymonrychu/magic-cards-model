@@ -63,6 +63,40 @@ jobs:
           name: goldens-${{ matrix.shard }}-patch
           path: ${{ env.PATCH }}
 
+  # Listed cards stay A: a game test needs every ability (docs/card-audit.md).
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v4
+
+      - name: Sync the virtualenv
+        run: mise install && mise run install
+
+      # Keep the divisor in step with the matrix.
+      - name: Audit the listed cards
+        run: mise run card:audit -- --shard ${{ matrix.shard }}/4 --summary "$GITHUB_STEP_SUMMARY"
+
+  card-text:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v4
+
+      - name: Sync the virtualenv
+        run: mise install && mise run install
+
+      - name: Stored card text is Scryfall's
+        run: mise run card:text -- --summary "$GITHUB_STEP_SUMMARY"
+
   coverage:
     runs-on: ubuntu-latest
     timeout-minutes: 90
