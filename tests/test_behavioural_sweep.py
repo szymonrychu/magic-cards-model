@@ -6932,13 +6932,13 @@ def test_every_handled_activation_resolves_and_does_something(
 # ---------------------------------------------------------------------------
 
 
+def _is_spell(card: Card) -> bool:
+    return re.search("Instant|Sorcery", card.type_line.split("//")[0]) is not None
+
+
 @cache
 def spell_cards() -> tuple[str, ...]:
-    return tuple(
-        card.name
-        for card in _swept_cards()
-        if re.search("Instant|Sorcery", card.type_line.split("//")[0])
-    )
+    return tuple(card.name for card in _swept_cards() if _is_spell(card))
 
 
 #: A target that only exists during combat.
@@ -6946,8 +6946,15 @@ _COMBAT_TEXT_RE = re.compile(
     r"\battacking\b|\bblocking\b|target blocked|during combat|dealt damage this turn",
     re.IGNORECASE,
 )
-#: Mode choices and X values tried, at most this many casts per card.
-_SPELL_ATTEMPTS = 6
+#: Mode sets tried for each mode before it counts as failed.
+_SETS_PER_MODE = 3
+#: Game fields that move when any spell merely leaves the stack.
+_SPELL_BOOKKEEPING = (
+    "cast_records",
+    "spells_cast_this_turn",
+    "graveyard_arrivals_this_turn",
+    "graveyard_arrivals_announced",
+)
 
 
 class _SpellPlan(NamedTuple):
@@ -6958,27 +6965,25 @@ class _SpellPlan(NamedTuple):
     last_targets: bool = False
 
 
-def _mode_sets(card: Card) -> list[tuple[int, ...]]:
-    """The mode choices to announce (CR 700.2a): the fewest modes allowed, in
-    printed order; none for a card that is not modal."""
+def _mode_groups(card: Card) -> list[tuple[int | None, list[tuple[int, ...]]]]:
+    """Each mode of a modal spell with the mode sets that announce it
+    (CR 700.2a), fewest modes first; one empty set for any other card."""
     modal = modal_profile(card)
-    if modal is None:
-        return [()]
+    if modal is None or not modal.modes:
+        return [(None, [()])]
     numbers = [mode.number for mode in modal.modes]
-    if not modal.understood or modal.pawprint_budget is not None:
-        return [(number,) for number in numbers] or [()]
-    return list(itertools.combinations(numbers, max(1, modal.minimum)))
+    single = not modal.understood or modal.pawprint_budget is not None
+    size = 1 if single else max(1, modal.minimum)
+    sets = list(itertools.combinations(numbers, size))
+    return [(n, [s for s in sets if n in s][:_SETS_PER_MODE]) for n in numbers]
 
 
-def _spell_plans(card: Card) -> list[_SpellPlan]:
-    sets = _mode_sets(card)
-    cost = _spell_mana_cost(card)
-    plans = [_SpellPlan(QUIET, sets[0], 2), _SpellPlan(BUSY, sets[0], 2)]
-    plans += [_SpellPlan(QUIET, modes, 2) for modes in sets[1:4]]
-    if "{X}" in cost:
-        plans.append(_SpellPlan(QUIET, sets[0], 1))
-    plans.append(_SpellPlan(QUIET, sets[0], 2, last_targets=True))
-    return plans[:_SPELL_ATTEMPTS]
+def _spell_plans(card: Card, modes: tuple[int, ...]) -> list[_SpellPlan]:
+    plans = [_SpellPlan(QUIET, modes, 2), _SpellPlan(BUSY, modes, 2)]
+    if "{X}" in _spell_mana_cost(card):
+        plans.append(_SpellPlan(QUIET, modes, 1))
+    plans.append(_SpellPlan(QUIET, modes, 2, last_targets=True))
+    return plans
 
 
 def _spell_mana_cost(card: Card) -> str:
@@ -7133,67 +7138,157 @@ def _spell_cost_material(name: str) -> tuple[Material, ...]:
         _STAGING.variant, _STAGING.material = saved
 
 
-def run_spell_case(name: str) -> Outcome:
-    """Cast on the stock boards until it resolves, changes something and raises no notice
-    (CR 608.2). No golden: the verdict is only that the spell does something."""
+def _without(value: Any, key: str) -> Any:
+    """`value`, a game dump, with the object of id `key` taken out wherever it is."""
+
+    def keep(item: Any) -> bool:
+        return not (isinstance(item, dict) and item.get("id") == key)
+
+    if isinstance(value, dict):
+        return {name: _without(item, key) for name, item in value.items() if keep(item)}
+    if isinstance(value, list):
+        return [_without(item, key) for item in value if keep(item)]
+    return value
+
+
+def _resolve_spell(scenario: PlayedScenario, spell: CardState) -> str | None:
+    """Resolve `spell`; why it did nothing, or `None` when it did something:
+    a change other than its own move and bookkeeping, or a question (CR 608.2)."""
+    game = scenario.game
+    while game.stack and game.stack[-1] is not spell:
+        game.resolve_top()
+    asked = len(game.decisions.asked)
+    with game.board_snapshot():
+        before = game.model_dump(mode="json")
+    game.resolve_top()
+    with game.board_snapshot():
+        after = game.model_dump(mode="json")
+    if spell.id in game.fizzled:
+        return "fizzled"
+    for dump in (before, after):
+        for field in _SPELL_BOOKKEEPING:
+            dump.pop(field, None)
+    before, after = _without(before, str(spell.id)), _without(after, str(spell.id))
+    effect = ResolutionEffect(before, after, len(game.decisions.asked) - asked)
+    if effect.notices:
+        clauses = {
+            str(notice.get("clause") or notice.get("condition") or notice.get("text"))
+            for found in effect.notices.values()
+            for notice in found
+        }
+        return f"notices {sorted(effect.notices)}: {sorted(clauses)}"
+    # A countered or retargeted stack object (CR 701.6a, CR 115.7).
+    if effect.did_something or before.get("stack") != after.get("stack"):
+        return None
+    return "no effect"
+
+
+def _try_spell(name: str, plan: _SpellPlan) -> tuple[str | None, bool]:
+    """One cast on a fresh board: why it failed (`None`: it did something) and
+    whether another plan may be tried - only when the setup could not be made."""
     card = pool()[name]
     faces = card.card_faces or ()
     text = (faces[0].oracle_text if faces else card.oracle_text) or ""
     combat = "Instant" in card.type_line and _COMBAT_TEXT_RE.search(text) is not None
-    tried: list[str] = []
-    for plan in _spell_plans(card):
-        _STAGING.variant, _STAGING.case, _STAGING.board = plan.variant, None, None
-        try:
-            material = _spell_material(card, plan.modes) + _spell_cost_material(name)
-            _STAGING.variant, _STAGING.material = plan.variant, material
-            bears = ("Grizzly Bears",) if combat else ()
-            mine = bears + _spell_lands(card) + _spell_permanents(card, text)
-            scenario = _board(
-                hand=(name, "Forest"), battlefield=mine, bob_battlefield=bears, busy=not combat
-            )
-            _stack_material(scenario)
-            _stack_an_ability(scenario, profile_for_text(text))
-            if combat:
-                _combat_board(scenario, text.lower())
-            spell = _cast_spell(scenario, name, plan)
-            _halt_here(scenario)
-            effect, _, delta = _resolve_ours(scenario, spell, golden.Labels(scenario.game))
-        except Exception as error:  # noqa: BLE001 - the next plan is tried
-            tried.append(f"{plan.variant}: {type(error).__name__}: {error}"[:200])
+    _STAGING.variant, _STAGING.case, _STAGING.board = plan.variant, None, None
+    stage = "setup"
+    try:
+        material = _spell_material(card, plan.modes) + _spell_cost_material(name)
+        _STAGING.variant, _STAGING.material = plan.variant, material
+        bears = ("Grizzly Bears",) if combat else ()
+        mine = bears + _spell_lands(card) + _spell_permanents(card, text)
+        scenario = _board(
+            hand=(name, "Forest"), battlefield=mine, bob_battlefield=bears, busy=not combat
+        )
+        _stack_material(scenario)
+        _stack_an_ability(scenario, profile_for_text(text))
+        if combat:
+            _combat_board(scenario, text.lower())
+        spell = _cast_spell(scenario, name, plan)
+        _halt_here(scenario)
+        stage = "resolution"
+        # A spell that resolved and did nothing may do something on another board.
+        return _resolve_spell(scenario, spell), True
+    except Exception as error:  # noqa: BLE001 - reported as the case's verdict
+        retry = stage == "setup" and isinstance(error, _Unavailable | ValueError)
+        return f"{stage} {type(error).__name__}: {error}", retry
+    finally:
+        _STAGING.variant, _STAGING.material = QUIET, ()
+
+
+def run_spell_case(name: str) -> Outcome:
+    """Cast on the stock boards until it resolves, changes something and raises
+    no notice (CR 608.2), once for each mode of a modal spell. No golden: the
+    verdict is only that the spell does something."""
+    card = pool()[name]
+    covered: set[int] = set()
+    failures: list[str] = []
+    for mode, sets in _mode_groups(card):
+        if mode in covered:
             continue
-        finally:
-            _STAGING.variant, _STAGING.material = QUIET, ()
-        if effect.did_something and not delta["notices"]:
-            return Outcome("executed", repr(effect))
-        tried.append(f"{plan.variant}: notices {delta['notices']}, {effect!r}"[:300])
-    return Outcome("failed", "; ".join(tried))
+        for modes in sets:
+            for plan in _spell_plans(card, modes):
+                why, retry = _try_spell(name, plan)
+                if why is None or not retry:
+                    break
+            if why is None:
+                covered.update(modes)
+            if why is None or not retry:
+                break
+        if why is not None:
+            label = "" if mode is None else f"mode {mode}: "
+            # The last attempt's reason, without the object dumps and ids.
+            failures.append(label + re.split(r",? (?:and )?id=UUID", why)[0][:200])
+    if failures:
+        return Outcome("failed", " | ".join(failures))
+    return Outcome("executed", "")
 
 
-#: Spells the sweep cannot resolve yet, by card, each with what is missing:
-#: `engine gap` or `driver gap`. `xfail(strict=True)` as `KNOWN_ENGINE_GAPS`:
-#: the day one resolves, its row has to go.
-SPELL_KNOWN_GAPS: dict[str, str] = json.loads(
+#: Spells the sweep cannot resolve yet, by card: `reason` says what is missing
+#: (`engine gap` or `driver gap`), `failure` is the verdict's detail, so a card
+#: that fails some other way is red. The day one resolves, its row
+#: has to go.
+SPELL_KNOWN_GAPS: dict[str, dict[str, str]] = json.loads(
     (Path(__file__).parent / "spell_sweep_gaps.json").read_text()
 )
 
 
-def _spell_params() -> list[Any]:
-    return [
-        pytest.param(name, marks=pytest.mark.xfail(reason=SPELL_KNOWN_GAPS[name], strict=True))
-        if name in SPELL_KNOWN_GAPS
-        else name
-        for name in spell_cards()
-    ]
-
-
 def test_every_spell_gap_names_a_swept_card() -> None:
-    assert set(SPELL_KNOWN_GAPS) <= set(spell_cards())
+    assert set(SPELL_KNOWN_GAPS) <= {card.name for card in _format_pool() if _is_spell(card)}
 
 
-@pytest.mark.parametrize("name", _spell_params())
+@pytest.mark.parametrize("dud", ["no-op", "fizzle"])
+@pytest.mark.parametrize("name", ["Lightning Bolt", "Opt", "Divination", "Giant Growth", "Duress"])
+def test_a_spell_that_does_nothing_is_not_executed(
+    name: str, dud: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    resolve = Game._resolve_top
+
+    def only_leaves_the_stack(game: Game) -> Any:
+        if not isinstance(game.stack[-1], CardState):
+            return resolve(game)
+        spell = game.stack.pop()
+        game.forget_cast_record(spell)
+        game.put_into_graveyard(spell)
+        return spell
+
+    if dud == "no-op":
+        monkeypatch.setattr(Game, "_resolve_top", only_leaves_the_stack)
+    else:
+        monkeypatch.setattr(Game, "spell_fizzles", lambda game, spell: True)
+    assert run_spell_case(name).status == "failed"
+
+
+@pytest.mark.parametrize("name", spell_cards())
 def test_every_instant_and_sorcery_resolves_and_does_something(name: str) -> None:
     outcome = run_spell_case(name)
-    assert outcome.status == "executed", f"{name}: {outcome.detail}"
+    gap = SPELL_KNOWN_GAPS.get(name)
+    if gap is None:
+        assert outcome.status == "executed", f"{name}: {outcome.detail}"
+        return
+    assert outcome.status == "failed", f"{name} resolves now: remove its gap row"
+    assert outcome.detail == gap["failure"], f"{name} fails differently"
+    pytest.xfail(gap["reason"])
 
 
 # ---------------------------------------------------------------------------

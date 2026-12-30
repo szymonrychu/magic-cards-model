@@ -1,12 +1,258 @@
 {
-  "Ancestral Vision": "driver gap: no mana cost (CR 118.6), cast only through suspend, which the spell sweep does not drive",
-  "Blazing Hope": "driver gap: no board gives a creature power at least the controller's life total",
-  "Brought Back": "engine gap: 'choose up to two target permanent cards ... put there from the battlefield this turn. Return them' is unread",
-  "Evermind": "driver gap: no mana cost (CR 118.6), reached only by splice, which the spell sweep does not drive",
-  "Inevitable Betrayal": "driver gap: no mana cost (CR 118.6), cast only through suspend, which the spell sweep does not drive",
-  "Living End": "driver gap: no mana cost (CR 118.6), cast only through suspend, which the spell sweep does not drive",
-  "Long Rest": "engine gap: returning X cards with different mana values, and the life total clause, are unread",
-  "Molten Exhale": "engine gap: 'as though it had flash if you behold a Dragon' is unread and takes the damage sentence with it",
-  "Reenact the Crime": "driver gap: no board puts a nonland card into a graveyard in the turn the spell is cast with its mana untapped",
-  "Specter's Shriek": "engine gap: 'you may choose a nonland card from it. If you do, ...' and the nonblack rider are unread"
+  "Ancestral Vision": {
+    "reason": "driver gap: no mana cost (CR 118.6), cast only through suspend, which the spell sweep does not drive",
+    "failure": "setup ValueError: Ancestral Vision has no mana cost, which CR 118.6 makes an unpayable cost - it cannot be cast this way. Some alternative or additional cost permission (a keyword like Suspend, or a r"
+  },
+  "Armed and Armored": {
+    "reason": "driver gap: the boards have no Vehicle, Dwarf or Equipment arrangement the spell changes",
+    "failure": "no effect"
+  },
+  "Balance of Power": {
+    "reason": "driver gap: no board gives the opponent more cards in hand",
+    "failure": "no effect"
+  },
+  "Banish into Fable": {
+    "reason": "driver gap: its own cast-trigger copies resolve first and take the only target",
+    "failure": "fizzled"
+  },
+  "Blazing Hope": {
+    "reason": "driver gap: no board gives a creature power at least the controller's life total",
+    "failure": "setup ValueError: too few targets: 0 chosen where the spell requires 1"
+  },
+  "Blessed Alliance": {
+    "reason": "driver gap: no tapped creature to untap (mode 2) and no attacking creature of the opponent's (mode 3)",
+    "failure": "mode 2: no effect | mode 3: no effect"
+  },
+  "Blessed Reversal": {
+    "reason": "driver gap: no creature attacks the caster",
+    "failure": "no effect"
+  },
+  "Brought Back": {
+    "reason": "engine gap: 'choose up to two target permanent cards ... put there from the battlefield this turn. Return them' is unread",
+    "failure": "notices ['unmodeled_trigger_effect_notices']: ['Choose up to two target permanent cards in your graveyard that were put there from the battlefield this turn. Return them to the battlefield tapped.']"
+  },
+  "Brush Off": {
+    "reason": "engine gap: 'counter target spell' behind the cost reduction has no read target, so it is cast with none and does nothing",
+    "failure": "no effect"
+  },
+  "Burn at the Stake": {
+    "reason": "driver gap: no creature is tapped as the additional cost",
+    "failure": "no effect"
+  },
+  "Calamitous Cave-In": {
+    "reason": "driver gap: the boards have no Cave",
+    "failure": "no effect"
+  },
+  "Call Damage Control": {
+    "reason": "engine gap: the modes' targets are unread: cast with none, nothing returns",
+    "failure": "mode 1: no effect | mode 2: no effect | mode 3: no effect | mode 4: no effect"
+  },
+  "Choreographed Sparks": {
+    "reason": "driver gap: no creature spell of the caster's is on the stack (mode 2)",
+    "failure": "mode 2: setup ValueError: too few targets: 0 chosen where the spell requires 1"
+  },
+  "Clip Wings": {
+    "reason": "driver gap: the opponent has no creature with flying",
+    "failure": "no effect"
+  },
+  "Coalition Victory": {
+    "reason": "driver gap: no board has every basic land type and every colour of creature",
+    "failure": "no effect"
+  },
+  "Commandeer": {
+    "reason": "driver gap: the only target spell is the caster's own, and the busy board cannot pay",
+    "failure": "no effect"
+  },
+  "Confront the Past": {
+    "reason": "driver gap: no planeswalker card in the caster's graveyard (mode 1)",
+    "failure": "mode 1: setup ValueError: too few targets: 0 chosen where the spell requires 1"
+  },
+  "Crush Underfoot": {
+    "reason": "driver gap: the boards have no Giant",
+    "failure": "no effect"
+  },
+  "Dramatic Reversal": {
+    "reason": "driver gap: no tapped nonland permanent",
+    "failure": "no effect"
+  },
+  "Dream Salvage": {
+    "reason": "driver gap: the opponent has discarded nothing",
+    "failure": "no effect"
+  },
+  "Evermind": {
+    "reason": "driver gap: no mana cost (CR 118.6), reached only by splice, which the spell sweep does not drive",
+    "failure": "setup ValueError: Evermind has no mana cost, which CR 118.6 makes an unpayable cost - it cannot be cast this way. Some alternative or additional cost permission (a keyword like Suspend, or a resolving"
+  },
+  "Extrapolate the Impossible": {
+    "reason": "driver gap: no cards outside the game",
+    "failure": "no effect"
+  },
+  "Final Punishment": {
+    "reason": "driver gap: no damage was dealt to the target player this turn",
+    "failure": "no effect"
+  },
+  "Gates Ablaze": {
+    "reason": "driver gap: the boards have no Gate",
+    "failure": "no effect"
+  },
+  "Glen Elendra's Answer": {
+    "reason": "driver gap: no opposing spell or ability is on the stack",
+    "failure": "no effect"
+  },
+  "Glittering Wish": {
+    "reason": "driver gap: no cards outside the game",
+    "failure": "no effect"
+  },
+  "Heartless Act": {
+    "reason": "driver gap: no creature has a counter to remove (mode 2)",
+    "failure": "mode 2: no effect"
+  },
+  "Hidetsugu's Second Rite": {
+    "reason": "driver gap: no player has exactly 10 life",
+    "failure": "no effect"
+  },
+  "Icy Reception": {
+    "reason": "engine gap: 'counter target creature or legendary spell' accepts a creature permanent as its target (mode 1)",
+    "failure": "mode 1: no effect"
+  },
+  "Inevitable Betrayal": {
+    "reason": "driver gap: no mana cost (CR 118.6), cast only through suspend, which the spell sweep does not drive",
+    "failure": "setup ValueError: Inevitable Betrayal has no mana cost, which CR 118.6 makes an unpayable cost - it cannot be cast this way. Some alternative or additional cost permission (a keyword like Suspend, or "
+  },
+  "Inflame": {
+    "reason": "driver gap: no creature was dealt damage this turn",
+    "failure": "no effect"
+  },
+  "Inspiring Call": {
+    "reason": "driver gap: no creature has a +1/+1 counter",
+    "failure": "no effect"
+  },
+  "Lithomantic Barrage": {
+    "reason": "engine gap: the target is unread ('It deals 5 damage instead'): cast with none, no damage",
+    "failure": "no effect"
+  },
+  "Living End": {
+    "reason": "driver gap: no mana cost (CR 118.6), cast only through suspend, which the spell sweep does not drive",
+    "failure": "setup ValueError: Living End has no mana cost, which CR 118.6 makes an unpayable cost - it cannot be cast this way. Some alternative or additional cost permission (a keyword like Suspend, or a resolvi"
+  },
+  "Long Rest": {
+    "reason": "engine gap: returning X cards with different mana values, and the life total clause, are unread",
+    "failure": "notices ['unmodeled_trigger_effect_notices']: ['Return X target cards with different mana values from your graveyard to your hand. If eight or more cards were returned to your hand this way, your life"
+  },
+  "Mastermind's Acquisition": {
+    "reason": "driver gap: no cards outside the game (mode 2)",
+    "failure": "mode 2: no effect"
+  },
+  "Molten Exhale": {
+    "reason": "engine gap: 'as though it had flash if you behold a Dragon' is unread and takes the damage sentence with it",
+    "failure": "notices ['unmodeled_trigger_effect_notices']: ['You may cast this spell as though it had flash if you behold a Dragon as an additional cost to cast it. (To behold a Dragon, choose a Dragon you control"
+  },
+  "Moonlight Hunt": {
+    "reason": "driver gap: the boards have no Wolf or Werewolf",
+    "failure": "no effect"
+  },
+  "Notorious Throng": {
+    "reason": "driver gap: no damage was dealt to the opponent this turn",
+    "failure": "no effect"
+  },
+  "Perfect Intimidation": {
+    "reason": "driver gap: the target creature has no counters (mode 2)",
+    "failure": "mode 2: no effect"
+  },
+  "Pick Your Poison": {
+    "reason": "driver gap: the opponent has no enchantment (mode 2) or flier (mode 3)",
+    "failure": "mode 2: no effect | mode 3: no effect"
+  },
+  "Practiced Tactics": {
+    "reason": "driver gap: the caster has no party",
+    "failure": "no effect"
+  },
+  "Raise the Draugr": {
+    "reason": "driver gap: the harness picks two creature cards that share no creature type (mode 2)",
+    "failure": "mode 2: setup ValueError: illegal target: target creature cards need targets that share a creature type"
+  },
+  "Reenact the Crime": {
+    "reason": "driver gap: no board puts a nonland card into a graveyard in the turn the spell is cast with its mana untapped",
+    "failure": "setup ValueError: too few targets: 0 chosen where the spell requires 1"
+  },
+  "Return from Extinction": {
+    "reason": "driver gap: the harness picks two creature cards that share no creature type (mode 2)",
+    "failure": "mode 2: setup ValueError: illegal target: target creature cards need targets that share a creature type"
+  },
+  "Sanguimancy": {
+    "reason": "driver gap: the caster has no devotion to black",
+    "failure": "no effect"
+  },
+  "Sheoldred's Edict": {
+    "reason": "driver gap: the opponent has no creature token (mode 2)",
+    "failure": "mode 2: no effect"
+  },
+  "Shifting Loyalties": {
+    "reason": "driver gap: the harness targets two permanents of the same controller",
+    "failure": "no effect"
+  },
+  "Solidarity of Heroes": {
+    "reason": "driver gap: no creature has a +1/+1 counter",
+    "failure": "no effect"
+  },
+  "Specter's Shriek": {
+    "reason": "engine gap: 'you may choose a nonland card from it. If you do, ...' and the nonblack rider are unread",
+    "failure": "notices ['anaphoric_clause_notices']: ['You may choose a nonland card from it']"
+  },
+  "Strength of Solidarity": {
+    "reason": "driver gap: the caster has no party",
+    "failure": "no effect"
+  },
+  "Summary Dismissal": {
+    "reason": "driver gap: no other spell or ability is on the stack",
+    "failure": "no effect"
+  },
+  "Sunset Revelry": {
+    "reason": "driver gap: no board has the opponent ahead on life, creatures or cards",
+    "failure": "no effect"
+  },
+  "Supper for Spiders": {
+    "reason": "driver gap: no creature card went to the opponent's graveyard from the battlefield this turn",
+    "failure": "no effect"
+  },
+  "Swift Silence": {
+    "reason": "driver gap: no other spell is on the stack",
+    "failure": "no effect"
+  },
+  "Switcheroo": {
+    "reason": "driver gap: the harness targets two creatures of the same controller",
+    "failure": "no effect"
+  },
+  "Turtles Forever": {
+    "reason": "driver gap: the library has no four legendary creature cards",
+    "failure": "no effect"
+  },
+  "Unbury": {
+    "reason": "driver gap: the harness picks two creature cards that share no creature type (mode 2)",
+    "failure": "mode 2: setup ValueError: illegal target: target creature cards need targets that share a creature type"
+  },
+  "Vampiric Fury": {
+    "reason": "driver gap: the boards have no Vampire",
+    "failure": "no effect"
+  },
+  "Vengeful Rebirth": {
+    "reason": "engine gap: the 'any target' requirement is listed before the graveyard card, and resolving does nothing",
+    "failure": "no effect"
+  },
+  "Verdant Command": {
+    "reason": "driver gap: no loyalty ability is on the stack (mode 2)",
+    "failure": "mode 2: setup ValueError: too few targets: 1 chosen where the spell requires 2"
+  },
+  "Weight of Spires": {
+    "reason": "driver gap: the target's controller has no nonbasic land",
+    "failure": "no effect"
+  },
+  "Wish": {
+    "reason": "driver gap: no cards outside the game",
+    "failure": "no effect"
+  },
+  "Zenith Flare": {
+    "reason": "driver gap: no card with cycling in the graveyard",
+    "failure": "no effect"
+  }
 }
