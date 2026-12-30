@@ -40,6 +40,8 @@ it, and no way to pay a ward the game will not honour - so every test below
 resolves the trigger through `resolve_top` rather than by hand.
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.machines.abilities import TriggerEvent
 from magic_cards_model.machines.keywords import (
@@ -298,3 +300,23 @@ def test_the_ward_trigger_counters_the_spell_when_it_resolves():
     assert bolt.zone is Zone.GRAVEYARD
     assert scenario.game.stack_is_empty
     assert dragon.damage == 0
+
+
+@pytest.mark.parametrize("name", ["Colossal Skyturtle", "Sire of Seven Deaths"])
+def test_every_printed_ward_counters_an_unpaid_spell(name: str):
+    """CR 702.21a. One Mountain pays for the Bolt and nothing more, and 5 life
+    cannot pay 7."""
+    scenario = (
+        Scenario()
+        .player("alice", life=5, hand=["Lightning Bolt"], battlefield=["Mountain"])
+        .player("bob", battlefield=[name])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    warded = scenario.creature(name, "bob")
+    scenario.cast_onto_stack("Lightning Bolt", auto=True, targets=[warded])
+    while scenario.stack_names():
+        scenario.pass_until_resolved()
+
+    assert warded.damage == 0
+    assert scenario.find("Lightning Bolt", Zone.GRAVEYARD)

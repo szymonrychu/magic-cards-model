@@ -116,4 +116,9 @@ def mutate(data: dict, unit: dict) -> dict:
                 holder["keywords"] = [
                     k for k in holder["keywords"] if not text.startswith(k.lower())
                 ]
+        if unit["text"].startswith("Devoid"):  # CR 702.114a: Scryfall stores the result
+            for holder in (data, face):
+                if "colors" in holder:
+                    cost = holder.get("mana_cost") or ""
+                    holder["colors"] = [c for c in "WUBRG" if c in cost]
     return data
