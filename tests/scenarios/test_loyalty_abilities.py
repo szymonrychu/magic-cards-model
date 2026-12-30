@@ -657,3 +657,116 @@ def test_veil_of_summer_does_not_stop_the_decks_red_and_green():
     scenario.resolve_top()
 
     assert scenario.player("bob").life == 19
+
+
+def _walker_board(walker: str, **alice) -> Scenario:
+    alice["battlefield"] = [walker, *alice.get("battlefield", [])]
+    alice.setdefault("library", ["Island"] * 3)
+    return (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", **alice)
+        .player("bob", library=["Island"] * 3)
+    )
+
+
+def test_garruks_plus_one_untaps_two_lands():
+    """CR 606.4: +1 is paid, then both targeted lands untap."""
+    scenario = _walker_board("Garruk Wildspeaker", battlefield=["Forest", "Island"]).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    garruk = scenario.find("Garruk Wildspeaker", Zone.BATTLEFIELD)
+    forest = scenario.find("Forest", Zone.BATTLEFIELD)
+    island = scenario.find("Island", Zone.BATTLEFIELD)
+    forest.tap()
+    island.tap()
+
+    scenario.activate(garruk, targets=[forest, island])
+    scenario.pass_until_resolved()
+
+    assert forest.untapped and island.untapped
+    assert garruk.loyalty == 4
+
+
+def test_garruks_minus_one_makes_a_three_three_beast():
+    scenario = _walker_board("Garruk Wildspeaker").build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    garruk = scenario.find("Garruk Wildspeaker", Zone.BATTLEFIELD)
+
+    scenario.activate(garruk, index=1)
+    scenario.pass_until_resolved()
+
+    beast = scenario.creature("Beast Token")
+    assert (beast.power, beast.toughness) == (3, 3)
+    assert garruk.loyalty == 2
+
+
+def test_garruks_minus_four_is_refused_below_four_and_then_pumps_the_team():
+    """CR 606.6, and "+3/+3 and gain trample until end of turn"."""
+    scenario = _walker_board("Garruk Wildspeaker", battlefield=["Grizzly Bears"]).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    garruk = scenario.find("Garruk Wildspeaker", Zone.BATTLEFIELD)
+    bears = scenario.creature("Grizzly Bears")
+    assert scenario.why_cannot_activate(garruk, index=2) is not None
+    garruk.add_counters(Counter.LOYALTY, 1)
+
+    scenario.activate(garruk, index=2)
+    scenario.pass_until_resolved()
+
+    assert (bears.power, bears.toughness) == (5, 5)
+    assert "trample" in " ".join(scenario.game.characteristics_of(bears).abilities).lower()
+
+
+def test_saheelis_plus_one_scries_and_damages_each_opponent():
+    scenario = _walker_board("Saheeli Rai", library=["Mountain", "Forest"]).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    saheeli = scenario.find("Saheeli Rai", Zone.BATTLEFIELD)
+    (mountain,) = scenario.top_of_library(1)
+    scenario.scry_bottoming(mountain)
+
+    scenario.activate(saheeli)
+    scenario.pass_until_resolved()
+
+    assert scenario.player("bob").life == 19
+    assert scenario.player("alice").life == 20
+    assert scenario.player("alice").library[0].name == "Forest"
+
+
+def test_saheelis_minus_two_copies_a_creature_as_a_hasty_artifact():
+    """The token is an artifact too, has haste and is exiled at the next end step."""
+    scenario = _walker_board("Saheeli Rai", battlefield=["Grizzly Bears"]).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    saheeli = scenario.find("Saheeli Rai", Zone.BATTLEFIELD)
+    original = scenario.creature("Grizzly Bears")
+
+    scenario.activate(saheeli, index=1, targets=[original])
+    scenario.pass_until_resolved()
+
+    (token,) = [p for p in scenario.game.battlefield if p.token]
+    assert Type.ARTIFACT in token.types
+    assert "haste" in " ".join(scenario.game.characteristics_of(token).abilities).lower()
+    while scenario.step is not Step.END_STEP:
+        scenario.advance()
+    scenario.game.put_triggers_on_stack()
+    scenario.pass_until_resolved()
+    assert [p for p in scenario.game.battlefield if p.token] == []
+
+
+def test_saheelis_minus_seven_puts_three_differently_named_artifacts_into_play():
+    scenario = _walker_board(
+        "Saheeli Rai", library=["Sol Ring", "Ornithopter", "Sol Ring", "Mind Stone", "Island"]
+    ).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    saheeli = scenario.find("Saheeli Rai", Zone.BATTLEFIELD)
+    saheeli.add_counters(Counter.LOYALTY, 4)
+    wanted = [
+        next(c for c in scenario.player("alice").library if c.name == name)
+        for name in ("Sol Ring", "Ornithopter", "Mind Stone")
+    ]
+    for card_state in wanted:
+        scenario.will_choose_cards(card_state, username="alice")
+
+    scenario.activate(saheeli, index=2)
+    scenario.pass_until_resolved()
+
+    assert all(card_state.zone is Zone.BATTLEFIELD for card_state in wanted)
+    assert len(scenario.player("alice").library) == 2
