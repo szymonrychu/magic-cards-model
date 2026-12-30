@@ -25,6 +25,7 @@ FIELDS = (
     "keywords",
     "type_line",
     "mana_cost",
+    "cmc",
     "colors",
     "color_indicator",
     "power",

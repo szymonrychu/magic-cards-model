@@ -38,6 +38,7 @@ def test_only_changed_card_text_makes_a_printing_stale(tmp_path):
     [
         ("name", "Lightning Bolts"),
         ("layout", "saga"),
+        ("cmc", 2.0),
         ("colors", []),
         ("color_indicator", ["R"]),
         ("keywords", ["Storm"]),
