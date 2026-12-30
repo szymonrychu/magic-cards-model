@@ -1,10 +1,15 @@
+Abhorrent Oculus
 Abiding Grace
+Acidic Slime
 Ajani, Nacatl Pariah
 All Is Dust
 Ancient Stirrings
+Arboreal Grazer
+Archon of Cruelty
 Arid Mesa
 Assassin's Trophy
 Assault Strobe
+Aven Mindcensor
 Belladonna Took
 Birds of Paradise
 Birthing Ritual
@@ -19,6 +24,8 @@ Brotherhood's End
 Cankerbloom
 Celestial Purge
 Chalice of the Void
+Cityscape Leveler
+Clarion Conqueror
 Cling to Dust
 Coiling Oracle
 Collector Ouphe
@@ -40,9 +47,11 @@ Drown in the Loch
 Dryad Arbor
 Duress
 Eldrazi Temple
+Elesh Norn, Mother of Machines
 Embereth Shieldbreaker
 Emeria, the Sky Ruin
 Emperor of Bones
+Endurance
 Engineered Explosives
 Ensnaring Bridge
 Ephemerate
@@ -50,11 +59,13 @@ Eternal Witness
 Expedition Map
 Expressive Iteration
 Extinguisher Battleship
+Faerie Macabre
 Faithless Looting
 Fallaji Archaeologist
 Fatal Push
 Feed the Swarm
 Flare of Denial
+Flickerwisp
 Flooded Strand
 Flow State
 Force of Negation
@@ -64,6 +75,7 @@ Forest
 Fulminator Mage
 Galvanic Discharge
 Gemstone Caverns
+Generous Ent
 Genesis Device
 Germinate Recruits
 Ghost Quarter
@@ -76,6 +88,7 @@ Grafdigger's Cage
 Green Sun's Zenith
 Guide of Souls
 Guiding Hydra
+Hexhaven Invigorator
 Icetill Explorer
 Ignoble Hierarch
 Inquisition of Kozilek
@@ -96,6 +109,7 @@ Llanowar Elves
 Lotus Petal
 Lórien Revealed
 Madcap Experiment
+Magmatic Hellkite
 Malevolent Rumble
 March of Otherworldly Light
 Marsh Flats
@@ -108,6 +122,7 @@ Mistveil Plains
 Misty Rainforest
 Mockingbird
 Mold Shambler
+Monastery Swiftspear
 Monstrous Rage
 Mountain
 Mutagenic Growth
@@ -115,6 +130,7 @@ Mystical Dispute
 Nissa, Worldwaker
 Noble Hierarch
 Oblivion Stone
+Ocelot Pride
 Omnath, Locus of Creation
 Orcish Bowmasters
 Orim's Chant
@@ -122,11 +138,13 @@ Otawara, Soaring City
 Outland Liberator
 Overlord of the Balemurk
 Persist
+Phelia, Exuberant Shepherd
 Pithing Needle
 Plains
 Ponder
 Portent of Calamity
 Preordain
+Primeval Titan
 Prismatic Ending
 Prosperous Innkeeper
 Pyroclasm
@@ -144,9 +162,12 @@ Shape Anew
 Shardless Agent
 Sheoldred's Edict
 Sink into Stupor
+Sire of Seven Deaths
 Skyclave Apparition
 Snow-Covered Island
+Solitude
 Soulless Jailer
+Sowing Mycospawn
 Spara's Headquarters
 Spell Pierce
 Spell Snare
@@ -158,6 +179,7 @@ Street Wraith
 Strike It Rich
 Striped Riverwinder
 Stubborn Denial
+Subtlety
 Sundering Titan
 Superior Spider-Man
 Surgical Extraction
@@ -174,12 +196,14 @@ Thraben Charm
 Thraben Inspector
 Thragtusk
 Thrashing Brontodon
+Thrun, Breaker of Silence
 Tishana's Tidebinder
 Tooth and Nail
 Tormod's Crypt
 Torpor Orb
 Toxic Deluge
 Trinisphere
+Ugin's Binding
 Ugin's Labyrinth
 Ugin, Eye of the Storms
 Ulamog, the Ceaseless Hunger
@@ -203,9 +227,12 @@ Wastes
 Watery Grave
 Way of the Paradox
 Wear
+White Orchid Phantom
 Windswept Heath
 Wistfulness
 Witch Enchanter
 Wooded Foothills
+World Breaker
 Wrath of the Skies
+Xenagos, God of Revels
 Yavimaya, Cradle of Growth
