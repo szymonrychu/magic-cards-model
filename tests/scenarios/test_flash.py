@@ -110,3 +110,21 @@ def test_an_instant_needs_no_flash_to_be_cast_at_instant_speed():
     bolt = scenario.find("Lightning Bolt", Zone.HAND, "alice")
     assert why_cannot_cast_now(bolt, "alice", scenario.game) is None
     assert not has_flash(bolt.card)
+
+
+def test_endurance_is_cast_during_the_opponents_turn():
+    """CR 702.8a."""
+    scenario = (
+        Scenario()
+        .player("bob")
+        .player("alice", hand=["Endurance"], battlefield=["Forest"] * 3)
+        .build()
+    )
+    scenario.start_at(Step.DECLARE_ATTACKERS)
+    scenario.pass_priority("bob")
+
+    endurance = scenario.cast_and_resolve(
+        "Endurance", *scenario.untapped_sources(*["Forest"] * 3, username="alice"), username="alice"
+    )
+
+    assert endurance.zone is Zone.BATTLEFIELD

@@ -48,6 +48,7 @@ type="rules")` in the session that wrote this file:
 """
 
 import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from tests.scenarios.harness import Scenario

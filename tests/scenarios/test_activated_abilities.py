@@ -450,3 +450,52 @@ def test_an_ability_may_only_be_activated_by_the_permanents_controller():
     assert scenario.why_cannot_activate(rites, username="bob") == (
         "bob does not control Vampiric Rites"
     )
+
+
+@pytest.mark.parametrize(
+    ("mode", "target"),
+    [("Destroy target artifact.", "Mind Stone"), ("Destroy target enchantment.", "Blood Moon")],
+)
+def test_insidious_fungus_is_sacrificed_to_destroy_what_the_mode_names(mode, target):
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Insidious Fungus", "Forest", "Forest"])
+        .player("bob", battlefield=["Mind Stone", "Blood Moon"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    fungus = scenario.creature("Insidious Fungus", "alice")
+    destroyed = scenario.find(target, Zone.BATTLEFIELD, "bob")
+    scenario.will_choose_mode(mode)
+
+    scenario.activate(fungus, *scenario.untapped_sources("Forest", "Forest"), targets=[destroyed])
+    scenario.resolve_top()
+
+    assert fungus.zone is Zone.GRAVEYARD
+    assert destroyed.zone is Zone.GRAVEYARD
+
+
+def test_insidious_fungus_draws_and_may_put_a_land_onto_the_battlefield_tapped():
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Island"],
+            library=["Grizzly Bears"],
+            battlefield=["Insidious Fungus", "Forest", "Forest"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    fungus = scenario.creature("Insidious Fungus", "alice")
+    scenario.will_choose_mode(
+        "Draw a card. Then you may put a land card from your hand onto the battlefield tapped."
+    )
+    scenario.will_take_the_may()
+
+    scenario.activate(fungus, *scenario.untapped_sources("Forest", "Forest"))
+    scenario.resolve_top()
+
+    assert [c.name for c in scenario.player("alice").hand] == ["Grizzly Bears"]
+    assert scenario.find("Island", Zone.BATTLEFIELD).tapped

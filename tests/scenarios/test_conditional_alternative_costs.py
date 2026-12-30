@@ -182,3 +182,26 @@ def test_the_hard_cast_is_still_available_when_the_condition_holds():
 
     assert trap.zone is Zone.STACK
     assert all(island.tapped for island in islands)
+
+
+def test_mine_collapse_costs_a_mountain_on_your_own_turn_and_deals_five():
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Mine Collapse"], battlefield=["Mountain"])
+        .player("bob", battlefield=["Craw Wurm"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    mountain = scenario.find("Mountain", Zone.BATTLEFIELD)
+    wurm = scenario.creature("Craw Wurm", "bob")
+
+    casting = scenario.cast("Mine Collapse")
+    casting.use_alternative_cost(choosing=[mountain])
+    casting.choose_targets([wurm])
+    casting.begin_paying().pay()
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+    scenario.state_based_actions()
+
+    assert mountain.zone is Zone.GRAVEYARD
+    assert wurm.zone is Zone.GRAVEYARD, "a 6/4 takes 5"

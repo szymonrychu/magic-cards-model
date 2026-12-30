@@ -18,6 +18,7 @@ resolve at all (CR 608.2b), so neither branch runs.
 """
 
 import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Color, Zone
 from magic_cards_model.models.card_state import Counter

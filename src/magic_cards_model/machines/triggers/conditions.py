@@ -5766,9 +5766,12 @@ def _controlled_subtype_count_holds(
     controller = source.controller or game.active_player.username
     card_type = _card_type_for_word(subtype)
 
+    # "Plains" is its own plural, so the `s$` above strips the letter the
+    # subtype ends in ("plain"): accept the word with it restored.
+    names = (subtype, f"{subtype}s")
     excluded = source.id
     entering = _required_entering_subtype(ability.condition)
-    if event is not None and isinstance(entering, str) and entering.lower() in (subtype, f"{subtype}s"):
+    if event is not None and isinstance(entering, str) and entering.lower() in names:
         excluded = event.subject_id
 
     count = 0
@@ -5779,9 +5782,7 @@ def _controlled_subtype_count_holds(
         if card_type is not None:
             if card_type in characteristics.types:
                 count += 1
-        elif any(word.lower() in (subtype, f"{subtype}s") for word in characteristics.subtypes):
-            # "Plains" is its own plural, so the `s$` above strips the letter
-            # the subtype ends in ("plain"): accept the word with it restored.
+        elif any(word.lower() in names for word in characteristics.subtypes):
             count += 1
 
     return _SUBTYPE_COUNT_COMPARISONS[comparison_word](count, wanted)
