@@ -239,3 +239,30 @@ def test_small_creatures_entering_draw_once_each_turn() -> None:
     assert enters("Serra Angel") == 0
     assert enters("Memnite") == 1
     assert enters("Grizzly Bears") == 1
+
+
+def test_a_power_two_creature_entering_first_draws_once() -> None:
+    """The power 2 case on its own: Grizzly Bears entering first draws, and the
+    once-each-turn trigger then stops the small Memnite from drawing again."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            battlefield=[INNOCENCE],
+            hand=["Grizzly Bears", "Memnite"],
+            library=["Forest"] * 5,
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    def enters(name: str) -> int:
+        scenario.game.put_onto_battlefield(scenario.find(name, Zone.HAND, "alice"), "alice")
+        scenario.game.put_triggers_on_stack()
+        while scenario.stack_names():
+            scenario.resolve_top()
+        return sum(c.name == "Forest" for c in scenario.player("alice").hand)
+
+    assert enters("Grizzly Bears") == 1
+    assert enters("Memnite") == 1
