@@ -1,3 +1,4 @@
+import functools
 import re
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
@@ -564,6 +565,7 @@ def condition_is_readable(condition: str) -> bool:
     return builtin_condition_readable(text) or conditions.claims(text)
 
 
+@functools.cache
 def builtin_condition_readable(condition: str) -> bool:
     """Whether one of `Game.builtin_condition_holds`' own `_CONDITION_*`
     patterns matches `condition` whole - the built-in half of
