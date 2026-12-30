@@ -608,3 +608,23 @@ def test_another_adventurers_sorcery_half_cannot_be_recast_from_exile_either():
     )
     scenario.put_on_stack(beast)
     assert scenario.resolve_top().zone is Zone.BATTLEFIELD
+
+
+def test_treats_to_share_creates_a_food_and_goes_to_exile():
+    """CR 715.3d, and CR 111.10b's Food token."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Curious Pair"], battlefield=["Forest"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    casting = scenario.cast("Curious Pair // Treats to Share")
+    casting.cast_as_adventure()
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources("Forest"))
+    scenario.put_on_stack(casting)
+
+    assert scenario.resolve_top().zone is Zone.EXILE
+
+    assert "Food Token" in scenario.battlefield_names()
