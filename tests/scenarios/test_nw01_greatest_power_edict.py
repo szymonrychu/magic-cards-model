@@ -30,7 +30,9 @@ from magic_cards_model.models.card_state import Counter
 from tests.scenarios.harness import Scenario
 
 
-def _board(*, hand=(), alice_battlefield=(), bob_battlefield=(), alice_graveyard=()) -> Scenario:
+def _board(
+    *, hand=(), alice_battlefield=(), bob_battlefield=(), alice_graveyard=(), bob_library=()
+) -> Scenario:
     scenario = (
         Scenario()
         .player(
@@ -39,7 +41,7 @@ def _board(*, hand=(), alice_battlefield=(), bob_battlefield=(), alice_graveyard
             battlefield=list(alice_battlefield),
             graveyard=list(alice_graveyard),
         )
-        .player("bob", battlefield=list(bob_battlefield))
+        .player("bob", battlefield=list(bob_battlefield), library=list(bob_library))
         .build()
     )
     scenario.start_at(Step.PRECOMBAT_MAIN)
@@ -160,6 +162,7 @@ def test_consumed_by_greed_with_the_gift_promised_returns_the_targeted_creature_
         alice_battlefield=["Swamp"] * 3,
         alice_graveyard=["Hill Giant"],
         bob_battlefield=["Colossal Dreadmaw"],
+        bob_library=["Forest"],
     )
     spell = scenario.find("Consumed by Greed", Zone.HAND, "alice")
     giant = scenario.find("Hill Giant", Zone.GRAVEYARD, "alice")
@@ -170,3 +173,4 @@ def test_consumed_by_greed_with_the_gift_promised_returns_the_targeted_creature_
 
     assert giant.zone is Zone.HAND
     assert scenario.find("Colossal Dreadmaw", Zone.GRAVEYARD, "bob") is not None
+    assert len(scenario.player("bob").hand) == 1, "the gift card"

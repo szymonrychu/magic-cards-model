@@ -771,7 +771,9 @@ def test_veil_cursed_minus_one_sacrifices_and_tutors_a_creature_card():
 
 def test_veil_cursed_minus_three_pumps_by_creature_cards_in_your_graveyard():
     scenario, garruk = _veil_cursed(
-        creatures=["Grizzly Bears"], alice_graveyard=["Hill Giant", "Llanowar Elves"]
+        creatures=["Grizzly Bears"],
+        alice_graveyard=["Hill Giant", "Llanowar Elves"],
+        bob_graveyard=["Craw Wurm"],
     )
     garruk.add_counters("loyalty", 2)
     bears = scenario.creature("Grizzly Bears", "alice")
