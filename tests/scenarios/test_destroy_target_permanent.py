@@ -16,6 +16,7 @@ Rules, read with `mise run rules:find` in the session that wrote this file:
 
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
+from magic_cards_model.models.card_state import Counter
 from tests.scenarios.harness import Scenario
 
 
@@ -96,6 +97,32 @@ def _bloom(mode: str, *target_names: str, alice=()):
     scenario = board("Forest", "Cankerbloom", *alice, bob=target_names)
     scenario.will_choose_mode(mode, username="alice")
     return scenario
+
+
+def test_cankerbloom_can_destroy_an_artifact():
+    scenario = _bloom("Destroy target artifact.", "Mind Stone")
+    stone = on(scenario, "Mind Stone")
+    _sacrifice(scenario, "Cankerbloom", stone, "Forest")
+    assert stone.zone is Zone.GRAVEYARD
+
+
+def test_cankerbloom_can_destroy_an_enchantment():
+    scenario = _bloom("Destroy target enchantment.", "Glorious Anthem")
+    anthem = on(scenario, "Glorious Anthem")
+    _sacrifice(scenario, "Cankerbloom", anthem, "Forest")
+    assert anthem.zone is Zone.GRAVEYARD
+
+
+def test_cankerbloom_can_proliferate():
+    scenario = board("Forest", "Cankerbloom", "Grizzly Bears")
+    bears = scenario.creature("Grizzly Bears", "alice")
+    scenario.game.add_counters(bears, Counter.PLUS_ONE, 1)
+    scenario.will_choose_mode("Proliferate.", username="alice")
+    scenario.will_choose_cards(bears, username="alice")
+    bloom = scenario.creature("Cankerbloom", "alice")
+    scenario.activate(bloom, *scenario.untapped_sources("Forest"))
+    resolve_all(scenario)
+    assert bears.counters.counts[Counter.PLUS_ONE] == 2
 
 
 # -- Knight of Autumn's three modes --------------------------------------------
