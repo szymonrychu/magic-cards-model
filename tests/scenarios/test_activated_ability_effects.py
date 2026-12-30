@@ -295,20 +295,39 @@ def test_filigree_sylexs_second_ability_destroys_by_oil_count():
     assert mountain.zone is Zone.BATTLEFIELD, "a land is never a nonland permanent"
 
 
-def test_filigree_sylexs_third_ability_refuses_a_distribution_cost():
-    """ "Remove ten oil counters from among permanents you control" is a
-    distribution `cost_component_for_phrase` explicitly declines (CR 602.5) -
-    this must stay a raised refusal, never a silent free activation."""
+def test_filigree_sylexs_third_ability_removes_ten_oil_counters_from_among_and_deals_10():
+    """CR 118.3 and 601.2h: the ten counters come off several permanents, the
+    Sylex's own included, and the Sylex is sacrificed."""
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["The Filigree Sylex", "Grizzly Bears"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    sylex = scenario.creature("The Filigree Sylex", "alice")
+    bears = scenario.creature("Grizzly Bears", "alice")
+    sylex.add_counters("oil", 4)
+    bears.add_counters("oil", 7)
+
+    scenario.activate(sylex, index=2, targets=["bob"])
+    assert sylex.zone is Zone.GRAVEYARD, "sacrificed as a cost"
+    assert bears.counter_count("oil") == 1, "ten removed in all, four of them from the Sylex"
+    scenario.pass_until_resolved()
+
+    assert scenario.game.player("bob").life == 10
+
+
+def test_filigree_sylexs_third_ability_needs_ten_oil_counters():
     scenario = Scenario().player("alice", battlefield=["The Filigree Sylex"]).player("bob").build()
     scenario.start_at(Step.PRECOMBAT_MAIN)
     sylex = scenario.creature("The Filigree Sylex", "alice")
-    sylex.add_counters("oil", 10)
+    sylex.add_counters("oil", 9)
 
-    with pytest.raises(ValueError, match="cannot build a cost for"):
+    with pytest.raises(ValueError):
         scenario.activate(sylex, index=2, targets=["bob"])
-
-    assert sylex.zone is Zone.BATTLEFIELD, "the refused activation spent nothing"
-    assert sylex.counter_count("oil") == 10
+    assert sylex.zone is Zone.BATTLEFIELD
+    assert sylex.counter_count("oil") == 9
 
 
 # --------------------------------------------------------------------------

@@ -8499,6 +8499,9 @@ _CDA_OWN_IN_EXILE_RE = re.compile(
 _CDA_CARDS_IN_GRAVEYARD_RE = re.compile(
     rf"^the number of (?:(?P<quality>[a-z ,/-]+?) )?cards in {_CDA_GRAVEYARD_SCOPE}$"
 )
+#: "the number of cards exiled with it" (Unlicensed Hearse) - the object's
+#: linked pile (CR 607.2a).
+_CDA_EXILED_WITH_RE = re.compile(r"^the number of cards exiled with (?:it|this \w+)$")
 _CDA_GREATEST_GRAVEYARD_RE = re.compile(
     rf"^the greatest mana value among cards in {_CDA_GRAVEYARD_SCOPE}$"
 )
@@ -8655,6 +8658,8 @@ def _cda_base_count(phrase: str) -> CdaCountFactory | None:
     if " in " in phrase and (zone_count := static_zone_count(phrase)) is not None:
         # EP-02 R2 T2: cards in a hand / graveyard, singular or plural.
         return zone_count
+    if _CDA_EXILED_WITH_RE.fullmatch(phrase):
+        return lambda source, context: FixedCount(value=len(context.cards_exiled_with(source)))
     if _CDA_HAND_RE.fullmatch(phrase):
         # CR 402.1: the hand is where a player holds cards; it is a zone the
         # layer engine never sees, so the size comes through the context.

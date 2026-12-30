@@ -329,6 +329,7 @@ from .casting import (
     CASTING_ORDER,
     Casting,
     CastingStep,
+    FACE_DOWN_KEYWORDS,
     MarkedExile,
     TARGET_LEGALITY_KEYWORDS,
     TIMING_KEYWORDS,
@@ -361,6 +362,7 @@ from .casting import (
 
 
 __all__ = [
+    "FACE_DOWN_KEYWORDS",
     "ADDITIONAL_COST_KEYWORDS",
     "AlternativeCostOption",
     "AlternativeCostSource",

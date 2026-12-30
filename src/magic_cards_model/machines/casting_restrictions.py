@@ -101,6 +101,9 @@ class CastingRuleKind:
     SORCERY_SPEED_FLASH_GRANT = "sorcery_speed_flash_grant"
     """Teferi, Time Raveler's +1: `controller` may cast sorcery spells as
     though they had flash."""
+    NAMED_CANT_CAST = "named_cant_cast"
+    """Reflector Mage: `restricted_player` can't cast spells named
+    `spell_name` (CR 201.2)."""
     TARGETED_CANT_CAST = "targeted_cant_cast"
     """Orim's Chant: `restricted_player` (a spell target, not "your
     opponents") can't cast spells at all this turn."""
@@ -225,6 +228,8 @@ class CastingRuleEffect(EngineModel):
     moment this player's next turn would begin (its own stated duration),
     which `Game.begin_turn_for` already calls for every player, every
     turn."""
+    spell_name: str | None = None
+    """`NAMED_CANT_CAST` only: the name the restricted player can't cast."""
     restricted_player: str | None = None
     """Set only for `CastingRuleKind.TARGETED_CANT_CAST`: the one player a
     spell *targeted* (CR 115.1), as opposed to `controller`'s own "your

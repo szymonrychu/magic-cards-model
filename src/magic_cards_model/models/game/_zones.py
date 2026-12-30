@@ -1492,6 +1492,8 @@ class ZonesMixin:
         caused_by: str | None = None,
         searcher: str | None = None,
         total_mana_value: int | None = None,
+        also: tuple[Zone, ...] = (),
+        remove: bool = True,
     ) -> list[CardState]:
         """Search one of a player's zones, take what was found out of it, and
         (library only) shuffle.
@@ -1589,6 +1591,12 @@ class ZonesMixin:
         CR 701.23e: nothing is revealed unless the effect says so, so nothing is
         revealed here.
 
+        `also` names further zones searched as part of the same find ("search
+        your library and graveyard for five cards", Doomsday): one choice over
+        all their matching cards. A player who can't search libraries still
+        searches the others (CR 609.3). `remove=False` leaves every find where
+        it is, for a caller that moves it itself.
+
         The cards found are removed from `zone` and returned; the caller
         decides where they go. `shuffle` only ever does anything when
         `zone` is `Zone.LIBRARY` - CR 701.24b's post-search shuffle is a
@@ -1600,19 +1608,20 @@ class ZonesMixin:
             if isinstance(player, str):
                 player = self.player(player)
 
-            if (
+            prohibited = (
                 caused_by is not None
                 and caused_by == player.username
                 and search_prohibition_source(self, caused_by) is not None
-            ):
+            )
+            # CR 101.2: "Players can't search libraries." - nothing is found
+            # there, raised, removed or shuffled.
+            closed = zone is Zone.LIBRARY and (
+                prohibited or library_search_blocked(self, player.username) is not None
+            )
+            if (prohibited or closed) and not also:
                 return []
 
-            if zone is Zone.LIBRARY and library_search_blocked(self, player.username) is not None:
-                # CR 101.2: "Players can't search libraries." - nothing is found,
-                # raised, removed or shuffled.
-                return []
-
-            if zone is Zone.LIBRARY:
+            if zone is Zone.LIBRARY and not closed:
                 # CR 701.23a: this is the one function every library search in
                 # the engine goes through, so it is the one place to raise
                 # "Whenever an opponent searches their library, ..." (Wan Shi
@@ -1625,12 +1634,13 @@ class ZonesMixin:
                 )
                 self._offer_casts_while_searching(player)
 
-            searchable = list(player.cards_in(zone))
-            if zone is Zone.LIBRARY:
+            searchable = [] if closed else list(player.cards_in(zone))
+            if zone is Zone.LIBRARY and not closed:
                 search = ReplaceableEvent(kind=EventKind.SEARCH, player=player)
                 apply_replacements(self, search)
                 if search.search_limit is not None:
                     searchable = searchable[: search.search_limit]  # CR 701.23a
+            searchable += [state for other in also for state in player.cards_in(other)]
             candidates = [state for state in searchable if matches(state)]
             limit = min(count, len(candidates))
             found: list[CardState] = candidates[:limit]
@@ -1648,11 +1658,11 @@ class ZonesMixin:
                         prompt=(
                             f"choose up to {limit} card(s) to find while searching "
                             f"{'your' if searcher is None else player.username + chr(39) + 's'} "
-                            f"{zone.value}"
+                            f"{' and '.join(z.value for z in (zone, *also))}"
                             if optional
                             else f"choose {limit} card(s) to find while searching "
                             f"{'your' if searcher is None else player.username + chr(39) + 's'} "
-                            f"{zone.value}"
+                            f"{' and '.join(z.value for z in (zone, *also))}"
                         ),
                         source=source,
                         source_id=source_id,
@@ -1674,9 +1684,9 @@ class ZonesMixin:
                         "(CR 608.2d: an illegal choice cannot be made)"
                     )
 
-            for state in found:
-                player.cards_in(zone).remove(state)
-            if shuffle and zone is Zone.LIBRARY:
+            for state in found if remove else ():
+                player.cards_in(state.zone if also else zone).remove(state)
+            if shuffle and zone is Zone.LIBRARY and not closed:
                 self.shuffle_library(player)
             return found
 
@@ -1793,7 +1803,7 @@ class ZonesMixin:
             if reveal:
                 for state in found:
                     self.reveal(state, source=source)
-            with self.entering_together():  # CR 603.6a: one arrival, together
+            with self.entering_together():  # CR 603.6a: one instruction, one event
                 for state in found:
                     if destination is Zone.BATTLEFIELD:
                         self.put_onto_battlefield(
@@ -2619,7 +2629,7 @@ class ZonesMixin:
                 # already there, and no record of a position survives that.
                 for owner in {id(p): p for p in map(self._owner_of, moved)}.values():
                     owner.note_library_changed()
-            self._record_cards_seen_going_into_libraries(newly_in_library, seen_going_in)
+            self._record_cards_seen_going_into_libraries(moved, seen_going_in)
             for gone in left_battlefield:
                 self.emit(
                     GameEvent(

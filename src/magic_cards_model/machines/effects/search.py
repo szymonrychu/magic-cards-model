@@ -31,7 +31,7 @@ from ..triggers import (
 
 if TYPE_CHECKING:
     from ...models.game import Game, StackObject
-from ._chains import ABILITY_TEXT, FORWARD, MIXED_CLAUSE, SPELL_TEXT
+from ._chains import ABILITY_TEXT, FORWARD, MIXED_CLAUSE, MIXED_CLAUSES, SPELL_TEXT
 from ._common import (
     _HAVING_PATTERN,
     _MANA_COST_LIST,
@@ -375,14 +375,14 @@ def _search_and_place_for(match: re.Match[str], *, optional: bool) -> Callable[.
         count = count_reader(game, player.username)
         if count is None:
             _that_many_or_notice(game, match.group(0), source_id=source_id, source_name=source)
-            return
+            return []
         if optional and not game.may(
             player,
             f"search your library for {description}",
             source=source,
             source_id=source_id,
         ):
-            return
+            return []
         effective_matches = matches
         if unique_word is not None:
             # CR 201.2a: "Two or more objects have the same name if they have
@@ -408,7 +408,7 @@ def _search_and_place_for(match: re.Match[str], *, optional: bool) -> Callable[.
             ) -> bool:
                 return _base(state) and _excluded.isdisjoint(_single_names(state.card.name))
 
-        game.search_and_put(
+        return game.search_and_put(
             player,
             effective_matches,
             destination=destination,
@@ -466,6 +466,134 @@ def _build_search_clause(match: re.Match[str], *, for_spell: bool) -> TargetedCl
         )
 
     return effect
+
+
+#: A search that puts lands onto the battlefield, then "Those lands become
+#: 4/4 Elemental creatures with trample. They're still lands." (Nissa,
+#: Worldwaker's -7). The head is `_SEARCH_AND_PUT_RE`'s own.
+_SEARCH_THEN_ANIMATE_RE = re.compile(
+    r"^(?P<search>search .+? onto the battlefield(?: tapped)?, then shuffle\.)\s+"
+    r"those lands become (?P<becomes>\d+/\d+ [^.]*?)creatures(?P<rest>[^.]*?)\.\s+"
+    r"they're still lands\.?$",
+    re.IGNORECASE,
+)
+
+
+@MIXED_CLAUSES.rung("s1", for_spell=FORWARD)
+def _parse_search_lands_then_animate(text: str, *, for_spell: bool) -> list[TargetedClause] | None:
+    """The lands found enter together and become creatures that are still
+    lands (CR 205.1b), with no duration stated (CR 611.2a)."""
+    from ..layers import _parse_animation_sentence
+    from .continuous import continuous_effects, layer_context_for
+
+    if "those lands become" not in text.lower():
+        return None
+    match = _SEARCH_THEN_ANIMATE_RE.fullmatch(collapsed(text.strip()))
+    if match is None:
+        return None
+    search = _SEARCH_AND_PUT_RE.fullmatch(match.group("search"))
+    if search is None or search.group("dest").lower().startswith("into"):
+        return None
+    run = _search_and_place_for(search, optional=False)
+    # The one-land wording `parse.py`'s animation reader already reads.
+    animation = (
+        f"That land becomes a {match.group('becomes')}creature{match.group('rest')}. "
+        "It's still a land."
+    )
+    if run is None or _parse_animation_sentence(animation) is None:
+        return None
+
+    def effect(game: "Game", stack_object: "StackObject") -> None:
+        controller = game.controller_of(stack_object)
+        found = run(
+            game,
+            controller,
+            stack_object.name if for_spell else stack_object.source_name,  # type: ignore[union-attr]
+            source_id_of(stack_object),
+            caused_by=controller.username,
+        )
+        lands = [card for card in found if card.zone is Zone.BATTLEFIELD]
+        source = stack_object if for_spell else stack_object.source(game)  # type: ignore[union-attr]
+        if not lands or source is None:
+            return
+        continuous_effects(game).create(
+            source,
+            targets=lands,
+            context=layer_context_for(game, controller),
+            ability_text=animation,
+            game=game,
+        )
+
+    return [effect]
+
+
+#: "Search your library and graveyard for five cards and exile the rest. Put
+#: the chosen cards on top of your library in any order." (Doomsday), then any
+#: further sentences, read as usual.
+_SEARCH_AND_EXILE_THE_REST_RE = re.compile(
+    rf"^search your library and graveyard for (?P<count>{COUNT}) cards? and exile the rest\.\s+"
+    r"put the chosen cards on top of your library in any order\.?(?:\s+(?P<after>.+))?$",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+@MIXED_CLAUSES.rung("s1", for_spell=FORWARD)
+def _parse_search_and_exile_the_rest(text: str, *, for_spell: bool) -> list[TargetedClause] | None:
+    """`_SEARCH_AND_EXILE_THE_REST_RE`'s two sentences, then whatever follows.
+    One search of both zones (CR 701.23a) for a quantity of cards, so as many
+    as there are must be found (CR 701.23d); they are arranged in the order
+    their owner likes (CR 401.4)."""
+    from .dispatch import _parse_mixed_clauses
+
+    if "and exile the rest" not in text.lower():
+        return None
+    match = _SEARCH_AND_EXILE_THE_REST_RE.fullmatch(text.strip())
+    if match is None:
+        return None
+    count = parse_count(match.group("count"))
+    if count is None:
+        return None
+
+    def effect(game: "Game", stack_object: "StackObject") -> None:
+        controller = game.controller_of(stack_object)
+        source = stack_object.name if for_spell else stack_object.source_name  # type: ignore[union-attr]
+        source_id = source_id_of(stack_object)
+        chosen = game.search_library(
+            controller,
+            lambda _state: True,
+            count=count,
+            also=(Zone.GRAVEYARD,),
+            remove=False,
+            shuffle=False,
+            source=source,
+            source_id=source_id,
+            caused_by=controller.username,
+        )
+        chosen_ids = {state.id for state in chosen}
+        game.exile_cards(
+            [s for s in (*controller.library, *controller.graveyard) if s.id not in chosen_ids]
+        )
+        if len(chosen) > 1:
+            order = game.ask(
+                Decision(
+                    kind=DecisionKind.CHOOSE_CARDS,
+                    player=controller.username,
+                    prompt="order the chosen cards for the top of your library, top first",
+                    source=source,
+                    source_id=source_id,
+                    amount=len(chosen),
+                    cards=tuple(state.id for state in chosen),
+                    card_labels=tuple(state.name for state in chosen),
+                )
+            )
+            assert isinstance(order, tuple)
+            by_id = {state.id: state for state in chosen}
+            chosen = [by_id[card_id] for card_id in order]
+        game.put_cards_into_library(chosen)
+
+    after = match.group("after")
+    following = _parse_mixed_clauses(after, for_spell=for_spell) if after else []
+    return None if following is None else [effect, *following]
 
 
 #: "Search your library for a `<quality>` card, reveal it, put it into your

@@ -280,8 +280,8 @@ class _CreatureRider(NamedTuple):
     """`_RETURN_CREATURE_RIDER_RE` read: P/T, creature types, the extra card
     types named, keywords, and whether "in addition to its other types"."""
 
-    power: int
-    toughness: int
+    power: int | None
+    toughness: int | None
     subtypes: tuple[str, ...]
     types: tuple[Type, ...]
     keywords: tuple[str, ...]

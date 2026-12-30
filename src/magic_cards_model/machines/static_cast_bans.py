@@ -482,11 +482,18 @@ def _spell_matches(game: Any, source: Any, ban: StaticBan, facts: _SpellFacts, c
 
 
 def spell_ban_reason(
-    game: Any, spell: Any, caster: str, face: str | None, types: tuple[Type, ...]
+    game: Any,
+    spell: Any,
+    caster: str,
+    face: str | None,
+    types: tuple[Type, ...],
+    *,
+    face_down: bool = False,
 ) -> str | None:
     """Why a static prohibition on the battlefield stops `caster` casting
     `spell` (as `face`, with the evaluated card `types`), or None (CR 601.3,
-    CR 101.2)."""
+    CR 101.2). `face_down` judges the face-down spell instead: no name, no
+    color and mana value 0 (CR 702.37c, CR 708.4)."""
     facts = None
     for source, controller, ban in _live_bans(game):
         if ban.verb != "cast":
@@ -495,6 +502,10 @@ def spell_ban_reason(
             continue
         if facts is None:
             facts = _spell_facts(spell, face, types)
+            if face_down:
+                facts = replace(
+                    facts, names=frozenset(), colors=frozenset(), mana_value=0, has_x=False
+                )
         if _spell_matches(game, source, ban, facts, caster):
             return (
                 f'{source.name} says "{ban.sentence}": {caster} can\'t cast {spell.name} '

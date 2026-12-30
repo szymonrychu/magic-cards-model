@@ -2417,6 +2417,10 @@ class CostModifierEffect(EngineModel):
     unconditional, like Sphere of Resistance's own "Spells cost {1} more to
     cast."."""
 
+    spares_own_turn: bool = False
+    """`FLAT_INCREASE` only: Defense Grid's "except during its controller's
+    turn", the spell's controller (CR 601.2f)."""
+
     requires_untapped: bool = False
     """`FLOOR` only: Trinisphere's "As long as this artifact is untapped,"
     condition (CR 611.3b keeps a static ability live only while its source

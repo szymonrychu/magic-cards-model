@@ -1,12 +1,12 @@
 {
-  "ability": "−10: Exile all cards from all opponents' hands and graveyards.",
+  "ability": "−X: Put a creature card with mana value X exiled with Ashiok onto the battlefield under your control. That creature is a Nightmare in addition to its other types.",
   "action": {
     "controller": "alice",
     "modes": [],
     "on_stack": true,
     "source": "Ashiok, Nightmare Weaver@alice#1",
     "targets": [],
-    "x": 0
+    "x": 1
   },
   "board": {
     "busy_turn": false,
@@ -36,52 +36,9 @@
   "delta": {
     "created": {},
     "decisions": [],
-    "fields_changed": ["exile_residents_seen", "turn_counts"],
+    "fields_changed": [],
     "notices": {},
-    "objects": {
-      "Bonesplitter@bob#1": {
-        "zone": ["graveyard", "exile"]
-      },
-      "Forest@bob#2": {
-        "zone": ["hand", "exile"]
-      },
-      "Forest@bob#3": {
-        "zone": ["graveyard", "exile"]
-      },
-      "Grizzly Bears@bob#1": {
-        "zone": ["hand", "exile"]
-      },
-      "Grizzly Bears@bob#2": {
-        "zone": ["graveyard", "exile"]
-      },
-      "Island@bob#2": {
-        "zone": ["graveyard", "exile"]
-      },
-      "Lightning Bolt@bob#1": {
-        "zone": ["hand", "exile"]
-      },
-      "Lightning Bolt@bob#2": {
-        "zone": ["graveyard", "exile"]
-      },
-      "Llanowar Elves@bob#1": {
-        "zone": ["graveyard", "exile"]
-      },
-      "Memnite@bob#1": {
-        "zone": ["graveyard", "exile"]
-      },
-      "Opt@bob#1": {
-        "zone": ["hand", "exile"]
-      },
-      "Opt@bob#2": {
-        "zone": ["graveyard", "exile"]
-      },
-      "Serra Angel@bob#1": {
-        "zone": ["graveyard", "exile"]
-      },
-      "Swamp@bob#2": {
-        "zone": ["graveyard", "exile"]
-      }
-    },
+    "objects": {},
     "players": {},
     "stack": []
   },

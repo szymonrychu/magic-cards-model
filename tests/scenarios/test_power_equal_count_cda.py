@@ -10,13 +10,19 @@ never names, so a counted power is never also written into the toughness.
 Esgaroth Garrison (listed card, a 5-toughness Soldier with recruit) and Snow
 Villiers (the off-set proof, a vigilant 3-toughness Monk not in any deck
 list) print the same template under two different names.
+
+Unlicensed Hearse counts its own linked exile pile (CR 607.2a) for both power
+and toughness, and exiles "from a single graveyard".
 """
+
+import pytest
 
 from magic_cards_model.machines import Step
 from magic_cards_model.machines.layers import ModifyPowerToughness, Sublayer, effects_for
-from magic_cards_model.models import Zone
+from magic_cards_model.models import Type, Zone
 
 from .harness import Scenario
+from .test_crew import crew
 
 
 def test_esgaroth_garrison_counts_itself_and_every_other_creature_you_control():
@@ -119,3 +125,67 @@ def test_snow_villiers_alone_is_a_one_power_creature():
     villiers = scenario.creature("Snow Villiers", "alice")
 
     assert scenario.game.computed_board().of(villiers).power == 1
+
+
+def test_unlicensed_hearse_counts_the_cards_exiled_with_it_from_one_graveyard():
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            battlefield=["Unlicensed Hearse", "Grizzly Bears"],
+            graveyard=["Shock"],
+        )
+        .player("bob", graveyard=["Craw Wurm", "Lightning Bolt"], library=["Island"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    hearse = scenario.find("Unlicensed Hearse", Zone.BATTLEFIELD)
+    shock = scenario.find("Shock", Zone.GRAVEYARD, "alice")
+    wurm = scenario.find("Craw Wurm", Zone.GRAVEYARD, "bob")
+    bolt = scenario.find("Lightning Bolt", Zone.GRAVEYARD, "bob")
+    assert scenario.game.computed_board().of(hearse).power == 0
+
+    with pytest.raises(ValueError, match="single graveyard"):
+        scenario.activate(hearse, targets=[shock, wurm])
+    scenario.activate(hearse, targets=[wurm, bolt])
+    scenario.pass_until_resolved()
+    crew(scenario, hearse, scenario.find("Grizzly Bears", Zone.BATTLEFIELD))
+
+    chars = scenario.game.computed_board().of(hearse)
+    assert Type.CREATURE in chars.types
+    assert (chars.power, chars.toughness) == (2, 2)
+
+
+def _griffnaut_cast():
+    scenario = (
+        Scenario()
+        .player(
+            "alice", hand=["Griffnaut Tracker"], battlefield=["Plains"] * 4, graveyard=["Shock"]
+        )
+        .player("bob", graveyard=["Craw Wurm", "Lightning Bolt"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    casting = scenario.cast("Griffnaut Tracker")
+    casting.determine_cost()
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources(*["Plains"] * 4))
+    scenario.put_on_stack(casting)
+    cards = [scenario.find("Shock", Zone.GRAVEYARD, "alice")]
+    cards += [scenario.find(n, Zone.GRAVEYARD, "bob") for n in ("Craw Wurm", "Lightning Bolt")]
+    return scenario, *cards
+
+
+def test_griffnaut_tracker_takes_its_two_cards_from_a_single_graveyard():
+    """Unlicensed Hearse's "from a single graveyard" on another printing."""
+    scenario, shock, wurm, _bolt = _griffnaut_cast()
+    with pytest.raises(ValueError, match="single graveyard"):
+        scenario.choose_trigger_targets("Griffnaut Tracker", [shock, wurm])
+        scenario.resolve_top()
+
+    scenario, shock, wurm, bolt = _griffnaut_cast()
+    scenario.choose_trigger_targets("Griffnaut Tracker", [wurm, bolt])
+    scenario.pass_until_resolved()
+    scenario.pass_until_resolved()
+
+    assert wurm.zone is Zone.EXILE and bolt.zone is Zone.EXILE
+    assert shock.zone is Zone.GRAVEYARD

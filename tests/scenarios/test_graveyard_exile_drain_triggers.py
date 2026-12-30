@@ -35,6 +35,8 @@ single graveyard" zone restriction, and a different drain amount (2, not 1) -
 none of it fitted to Graveyard Trespasser's own sentence.
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from tests.scenarios.harness import Scenario
@@ -146,3 +148,18 @@ def test_soul_shackled_zombie_drains_two_on_a_single_hit_from_a_single_graveyard
     assert (alice.life, bob.life) == (22, 18)
     assert bears.zone is Zone.EXILE
     assert bolt.zone is Zone.EXILE
+
+
+def test_soul_shackled_zombie_cannot_target_cards_in_two_graveyards():
+    """CR 601.2c: "from a single graveyard"."""
+    scenario = (
+        _board(hand=[ZOMBIE], graveyard=["Grizzly Bears"])
+        .player("bob", graveyard=["Craw Wurm"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    mine = scenario.find("Grizzly Bears", Zone.GRAVEYARD, "alice")
+    theirs = scenario.find("Craw Wurm", Zone.GRAVEYARD, "bob")
+
+    with pytest.raises(ValueError, match="single graveyard"):
+        scenario.choose_trigger_targets(ZOMBIE, [mine, theirs])

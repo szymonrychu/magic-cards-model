@@ -1204,6 +1204,7 @@ class TriggersDecisionsMixin:
             or r.share_a_card_type
             or r.share_a_creature_type
             or r.distinct_names
+            or r.same_graveyard
             or r.total_mana_value_at_most is not None
             for r in profile.requirements
         )
@@ -1231,6 +1232,24 @@ class TriggersDecisionsMixin:
                 return None
             leading_pair = list(firsts_by_controller.values())
             candidates = leading_pair + [c for c in candidates if c not in leading_pair]
+        if any(r.same_graveyard for r in profile.requirements):
+            # "from a single graveyard": the fullest graveyard's cards lead,
+            # so the default answer is a legal set.
+            graveyards: dict[str | None, list[Targetable | AbilityOnStack]] = {}
+            for candidate in candidates:
+                graveyards.setdefault(getattr(candidate, "owner", None), []).append(candidate)
+            leading = max(graveyards.values(), key=len, default=[])
+            if len(leading) < profile.min_targets:
+                self.targeting_notices.append(
+                    TargetingNotice(
+                        kind=TargetingNoticeKind.NO_LEGAL_TARGET,
+                        source_id=source_id,
+                        source_name=source_name,
+                        text=text,
+                    )
+                )
+                return None
+            candidates = leading + [c for c in candidates if c not in leading]
         if any(r.one_per_opponent for r in profile.requirements):
             # CR 601.2c: one target per opponent with a legal choice. Each
             # controller's first candidate leads, so the default answer (the
