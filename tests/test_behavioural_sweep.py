@@ -1098,6 +1098,17 @@ def _enters_exile_material(name: str) -> tuple[Material, ...]:
 
 
 @cache
+def _legal_count(scenario: PlayedScenario, requirement: TargetRequirement) -> int:
+    """How many objects could fill `requirement` together (CR 601.2c): all
+    from one player's graveyard when it says "from a single graveyard"."""
+    owners = [
+        getattr(candidate, "owner", None) if requirement.same_graveyard else None
+        for candidate in _objects(scenario)
+        if requirement.rejects(candidate, ALICE, scenario.game, None) is None
+    ]
+    return max((owners.count(owner) for owner in set(owners)), default=0)
+
+
 def _target_material(text: str) -> tuple[Material, ...]:
     """Real printings to add to the board so each target requirement of
     `text` has a legal candidate, found by the engine's own
@@ -1112,7 +1123,8 @@ def _target_material(text: str) -> tuple[Material, ...]:
         stock = _board()
         material: list[Material] = []
         for requirement in profile.requirements:
-            if _satisfied(stock, requirement):
+            missing = max(1, requirement.minimum) - _legal_count(stock, requirement)
+            if missing <= 0:
                 continue
             if Type.CREATURE in requirement.ability_source_types:
                 material.append(Material(_CREATURE_TARGETING_TOOL, ALICE, Zone.BATTLEFIELD))
@@ -1136,7 +1148,7 @@ def _target_material(text: str) -> tuple[Material, ...]:
                 continue
             found = _find_material(requirement)
             if found is not None:
-                material.append(found)
+                material += [found] * missing
         return tuple(material)
     finally:
         _STAGING.variant, _STAGING.material = saved
