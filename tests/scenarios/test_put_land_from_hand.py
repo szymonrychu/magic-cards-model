@@ -18,6 +18,8 @@ type="rules")` in the session that wrote it:
 - **CR 121.2** - a draw of more than one card is that many individual draws.
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Zone
 from tests.scenarios.harness import Scenario
@@ -224,3 +226,24 @@ def test_cultivator_colossus_stops_with_no_land_left_in_hand():
     alice = scenario.player("alice")
     assert scenario.find("Mountain", Zone.BATTLEFIELD).tapped
     assert [c.name for c in alice.hand] == ["Opt"], "drew once for the one land placed"
+
+
+@pytest.mark.parametrize("land", ["Dryad Arbor", "Stomping Ground", "Cinder Glade"])
+def test_arboreal_grazer_puts_the_valakut_decks_lands_in_tapped(land):
+    """A land put onto the battlefield is not played (CR 305.4): no land drop."""
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Arboreal Grazer", land, "Forest"], battlefield=["Forest"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.will_take_the_may()
+    scenario.will_pay_the_life(False)
+    scenario.will_choose_cards(scenario.find(land, Zone.HAND, "alice"))
+
+    scenario.cast_and_resolve("Arboreal Grazer", scenario.untapped_sources("Forest")[0])
+    scenario.pass_until_resolved()
+
+    assert scenario.find(land, Zone.BATTLEFIELD).tapped
+    scenario.play_land("Forest")

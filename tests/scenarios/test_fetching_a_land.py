@@ -42,6 +42,8 @@ shuffle." straight off each card's own printed text - so every card with this
 shape works, including the two that were broken, with no table row at all.
 """
 
+import pytest
+
 from magic_cards_model.machines import (
     AbilityKind,
     AbilityOnStack,
@@ -748,3 +750,97 @@ def test_sakura_tribe_elder_trades_itself_for_a_basic_land():
     assert elder.zone is Zone.GRAVEYARD
     assert scenario.find("Forest", Zone.BATTLEFIELD).tapped
     assert "Stomping Ground" not in scenario.battlefield_names()
+
+
+# -- the Valakut deck's lands against its searches ----------------------------
+
+
+def _crack(fetch, library, *, battlefield=(), pay=False):
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=[fetch, *battlefield], library=list(library))
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.will_pay_the_life(pay)
+    scenario.activate(scenario.find(fetch, Zone.BATTLEFIELD))
+    scenario.resolve_top()
+    return scenario
+
+
+@pytest.mark.parametrize(
+    ("fetch", "land"),
+    [
+        ("Wooded Foothills", "Dryad Arbor"),
+        ("Wooded Foothills", "Commercial District"),
+        ("Misty Rainforest", "Stomping Ground"),
+        ("Misty Rainforest", "Cinder Glade"),
+        ("Scalding Tarn", "Commercial District"),
+    ],
+)
+def test_a_fetch_finds_the_decks_nonbasic_lands_by_their_types(fetch, land):
+    scenario = _crack(fetch, [land])
+
+    assert scenario.find(land, Zone.BATTLEFIELD)
+
+
+def test_scalding_tarn_cannot_find_a_forest_or_dryad_arbor():
+    scenario = _crack("Scalding Tarn", ["Dryad Arbor", "Forest"])
+
+    assert scenario.battlefield_names() == []
+
+
+@pytest.mark.parametrize(("others", "tapped"), [((), True), (("Forest", "Mountain"), False)])
+def test_a_fetched_cinder_glade_counts_the_basics_already_there(others, tapped):
+    scenario = _crack("Wooded Foothills", ["Cinder Glade"], battlefield=others)
+
+    assert scenario.find("Cinder Glade", Zone.BATTLEFIELD).tapped is tapped
+
+
+@pytest.mark.parametrize(("pay", "tapped", "life"), [(True, False, 17), (False, True, 19)])
+def test_a_fetched_stomping_ground_still_offers_the_two_life(pay, tapped, life):
+    scenario = _crack("Wooded Foothills", ["Stomping Ground"], pay=pay)
+
+    assert scenario.find("Stomping Ground", Zone.BATTLEFIELD).tapped is tapped
+    assert scenario.player("alice").life == life
+
+
+@pytest.mark.parametrize("land", ["Stomping Ground", "Commercial District", "Cinder Glade"])
+def test_farseek_finds_the_decks_mountain_duals_tapped(land):
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Farseek"], battlefield=["Forest", "Forest"], library=[land])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_and_resolve("Farseek", *scenario.untapped_sources("Forest", "Forest"))
+
+    assert scenario.find(land, Zone.BATTLEFIELD).tapped
+
+
+def test_dryad_does_not_make_library_cards_mountains_or_nonbasics_basic():
+    """CR 305.8, CR 613.1d: the grant is for lands on the battlefield, and it
+    gives types, not the basic supertype Sakura-Tribe Elder asks for."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Farseek"],
+            battlefield=["Dryad of the Ilysian Grove", "Sakura-Tribe Elder", "Forest", "Forest"],
+            library=["Forest", "Stomping Ground"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.will_pay_the_life(False)
+    scenario.activate(scenario.creature("Sakura-Tribe Elder", "alice"))
+    scenario.resolve_top()
+    scenario.cast_and_resolve("Farseek", *scenario.untapped_sources("Forest", "Forest"))
+
+    assert [c.name for c in scenario.player("alice").library] == []
+    assert scenario.find("Stomping Ground", Zone.BATTLEFIELD)
