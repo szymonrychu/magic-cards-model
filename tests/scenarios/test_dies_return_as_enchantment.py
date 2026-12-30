@@ -210,3 +210,32 @@ def test_curiosity_as_an_enchantment_still_draws_off_combat_damage() -> None:
     scenario.resolve_top()
 
     assert scenario.find("Island", Zone.HAND, "alice").zone is Zone.HAND
+
+
+def test_small_creatures_entering_draw_once_each_turn() -> None:
+    """ "Whenever one or more other creatures you control with power 2 or less
+    enter, draw a card. This ability triggers only once each turn." A bigger
+    creature does not count, and the second small one draws nothing."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            battlefield=[INNOCENCE],
+            hand=["Serra Angel", "Memnite", "Grizzly Bears"],
+            library=["Forest"] * 5,
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    def enters(name: str) -> int:
+        scenario.game.put_onto_battlefield(scenario.find(name, Zone.HAND, "alice"), "alice")
+        scenario.game.put_triggers_on_stack()
+        while scenario.stack_names():
+            scenario.resolve_top()
+        return sum(c.name == "Forest" for c in scenario.player("alice").hand)
+
+    assert enters("Serra Angel") == 0
+    assert enters("Memnite") == 1
+    assert enters("Grizzly Bears") == 1

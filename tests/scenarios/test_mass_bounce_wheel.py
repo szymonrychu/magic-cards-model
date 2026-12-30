@@ -192,3 +192,39 @@ def test_step_between_worlds_proves_the_wheel_generalizes_off_two_full_sentences
     assert scenario.player("alice").graveyard == []
     assert len(scenario.player("alice").hand) == 7
     assert step.zone is Zone.EXILE
+
+
+# -- Hurkyl's Recall: "all artifacts target player owns" ---------------------
+
+
+def test_hurkyls_recall_returns_every_artifact_the_target_player_owns():
+    """Ownership, not control (CR 108.3): bob's artifact that alice controls
+    goes back to bob's hand, alice's own artifacts stay, and so does a
+    nonartifact creature of bob's."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Hurkyl's Recall"],
+            battlefield=["Island", "Island", "Memnite"],
+        )
+        .player("bob", hand=["Sol Ring"], battlefield=["Memnite", "Grizzly Bears"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    bob_memnite = scenario.creature("Memnite", "bob")
+    bears = scenario.creature("Grizzly Bears", "bob")
+    mine = scenario.creature("Memnite", "alice")
+    ring = scenario.find("Sol Ring", Zone.HAND, "bob")
+    scenario.game.put_onto_battlefield(ring, "alice")
+    assert scenario.game.controller_of(ring).username == "alice"
+
+    scenario.cast_and_resolve(
+        "Hurkyl's Recall", *scenario.untapped_sources("Island", "Island"), targets=["bob"]
+    )
+
+    assert bob_memnite.zone is Zone.HAND
+    assert ring.zone is Zone.HAND
+    assert ring in scenario.player("bob").hand
+    assert mine.zone is Zone.BATTLEFIELD
+    assert bears.zone is Zone.BATTLEFIELD

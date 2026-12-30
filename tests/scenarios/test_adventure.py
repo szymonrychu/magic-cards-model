@@ -628,3 +628,38 @@ def test_treats_to_share_creates_a_food_and_goes_to_exile():
     assert scenario.resolve_top().zone is Zone.EXILE
 
     assert "Food Token" in scenario.battlefield_names()
+
+
+def test_petty_theft_returns_an_opponents_nonland_permanent():
+    """Brazen Borrower's adventure: only an opponent's nonland permanent is a
+    legal target, and the card waits in exile afterwards (CR 715.3d)."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Brazen Borrower"], battlefield=["Island", "Island", "Memnite"])
+        .player("bob", battlefield=["Serra Angel", "Forest"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    angel = scenario.creature("Serra Angel", "bob")
+    borrower = scenario.find("Brazen Borrower", Zone.HAND, "alice")
+
+    for refused in (
+        scenario.creature("Memnite", "alice"),
+        scenario.find("Forest", Zone.BATTLEFIELD, "bob"),
+    ):
+        casting = scenario.cast("Brazen Borrower")
+        casting.cast_as_adventure()
+        with pytest.raises(ValueError):
+            casting.choose_targets([refused])
+
+    casting = scenario.cast("Brazen Borrower")
+    casting.cast_as_adventure()
+    casting.choose_targets([angel])
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources("Island", "Island"))
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+
+    assert angel.zone is Zone.HAND
+    assert angel in scenario.player("bob").hand
+    assert borrower.zone is Zone.EXILE
