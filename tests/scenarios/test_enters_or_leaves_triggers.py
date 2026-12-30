@@ -131,3 +131,40 @@ def test_another_permanent_leaving_does_not_trigger_the_cam():
     scenario.game.put_into_graveyard(scenario.creature("Grizzly Bears", "alice"))
 
     assert scenario.pending_triggers == []
+
+
+# -- one trigger for entering, one for leaving ---------------------------------
+
+
+def _resolve_all(scenario) -> None:
+    scenario.game.put_triggers_on_stack()
+    while scenario.stack_names():
+        scenario.pass_until_resolved()
+        scenario.game.put_triggers_on_stack()
+
+
+def _tusk_board() -> Scenario:
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Thragtusk"], battlefield=["Forest"] * 5)
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.cast_and_resolve("Thragtusk", *scenario.untapped_sources(*["Forest"] * 5))
+    _resolve_all(scenario)
+    return scenario
+
+
+def test_thragtusk_entering_gains_five_life():
+    assert _tusk_board().player("alice").life == 25
+
+
+def test_thragtusk_leaving_leaves_a_beast_behind():
+    """CR 603.6c: exile is a departure too, not only death."""
+    scenario = _tusk_board()
+    scenario.game.exile_cards([scenario.creature("Thragtusk", "alice")])
+    _resolve_all(scenario)
+
+    beast = scenario.creature("Beast Token", "alice")
+    assert (beast.power, beast.toughness) == (3, 3)
