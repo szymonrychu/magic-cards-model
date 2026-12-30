@@ -28,6 +28,13 @@ def _typed(*lands):
     return [(name, 0, color, 1, [], 0) for name, colors in lands for color in colors]
 
 
+#: Modal double-faced cards in the list, by front name, and their land face.
+BACK_FACES = {
+    "Boggart Trawler": "Boggart Bog",
+    "Sink into Stupor": "Soporific Springs",
+    "Witch Enchanter": "Witch-Blessed Meadow",
+}
+
 #: land, ability index, colour, amount, other permanents (their mana pays the
 #: cost), life lost.
 MANA = [
@@ -46,7 +53,7 @@ MANA = [
         ("Island", (U,)),
         ("Lush Portico", (G, W)),
         ("Meticulous Archive", (W, U)),
-                ("Mountain", (R,)),
+        ("Mountain", (R,)),
         ("Overgrown Tomb", (B, G)),
         ("Plains", (W,)),
         ("Raucous Theater", (B, R)),
@@ -76,6 +83,9 @@ MANA = [
     ("Arena of Glory", 1, R, 2, ["Mountain"], 0),
     ("Bleachbone Verge", 0, B, 1, [], 0),
     ("Bleachbone Verge", 1, W, 1, ["Swamp"], 0),
+    ("Boggart Trawler", 0, B, 1, [], 3),
+    ("Sink into Stupor", 0, U, 1, [], 3),
+    ("Witch Enchanter", 0, W, 1, [], 3),
     ("Bojuka Bog", 0, B, 1, [], 0),
     ("Boseiju, Who Endures", 0, G, 1, [], 0),
     ("Boseiju, Who Shelters All", 0, C, 1, [], 2),
@@ -123,9 +133,15 @@ MANA = [
     ids=[f"{row[0]}-{row[1]}-{row[2].value}-{''.join(row[4])}" for row in MANA],
 )
 def test_tapping_the_land_adds_its_mana(land, index, color, amount, others, life_lost):
-    scenario = Scenario().player("alice", battlefield=[land, *others]).build()
+    face = BACK_FACES.get(land)
+    held = {"hand": [land], "battlefield": others} if face else {"battlefield": [land, *others]}
+    scenario = Scenario().player("alice", **held).build()
     scenario.start_at(Step.PRECOMBAT_MAIN)
-    source = scenario.find(land, Zone.BATTLEFIELD)
+    if face:  # the land face of a modal card is up only once it is played
+        scenario.will_pay_the_life(True)
+        source = scenario.play_land(land, face=face)
+    else:
+        source = scenario.find(land, Zone.BATTLEFIELD)
     paying = [scenario.find(name, Zone.BATTLEFIELD) for name in others]
     # A Verge's condition reads the board; its cost takes nothing from it.
     paying = paying if scenario.game.activated_abilities(source)[index].costs[1:] else []
@@ -157,11 +173,7 @@ ENTERS = [
     ],
     *[
         (name, face, [], paid, not paid)
-        for name, face in (
-            ("Boggart Trawler", "Boggart Bog"),
-            ("Sink into Stupor", "Soporific Springs"),
-            ("Witch Enchanter", "Witch-Blessed Meadow"),
-        )
+        for name, face in BACK_FACES.items()
         for paid in (True, False)
     ],
     *[

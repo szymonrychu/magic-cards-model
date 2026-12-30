@@ -3481,6 +3481,8 @@ class Game(
     printed non-mana activated ability (Mistveil Plains) now also lists the
     type's mana ability, after the printed ones, so an index into its
     abilities can mean a different ability than a version-190 state meant.
+    "Target player draws N cards, then discards N cards" (Cephalid Coliseum)
+    also now has that player, not the controller, discard.
     """
 
     @model_validator(mode="before")
