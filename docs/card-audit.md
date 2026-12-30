@@ -33,4 +33,4 @@ is not A any more. Cards legal in none of Standard, Pioneer and Modern are only 
 New A cards are listed in the report; add them with `--write-baseline`. Take a card out of the
 baseline only by hand, with the reason in the commit.
 
-About 35 CPU seconds a baseline card; `--shard 0/4` runs a quarter of the list. Nothing runs it on a schedule yet.
+About 35 CPU seconds a baseline card; `--shard 0/4` runs a quarter of the list. The nightly's `audit` job runs the four shards.
