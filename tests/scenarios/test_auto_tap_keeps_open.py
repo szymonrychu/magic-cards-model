@@ -345,3 +345,19 @@ def test_auto_tap_leaves_out_the_mana_the_cast_trigger_wants_unspent(forests, ta
     alice = scenario.game.permanents_controlled_by("alice")
     assert sorted(s.name for s in alice if s.tapped) == tapped
     assert scenario.stack_names()[1:] == triggers
+
+
+def test_auto_tap_taps_forests_before_dryad_arbor():
+    """Dryad Arbor is a land creature: tapping it costs an attacker or blocker."""
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Grizzly Bears"], battlefield=["Dryad Arbor", "Forest", "Forest"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_onto_stack("Grizzly Bears", username="alice", auto=True)
+
+    alice = scenario.game.permanents_controlled_by("alice")
+    assert sorted(s.name for s in alice if s.tapped) == ["Forest", "Forest"]

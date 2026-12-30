@@ -2550,9 +2550,9 @@ def _keep_useful_mana(
     optional trigger cost (`ManaSpend.may_pay`) still payable from what stays
     untapped; fewest colours left short for the cards in hand; least surplus
     mana; and the least valuable sources tapped. A source is worth more for colours
-    the hand needs, scarcer ones counting more; then for an ability besides making
-    mana; for each colour it makes; for being snow; for how much mana a land makes
-    for anything, so a Tron piece outlasts two Wastes; and for having no CR 106.6
+    the hand needs, scarcer ones counting more; then for being a creature; for an
+    ability besides making mana; for each colour it makes; for being snow; for how much
+    mana a land makes for anything, so a Tron piece outlasts two Wastes; and for having no CR 106.6
     restricted mana this payment could use up.
 
     A few greedy passes rather than a search over every subset: painful mana
@@ -2587,6 +2587,8 @@ def _keep_useful_mana(
     values = {
         id(source): (
             hand[id(source)],
+            # A creature kept untapped can still attack and block.
+            is_creature_source(source, game),
             Type.LAND in source.types
             and any(
                 ability.mana is None and ability.zone in (None, Zone.BATTLEFIELD)
