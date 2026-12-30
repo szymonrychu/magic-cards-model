@@ -1,0 +1,93 @@
+"""Abilities and spells that destroy a chosen permanent, on real printings.
+
+Rules, read with `mise run rules:find` in the session that wrote this file:
+
+- **CR 701.8a** - destroy moves a permanent from the battlefield to its
+  owner's graveyard.
+- **CR 115.1** - targets are chosen as the spell or ability is put on the
+  stack.
+- **CR 700.2** - modal spells and abilities: the mode is chosen as it is put
+  on the stack.
+- **CR 603.5** - an optional ("you may") ability goes on the stack anyway; the
+  choice is made as it resolves.
+- **CR 602.1a** - the activation cost, sacrifice included, is paid to
+  activate.
+"""
+
+from magic_cards_model.machines import Step
+from magic_cards_model.models import Zone
+from tests.scenarios.harness import Scenario
+
+
+def board(*alice: str, hand=(), bob=()):
+    scenario = (
+        Scenario()
+        .player("alice", hand=list(hand), battlefield=list(alice), library=["Forest"] * 6)
+        .player("bob", battlefield=list(bob), library=["Forest"] * 6)
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    return scenario
+
+
+def resolve_all(scenario):
+    scenario.game.put_triggers_on_stack()
+    while scenario.stack_names():
+        scenario.pass_until_resolved()
+        scenario.game.put_triggers_on_stack()
+    scenario.state_based_actions()
+
+
+def on(scenario, name, username="bob"):
+    return scenario.find(name, Zone.BATTLEFIELD, username)
+
+
+# -- enters the battlefield ----------------------------------------------------
+
+
+def test_reclamation_sage_may_destroy_an_enchantment_when_it_enters():
+    scenario = board(
+        "Forest", "Forest", "Forest", hand=["Reclamation Sage"], bob=["Glorious Anthem"]
+    )
+    anthem = on(scenario, "Glorious Anthem")
+    scenario.will_choose_targets(anthem, username="alice")
+    scenario.will_take_the_may(username="alice")
+    scenario.cast_and_resolve("Reclamation Sage", *scenario.untapped_sources(*["Forest"] * 3))
+    resolve_all(scenario)
+    assert anthem.zone is Zone.GRAVEYARD
+
+
+# -- sacrifice to destroy ------------------------------------------------------
+
+
+def _sacrifice(scenario, source_name: str, target, *lands: str, index: int = 0):
+    source = scenario.creature(source_name, "alice")
+    scenario.activate(source, *scenario.untapped_sources(*lands), index=index, targets=[target])
+    resolve_all(scenario)
+    return source
+
+
+# -- Cankerbloom's three modes -------------------------------------------------
+
+
+def _bloom(mode: str, *target_names: str, alice=()):
+    scenario = board("Forest", "Cankerbloom", *alice, bob=target_names)
+    scenario.will_choose_mode(mode, username="alice")
+    return scenario
+
+
+# -- Knight of Autumn's three modes --------------------------------------------
+
+
+def _knight(mode: str, *bob: str):
+    scenario = board("Forest", "Forest", "Plains", hand=["Knight of Autumn"], bob=bob)
+    scenario.will_choose_mode(mode, username="alice")
+    return scenario
+
+
+def _cast_knight(scenario):
+    scenario.cast_and_resolve(
+        "Knight of Autumn", *scenario.untapped_sources("Forest", "Forest", "Plains")
+    )
+    resolve_all(scenario)
+    return scenario.creature("Knight of Autumn", "alice")
