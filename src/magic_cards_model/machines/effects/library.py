@@ -63,10 +63,12 @@ from ._common import _OWNER_PUTS_IT_INTO_LIBRARY_TAIL, AbilityEffect, Effect, Ta
 #: different N still reads.
 _SCRY_N_ONLY_RE = re.compile(rf"^scry (?P<n>{COUNT})$", re.IGNORECASE)
 #: "If you weren't the starting player, you may untap `<name>` instead."
-#: (Forsaken Crossroads) - CR 103.8's starting player, and CR 608.2d's "you
-#: may" over what the previous clause would otherwise do.
+#: (Forsaken Crossroads, which now prints "... untap this land instead.") - CR
+#: 103.8's starting player, and CR 608.2d's "you may" over what the previous
+#: clause would otherwise do.
 _IF_NOT_STARTING_PLAYER_MAY_UNTAP_INSTEAD_RE = re.compile(
-    r"^if you weren'?t the starting player, you may untap (?P<name>[^.]+) instead$",
+    r"^if you weren'?t the starting player, you may untap "
+    r"(?:this (?:land|permanent|artifact|creature)|(?P<name>[^.]+)) instead$",
     re.IGNORECASE,
 )
 
@@ -101,7 +103,7 @@ def _parse_scry_or_untap_if_not_starting_player_clauses(
     untap_match = _IF_NOT_STARTING_PLAYER_MAY_UNTAP_INSTEAD_RE.fullmatch(clauses[index + 1].strip())
     if untap_match is None:
         return None
-    named = untap_match.group("name").strip()
+    named = (untap_match.group("name") or "").strip()  # empty for "this land"
 
     def effect(game: "Game", stack_object: "StackObject") -> None:
         ability = stack_object

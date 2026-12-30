@@ -2489,10 +2489,17 @@ _MASS_BECOMES_SIZED_ARTIFACT_CREATURES_RE = re.compile(
 #: creature has base power and toughness 4/4, gains all creature types, and
 #: gains flying." - a comma list, and a keyword grant (layer 6, CR 613.1f)
 #: riding on the same instruction.
+#:
+#: Widened to Werewolf Pack Leader's "Until end of turn, this creature has base
+#: power and toughness 5/3, gains trample, and is a Werewolf.": keywords before
+#: the type part, and "is a[n]" / "becomes a[n]" with no "in addition to" sets
+#: the creature types, replacing the old ones (CR 205.1a).
 _BASE_PT_SET_AND_TYPE_RE = re.compile(
     rf"^(?:{_SUBJECT} has|creatures you control have) base power and toughness "
-    r"(?P<power>\d+)/(?P<toughness>\d+)(?:,? and|,) "
-    r"(?:becomes? an? (?P<subtypes>[A-Za-z][A-Za-z' ]*?) in addition to (?:its|their) other types"
+    r"(?P<power>\d+)/(?P<toughness>\d+)"
+    r"(?:, gains? (?P<early_keywords>[a-z][a-z ,]*?))?(?:,? and|,) "
+    r"(?:(?:is|becomes?) an? (?P<subtypes>[A-Za-z][A-Za-z' ]*?)"
+    r"(?P<addition> in addition to (?:its|their) other types)?"
     r"|(?P<every>gains? all creature types))"
     r"(?:,? and gains? (?P<keywords>[a-z][a-z ,]*?))?"
     r" until end of turn\.?$",
@@ -5669,10 +5676,13 @@ def _base_pt_set_and_type_builder(
     subtypes: Sequence[str],
     *,
     every_creature_type: bool,
+    replaces: bool = False,
     keywords: Sequence[str] = (),
 ) -> EffectBuilder:
     """`_BASE_PT_SET_AND_TYPE_RE`'s shape: per target, one layer 4 addition -
-    each named creature type (CR 205.1b) or every creature type - and one
+    each named creature type (CR 205.1b) or every creature type, or with
+    `replaces` one setting the creature types to the named ones (CR 205.1a) -
+    and one
     sublayer 7b set (CR 613.4b), all from one resolution and so sharing its
     one timestamp (CR 613.7b), until end of turn, fixed to the objects the
     caller resolved (CR 611.2c). A later set in 7b wins by timestamp
@@ -5690,15 +5700,25 @@ def _base_pt_set_and_type_builder(
             parts: list[tuple[str, Layer, Sublayer | None, Modification]] = []
             if every_creature_type:
                 parts.append(("gains all creature types", Layer.TYPE, None, AddEveryCreatureType()))
-            parts.extend(
-                (
-                    f"becomes a {subtype} in addition to its other types",
-                    Layer.TYPE,
-                    None,
-                    add_subtype(subtype),
+            if replaces:
+                parts.append(
+                    (
+                        f"becomes {with_indefinite_article(' '.join(subtypes))}",
+                        Layer.TYPE,
+                        None,
+                        SetCreatureTypes(subtypes=tuple(subtypes)),
+                    )
                 )
-                for subtype in subtypes
-            )
+            else:
+                parts.extend(
+                    (
+                        f"becomes a {subtype} in addition to its other types",
+                        Layer.TYPE,
+                        None,
+                        add_subtype(subtype),
+                    )
+                    for subtype in subtypes
+                )
             parts.extend(
                 (f"gains {keyword}", Layer.ABILITY, None, grant_ability(keyword))
                 for keyword in keywords
@@ -12273,16 +12293,19 @@ def _parse_layer_sentence_ungated(sentence: str) -> EffectBuilder | None:
                 return None
             subtypes = read
         granted_keywords: list[str] = []
-        if match.group("keywords") is not None:
-            validated_keywords = _split_and_validate_keywords(match.group("keywords"))
+        for keyword_list in match.group("early_keywords", "keywords"):
+            if keyword_list is None:
+                continue
+            validated_keywords = _split_and_validate_keywords(keyword_list)
             if validated_keywords is None:
                 return None
-            granted_keywords = validated_keywords
+            granted_keywords += validated_keywords
         return _base_pt_set_and_type_builder(
             int(match.group("power")),
             int(match.group("toughness")),
             subtypes,
             every_creature_type=match.group("every") is not None,
+            replaces=match.group("every") is None and match.group("addition") is None,
             keywords=granted_keywords,
         )
     if match := _GAINS_OR_LOSES_ALL_CREATURE_TYPES_RE.fullmatch(sentence):

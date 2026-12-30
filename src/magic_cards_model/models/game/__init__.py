@@ -2026,7 +2026,7 @@ class Game(
     #: change qualifies, bump it: a spurious bump costs a discarded stale
     #: snapshot on the next decode; a missed one costs a wrong game nobody
     #: detects, which is the entire problem this field exists to solve.
-    CURRENT_SCHEMA_VERSION: ClassVar[int] = 183
+    CURRENT_SCHEMA_VERSION: ClassVar[int] = 185
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.
@@ -2476,6 +2476,10 @@ class Game(
     #: counts ("for each <type> card in your graveyard", "card types among
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
+    #: 185 (184 is taken by another branch): "has base power and toughness N/N,
+    #: gains <keyword>, and is a <creature type>" sets the creature types (CR
+    #: 205.1a), "untap this land instead" offers the untap, and "if any of that
+    #: mana is spent on" reads as a spend effect; an older dump did nothing.
     #: 183: automatic payment leaves out the mana the spell's own trigger wants
     #: unspent (`ManaSpend.keep_unspent`), so a replayed cast taps other permanents.
     #: 182: automatic payment picks other sources (least life lost, then the most
