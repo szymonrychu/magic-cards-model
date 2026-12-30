@@ -5138,6 +5138,12 @@ def _activated_ability_zone(
     return None, None
 
 
+#: "Remove ten oil counters from among permanents you control and sacrifice
+#: The Filigree Sylex": two costs joined by "and" (CR 601.2h, paid in the
+#: printed order, so the counters may come off what is then sacrificed).
+_FROM_AMONG_AND_SACRIFICE = re.compile(r"(?<= you control) and (?=sacrifice )", re.IGNORECASE)
+
+
 def _parse_activated(text: str, common: dict) -> ActivatedAbility | None:
     """Split at the first colon that is not inside quotes (CR 602.1a).
 
@@ -5177,7 +5183,11 @@ def _parse_activated(text: str, common: dict) -> ActivatedAbility | None:
     reveal = _REVEAL_ANY_NUMBER_PREAMBLE.match(effect_text)
     add_text = effect_text[reveal.end() :] if reveal is not None else effect_text
     add = _ADD.match(_CHOOSE_A_COLOR_PREAMBLE.sub("", add_text)) or _EACH_COLOR_ADD.match(add_text)
-    cost_parts = _merge_disjunctive_sacrifice_cost(_split_top_level(cost))
+    cost_parts = [
+        piece
+        for part in _merge_disjunctive_sacrifice_cost(_split_top_level(cost))
+        for piece in _FROM_AMONG_AND_SACRIFICE.split(part)
+    ]
     costs = [_classify_cost(part) for part in cost_parts]
     # CR 606.2 makes an ability a loyalty ability when a loyalty symbol is in
     # its cost, and CR 107.7 prints the symbol as the whole cost, so a single

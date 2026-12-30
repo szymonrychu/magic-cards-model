@@ -1666,6 +1666,47 @@ def _parse_copy_this_spell_clause(clause: str, *, for_spell: bool) -> TargetedCl
     return effect
 
 
+_COPY_SELF_IF_CAST_FROM_GRAVEYARD_RE = re.compile(
+    r"^if this spell was cast from (?:a|your) graveyard, you may copy this spell and may choose "
+    r"(?:a new target|new targets) for the copy\.?$",
+    re.IGNORECASE,
+)
+
+
+@MIXED_CLAUSE.rung("s34", for_spell=FORWARD)
+def _parse_copy_self_if_cast_from_graveyard_clause(
+    clause: str, *, for_spell: bool
+) -> TargetedClause | None:
+    """Sevinne's Reclamation: the resolving spell copies itself (CR 707.10,
+    707.10c) when it was cast from a graveyard (CR 601.2a); the copy was not
+    cast, so it never copies again."""
+    if not for_spell or _COPY_SELF_IF_CAST_FROM_GRAVEYARD_RE.fullmatch(clause.strip()) is None:
+        return None
+
+    def effect(game: "Game", spell: CardState) -> None:
+        record = game.cast_record(spell)
+        if record.is_copy or record.origin_zone is not Zone.GRAVEYARD:
+            return
+        controller = game.controller_of(spell).username
+        if not game.ask(
+            Decision(
+                kind=DecisionKind.MAY,
+                player=controller,
+                prompt=f"copy {spell.name}",
+                source=spell.name,
+                source_id=str(spell.id),
+            )
+        ):
+            return
+        copy = game.copy_spell(spell, controller)
+        if copy is not None:
+            game.offer_new_targets_for_copy(
+                copy, controller, source_name=spell.name, source_id=str(spell.id)
+            )
+
+    return effect
+
+
 #: CR 115.7a/115.7b/115.7c: "[You may] change the target of target <noun>
 #: [with a single target] [to this creature]." - Bolt Bend, Redirect
 #: Lightning and Ricochet Trap ("the target", CR 115.7a), Hydroelectric

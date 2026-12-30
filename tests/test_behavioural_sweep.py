@@ -5428,10 +5428,6 @@ KNOWN_ENGINE_GAPS: dict[str, str] = {
     "Illuminated Folio #0 [activated]": (
         "cost 'Reveal two cards from your hand that share a color' cannot be built"
     ),
-    "The Filigree Sylex #2 [activated]": (
-        "cost 'Remove ten oil counters from among permanents you control and "
-        "sacrifice The Filigree Sylex' cannot be built"
-    ),
 }
 
 
@@ -6085,7 +6081,12 @@ def _prepare(scenario: PlayedScenario, source: CardState, ability: ActivatedAbil
         if named is not None and not chosen and not source.name.lower().startswith(named.strip()):
             continue  # CR 201.5: a name in its own cost is the source itself
         game.add_counters(source, match.group(1), 5)
-    if "counters from among" in cost:
+    named_kind = re.search(r"remove (\w+) ([\w+/-]+) counters from among permanents", cost)
+    if named_kind is not None:
+        # "Remove ten oil counters from among permanents you control": all of
+        # them on the source, which is one of those permanents (CR 118.3).
+        game.add_counters(source, named_kind.group(2), parse_count(named_kind.group(1)))
+    elif "counters from among" in cost:
         # "Remove three counters from among other creatures you control"
         # (Tekuthal): counters on a permanent other than the source (CR 118.3).
         donor = next(

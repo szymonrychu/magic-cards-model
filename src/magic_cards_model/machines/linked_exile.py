@@ -222,7 +222,8 @@ _GROUP_STAT_RE = re.compile(
 _TWO_TYPES_RE = re.compile(r"^(?P<a>[a-z]+s) and (?P<b>[a-z]+s)(?P<rest>(?: .+)?)$", re.IGNORECASE)
 
 _EXILE_ALL_UNTIL_LEAVES_RE = re.compile(
-    rf"^exile all (?P<group>.+?) until this (?P<type>{_LINKED_EXILE_PERMANENT_TYPE}) leaves "
+    rf"^exile (?:all|each) (?P<group>.+?) until this "
+    rf"(?P<type>{_LINKED_EXILE_PERMANENT_TYPE}) leaves "
     r"the battlefield\.?$",
     re.IGNORECASE,
 )

@@ -109,6 +109,10 @@ _TARGETING_CONTROLLER_COST_INCREASE = re.compile(
     r"[Ss]pells your opponents cast that target you or a permanent you control cost "
     r"\{(?P<amount>\d+)\} more to cast\."
 )
+#: Defense Grid: the tax spares a spell cast during its controller's turn.
+_OFF_TURN_COST_INCREASE = re.compile(
+    r"^Each spell costs \{(?P<amount>\d+)\} more to cast except during its controller's turn\.$"
+)
 _PER_SPELL_COST_INCREASE = re.compile(
     r"Each spell a player casts costs \{(?P<amount>\d+)\} more to cast for each "
     r"other spell that player has cast this turn\."
@@ -326,6 +330,13 @@ def _unconditional_cost_modifier_effect(text: str) -> CostModifierEffect | None:
     if match is not None:
         return CostModifierEffect(
             kind=CostModifierKind.NAMED_INCREASE, amount=int(match.group("amount"))
+        )
+    match = _OFF_TURN_COST_INCREASE.match(text)
+    if match is not None:
+        return CostModifierEffect(
+            kind=CostModifierKind.FLAT_INCREASE,
+            amount=int(match.group("amount")),
+            spares_own_turn=True,
         )
     match = _NAMED_COST_DECREASE.search(text)
     if match is not None:

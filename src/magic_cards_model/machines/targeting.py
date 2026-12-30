@@ -749,6 +749,9 @@ class TargetRequirement(EngineModel):
     requirement's own caster, not the candidate spell's controller."""
 
     distinct_controllers: bool = False
+    #: "from a single graveyard" (Unlicensed Hearse): every target of this
+    #: requirement is a card in the same player's graveyard (CR 601.2c).
+    same_graveyard: bool = False
     """"Choose two target creatures controlled by different players" (Run Away
     Together) - a restriction *across* this requirement's targets rather than
     on any one of them, so it cannot be answered by `rejects`, which only ever
@@ -2966,6 +2969,15 @@ class TargetingProfile(EngineModel):
                     f"{requirement.phrase} need targets that each have a different mana value, "
                     f"and {target} would repeat {seen_mana_value:g} (CR 601.2c)"
                 )
+        graveyard: str | None = None
+        if requirement.same_graveyard and across is not None:
+            graveyard = getattr(target, "owner", None)
+            chosen = across.get(("graveyard", id(requirement)))
+            if graveyard is not None and chosen is not None and graveyard != chosen:
+                return (
+                    f"{requirement.phrase} need targets from a single graveyard, "
+                    f"and {target} is in {graveyard}'s (CR 601.2c)"
+                )
         controller: str | None = None
         if requirement.distinct_controllers and controllers is not None:
             found = getattr(target, "controller_or_owner", None) or getattr(
@@ -3029,6 +3041,8 @@ class TargetingProfile(EngineModel):
             if reference in already:
                 return f"{requirement.phrase} cannot choose {target} twice (CR 115.3)"
             already.add(reference)
+        if graveyard is not None and across is not None:
+            across[("graveyard", id(requirement))] = graveyard
         if controller is not None and controllers is not None:
             controllers.setdefault(id(requirement), set()).add(controller)
         if types is not None and shared_types is not None:
@@ -3211,7 +3225,7 @@ _PLACEHOLDER = "\x00"
 #: (CR 115.7d). It names no requirement of its own, so it is dropped before the
 #: templates are read rather than left to fail the parse.
 _RETARGETING = re.compile(
-    r"\bchoose\s+new\s+targets?\b|\bchange\s+(?:a|any|the)\s+targets?\b", re.IGNORECASE
+    r"\bchoose\s+(?:a\s+)?new\s+targets?\b|\bchange\s+(?:a|any|the)\s+targets?\b", re.IGNORECASE
 )
 
 #: "target spell **that targets** an artifact or creature you control"
@@ -5332,6 +5346,15 @@ def _excludes_source(prefix: str) -> bool:
 _SUBTYPE_WORD_RE = re.compile(r"^[A-Z][a-zA-Z]*(?:-[A-Z][a-zA-Z]*)*$")
 
 
+def _basic_land_type(raw: str) -> str | None:
+    """The CR 305.6 basic land type a capitalized word names, lower-cased:
+    "Forest", "Forests" (Nissa, Worldwaker), "Plains" (itself its plural)."""
+    if raw in BASIC_LAND_TYPES:
+        return raw.lower()
+    singular = raw.removesuffix("s")
+    return singular.lower() if singular in BASIC_LAND_TYPES else None
+
+
 def _is_bare_subtype_word(raw: str, lowered: str) -> bool:
     """Whether one word, as originally capitalized, is a CR 205.3m creature
     type standing in for the elided noun "creature" - the single-item case
@@ -5356,7 +5379,7 @@ def _is_bare_subtype_word(raw: str, lowered: str) -> bool:
         lowered in _ALL_NOUNS
         or lowered in _SUPERTYPE_NOUNS
         or lowered in _COLOR_WORDS
-        or raw in BASIC_LAND_TYPES
+        or _basic_land_type(raw) is not None
     )
 
 
@@ -5426,14 +5449,14 @@ def _read_one_compound_item(raw_item: list[str], lower_item: list[str]) -> dict[
             "required_subtypes": frozenset(),
             "required_colors": frozenset(colors),
         }
-    if remaining_raw[0] in BASIC_LAND_TYPES:
+    if (land_type := _basic_land_type(remaining_raw[0])) is not None:
         # CR 305.6's five basic land types, standing in for the elided noun
         # "land" - Nissa's Defeat's own "target Forest" among its own
         # compound list, the land-subtype twin of the creature-type elision
         # `_is_bare_subtype_word` reads below.
         return {
             "card_types": frozenset({Type.LAND}),
-            "required_subtypes": frozenset({word}),
+            "required_subtypes": frozenset({land_type}),
             "required_colors": frozenset(colors),
         }
     if _is_bare_subtype_word(remaining_raw[0], word):
@@ -6056,7 +6079,7 @@ def _read_phrase(prefix: str, suffix: str, *, strict: bool = False) -> TargetReq
                 excludes_source = True
             index += 1
             continue
-        elif raw_words[index] in BASIC_LAND_TYPES and (
+        elif (land_type := _basic_land_type(raw_words[index])) is not None and (
             index + 1 >= len(words) or words[index + 1] in {"or", "and", ","}
         ):
             # CR 305.6's five basic land types, standing in for the elided
@@ -6074,7 +6097,7 @@ def _read_phrase(prefix: str, suffix: str, *, strict: bool = False) -> TargetReq
             # "target Forest card in your graveyard" from swallowing a real
             # following noun the way `_is_bare_subtype_word`'s own docstring
             # already guards against for creature types.
-            required_subtypes.add(word)
+            required_subtypes.add(land_type)
             card_types.add(Type.LAND)
             subtype_elided_types.add(Type.LAND)
             allows_cards = True
@@ -6199,6 +6222,7 @@ def _read_phrase(prefix: str, suffix: str, *, strict: bool = False) -> TargetReq
             comparison_x_definition = where_x.group("expression").strip()
             rest = rest[: where_x.start()].strip()
 
+    same_graveyard = False
     distinct_controllers, rest = _extract_distinct_controllers(rest)
 
     share_a_card_type, rest = _extract_share_a_card_type(rest)
@@ -6282,6 +6306,7 @@ def _read_phrase(prefix: str, suffix: str, *, strict: bool = False) -> TargetReq
         else:
             zones = {_ZONES[zone_match.group("zone").lower()]}
             whose = zone_match.group("whose")
+            same_graveyard = zones == {Zone.GRAVEYARD} and (whose or "").lower().endswith("single")
             if whose is not None and whose.lower() == "your":
                 controller = ControllerRestriction.YOU
             elif whose is not None and ("opponent" in whose.lower() or whose.lower() == "their"):
@@ -6531,6 +6556,7 @@ def _read_phrase(prefix: str, suffix: str, *, strict: bool = False) -> TargetReq
         comparison_count=comparison_count,
         comparison_x_definition=comparison_x_definition,
         distinct_controllers=distinct_controllers,
+        same_graveyard=same_graveyard,
         distinct_mana_values=distinct_mana_values,
         share_a_card_type=share_a_card_type,
         total_mana_value_at_most=total_mana_value_at_most,

@@ -25,6 +25,7 @@ and counters on arrival.
 
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Type, Zone
+from magic_cards_model.models.card_state import Counter
 
 from .harness import Scenario
 
@@ -244,3 +245,80 @@ def test_awakening_keeps_an_artifact_creatures_own_types():
     chars = _chars(scenario, thopter)
     assert {"Thopter", "Spirit"} <= set(chars.subtypes)
     assert (chars.power, chars.toughness) == (1, 1)
+
+
+# -- creature cards of a linked exile pile (CR 607.2a) ------------------------
+
+
+def _to_next_main(scenario, username="alice"):
+    """Pass turns until `username`'s next precombat main phase."""
+
+    def there():
+        return scenario.step is Step.PRECOMBAT_MAIN and scenario.game.turn.active_player == username
+
+    start = scenario.game.turn.turns_taken
+    while not (there() and scenario.game.turn.turns_taken > start):
+        scenario.advance()
+
+
+def test_ghost_vacuum_returns_only_the_creature_cards_it_exiled_as_spirits():
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            battlefield=["Ghost Vacuum"] + ["Plains"] * 6,
+            library=["Island"] * 5,
+        )
+        .player("bob", graveyard=["Grizzly Bears", "Shock"], library=["Island"] * 5)
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    vacuum = scenario.find("Ghost Vacuum", Zone.BATTLEFIELD)
+    bears = scenario.find("Grizzly Bears", Zone.GRAVEYARD, "bob")
+    shock = scenario.find("Shock", Zone.GRAVEYARD, "bob")
+
+    for card in (bears, shock):
+        scenario.will_choose_targets(card)
+        scenario.activate(vacuum)
+        scenario.pass_until_resolved()
+        assert card.zone is Zone.EXILE
+        _to_next_main(scenario)
+
+    scenario.activate(vacuum, *scenario.untapped_sources(*["Plains"] * 6), index=1)
+    scenario.pass_until_resolved()
+
+    assert vacuum.zone is Zone.GRAVEYARD
+    assert shock.zone is Zone.EXILE
+    assert bears.zone is Zone.BATTLEFIELD
+    assert scenario.game.controller_of(bears).username == "alice"
+    chars = _chars(scenario, bears)
+    assert (chars.power, chars.toughness) == (1, 1)
+    assert {"Spirit", "Bear"} <= set(chars.subtypes)
+    assert "Flying" in chars.abilities
+
+
+def test_ashiok_puts_an_exiled_creature_card_of_mana_value_x_as_a_nightmare():
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Ashiok, Nightmare Weaver"], library=["Island"] * 5)
+        .player("bob", library=["Grizzly Bears", "Craw Wurm", "Island", "Island", "Island"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    ashiok = scenario.find("Ashiok, Nightmare Weaver", Zone.BATTLEFIELD)
+    ashiok.add_counters(Counter.LOYALTY, 3)
+    scenario.will_choose_targets(scenario.player("bob"))
+    scenario.activate(ashiok, index=0)
+    scenario.pass_until_resolved()
+    _to_next_main(scenario)
+    bears = scenario.find("Grizzly Bears", Zone.EXILE, None)
+
+    scenario.activate(ashiok, index=1, x_value=2)
+    scenario.pass_until_resolved()
+
+    assert bears.zone is Zone.BATTLEFIELD
+    assert scenario.game.controller_of(bears).username == "alice"
+    chars = _chars(scenario, bears)
+    assert {"Nightmare", "Bear"} <= set(chars.subtypes)
+    assert (chars.power, chars.toughness) == (2, 2)
+    assert scenario.find("Craw Wurm", Zone.EXILE, None)

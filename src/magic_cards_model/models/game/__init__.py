@@ -2026,7 +2026,7 @@ class Game(
     #: change qualifies, bump it: a spurious bump costs a discarded stale
     #: snapshot on the next decode; a missed one costs a wrong game nobody
     #: detects, which is the entire problem this field exists to solve.
-    CURRENT_SCHEMA_VERSION: ClassVar[int] = 189
+    CURRENT_SCHEMA_VERSION: ClassVar[int] = 190
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.
@@ -2476,6 +2476,10 @@ class Game(
     #: counts ("for each <type> card in your graveyard", "card types among
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
+    #: 190: reported cards (S-833): `CastingRuleKind.NAMED_CANT_CAST` and
+    #: `CastingRuleEffect.spell_name`; several printed abilities that resolved
+    #: as nothing now resolve; `TargetRequirement.same_graveyard` ("from a
+    #: single graveyard").
     #: 189: a "choose one that hasn't been chosen" mode is used up only once its
     #: ability is on the stack, not by a refused activation (CR 734.1), so a
     #: replayed command log can differ.

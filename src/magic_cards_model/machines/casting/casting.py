@@ -593,8 +593,17 @@ def why_cannot_cast_self_restriction(spell: CardState, caster: str, game: Any = 
     return None
 
 
+#: The keywords that cast a card face down (CR 702.37c, CR 702.168b).
+FACE_DOWN_KEYWORDS = ("morph", "megamorph", "disguise")
+
+
 def why_cannot_cast_restriction(
-    spell: CardState, caster: str, game: Any = None, *, face: str | None = None
+    spell: CardState,
+    caster: str,
+    game: Any = None,
+    *,
+    face: str | None = None,
+    face_down: bool = False,
 ) -> str | None:
     """CR 611.1: why a rules-modifying continuous effect refuses this cast
     outright, or None.
@@ -618,6 +627,10 @@ def why_cannot_cast_restriction(
     Orim's Chant's "can't cast spells at all", and a zone prohibition with no
     type word (Grafdigger's Cage) catches every spell whichever face is named,
     so neither can disagree with itself across the halves of one card.
+
+    `face_down` asks about a face-down cast: a colorless creature spell with
+    no name, subtypes or mana cost (CR 702.37c, CR 702.168b), and only what
+    applies to those characteristics applies to it (CR 708.4).
     """
     if game is None:
         return None
@@ -640,15 +653,30 @@ def why_cannot_cast_restriction(
     combat_lockdown_source = combat_lockdown_restriction_source(game)
     if combat_lockdown_source is not None:
         return f"{combat_lockdown_source} says players can't cast spells during combat (CR 506.1)"
-    types = spell.types_as_a_spell(types_being_cast(spell.card, face))
+    types = (
+        (Type.CREATURE,)
+        if face_down
+        else spell.types_as_a_spell(types_being_cast(spell.card, face))
+    )
     restriction = restricted_from_noncreature_casting(game, caster)
     if restriction is not None and Type.CREATURE not in types:
         return (
             f"{restriction.source_name} says {caster} can't cast noncreature spells "
             f"this turn (CR 611.1)"
         )
+    cast_name = face or spell.card.name.split(" // ")[0]
+    for effect in () if face_down else game.casting_rule_effects:
+        if (
+            effect.kind == CastingRuleKind.NAMED_CANT_CAST
+            and effect.restricted_player == caster
+            and effect.spell_name == cast_name
+        ):
+            return (
+                f"{effect.source_name} says {caster} can't cast spells named {cast_name} "
+                f"(CR 601.3, CR 101.2)"
+            )
     targeted = targeted_cant_cast_restriction(
-        game, caster, spell_types=types, spell_subtypes=spell.subtypes
+        game, caster, spell_types=types, spell_subtypes=() if face_down else spell.subtypes
     )
     if targeted is not None and targeted.kind == CastingRuleKind.SPELL_COUNT_CANT_CAST:
         return (
@@ -682,7 +710,7 @@ def why_cannot_cast_restriction(
         )
     from ..static_cast_bans import spell_ban_reason
 
-    return spell_ban_reason(game, spell, caster, face, types)
+    return spell_ban_reason(game, spell, caster, face, types, face_down=face_down)
 
 
 def why_mana_cost_unpayable(
@@ -885,6 +913,14 @@ class Casting(EngineModel):
     - flashback beside Kess, Dissident Mage's grant - keeps the card's own
     timing, so `cast()` raises the refusal unless the option used is one that
     answers timing itself (`keyword_answers_timing`)."""
+    face_up_refusals: dict[str, str] = Field(default_factory=dict)
+    """A prohibition on the face-up spell set aside at the proposal because the
+    card may also be cast face down, which it does not reach (CR 708.4), keyed
+    like `face_cast_refusals`. `determine_cost` raises it unless the keyword
+    used casts it face down."""
+    face_down_refusals: dict[str, str] = Field(default_factory=dict)
+    """The converse: a prohibition on the face-down spell only (Void Winnower
+    and its mana value 0)."""
     keyword_answers_timing: bool = False
     """Whether `keyword_used`'s option decides its own timing in
     `KeywordCastOption.why_not` - what lets `cast()` drop a held
@@ -1254,6 +1290,17 @@ class Casting(EngineModel):
             and Type.INSTANT not in self.spell.types_as_a_spell(types_being_cast(self.spell.card))
         )
         options = castable_faces(self.spell.card) if self.face is None else (self.face,)
+        # CR 702.37c: from any zone the card could normally be cast from.
+        may_be_face_down = any(
+            option.keyword.lower() in FACE_DOWN_KEYWORDS
+            and (
+                option.zone is self.origin_zone
+                or option.reaches_permitted_cast(
+                    self.spell, self.caster, self.origin_zone, self.game
+                )
+            )
+            for option in keyword_cast_options(self.spell.card)
+        )
         refusals: dict[str, str] = {}
         # CR 712.11c: a card cast transformed is evaluated as its back face.
         back_face = self.spell.card.back_face if self.transformed else None
@@ -1307,9 +1354,21 @@ class Casting(EngineModel):
                     timing = None
                 elif window_refusal:
                     timing = f"{timing}; and {window_refusal}"
+            restricted = why_cannot_cast_restriction(
+                self.spell, self.caster, self.game, face=evaluated
+            )
+            if may_be_face_down:
+                face_down = why_cannot_cast_restriction(
+                    self.spell, self.caster, self.game, face=evaluated, face_down=True
+                )
+                if restricted is None and face_down is not None:
+                    self.face_down_refusals[option or ""] = face_down
+                elif restricted is not None and face_down is None:
+                    self.face_up_refusals[option or ""] = restricted
+                    restricted = None
             reason = (
                 timing
-                or why_cannot_cast_restriction(self.spell, self.caster, self.game, face=evaluated)
+                or restricted
                 or why_cannot_cast_self_restriction(self.spell, self.caster, self.game)
                 or aftermath_face_refusal(self.spell.card, evaluated, self.origin_zone)
             )
@@ -4584,6 +4643,7 @@ class Casting(EngineModel):
         choices: list[int | None] | None,
     ) -> CostPayment:
         self._claim_zone_permission_if_unannounced()
+        self._refuse_the_prohibited_way_of_casting()
         self._advance_to(CastingStep.COST_DETERMINED)
         if x_value is not None:
             self.x_value = x_value
@@ -4914,6 +4974,15 @@ class Casting(EngineModel):
         if key in self.timing_refusals_unless_flash_grant and self._flash_grant_claimed():
             return
         raise ValueError(refusal)
+
+    def _refuse_the_prohibited_way_of_casting(self) -> None:
+        """The prohibition set aside at the proposal, now that CR 601.2b has
+        settled whether the spell is face down."""
+        face_down = (self.keyword_used or "").lower() in FACE_DOWN_KEYWORDS
+        refusals = self.face_down_refusals if face_down else self.face_up_refusals
+        refusal = refusals.get(self.face or "")
+        if refusal is not None:
+            raise ValueError(refusal)
 
     def _refuse_unless_timing_window_claimed(self) -> None:
         """CR 117.1a's refusal, set aside at the proposal because a timing
@@ -5278,7 +5347,7 @@ class Casting(EngineModel):
         """
         if self.keyword_used is None:
             return
-        if self.keyword_used.lower() not in ("morph", "megamorph", "disguise"):
+        if self.keyword_used.lower() not in FACE_DOWN_KEYWORDS:
             return
         characteristics = face_down_characteristics(self.spell.card)
         if characteristics is not None:

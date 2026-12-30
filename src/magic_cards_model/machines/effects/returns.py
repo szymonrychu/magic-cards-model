@@ -20,6 +20,7 @@ from ...numbers import (
 from ..abilities import (
     TriggerEvent,
 )
+from ..casting_restrictions import CastingRuleEffect, CastingRuleKind
 from ..decisions import Decision, DecisionKind, source_id_of
 from ..delayed import (
     ANAPHORIC_TIMING_STEPS,
@@ -132,6 +133,7 @@ def _return_as_creature(
     rider: _CreatureRider | None,
     *,
     counters: int = 0,
+    counter_kind: str = "+1/+1",
 ) -> None:
     """Put `card` onto the battlefield under the resolving object's
     controller, then - as part of the same event (`Game.entering_together`)
@@ -147,13 +149,13 @@ def _return_as_creature(
     from ..layers import AddSubtype, AddType, Modification, SetCreatureTypes
 
     controller = game.controller_of(stack_object).username
-    source_name = stack_object.name
+    source_name = getattr(stack_object, "source_name", None) or stack_object.name
     with game.entering_together():
         game.put_onto_battlefield(card, controller)
         if card.zone is not Zone.BATTLEFIELD:
             return
         if counters:
-            game.add_counters(card, "+1/+1", counters, putter=controller)
+            game.add_counters(card, counter_kind, counters, putter=controller)
         if rider is None:
             return
         store = continuous_effects(game)
@@ -190,18 +192,100 @@ def _return_as_creature(
             )
             for keyword in rider.keywords
         )
-        effects.append(
-            ContinuousEffect(
-                description=f"{source_name}: {card.name} is {rider.power}/{rider.toughness}",
-                layer=Layer.POWER_TOUGHNESS,
-                sublayer=Sublayer.SET,
-                timestamp=timestamp,
-                selector=selector,
-                modification=set_power_toughness(rider.power, rider.toughness),
+        if rider.power is not None and rider.toughness is not None:
+            effects.append(
+                ContinuousEffect(
+                    description=f"{source_name}: {card.name} is {rider.power}/{rider.toughness}",
+                    layer=Layer.POWER_TOUGHNESS,
+                    sublayer=Sublayer.SET,
+                    timestamp=timestamp,
+                    selector=selector,
+                    modification=set_power_toughness(rider.power, rider.toughness),
+                )
             )
-        )
         for built in effects:
             store.add(built, game)
+
+
+#: "Put each creature card exiled with this artifact onto the battlefield under
+#: your control with a flying counter on it. Each of them is a 1/1 Spirit in
+#: addition to its other types." (Ghost Vacuum) and "Put a creature card with
+#: mana value X exiled with Ashiok onto the battlefield under your control.
+#: That creature is a Nightmare in addition to its other types." (Ashiok,
+#: Nightmare Weaver): creature cards of the source's linked pile (CR 607.2a).
+_PUT_LINKED_CREATURES_AS_RE = re.compile(
+    r"^(?:return|put) (?P<quantifier>a|each) creature card"
+    r"(?: with mana value (?P<value>\d+|x))? exiled with [\w' ]+? (?:on)?to the battlefield "
+    r"under your control"
+    r"(?: with (?P<counter_n>a|an|two|three) (?P<counter>[a-z0-9+/ -]+?) counters? on "
+    r"(?:it|them))?\. (?:each of them|that creature|they) (?:is|are) (?:an? )?"
+    r"(?:(?P<power>\d+)/(?P<toughness>\d+) )?(?P<subtype>[a-z]+) in addition to "
+    r"(?:its|their) other types\.?$",
+    re.IGNORECASE,
+)
+
+
+@ABILITY_TEXT.rung("s14")
+def _parse_put_linked_creatures_as_clause(text: str) -> AbilityEffect | None:
+    """`_PUT_LINKED_CREATURES_AS_RE`'s shape, or `None`. "A creature card" is
+    the controller's choice as the ability resolves (CR 608.2d)."""
+    match = _PUT_LINKED_CREATURES_AS_RE.fullmatch(collapsed(text.strip()))
+    if match is None:
+        return None
+    every_one = match.group("quantifier").lower() == "each"
+    value = match.group("value")
+    counter = match.group("counter")
+    counter_kind = None if counter is None else _counter_kind(counter)
+    amount = 0 if counter is None else parse_count(match.group("counter_n").lower()) or 0
+    power = match.group("power")
+    rider = _CreatureRider(
+        None if power is None else int(power),
+        None if power is None else int(match.group("toughness")),
+        (match.group("subtype").capitalize(),),
+        (),
+        (),
+        True,
+    )
+
+    def effect(game: "Game", ability: AbilityOnStack) -> None:
+        if ability.source_id is None:
+            return
+        wanted = None
+        if value is not None:
+            wanted = ability.x_value if value.lower() == "x" else int(value)
+        candidates = [
+            card
+            for card in game.cards_exiled_with(ability.source_id, ability.source_stamp)
+            if card.zone is Zone.EXILE
+            and Type.CREATURE in card.types
+            and (wanted is None or card.mana_value == wanted)
+        ]
+        if not every_one and len(candidates) > 1:
+            answer = game.ask(
+                Decision(
+                    kind=DecisionKind.CHOOSE_CARDS,
+                    player=game.controller_of(ability).username,
+                    prompt="choose a creature card to put onto the battlefield",
+                    source=ability.source_name,
+                    amount=1,
+                    cards=tuple(card.id for card in candidates),
+                    source_id=source_id_of(ability),
+                )
+            )
+            assert isinstance(answer, tuple)
+            candidates = [card for card in candidates if card.id in answer]
+        with game.entering_together():  # CR 603.6a
+            for card in candidates:
+                _return_as_creature(
+                    game,
+                    ability,
+                    card,
+                    rider,
+                    counters=amount,
+                    counter_kind=counter_kind or "+1/+1",
+                )
+
+    return effect
 
 
 @ABILITY_TEXT.rung("s14")
@@ -649,6 +733,48 @@ _RETURN_A_LAND_YOU_CONTROL_RE = re.compile(
     r"(?:its|their) owner'?s hand\.?$",
     re.IGNORECASE,
 )
+
+
+_BOUNCE_AND_BAN_NAME_RE = re.compile(
+    r"^return (?P<phrase>target [^.]+?) to its owner'?s hand\. that (?:creature|permanent|card)'?s "
+    r"owner can'?t cast spells with the same name as that (?:creature|permanent|card) until your "
+    r"next turn\.?$",
+    re.IGNORECASE,
+)
+
+
+@ABILITY_TEXT.rung("s14")
+@SPELL_TEXT.rung("s14")
+def _parse_return_then_ban_that_name_clause(text: str) -> TargetedClause | None:
+    """Reflector Mage: the bounce, then its owner can't cast that name (CR
+    201.2) until the controller's next turn (CR 611.2a). The name is read as
+    the object last existed on the battlefield (CR 608.2h)."""
+    match = _BOUNCE_AND_BAN_NAME_RE.fullmatch(collapsed(_strip_non_effect_preamble(text)))
+    if match is None:
+        return None
+
+    def effect(game: "Game", stack_object: "StackObject") -> None:
+        controller = game.controller_of(stack_object).username
+        for target in game.resolve_targets(stack_object):
+            if not isinstance(target, CardState):
+                continue
+            name = game.characteristics_of(target).name
+            owner = target.owner
+            game.return_to_hand(target)
+            if name:
+                game.casting_rule_effects.append(
+                    CastingRuleEffect(
+                        kind=CastingRuleKind.NAMED_CANT_CAST,
+                        controller=controller,
+                        source_name=_permanent_id_and_name(stack_object, for_spell=False)[1],
+                        duration=Duration.UNTIL_YOUR_NEXT_TURN,
+                        until_next_turn_of=controller,
+                        restricted_player=owner,
+                        spell_name=name,
+                    )
+                )
+
+    return effect
 
 
 @MIXED_CLAUSE.rung("s34", for_spell=FORWARD)
@@ -1208,7 +1334,7 @@ def _parse_put_creature_from_hand_attacking_then_return(text: str) -> AbilityEff
 #: of Condemnation, Astral Drift all print it verbatim).
 _RETURN_TO_BATTLEFIELD_OWNER_RE = re.compile(
     r"^(?:if you do, )?return (?:it|that card|that creature|that permanent|them"
-    r"|those (?:cards|creatures|permanents)) to the battlefield "
+    r"|those (?:cards|creatures|permanents)|the exiled cards?) to the battlefield "
     # ecl-T8: Morningtide's Light's own "... tapped under their owners'
     # control" - the identical optional "tapped" rider several other
     # zone-return shapes in this module already carry.

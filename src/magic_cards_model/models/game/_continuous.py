@@ -1748,6 +1748,8 @@ class ContinuousMixin:
                     if floor is None or effect.amount > floor:
                         floor = effect.amount
                 elif effect.kind is CostModifierKind.FLAT_INCREASE:
+                    if effect.spares_own_turn and caster == self.active_player.username:
+                        continue
                     if (
                         effect.excludes_type is not None
                         and effect.excludes_type in spell.types_as_a_spell(spell.card.types)
