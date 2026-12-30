@@ -1962,7 +1962,14 @@ class CastingMixin:
             )
         from ...machines.static_cast_bans import land_play_ban_reason
 
-        return land_play_ban_reason(self, username)
+        reason = land_play_ban_reason(self, username)
+        if reason is not None or land is None:
+            return reason
+        from ...machines.replacement import cant_enter_reason
+
+        # CR 614.17: a land that can't enter the battlefield can't be played,
+        # so the land drop is not spent on it.
+        return cant_enter_reason(self, land)
 
     def play_permission_for(
         self: "Game", card: CardState, player: str, action: PlayAction = PlayAction.CAST

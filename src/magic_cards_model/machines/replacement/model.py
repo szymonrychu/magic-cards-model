@@ -2486,6 +2486,22 @@ def _effect_options(tier: list[ApplicableEffect]) -> tuple[str, ...]:
     return tuple(options)
 
 
+def cant_enter_reason(game: "Game", card_state: CardState) -> str | None:
+    """Why this card can't enter the battlefield from its zone, or None (CR 614.17d)."""
+    from .enters import _cant_enter
+
+    event = ReplaceableEvent(
+        kind=EventKind.ENTERS_BATTLEFIELD,
+        card=card_state,
+        origin=card_state.zone,
+        destination=Zone.BATTLEFIELD,
+    )
+    for effect in applicable_effects(game, event):
+        if effect.apply is _cant_enter:
+            return f"{card_state.name} can't enter the battlefield: {effect.label}"
+    return None
+
+
 def apply_replacements(game: "Game", event: ReplaceableEvent) -> ReplaceableEvent:
     """Run an event through every replacement effect that applies (CR 616.1).
 

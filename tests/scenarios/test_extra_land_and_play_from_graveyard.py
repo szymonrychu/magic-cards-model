@@ -235,3 +235,91 @@ def test_mole_man_allows_a_land_to_be_played_from_the_graveyard():
     forest = scenario.play_land("Forest", from_zone=Zone.GRAVEYARD)
 
     assert forest.zone is Zone.BATTLEFIELD
+
+
+# -- the Valakut deck's land permissions ---------------------------------------
+
+
+def _valakut_board(*, hand=(), battlefield=(), library=(), graveyard=()):
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=list(hand),
+            battlefield=list(battlefield),
+            library=list(library),
+            graveyard=list(graveyard),
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    return scenario
+
+
+def _settle(scenario):
+    scenario.game.put_triggers_on_stack()
+    while scenario.game.stack:
+        scenario.pass_until_resolved()
+
+
+def test_dryad_and_icetill_explorer_each_add_a_land_play():
+    """CR 305.2: the two permissions add up to three lands a turn."""
+    scenario = _valakut_board(
+        hand=["Forest"] * 4, battlefield=["Dryad of the Ilysian Grove", "Icetill Explorer"],
+        library=["Grizzly Bears"] * 4,
+    )
+
+    for _ in range(3):
+        scenario.play_land("Forest")
+        _settle(scenario)
+    with pytest.raises(ValueError):
+        scenario.play_land("Forest")
+
+
+def test_a_fetch_played_from_the_graveyard_can_be_played_again():
+    scenario = _valakut_board(
+        battlefield=["Icetill Explorer"],
+        graveyard=["Wooded Foothills"],
+        library=["Grizzly Bears", "Mountain"],
+    )
+    fetch = scenario.play_land("Wooded Foothills", from_zone=Zone.GRAVEYARD)
+    scenario.pass_until_resolved()
+    scenario.will_choose_cards(scenario.find("Mountain", Zone.LIBRARY, "alice"))
+
+    scenario.activate(fetch)
+    _settle(scenario)
+
+    assert fetch.zone is Zone.GRAVEYARD
+    assert scenario.find("Mountain", Zone.BATTLEFIELD)
+    scenario.play_land("Wooded Foothills", from_zone=Zone.GRAVEYARD)
+
+
+def test_a_land_surveilled_by_commercial_district_can_be_played_with_mole_man():
+    scenario = _valakut_board(
+        hand=["Commercial District"],
+        battlefield=["Mole Man, Moloid Master", "Dryad of the Ilysian Grove"],
+        library=["Stomping Ground"],
+    )
+    stomping = scenario.find("Stomping Ground", Zone.LIBRARY, "alice")
+    scenario.surveil_to_graveyard(stomping)
+    scenario.play_land("Commercial District")
+    _settle(scenario)
+    scenario.will_pay_the_life(False)
+
+    scenario.play_land("Stomping Ground", from_zone=Zone.GRAVEYARD)
+
+    assert stomping.zone is Zone.BATTLEFIELD
+
+
+def test_soulless_jailer_stops_the_decks_own_lands_returning_from_the_graveyard():
+    """CR 614.17: a land played from the graveyard would be a permanent card
+    entering the battlefield from there."""
+    scenario = _valakut_board(
+        battlefield=["Icetill Explorer", "Soulless Jailer"], graveyard=["Forest"]
+    )
+
+    with pytest.raises(ValueError):
+        scenario.play_land("Forest", from_zone=Zone.GRAVEYARD)
+
+    assert scenario.find("Forest", Zone.GRAVEYARD, "alice")
