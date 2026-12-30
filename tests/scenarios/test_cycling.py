@@ -441,3 +441,34 @@ def test_no_cycling_keyword_has_a_row_of_its_own():
     """Typecycling is dispatched by the keyword's shape - any "<type>cycling" -
     so no per-type row exists to forget a type in."""
     assert not [name for name in KEYWORD_EFFECTS if name.endswith("cycling")]
+
+
+@pytest.mark.parametrize("lands", [4, 5])
+def test_edge_of_autumn_finds_a_basic_land_only_with_four_or_fewer(lands):
+    """ "If you control four or fewer lands, search ... put it onto the
+    battlefield tapped"."""
+    scenario = board(
+        hand=["Edge of Autumn"], library=["Plains"], battlefield=["Forest"] * lands
+    ).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_and_resolve("Edge of Autumn", *scenario.untapped_sources("Forest", "Forest"))
+
+    found = [p for p in scenario.game.permanents_controlled_by("alice") if p.name == "Plains"]
+    assert [p.tapped for p in found] == ([True] if lands == 4 else [])
+
+
+def test_edge_of_autumn_cycles_by_sacrificing_a_land():
+    """CR 702.29a: the printed cost is a sacrifice, not mana."""
+    scenario = board(
+        hand=["Edge of Autumn"], library=["Lightning Bolt"], battlefield=["Forest"]
+    ).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    edge = scenario.find("Edge of Autumn", Zone.HAND, "alice")
+    forest = scenario.find("Forest", Zone.BATTLEFIELD, "alice")
+
+    scenario.cycle(edge, sacrificing=[forest])
+
+    assert edge.zone is Zone.GRAVEYARD
+    assert forest.zone is Zone.GRAVEYARD
+    assert [state.name for state in scenario.player("alice").hand] == ["Lightning Bolt"]
