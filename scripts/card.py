@@ -61,7 +61,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
-from multiprocessing import get_context
+from multiprocessing import current_process, get_context
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -545,6 +545,11 @@ def files_naming(identifiers: set[str]) -> dict[str, set[str]]:
     return found
 
 
+def _may_have_children() -> None:
+    """Pool workers are daemonic, so a test that starts a process would fail only here."""
+    current_process().daemon = False
+
+
 def execute(
     report: Report,
     checked: list[str],
@@ -580,7 +585,7 @@ def execute(
     tally: dict[str, int] = defaultdict(int)
     passed = 0
     # A fresh fork per ability and per file: one test file may not leak into the next.
-    with get_context("fork").Pool(WORKERS, maxtasksperchild=1) as pool:
+    with get_context("fork").Pool(WORKERS, _may_have_children, maxtasksperchild=1) as pool:
         abilities = [pool.apply_async(run_case, (job, deadline)) for job in jobs]
         suites = [
             pool.apply_async(run_file, (path, tuple(checked) if by_name else (), deadline))
