@@ -2479,6 +2479,10 @@ class Game(
     #: 187: cards a search puts onto the battlefield together enter as one event
     #: (CR 603.6a), so each entry trigger sees every newcomer; and playing a land
     #: that can't enter the battlefield (CR 614.17d) is now refused.
+    #: 186: "has base power and toughness N/N,
+    #: gains <keyword>, and is a <creature type>" sets the creature types (CR
+    #: 205.1a), "untap this land instead" offers the untap, and "if any of that
+    #: mana is spent on" reads as a spend effect; an older dump did nothing.
     #: 185: "other <subtype>s" in an entry trigger's intervening "if" is other than
     #: the permanent that entered, not the source (Valakut), and "If it was a
     #: <type> card, <two instructions>" resolves where it did nothing.

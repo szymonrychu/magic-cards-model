@@ -24,9 +24,7 @@ non-FRA, non-pool) is the off-set proof: the identical shape with a
 different antecedent (damage to each opponent, not a draw - which needed
 its own new `damage_each_opponent_for_spell`, since the existing "deals N
 damage to each opponent" reader was ability-only), a different searched
-creature type, and the literal printed name spelled out for the self-exile
-("exile Dragon's Approach") rather than "exile this spell" - proving the
-merge reads either self-reference wording and either antecedent shape.
+creature type - proving the merge reads either antecedent shape.
 
 Along the way, "a `<subtype>` creature card" (Sphinx's Approach's own
 consequence) surfaced a second, genuinely general gap: `_quality_word_
