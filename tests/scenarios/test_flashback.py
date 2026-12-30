@@ -291,3 +291,19 @@ def test_a_flashed_back_spell_is_exiled_instead_of_going_to_the_graveyard():
     looting = scenario.resolve_top()
 
     assert looting.zone is Zone.EXILE
+
+
+def test_otherworldly_gaze_flashed_back_surveils_and_is_exiled():
+    """CR 702.34a."""
+    scenario = board(
+        graveyard=["Otherworldly Gaze"], library=["Forest"], battlefield=["Island", "Island"]
+    ).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    casting = scenario.cast("Otherworldly Gaze", from_zone=Zone.GRAVEYARD)
+    casting.use_keyword("Flashback")
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources("Island", "Island"))
+    gaze = scenario.put_on_stack(casting)
+
+    scenario.resolve_top()
+
+    assert gaze.zone is Zone.EXILE

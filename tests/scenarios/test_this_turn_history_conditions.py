@@ -109,6 +109,22 @@ def test_haliya_does_not_draw_below_three_life_gained():
     assert len(scenario.player("alice").hand) == hand_before
 
 
+def test_haliya_gains_a_life_when_another_creature_of_yours_enters():
+    """CR 603.6a: "Haliya or another creature or artifact you control enters"."""
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Grizzly Bears"], battlefield=[HALIYA, "Forest", "Forest"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_and_resolve("Grizzly Bears", *scenario.untapped_sources("Forest", "Forest"))
+    scenario.pass_until_resolved()
+
+    assert scenario.player("alice").life == 21
+
+
 # ---------------------------------------------------------------------------
 # Proft's Eidetic Memory
 # ---------------------------------------------------------------------------

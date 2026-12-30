@@ -32,6 +32,7 @@ qualifier). `READERS` below is read at call time, never cached, so each
 family fills only its own module.
 """
 
+import functools
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -155,6 +156,7 @@ def read_condition(context: ConditionContext, text: str) -> bool | None:
     return _read_compound(context, clause)
 
 
+@functools.cache
 def claims(text: str) -> bool:
     """Whether some reader recognises `text`'s shape - a text-only check, with
     no game in sight, for a parser deciding what it can gate on. A compound is
