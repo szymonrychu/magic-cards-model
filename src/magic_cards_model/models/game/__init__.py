@@ -2479,6 +2479,8 @@ class Game(
     #: counts ("for each <type> card in your graveyard", "card types among
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
+    #: 199: a created token's keyword with a number or cost (`Firebending 4`)
+    #: reads as that keyword with a parameter, so it triggers (CR 702.189a).
     #: 197: "target creature deals N damage to itself" damages the target, not
     #: the source, and "permanents your opponents control lose hexproof and
     #: indestructible" applies, where an older dump resolved both differently;
@@ -2587,8 +2589,6 @@ class Game(
     #: restricted mana); and an `AbilityOnStack.x_value` now holds a count locked "as
     #: you activate this ability" (Lukka). An older dump would resolve each of these
     #: as a no-op or refuse the restricted mana.
-    #: 199: a created token's keyword with a number or cost (`Firebending 4`)
-    #: reads as that keyword with a parameter, so it triggers (CR 702.189a).
     """Bumped 1 -> 2: `CardState` gained `state_class` (defect 2, the
     `engine-stateless-library` review) - a field added to `CardState`, per the
     bump rule above, and one whose absence would change what a decode of a
