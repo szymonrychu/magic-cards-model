@@ -2022,7 +2022,8 @@ class Game(
     #:   pending-trigger list could reach.
     #:
     #: 193: a back-face ability whose cost moves its source resolves with its own
-    #: text, not the front face's (CR 602.2a).
+    #: text, not the front face's (CR 602.2a); a pump "for each <kind> counter on
+    #: this <permanent>" counts the source's counters instead of nothing.
     #:
     #: Not bumped for a change that cannot affect any state that could
     #: already exist - a docstring, a test, a refactor with no behavioural
