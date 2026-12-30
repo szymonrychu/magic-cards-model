@@ -143,12 +143,11 @@ def test_consumed_by_greed_target_opponent_sacrifices_their_biggest_creature():
     scenario = _board(
         hand=["Consumed by Greed"],
         alice_battlefield=["Swamp"] * 3,
-        alice_graveyard=["Runeclaw Bear"],
         bob_battlefield=["Grizzly Bears", "Colossal Dreadmaw"],
     )
-    bear = scenario.find("Runeclaw Bear", Zone.GRAVEYARD, "alice")
 
-    scenario.cast_and_resolve("Consumed by Greed", auto=True, targets=["bob", bear])
+    # No gift promised, so no graveyard card is targeted (CR 702.174m).
+    scenario.cast_and_resolve("Consumed by Greed", auto=True, targets=["bob"])
 
     assert scenario.find("Colossal Dreadmaw", Zone.GRAVEYARD, "bob") is not None
     assert scenario.creature("Grizzly Bears", "bob").zone is Zone.BATTLEFIELD
