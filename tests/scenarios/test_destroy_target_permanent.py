@@ -67,6 +67,13 @@ def _sacrifice(scenario, source_name: str, target, *lands: str, index: int = 0):
     return source
 
 
+def test_thrashing_brontodon_is_sacrificed_to_destroy_an_artifact():
+    scenario = board("Forest", "Thrashing Brontodon", bob=["Mind Stone"])
+    stone = on(scenario, "Mind Stone")
+    dino = _sacrifice(scenario, "Thrashing Brontodon", stone, "Forest")
+    assert (dino.zone, stone.zone) == (Zone.GRAVEYARD, Zone.GRAVEYARD)
+
+
 # -- Cankerbloom's three modes -------------------------------------------------
 
 
