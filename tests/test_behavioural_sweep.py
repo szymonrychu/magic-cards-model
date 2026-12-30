@@ -7183,9 +7183,22 @@ def _resolve_spell(scenario: PlayedScenario, spell: CardState) -> str | None:
     return "no effect"
 
 
-def _try_spell(name: str, plan: _SpellPlan) -> tuple[str | None, bool]:
+def _keep_only_mode(game: Game, spell: CardState, mode: int) -> None:
+    """Cut the cast spell's announced modes, and their targets, to `mode`."""
+    record = game.cast_records[spell.zone_change_stamp]
+    kept = [i for i, number in enumerate(record.modes) if number == mode]
+    game.cast_records[spell.zone_change_stamp] = record.model_copy(
+        update={
+            "modes": [record.modes[i] for i in kept],
+            "mode_targets": [record.mode_targets[i] for i in kept if i < len(record.mode_targets)],
+        }
+    )
+
+
+def _try_spell(name: str, plan: _SpellPlan, only: int | None = None) -> tuple[str | None, bool]:
     """One cast on a fresh board: why it failed (`None`: it did something) and
-    whether another plan may be tried - only when the setup could not be made."""
+    whether another plan may be tried - only when the setup could not be made.
+    With `only`, the announced spell resolves that one of its modes alone."""
     card = pool()[name]
     faces = card.card_faces or ()
     text = (faces[0].oracle_text if faces else card.oracle_text) or ""
@@ -7202,10 +7215,15 @@ def _try_spell(name: str, plan: _SpellPlan) -> tuple[str | None, bool]:
         )
         _stack_material(scenario)
         _stack_an_ability(scenario, profile_for_text(text))
+        if "put there from anywhere this turn" in text:
+            bolt = _last(scenario, "Lightning Bolt", Zone.HAND, ALICE)
+            scenario.game.discard_cards(ALICE, [bolt])
         if combat:
             _combat_board(scenario, text.lower())
         spell = _cast_spell(scenario, name, plan)
         _halt_here(scenario)
+        if only is not None:
+            _keep_only_mode(scenario.game, spell, only)
         stage = "resolution"
         # A spell that resolved and did nothing may do something on another board.
         return _resolve_spell(scenario, spell), True
@@ -7218,8 +7236,9 @@ def _try_spell(name: str, plan: _SpellPlan) -> tuple[str | None, bool]:
 
 def run_spell_case(name: str) -> Outcome:
     """Cast on the stock boards until it resolves, changes something and raises
-    no notice (CR 608.2), once for each mode of a modal spell. No golden: the
-    verdict is only that the spell does something."""
+    no notice (CR 608.2), once for each mode of a modal spell. Where modes are
+    announced together, each must also do something resolved alone. No golden:
+    the verdict is only that the spell does something."""
     card = pool()[name]
     covered: set[int] = set()
     failures: list[str] = []
@@ -7229,10 +7248,14 @@ def run_spell_case(name: str) -> Outcome:
         for modes in sets:
             for plan in _spell_plans(card, modes):
                 why, retry = _try_spell(name, plan)
+                if why is None and len(modes) > 1:
+                    alone = {number: _try_spell(name, plan, number)[0] for number in modes}
+                    covered.update(number for number, reason in alone.items() if reason is None)
+                    why, retry = alone[mode], True
                 if why is None or not retry:
                     break
             if why is None:
-                covered.update(modes)
+                covered.update(modes if len(modes) == 1 else ())
             if why is None or not retry:
                 break
         if why is not None:
@@ -7277,6 +7300,32 @@ def test_a_spell_that_does_nothing_is_not_executed(
     else:
         monkeypatch.setattr(Game, "spell_fizzles", lambda game, spell: True)
     assert run_spell_case(name).status == "failed"
+
+
+@pytest.mark.parametrize(
+    ("name", "dead"), [("Cryptic Command", 3), ("Cryptic Command", 4), ("Lorehold Command", 4)]
+)
+def test_a_dead_mode_of_a_mode_set_is_not_executed(
+    name: str, dead: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    resolve = Game._resolve_top
+
+    def without_the_mode(game: Game) -> Any:
+        stamp = getattr(game.stack[-1], "zone_change_stamp", None)
+        record = game.cast_records.get(stamp)
+        if record is not None:
+            kept = [i for i, number in enumerate(record.modes) if number != dead]
+            game.cast_records[stamp] = record.model_copy(
+                update={
+                    "modes": [record.modes[i] for i in kept],
+                    "mode_targets": [record.mode_targets[i] for i in kept],
+                }
+            )
+        return resolve(game)
+
+    monkeypatch.setattr(Game, "_resolve_top", without_the_mode)
+    outcome = run_spell_case(name)
+    assert f"mode {dead}: " in outcome.detail, outcome
 
 
 @pytest.mark.parametrize("name", spell_cards())

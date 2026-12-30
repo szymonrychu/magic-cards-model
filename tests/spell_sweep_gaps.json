@@ -67,6 +67,10 @@
     "reason": "driver gap: no planeswalker card in the caster's graveyard (mode 1)",
     "failure": "mode 1: setup ValueError: too few targets: 0 chosen where the spell requires 1"
   },
+  "Cosmium Confluence": {
+    "reason": "driver gap: the boards have no Cave for mode 2 to animate",
+    "failure": "mode 2: no effect"
+  },
   "Crush Underfoot": {
     "reason": "driver gap: the boards have no Giant",
     "failure": "no effect"
@@ -172,8 +176,8 @@
     "failure": "mode 2: setup ValueError: illegal target: target creature cards need targets that share a creature type"
   },
   "Reenact the Crime": {
-    "reason": "driver gap: no board puts a nonland card into a graveyard in the turn the spell is cast with its mana untapped",
-    "failure": "setup ValueError: too few targets: 0 chosen where the spell requires 1"
+    "reason": "engine gap: 'Copy it' after the exile is unread",
+    "failure": "notices ['anaphoric_clause_notices']: ['Copy it']"
   },
   "Return from Extinction": {
     "reason": "driver gap: the harness picks two creature cards that share no creature type (mode 2)",
