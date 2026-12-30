@@ -6323,7 +6323,8 @@ _EACH_DEALS_DAMAGE_TO_ITSELF_RE = re.compile(
     rf"^each (?P<group>[^.]+?) {_TO_ITSELF_EQUAL_TO_ITS_POWER}\.?$", re.IGNORECASE
 )
 _TARGET_DEALS_DAMAGE_TO_ITSELF_RE = re.compile(
-    rf"^(?P<phrase>target [^.]+?) {_TO_ITSELF_EQUAL_TO_ITS_POWER}"
+    rf"^(?P<phrase>target [^.]+?) "
+    rf"(?:deals (?P<fixed>{COUNT}) damage to itself|{_TO_ITSELF_EQUAL_TO_ITS_POWER})"
     r"(?:\.\s*if that creature (?P<condition>[^,.]+), "
     rf"(?:[^,.]+? deals (?P<n>{COUNT}) damage to that creature'?s controller"
     r"|it deals (?P<twice>twice) that much damage to itself instead))?\.?$",
@@ -6334,7 +6335,8 @@ _TARGET_DEALS_DAMAGE_TO_ITSELF_RE = re.compile(
 @ABILITY_TEXT.rung("s9")
 @SPELL_TEXT.rung("s10")
 def _parse_damage_to_itself_equal_to_its_power_text(text: str) -> TargetedClause | None:
-    """The "deals damage to itself equal to its power" shapes above.
+    """The "deals damage to itself equal to its power" shapes above, and the
+    targeted one with a printed amount (Asmoranomardicadaistinaculdacar).
 
     CR 608.2h: the amount is the power as it resolves. A group deals all its
     damage as one event batch (CR 120.4), so a creature killed by its own
@@ -6368,6 +6370,7 @@ def _parse_damage_to_itself_equal_to_its_power_text(text: str) -> TargetedClause
         return None
     to_controller = parse_count(targeted.group("n")) if targeted.group("n") else 0
     doubled = targeted.group("twice") is not None
+    fixed = None if targeted.group("fixed") is None else parse_count(targeted.group("fixed"))
 
     def target_effect(game: "Game", stack_object: "StackObject") -> None:
         controller = game.controller_of(stack_object).username
@@ -6379,7 +6382,7 @@ def _parse_damage_to_itself_equal_to_its_power_text(text: str) -> TargetedClause
                 game.condition_holds(controller, condition_text, target)
             )
             target_controller = game.controller_of(target).username
-            amount = game.power_of(target) or 0
+            amount = (game.power_of(target) or 0) if fixed is None else fixed
             if held and doubled:
                 amount *= 2  # CR 608.2c: "instead" - one event of the doubled amount
             _deal_all(game, [(target, target, amount)])
@@ -6420,6 +6423,15 @@ def _parse_damage_target_and_controller_then_rest(effect_text: str) -> Effect | 
         rest(game, spell)
 
     return effect
+
+
+@MIXED_CLAUSE.rung("s1", for_spell=FORWARD, before=["dispatch._parse_targeted_clause"])
+def _parse_target_damage_to_itself_clause(clause: str, *, for_spell: bool) -> TargetedClause | None:
+    """The targeted "deals damage to itself" shapes as one clause of a longer
+    effect."""
+    if _TARGET_DEALS_DAMAGE_TO_ITSELF_RE.fullmatch(clause.strip()) is None:
+        return None
+    return _parse_damage_to_itself_equal_to_its_power_text(clause)
 
 
 #: "<target X> deals X damage to <victim> and X damage to itself, where X is
