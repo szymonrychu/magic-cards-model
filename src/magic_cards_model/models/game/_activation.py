@@ -3095,6 +3095,14 @@ class ActivationMixin:
                 else None
             )
             self.activations[key] = self.activations.get(key, 0) + 1
+            modal = modal_trigger_profile(ability.effect)
+            # A source its own cost moved is a new object (CR 400.7).
+            if (
+                modal is not None
+                and announced_modes is not None
+                and permanent.zone_change_stamp == source_stamp
+            ):
+                self._record_chosen_modes(permanent, modal, announced_modes[0])
             if ability.exhaust:
                 self.record_turn_fact(
                     ACTIVATED_EXHAUST_FACT, self.controller_of(permanent).username

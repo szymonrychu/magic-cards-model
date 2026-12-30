@@ -638,3 +638,21 @@ def test_a_pin_opened_while_another_thread_runs_a_command_is_lifted_by_its_own_c
     finally:
         finish.set()
         worker.join()
+
+
+def test_the_land_play_checks_share_one_board_inside_a_command():
+    """The prohibition, the allowance and CR 614.17's can't-enter check all read
+    the board, and nothing changes the game between them."""
+    game = (
+        Scenario()
+        .player("alice", library=["Island"] * 5, hand=["Plains"], battlefield=ALICE_PERMANENTS)
+        .player("bob", library=["Island"] * 5, battlefield=BOB_PERMANENTS)
+        .build()
+    )
+    game.start_at(Step.PRECOMBAT_MAIN)
+    plains = next(card for card in game.game.player("alice").hand)
+
+    with game.game._id_allocator_scope():
+        before = board_computations()
+        assert game.game.why_cannot_play_land("alice", plains) is None
+        assert board_computations() - before == 1
