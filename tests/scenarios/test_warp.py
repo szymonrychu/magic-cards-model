@@ -294,3 +294,37 @@ def test_a_warped_card_recast_from_exile_for_its_mana_cost_stays_on_the_battlefi
 
     assert recast.zone is Zone.BATTLEFIELD, "the warp exile applies only to a warped spell"
     assert scenario.game.battlefield.count(recast) == 1
+
+
+@pytest.mark.parametrize(
+    ("name", "lands"),
+    [
+        ("Quantum Riddler", ["Island", "Island"]),
+        ("Starfield Shepherd", ["Plains", "Plains"]),
+        ("Starfield Vocalist", ["Island", "Island"]),
+        ("Haliya, Guided by Light", ["Plains"]),
+    ],
+)
+def test_a_printed_warp_casts_cheap_and_exiles_at_the_next_end_step(name: str, lands: list):
+    """CR 702.185a: cast from hand for the warp cost, exiled at the next end
+    step, and then a warped card."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=[name], battlefield=lands, library=["Plains"] * 5)
+        .player("bob", library=["Forest"] * 5)
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    casting = scenario.cast(name)
+    casting.use_keyword("Warp")
+    scenario.pay_with(casting.begin_paying(), *scenario.untapped_sources(*lands))
+    scenario.put_on_stack(casting)
+    creature = scenario.resolve_top()
+    assert creature.zone is Zone.BATTLEFIELD
+
+    alices_next_main(scenario)
+
+    assert creature.zone is Zone.EXILE
+    assert creature.exile_annotation is not None
+    assert creature.exile_annotation.marker is ExileMarker.WARPED

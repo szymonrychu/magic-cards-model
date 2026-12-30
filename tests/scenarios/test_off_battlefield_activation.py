@@ -762,3 +762,65 @@ def test_mole_man_as_a_legendary_creature_makes_channel_cost_one_less():
     _channel(scenario, target, scenario.find("Forest", Zone.BATTLEFIELD, "alice"))
 
     assert target.zone is Zone.GRAVEYARD
+
+
+def test_colossal_skyturtles_first_channel_returns_a_card_from_your_graveyard():
+    """CR 113.6j: {2}{G} and the discard, then the card comes back."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player(
+            "alice",
+            hand=["Colossal Skyturtle"],
+            graveyard=["Lightning Bolt"],
+            battlefield=["Forest", "Forest", "Forest"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    turtle = scenario.find("Colossal Skyturtle", Zone.HAND, "alice")
+    bolt = scenario.find("Lightning Bolt", Zone.GRAVEYARD, "alice")
+
+    activation = off_zone_activation(scenario.game, turtle, "alice", 0, targets=[bolt])
+    payment = activation.begin_paying()
+    pay_with(*scenario.untapped_sources("Forest", "Forest", "Forest"))(payment)
+    payment.pay()
+    activation.activate()
+    activation.resolve()
+
+    assert bolt.zone is Zone.HAND
+    assert turtle.zone is Zone.GRAVEYARD
+
+
+@pytest.mark.parametrize(
+    ("name", "lands"),
+    [("Seasoned Cryomancer", "Island"), ("Seasoned Pyromancer", "Mountain")],
+)
+def test_a_seasoned_mage_is_exiled_from_the_graveyard_for_its_last_ability(name: str, lands: str):
+    """CR 113.6j: the ability functions in the graveyard and exiling the card is
+    its cost. The Cryomancer draws two, the Pyromancer makes two Elementals."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", graveyard=[name], library=["Forest"] * 4, battlefield=[lands] * 5)
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    mage = scenario.find(name, Zone.GRAVEYARD, "alice")
+
+    activation = off_zone_activation(scenario.game, mage, "alice", 0)
+    payment = activation.begin_paying()
+    pay_with(*scenario.untapped_sources(*[lands] * 5))(payment)
+    payment.pay()
+    assert mage.zone is Zone.EXILE
+    activation.activate()
+    activation.resolve()
+
+    hand = [state.name for state in scenario.player("alice").hand]
+    elementals = [state for state in scenario.game.battlefield if state.name == "Elemental Token"]
+    if name == "Seasoned Cryomancer":
+        assert hand == ["Forest", "Forest"]
+    else:
+        assert [(token.power, token.toughness) for token in elementals] == [(1, 1), (1, 1)]

@@ -285,3 +285,34 @@ def test_an_extra_turn_can_come_with_its_untap_step_skipped():
     next_turn(scenario)  # alice again, no skip pending
     scenario.game.untap_step()
     assert all(not land.tapped for land in lands)
+
+
+def test_emrakul_cast_onto_a_counterspell_resolves_and_grants_an_extra_turn():
+    """CR 113.6g: "can't be countered" works on the stack. The cast trigger
+    (CR 603.2) queues the extra turn (CR 500.7)."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Emrakul, the Aeons Torn"], battlefield=["Island"] * 15)
+        .player("bob", hand=["Counterspell"], battlefield=["Island", "Island"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    emrakul = scenario.cast_onto_stack(
+        "Emrakul, the Aeons Torn", *scenario.untapped_sources(*["Island"] * 15)
+    )
+    scenario.resolve_top()  # the cast trigger, above the spell
+    assert scenario.turn.extra_turns == ["alice"]
+
+    scenario.pass_priority("alice")
+    scenario.cast_onto_stack(
+        "Counterspell",
+        *scenario.untapped_sources("Island", "Island", username="bob"),
+        username="bob",
+        targets=[emrakul],
+    )
+    scenario.pass_until_resolved()
+    assert emrakul.zone is Zone.STACK
+    scenario.pass_until_resolved()
+
+    assert emrakul.zone is Zone.BATTLEFIELD

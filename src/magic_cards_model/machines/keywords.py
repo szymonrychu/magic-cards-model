@@ -1333,7 +1333,7 @@ def _decayed_ability(ability: KeywordAbility) -> TriggeredAbility:
 #: is the number of +1/+1 counters on it" (the line Ulamog, the Defiler's
 #: static ability grants it).
 _ANNIHILATOR_COUNT_RE = re.compile(
-    r"^annihilator\s+(?P<n>\d+|x)\b(?:\s*,\s*where x is (?P<expr>[^.(]+))?",
+    r"(?:^|,\s*)annihilator\s+(?P<n>\d+|x)\b(?:\s*,\s*where x is (?P<expr>[^.(]+))?",
     re.IGNORECASE,
 )
 
@@ -1366,7 +1366,7 @@ def _annihilator_effect(game: Any, ability: AbilityOnStack) -> None:
 
     printed = ability.ability
     raw = printed.raw if isinstance(printed, TriggeredAbility) else ""
-    match = _ANNIHILATOR_COUNT_RE.match((raw or "").strip())
+    match = _ANNIHILATOR_COUNT_RE.search((raw or "").strip())
     count: int | None = None
     if match is not None:
         if match.group("n").lower() != "x":

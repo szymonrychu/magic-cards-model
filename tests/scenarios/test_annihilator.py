@@ -245,3 +245,14 @@ def test_ulamog_that_lost_its_abilities_has_no_annihilator():
     scenario.game.put_triggers_on_stack()
 
     assert scenario.stack_names() == []
+
+
+def test_emrakul_the_aeons_torn_annihilates_six():
+    """CR 702.86a."""
+    scenario = _board(["Emrakul, the Aeons Torn"], ["Forest"] * 7)
+    emrakul = scenario.creature("Emrakul, the Aeons Torn")
+
+    scenario.attack_with(emrakul)
+    scenario.pass_until_resolved()
+
+    assert _bobs_names(scenario) == ["Forest"]
