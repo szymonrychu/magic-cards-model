@@ -16,3 +16,4 @@ The log up to 2026-12 is `docs/archive/MEMORY-2026-12.md` (also in any-rag:
 - 2026-12-26 S-252: PRs run lint plus a selection; full suite, sweep and generated files are nightly. A red nightly is fixed first.
 - 2026-12-30 The sweep casts every instant and sorcery, every mode (modes announced together also each alone); a spell it cannot resolve has a row (`reason`, exact `failure`) in `tests/spell_sweep_gaps.json`.
 - 2026-12-31 `CardState.model_copy(update={"controller": ...})` does nothing (`controller` is a property): update `stored_controller`.
+- 2026-12-30 Sweep goldens: choices among printings order by `tests/filler_pool.txt` first (`_new_to_pool`; `preferred=` before `support`'s probe caps), so a new card is picked only where the pool has too few matches; the pinned land probe is `_LAND_PROBE`.

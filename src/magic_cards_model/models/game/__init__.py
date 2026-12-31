@@ -2482,6 +2482,9 @@ class Game(
     #: 203: a printed `*` power or toughness has its characteristic-defining
     #: value off the battlefield too (CR 604.3), and "put up to N ... cards
     #: from your hand" takes fewer than N, where an older build refused both.
+    #: 201: "damage to a player or planeswalker/battle" triggers on either
+    #: recipient; paying 0 {E} destroys mana value 0 (Wrath of the Skies); "any
+    #: number"/"up to N" same-name exile asks which matches to take.
     #: 199: a created token's keyword with a number or cost (`Firebending 4`)
     #: reads as that keyword with a parameter, so it triggers (CR 702.189a).
     #: 197: "target creature deals N damage to itself" damages the target, not

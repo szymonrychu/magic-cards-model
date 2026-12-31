@@ -264,7 +264,7 @@ def test_combat_damage_to_a_battle_triggers_it_too():
     _resolve_all(scenario)
 
     assert siege.counter_count("defense") == 2
-    assert len(_treasures(scenario, "alice")) == 1
+    assert len(_treasures(scenario, "alice")) == 2, "the siege's own, and the mode's"
 
 
 def test_every_mode_runs_in_printed_order():
