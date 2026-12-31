@@ -1,5 +1,7 @@
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from enum import StrEnum
 from itertools import combinations_with_replacement
 from typing import Any
@@ -2567,6 +2569,28 @@ class CostModifierNotice(EngineModel):
     source_name: str
     text: str
     """The permanent's own oracle text, for whoever reads the notice later."""
+
+
+_unrecorded_cost_notices: ContextVar[bool] = ContextVar(
+    "magic_cards_model_unrecorded_cost_notices", default=False
+)
+
+
+@contextmanager
+def unrecorded_cost_notices() -> Iterator[None]:
+    """Pricing inside this block is only asking (`legal_actions`): it must not
+    change the game, so no notice is recorded."""
+    token = _unrecorded_cost_notices.set(True)
+    try:
+        yield
+    finally:
+        _unrecorded_cost_notices.reset(token)
+
+
+def record_cost_notice(game: Any, notice: CostModifierNotice) -> None:
+    """Keep `notice` on `game`, unless the caller is only asking."""
+    if not _unrecorded_cost_notices.get():
+        game.cost_modifier_notices.append(notice)
 
 
 # --------------------------------------------------------------------------

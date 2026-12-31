@@ -2485,6 +2485,10 @@ class Game(
     #: 201: "damage to a player or planeswalker/battle" triggers on either
     #: recipient; paying 0 {E} destroys mana value 0 (Wrath of the Skies); "any
     #: number"/"up to N" same-name exile asks which matches to take.
+    #: 200: a land that would be on the battlefield without its printed
+    #: abilities (CR 614.12, CR 305.7: Blood Moon) applies none of its own
+    #: "enters" lines, and `legal_actions` prices a cast with the cost
+    #: increases, reductions and floor the cast charges (CR 601.2f).
     #: 199: a created token's keyword with a number or cost (`Firebending 4`)
     #: reads as that keyword with a parameter, so it triggers (CR 702.189a).
     #: 197: "target creature deals N damage to itself" damages the target, not

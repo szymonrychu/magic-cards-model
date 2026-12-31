@@ -94,6 +94,8 @@ rather than a hardcoded answer per card pair: nothing about it can be right by
 accident, because the same two cards must produce two different boards.
 """
 
+import pytest
+
 from magic_cards_model.machines import Step
 from magic_cards_model.models import Color, Zone
 from tests.scenarios.harness import Scenario
@@ -439,3 +441,34 @@ def test_a_nonbasic_land_under_harbinger_of_the_seas_taps_only_for_blue():
 
     assert scenario.player().mana_pool.floating == {Color.BLUE: 1}
     assert bog.tapped
+
+
+# --------------------------------------------------------------------------
+# CR 614.12: the entering land's own "enters" lines
+# --------------------------------------------------------------------------
+
+
+def _play(land, *board):
+    scenario = (
+        Scenario().player("alice", hand=[land], battlefield=list(board)).player("bob").build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    return scenario, scenario.play_land(land)
+
+
+@pytest.mark.parametrize("land", ["Bojuka Bog", "Blood Crypt"])
+def test_under_blood_moon_a_land_enters_with_no_line_of_its_own(land):
+    """CR 305.7 with CR 614.12: as it would exist on the battlefield the land
+    is a Mountain without its rules text, so it neither enters tapped nor asks
+    for life."""
+    scenario, permanent = _play(land, "Blood Moon")
+
+    assert not permanent.tapped
+    assert scenario.player("alice").life == 20
+
+
+def test_an_added_land_type_keeps_the_enters_tapped_line():
+    """CR 205.1b: Urborg adds Swamp and takes nothing away."""
+    _scenario, permanent = _play("Bojuka Bog", "Urborg, Tomb of Yawgmoth")
+
+    assert permanent.tapped
