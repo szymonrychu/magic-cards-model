@@ -2780,6 +2780,17 @@ def _self_enters_modifiers(
             )
             if effect.kind is not ReplacementKind.ENTERS_AS_COPY
         ]
+    if parsed and not turned_up and Type.LAND in card_state.types:
+        # CR 614.12 with CR 305.7 and CR 613.1f: a land that would be on the
+        # battlefield without its printed abilities (Blood Moon makes it a
+        # Mountain) has no "enters" line of its own either. An added type
+        # (Urborg) keeps them.
+        from ..layers import printed_characteristics
+
+        would_be = game._compute_board(entering=card_state).of(card_state)  # noqa: SLF001
+        if not set(printed_characteristics(card_state).abilities) <= set(would_be.abilities):
+            return []
+
     #: (key suffix, what to do, label, CR 616.1c copy-as-it-enters).
     performable: list[tuple[str, Apply, str, bool]] = []
     consumed: set[int] = set()

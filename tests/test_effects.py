@@ -456,12 +456,12 @@ def test_fatal_pushs_existing_revolt_reader_still_matches_after_the_strip():
     """Fatal Push: "Destroy target creature if it has mana value 2 or less.
     Revolt — Destroy that creature if it has mana value 4 or less instead if
     a permanent left the battlefield under your control this turn." Same
-    interaction as Unholy Heat above, for `_parse_revolt_destroy_or_exile_
-    clause`: the new strip removes "Revolt — " before this existing reader's
+    interaction as Unholy Heat above, for `_parse_destroy_or_exile_if_mana_
+    value_clause`: the new strip removes "Revolt — " before this reader's
     own regex ever sees the text, so its label must be optional now, not
     required.
     """
     text = card("Fatal Push").oracle_text
     effect = effect_for("Fatal Push", text)
     assert effect is not None
-    assert effect.__name__ == "destroy_ability_targets"
+    assert effect.__qualname__.startswith("_parse_destroy_or_exile_if_mana_value_clause")

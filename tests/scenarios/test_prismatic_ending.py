@@ -6,7 +6,7 @@ The count of colors spent is not fixed until the spell's cost is fully paid
 (CR 601.2g-i), which happens *after* targets are announced (CR 601.2c) - the
 opposite order from Fatal Push's own mana-value condition, which is why this
 is not built the same way. `machines/targeting.py` reads the converge clause
-out of the way (`_COLORS_OF_MANA_SPENT_CONDITION`) rather than treating it as
+out of the way (`_IF_STAT_CONDITION`) rather than treating it as
 a comparison, so the target stays the plain "target nonland permanent" - any
 nonland permanent may be targeted, and a *land* is refused at CR 601.2c - and
 the whole mana-value condition is judged once, at resolution, off

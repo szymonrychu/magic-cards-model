@@ -27,13 +27,13 @@ from tests.cards import card
 from tests.scenarios.harness import Scenario, mana_from
 
 
-def board() -> Scenario:
+def board(*more: str) -> Scenario:
     return (
         Scenario()
         .manual_turn_based_actions()
         .player(
             "alice",
-            hand=["Tooth and Nail", "Colossal Dreadmaw"],
+            hand=["Tooth and Nail", "Colossal Dreadmaw", *more],
             library=["Craw Wurm"],
             battlefield=["Forest"] * 9,
         )
@@ -137,3 +137,23 @@ def test_an_entwined_tooth_and_nail_does_both_modes():
 
     assert "Craw Wurm" in scenario.battlefield_names()
     assert "Colossal Dreadmaw" in scenario.battlefield_names()
+
+
+@pytest.mark.parametrize("chosen", [0, 1])
+def test_tooth_and_nail_puts_up_to_two_creature_cards(chosen):
+    """CR 608.2d: with "up to two", none or one is a legal answer."""
+    scenario = board("Grizzly Bears").build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    dreadmaw = scenario.find("Colossal Dreadmaw", Zone.HAND, "alice")
+
+    casting = scenario.cast("Tooth and Nail")
+    casting.choose_modes([2])
+    payment = casting.begin_paying()
+    for source in scenario.untapped_sources(*["Forest"] * 7):
+        payment.tap_for_mana(source, mana_from(source))
+    payment.pay()
+    scenario.put_on_stack(casting)
+    scenario.will_choose_cards(*[dreadmaw][:chosen], username="alice")
+    scenario.resolve_top()
+
+    assert dreadmaw.zone is (Zone.BATTLEFIELD if chosen else Zone.HAND)

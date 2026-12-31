@@ -266,10 +266,7 @@ def test_disrupting_shoals_x_keyed_pitch_cost_is_payable():
 
     ponder = scenario.find("Ponder", Zone.HAND, "alice")
     casting = scenario.cast("Disrupting Shoal", username="alice")
-    # CR 601.2b is where X is announced and CR 601.2c is where targets are
-    # chosen, in that order - and it has to be that order here, because
-    # Disrupting Shoal's own "Counter target spell if its mana value is X"
-    # cannot judge a legal target until X has a value (CR 107.3a, 107.3i).
+    # CR 601.2b is where X is announced, CR 601.2c where targets are chosen.
     casting.use_pitch_cost(x_value=1, choosing=[ponder])
     casting.choose_targets([bolt])
     payment = casting.begin_paying()
@@ -277,3 +274,54 @@ def test_disrupting_shoals_x_keyed_pitch_cost_is_payable():
 
     assert str(payment.cost) == ""
     assert ponder.zone is Zone.EXILE
+
+
+def test_disrupting_shoal_targets_a_spell_of_another_mana_value_and_spares_it():
+    """ "Counter target spell if its mana value is X": the "if" restricts no
+    target (CR 601.2c) and is checked on resolution (CR 608.2c). Counterspell
+    pitched makes X 2, and Lightning Bolt's mana value is 1.
+    """
+    scenario = (
+        Scenario()
+        .player("bob", hand=["Lightning Bolt"], battlefield=["Mountain"])
+        .player("alice", hand=["Disrupting Shoal", "Counterspell"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    (mountain,) = scenario.untapped_sources("Mountain", username="bob")
+    bolt = scenario.cast_onto_stack("Lightning Bolt", mountain, username="bob", targets=["alice"])
+    scenario.pass_priority("bob")
+
+    counterspell = scenario.find("Counterspell", Zone.HAND, "alice")
+    casting = scenario.cast("Disrupting Shoal", username="alice")
+    casting.use_pitch_cost(x_value=2, choosing=[counterspell])
+    casting.choose_targets([bolt])
+    casting.begin_paying().pay()
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+
+    assert bolt.zone is Zone.STACK
+
+
+def test_disrupting_shoal_counters_a_spell_of_the_announced_mana_value():
+    """Ponder pitched makes X 1, Lightning Bolt's own mana value (CR 107.3a)."""
+    scenario = (
+        Scenario()
+        .player("bob", hand=["Lightning Bolt"], battlefield=["Mountain"])
+        .player("alice", hand=["Disrupting Shoal", "Ponder"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    (mountain,) = scenario.untapped_sources("Mountain", username="bob")
+    bolt = scenario.cast_onto_stack("Lightning Bolt", mountain, username="bob", targets=["alice"])
+    scenario.pass_priority("bob")
+
+    ponder = scenario.find("Ponder", Zone.HAND, "alice")
+    casting = scenario.cast("Disrupting Shoal", username="alice")
+    casting.use_pitch_cost(x_value=1, choosing=[ponder])
+    casting.choose_targets([bolt])
+    casting.begin_paying().pay()
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+
+    assert bolt.zone is Zone.GRAVEYARD

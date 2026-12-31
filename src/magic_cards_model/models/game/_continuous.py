@@ -30,6 +30,7 @@ from ...machines.cost import (
     activated_ability_group_discount_effect,
     cost_modifier_effect,
     looks_like_unparsed_cost_modifier,
+    record_cost_notice,
 )
 from ...machines.cost.groups import group_spell_modifier
 from ...machines.cost.statics import CostContext
@@ -50,7 +51,6 @@ from ...machines.layers import (
     Layer,
     LayerContext,
     all_activated_abilities_grant,
-    compute_board,
     effects_for,
     grant_ability,
     off_battlefield_characteristics_of,
@@ -942,7 +942,9 @@ class ContinuousMixin:
         base power". Computed afresh on every call, never cached."""
         return self._compute_board(base_power_toughness=True)
 
-    def _compute_board(self: "Game", *, base_power_toughness: bool = False) -> ComputedBoard:
+    def _compute_board(
+        self: "Game", *, base_power_toughness: bool = False, entering: CardState | None = None
+    ) -> ComputedBoard:
         """`computed_board`, always computed afresh."""
         self.continuous_effects.note(self.battlefield)
         context = self._layer_context()
@@ -961,7 +963,11 @@ class ContinuousMixin:
         token = install_id_allocator(board_effect_id)
         try:
             return self.continuous_effects.board(
-                self.battlefield, context, self, base_power_toughness=base_power_toughness
+                self.battlefield,
+                context,
+                self,
+                base_power_toughness=base_power_toughness,
+                entering=entering,
             )
         finally:
             reset_id_allocator(token)
@@ -1150,8 +1156,10 @@ class ContinuousMixin:
             chars.power is not None and chars.toughness is not None
         ):
             return chars
-        owner = card.owner or card.controller
-        source = card.model_copy(update={"controller": owner})
+        # CR 109.5, CR 108.4a: "you" is a spell's controller, and the owner of
+        # a card that has none.
+        you = card.controller if card.zone is Zone.STACK else card.owner or card.controller
+        source = card.model_copy(update={"stored_controller": you})
         defining = [
             effect
             for effect in effects_for(source, 0, (), self._layer_context(), [], static_only=True)
@@ -1159,7 +1167,12 @@ class ContinuousMixin:
         ]
         if not defining:
             return chars
-        defined = compute_board([source], defining).of(source)
+        # Counted on the real battlefield (Dungrove Elder's Forests), which
+        # the card is not on.
+        board = self.computed_board().characteristics
+        defined = off_battlefield_characteristics_of(source)
+        for effect in defining:
+            defined = effect.modification(defined, board)
         return chars.model_copy(
             update={
                 "power": chars.power if chars.power is not None else defined.power,
@@ -1735,10 +1748,11 @@ class ContinuousMixin:
                         and permanent.id not in already_noticed
                     ):
                         already_noticed.add(permanent.id)
-                        self.cost_modifier_notices.append(
+                        record_cost_notice(
+                            self,
                             CostModifierNotice(
                                 source_id=permanent.id, source_name=permanent.name, text=text
-                            )
+                            ),
                         )
                     continue
 
@@ -1812,10 +1826,11 @@ class ContinuousMixin:
                     if chosen is None or chosen.kind is not ChoiceKind.CARD_NAME:
                         if permanent.id not in already_noticed:
                             already_noticed.add(permanent.id)
-                            self.cost_modifier_notices.append(
+                            record_cost_notice(
+                                self,
                                 CostModifierNotice(
                                     source_id=permanent.id, source_name=permanent.name, text=text
-                                )
+                                ),
                             )
                         continue
                     if chosen.value == spell.name or chosen.value == spell.card.name:
@@ -1830,10 +1845,11 @@ class ContinuousMixin:
                     if chosen is None or chosen.kind is not ChoiceKind.CARD_NAME:
                         if permanent.id not in already_noticed:
                             already_noticed.add(permanent.id)
-                            self.cost_modifier_notices.append(
+                            record_cost_notice(
+                                self,
                                 CostModifierNotice(
                                     source_id=permanent.id, source_name=permanent.name, text=text
-                                )
+                                ),
                             )
                         continue
                     if chosen.value == spell.name or chosen.value == spell.card.name:
@@ -1861,10 +1877,11 @@ class ContinuousMixin:
                     if chosen is None or chosen.kind is not ChoiceKind.CREATURE_TYPE:
                         if permanent.id not in already_noticed:
                             already_noticed.add(permanent.id)
-                            self.cost_modifier_notices.append(
+                            record_cost_notice(
+                                self,
                                 CostModifierNotice(
                                     source_id=permanent.id, source_name=permanent.name, text=text
-                                )
+                                ),
                             )
                         continue
                     if chosen.value.lower() in {subtype.lower() for subtype in spell.subtypes}:

@@ -87,6 +87,7 @@ from ..modes import (
 from ..targeting import (
     RetargetScope,
     permanent_description,
+    read_stat_condition,
 )
 from ..triggers import (
     AbilityOnStack,
@@ -2905,7 +2906,7 @@ def _parse_citys_blessing_instead_clause(effect_text: str) -> Effect | None:
 #: keyword template, not this printing's name - any future gift card whose
 #: replacement clause reads "If the gift was promised, instead return
 #: target ... to its owner's hand." matches the same way. Read as one
-#: CR 608.2c instruction, the same reasoning `_REVOLT_DESTROY_OR_EXILE_RE`
+#: CR 608.2c instruction, the same reasoning `_DESTROY_OR_EXILE_IF_MANA_VALUE_RE`
 #: already uses for Fatal Push's Revolt line: the conditional half - *which*
 #: candidate set a target had to satisfy - is enforced entirely by
 #: `machines/targeting.py`'s own `TargetRequirement.if_gift_promised` /
@@ -6156,6 +6157,54 @@ def _parse_choose_name_search_and_exile_whole_text(
 _LEADING_IF_CLAUSE_RE = re.compile(r"^if (?P<condition>.+?), (?P<consequence>.+)$", re.IGNORECASE)
 _TRAILING_IF_CLAUSE_RE = re.compile(r"^(?P<consequence>.+?) if (?P<condition>.+)$", re.IGNORECASE)
 
+#: "<verb> target <object> if its toughness is 2 or less": after an instruction
+#: that targets an object, a trailing "its"/"it has" stat is that target's, not
+#: the source's. A targeted player has none, so "target player ... if its
+#: power ..." stays about the source.
+_STAT_OF_IT_RE = re.compile(r"^(?:its|it has) (?:mana value|power|toughness)\b", re.IGNORECASE)
+_OBJECT_TARGET_RE = re.compile(r"\btarget (?!players?\b|opponents?\b)\w", re.IGNORECASE)
+_SEVERAL_TARGETS_RE = re.compile(
+    r"\b(?:two|three|four|x|any number of) (?:other )?target\b|\btarget\b.*\btarget\b",
+    re.IGNORECASE,
+)
+
+
+def _parse_target_stat_clause(
+    condition: str, consequence_text: str, *, for_spell: bool
+) -> TargetedClause | None:
+    """`consequence_text`, followed only if its target passes `condition` as
+    the spell or ability resolves (CR 608.2c), on computed values (CR 613.5).
+    A comparison this does not read, or more than one target to hold it
+    against, leaves the clause unread."""
+    if _SEVERAL_TARGETS_RE.search(consequence_text):
+        return None
+    reading = read_stat_condition(condition)
+    if reading is None:
+        return None
+    requirement, is_x = reading
+    consequence = (
+        parse_mixed_effect_for_spell(consequence_text)
+        if for_spell
+        else parse_mixed_effect(consequence_text)
+    )
+    if consequence is None:
+        return None
+
+    def effect(game: "Game", stack_object: "StackObject") -> None:
+        bound = requirement
+        if is_x:  # CR 107.3a: the X announced for this spell or ability
+            x = (
+                stack_object.x_value
+                if isinstance(stack_object, AbilityOnStack)
+                else game.cast_record(stack_object).x_value
+            )
+            bound = requirement.model_copy(update={"comparison_value": x or 0})
+        targets = [t for t in game.resolve_targets(stack_object) if isinstance(t, CardState)]
+        if targets and all(bound.comparison_holds_for(t, game) for t in targets):
+            consequence(game, stack_object)
+
+    return effect
+
 
 #: "If target player has exactly 10 life, ..." (Hidetsugu's Second Rite): a
 #: condition about the spell's own targeted player, checked as the spell
@@ -6226,6 +6275,8 @@ def _parse_condition_clause(clause: str, *, for_spell: bool) -> TargetedClause |
             return None
         condition_text = trailing.group("condition").strip()
         consequence_text = trailing.group("consequence").strip()
+        if _STAT_OF_IT_RE.match(condition_text) and _OBJECT_TARGET_RE.search(consequence_text):
+            return _parse_target_stat_clause(condition_text, consequence_text, for_spell=for_spell)
     about_target = _target_player_condition(condition_text) if for_spell else None
     if not _effect_condition_is_readable(
         about_target if about_target is not None else condition_text,

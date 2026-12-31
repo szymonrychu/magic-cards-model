@@ -2562,7 +2562,10 @@ class CardState(EngineModel):
         computed = self.computed_characteristics
         if computed is not None and computed.toughness is not None:
             return computed.toughness
-        return self.printed_toughness
+        printed = self.printed_toughness
+        if printed is None:
+            return self._defined_off_battlefield("toughness")
+        return printed
 
     @property
     def printed_toughness(self) -> int | None:
@@ -2602,7 +2605,10 @@ class CardState(EngineModel):
         computed = self.computed_characteristics
         if computed is not None and computed.power is not None:
             return computed.power
-        return self.printed_power
+        printed = self.printed_power
+        if printed is None:
+            return self._defined_off_battlefield("power")
+        return printed
 
     @property
     def printed_power(self) -> int | None:
@@ -2622,6 +2628,30 @@ class CardState(EngineModel):
         up_face = self.up_face
         printed = _as_number(up_face.power if up_face is not None else self.card.power)
         return None if printed is None else printed + self.counters.power_toughness_modifier
+
+    def _defined_off_battlefield(self, stat: str) -> int | None:
+        """CR 604.3: a characteristic-defining ability functions in all zones,
+        so a printed `*` has a value in a hand, graveyard, library, exile or on
+        the stack too (CR 208.2a). None without a `*`, without a bound game, on
+        the battlefield (the layers answer there) and for a card with no
+        characteristics (CR 406.3a)."""
+        game = self._board_source
+        face = self.up_face
+        box = getattr(face if face is not None else self.card, stat)
+        if (
+            game is None
+            or box is None
+            or "*" not in box
+            or self.zone is Zone.BATTLEFIELD
+            or self.has_no_characteristics
+            or self._asking_the_board
+        ):
+            return None
+        self._asking_the_board = True
+        try:
+            return getattr(game.characteristics_of(self), stat)
+        finally:
+            self._asking_the_board = False
 
     @property
     def lethal_damage_remaining(self) -> int | None:

@@ -2482,9 +2482,21 @@ class Game(
     #: 204: "permanents your opponents control lose hexproof, indestructible,
     #: protection, shroud, and ward" applies (Shay Cormac), and a protection
     #: lost in layer 6 no longer protects.
+    #: 203: a printed `*` power or toughness has its characteristic-defining
+    #: value off the battlefield too (CR 604.3), and "put up to N ... cards
+    #: from your hand" takes fewer than N, where an older build refused both.
+    #: 202: a trailing "if it has/its mana value ..." is no target restriction
+    #: (CR 601.2c): Fatal Push and Disrupting Shoal check it on resolution
+    #: (CR 608.2c), and
+    #: `TargetRequirement.comparison_value_if_revolt` is gone. `CostComponent`
+    #: gained `for_mana_ability`, so Karn's Sylex leaves mana abilities alone.
     #: 201: "damage to a player or planeswalker/battle" triggers on either
     #: recipient; paying 0 {E} destroys mana value 0 (Wrath of the Skies); "any
     #: number"/"up to N" same-name exile asks which matches to take.
+    #: 200: a land that would be on the battlefield without its printed
+    #: abilities (CR 614.12, CR 305.7: Blood Moon) applies none of its own
+    #: "enters" lines, and `legal_actions` prices a cast with the cost
+    #: increases, reductions and floor the cast charges (CR 601.2f).
     #: 199: a created token's keyword with a number or cost (`Firebending 4`)
     #: reads as that keyword with a parameter, so it triggers (CR 702.189a).
     #: 197: "target creature deals N damage to itself" damages the target, not

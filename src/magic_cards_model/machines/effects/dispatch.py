@@ -2004,10 +2004,6 @@ def _parse_targeted_clause(clause: str, *, for_spell: bool) -> TargetedClause | 
     ) and _targets_understood(they_pay_match.group("phrase"), battlefield_only=False):
         return _counter_unless_pays_effect(int(they_pay_match.group("n")))
 
-    counter_if_mana_value = _parse_counter_if_mana_value_clause(clause, for_spell=for_spell)
-    if counter_if_mana_value is not None:
-        return counter_if_mana_value
-
     if (
         (phrase_match := _COUNTER_TARGET_PHRASE_RE.fullmatch(clause))
         # CR 118.12a: an "unless ..." cost none of the readers above took
@@ -6559,7 +6555,6 @@ from .control_copy import _parse_copy_target_spell_clause  # noqa: E402
 from .counters import (  # noqa: E402
     _counter_kind,
     _parse_counter_exile_then_cast_free_clauses,
-    _parse_counter_if_mana_value_clause,
     _parse_counter_on_it_trigger_subject_clause,
     _parse_counter_on_target_then_controller_pair,
     _parse_counter_on_trigger_subject_clause,

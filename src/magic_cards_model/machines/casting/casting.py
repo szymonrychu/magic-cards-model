@@ -4273,6 +4273,12 @@ class Casting(EngineModel):
             ),
         ]
         reductions = list(self.cost_reductions)
+        # Only the casting's own list can already hold this spell's own
+        # discount (until CR 601.2f locks it in); an equal reduction from the
+        # board or a grant is another effect and applies too.
+        own = self.self_reduction if self.self_reduction is not None else self._own_cost_reduction()
+        if self.self_reduction is None and own in reductions:
+            reductions.remove(own)
         floor: int | None = None
         if self.game is not None:
             board_increases, board_reductions, floor = self.game.static_cost_modifiers_for(
@@ -4299,10 +4305,7 @@ class Casting(EngineModel):
             taken = sum(reduction.colored.get(color, 0) for reduction in reductions)
             if base.with_x(self.x_value).colored.get(color, 0) > taken:
                 reductions.append(symbol)
-        own = self.self_reduction if self.self_reduction is not None else self._own_cost_reduction()
         if own.symbols:
-            if own in reductions:
-                reductions.remove(own)
             reductions = reductions + [own]
         mana = apply_modifications(base.with_x(self.x_value), increases, reductions, floor=floor)
 

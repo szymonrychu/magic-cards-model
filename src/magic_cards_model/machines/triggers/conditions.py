@@ -5053,9 +5053,8 @@ def intervening_if_answer(
         # the condition itself; the wording is the card's own. Renegade
         # Rallier's own ETB prints "a permanent left the battlefield under
         # your control this turn" - the identical clause Fatal Push carries,
-        # except Fatal Push's is read directly by `machines/targeting.py`'s
-        # `comparison_value_if_revolt` because it modifies a *target
-        # restriction* rather than gating a triggered ability at all
+        # except Fatal Push's is read by `machines/effects/removal.py`
+        # because it gates a spell instruction rather than a triggered ability
         # (`test_fatal_push_revolt.py`). `Game.revolt_active_for` is the one
         # shared answer both readings ask.
         controller = source.controller or game.active_player.username
