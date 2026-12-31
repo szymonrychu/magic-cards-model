@@ -616,6 +616,28 @@ _DEALS_DAMAGE_TO_A_CREATURE = re.compile(
 )
 
 
+#: "... damage to a player or planeswalker", "... to a player or battle",
+#: "... to an opponent or battle": a union of recipients, any one of which
+#: meets the trigger event (CR 603.2).
+_DAMAGE_RECIPIENT = r"(?:an? )?(?:player|opponent|creature|planeswalker|battle)"
+_DAMAGE_RECIPIENT_UNION = re.compile(
+    rf"\bdamage to (?P<who>{_DAMAGE_RECIPIENT}(?: or {_DAMAGE_RECIPIENT})+)\b"
+)
+
+
+def _damage_recipient_in_union(who: str, event: GameEvent, controller: str) -> bool:
+    for recipient in (part.split()[-1] for part in who.split(" or ")):
+        if recipient == "player":
+            met = event.player is not None
+        elif recipient == "opponent":
+            met = event.player is not None and event.player != controller
+        else:
+            met = Type(recipient) in (event.target_types or ())
+        if met:
+            return True
+    return False
+
+
 def _required_dealing_subtype(condition: str) -> tuple[str, ...] | None:
     """The subtype(s) `_DEALS_DAMAGE_SUBTYPE` names, or `None`."""
     match = _DEALS_DAMAGE_SUBTYPE.match(condition)
@@ -2940,6 +2962,9 @@ def _condition_matches(
                 return False
         elif "combat damage" in lowered and not event.combat:
             return False
+        union = _DAMAGE_RECIPIENT_UNION.search(lowered)
+        if union is not None:
+            return _damage_recipient_in_union(union.group("who"), event, controller)
         if "to a planeswalker" in lowered and Type.PLANESWALKER not in (event.target_types or ()):
             return False
         if _DEALS_DAMAGE_TO_A_CREATURE.search(lowered) and (

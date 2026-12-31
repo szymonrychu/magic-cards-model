@@ -1903,34 +1903,24 @@ def _search_and_exile_matching_name(
     source_id: str | None,
     zones: tuple[Zone, ...] = (Zone.GRAVEYARD, Zone.HAND, Zone.LIBRARY),
     shuffle: bool = True,
+    find_all: bool = False,
 ) -> tuple[list[CardState], int]:
     """Search `zones_owner`'s graveyard, hand, and library, in that printed
-    order, for cards named `name`, exile every one found (capped at `cap`
-    total, or every match when `cap` is `None` - Surgical Extraction's own
-    "any number"), and shuffle only the library (CR 701.24b), once,
-    regardless of whether the library search itself found anything
-    (CR 701.24e). `zones` narrows the search (Haunting Echoes searches the
-    library alone) and `shuffle=False` leaves the shuffle to the card's own
-    later "Then that player shuffles" instruction.
+    order, for cards named `name`, exile those taken (at most `cap`, any
+    number of them when `cap` is `None`), and shuffle only the library (CR
+    701.24b), once, regardless of whether the library search itself found
+    anything (CR 701.24e). `zones` narrows the search (Haunting Echoes
+    searches the library alone) and `shuffle=False` leaves the shuffle to the
+    card's own later "Then that player shuffles" instruction.
 
-    `chooser` is who decides *which* matches to take when there are more
-    than `cap` of them - CR 701.23g's "you" search, not `zones_owner`, who is
-    only the zones' owner and not necessarily the one doing the searching
-    (The Stone Brain searches an *opponent's* zones; Surgical Extraction may
-    search the caster's own, if the targeted card sat in their own
-    graveyard). The choice is a real `DecisionKind.CHOOSE_CARDS` question
-    over every zone's matches at once, offered before anything is removed
-    from any zone - taking the cap's worth greedily out of whichever zone
-    happened to search first would silently prefer that zone's matches over
-    an otherwise identical one two zones later, which is not what "up to
-    four" printed with no zone preference means.
-
-    When the total is at or under `cap` (or `cap` is `None`), nothing is
-    asked at all: CR 701.23d's "must find that many (or as many as
-    possible)" leaves no real choice once every match is going to be taken
-    anyway, the same no-question-when-there-is-no-real-choice shape
-    `Player.discard_to_maximum_hand_size` already holds for a hand already
-    within its maximum.
+    `chooser` is who decides which matches to take - not `zones_owner`, who is
+    only the zones' owner (The Stone Brain searches an *opponent's* zones).
+    "Any number" (CR 107.1c: zero too) and "up to N" let the chooser take
+    fewer than every match or none, in the graveyard as much as in a hidden
+    zone, so one `DecisionKind.CHOOSE_CARDS` question over every zone's
+    matches is put whenever there is a match, before anything is removed. An
+    unscripted chooser takes as many as allowed. `find_all` is the "all cards
+    with that name" wording: every match is taken and nothing is asked.
 
     Returns `(exiled, exiled_from_hand)` - the second is The Stone Brain's own
     "for each card exiled from their hand this way" count; Surgical
@@ -1942,15 +1932,18 @@ def _search_and_exile_matching_name(
         for zone in zones_in_order
     }
     total = sum(len(states) for states in candidates.values())
-    if cap is not None and total > cap:
+    if total and not find_all:
         offered = [state for zone in zones_in_order for state in candidates[zone]]
+        limit = total if cap is None else min(cap, total)
         chosen_ids = game.ask(
             Decision(
                 kind=DecisionKind.CHOOSE_CARDS,
                 player=chooser.username,
-                prompt=f"choose {cap} card(s) named {name!r} to exile",
+                prompt=f"choose up to {limit} card(s) named {name!r} to exile",
                 source=source,
-                amount=cap,
+                amount=limit,
+                exact=False,
+                default_cards=tuple(state.id for state in offered[:limit]),
                 cards=tuple(state.id for state in offered),
                 source_id=source_id,
             )

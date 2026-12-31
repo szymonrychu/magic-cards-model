@@ -202,7 +202,7 @@ def test_wrath_of_the_skies_destroys_only_permanents_at_or_under_the_amount_paid
     assert giant.zone is Zone.BATTLEFIELD, "mana value 3 is over the amount paid"
 
 
-def test_wrath_of_the_skies_paying_nothing_destroys_nothing():
+def test_wrath_of_the_skies_paying_nothing_spares_mana_value_one_and_up():
     """Declining the variable payment is legal even though X energy was just
     granted for exactly this purpose - CR 608.2d's choice is not "why would
     you not". The engine must not treat "affordable and obviously good" as a
@@ -224,6 +224,25 @@ def test_wrath_of_the_skies_paying_nothing_destroys_nothing():
     assert scenario.player("alice").energy == 2, "the unscripted default declines to pay"
     for permanent in (goblin, bears, giant):
         assert permanent.zone is Zone.BATTLEFIELD
+
+
+def test_wrath_of_the_skies_paying_nothing_still_destroys_mana_value_zero():
+    """Zero is the amount of {E} paid: mana value 0 is within it."""
+    scenario = _wrath_of_the_skies_board()
+    scenario = scenario.player("carol", battlefield=["Ornithopter"]).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    ornithopter = scenario.creature("Ornithopter", "carol")
+    plains = scenario.untapped_sources("Plains", "Plains")
+
+    casting = scenario.cast("Wrath of the Skies")
+    casting.determine_cost(x_value=0)
+    payment = casting.begin_paying()
+    scenario.pay_with(payment, *plains)
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+
+    assert ornithopter.zone is Zone.GRAVEYARD
+    assert scenario.creature("Raging Goblin", "bob").zone is Zone.BATTLEFIELD
 
 
 # --------------------------------------------------------------------------

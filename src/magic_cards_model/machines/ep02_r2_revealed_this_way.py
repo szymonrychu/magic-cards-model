@@ -674,6 +674,7 @@ def _search_same_name_step(match: re.Match[str]) -> PlanStep | None:
             source_id=source_id_of(obj),
             zones=zones,
             shuffle=False,
+            find_all=match.group("amount").lower() == "all",
         )
         ctx.moved.setdefault("exile", []).extend(exiled)
 
