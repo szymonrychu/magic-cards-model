@@ -16,7 +16,7 @@ toughness 1"/"target creature with toughness 4".
 
 Fixed by `_SETS_BASE_POWER_TOUGHNESS_EFFECT`, stripped out of the phrase's
 tail before the comparison scan ever sees it - the same "read this clause out
-of the way first" treatment `_COLORS_OF_MANA_SPENT_CONDITION` already gets
+of the way first" treatment `_IF_STAT_CONDITION` already gets
 for an unrelated lookalike.
 """
 

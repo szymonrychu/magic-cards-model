@@ -475,6 +475,9 @@ class CostComponent(EngineModel):
     re-resolve lives instead - see its own docstring's `_live` helper."""
     description: str = ""
     paid: bool = False
+    for_mana_ability: bool = False
+    """This is part of a mana ability's cost (CR 605.1a), which a ban on paying
+    for abilities "that aren't mana abilities" leaves alone."""
 
     requirement: CardRequirement | None = None
     """What the chosen cards have to be, when the cost says (CR 118.3)."""
@@ -1036,7 +1039,12 @@ class CostComponent(EngineModel):
         if game is not None and self.cards:
             from ..player_action_prohibitions import payment_refusal
 
-            if why := payment_refusal(game, life=False, sacrificed=tuple(self.cards)):
+            if why := payment_refusal(
+                game,
+                life=False,
+                mana_ability=self.for_mana_ability,
+                sacrificed=tuple(self.cards),
+            ):
                 return why
         return self._why_not_controlled()
 
@@ -1081,7 +1089,9 @@ class CostComponent(EngineModel):
         from ..game_rule_statics import life_total_cant_change
         from ..player_action_prohibitions import payment_refusal
 
-        return life_total_cant_change(game, self.payer) or payment_refusal(game, life=True)
+        return life_total_cant_change(game, self.payer) or payment_refusal(
+            game, life=True, mana_ability=self.for_mana_ability
+        )
 
     # -- paying and rewinding ---------------------------------------------
 

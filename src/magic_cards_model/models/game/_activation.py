@@ -2171,6 +2171,8 @@ class ActivationMixin:
             from_zone=permanent.zone,
         )
 
+        for component in components:
+            component.for_mana_ability = ability.mana is not None
         return TotalCost(
             mana=mana, components=components, waterbend_generic=waterbend_generic
         ).assign_payer(controller)

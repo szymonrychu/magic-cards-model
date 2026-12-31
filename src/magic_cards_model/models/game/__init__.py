@@ -2482,6 +2482,11 @@ class Game(
     #: 203: a printed `*` power or toughness has its characteristic-defining
     #: value off the battlefield too (CR 604.3), and "put up to N ... cards
     #: from your hand" takes fewer than N, where an older build refused both.
+    #: 202: a trailing "if it has/its mana value ..." is no target restriction
+    #: (CR 601.2c): Fatal Push and Disrupting Shoal check it on resolution
+    #: (CR 608.2c), and
+    #: `TargetRequirement.comparison_value_if_revolt` is gone. `CostComponent`
+    #: gained `for_mana_ability`, so Karn's Sylex leaves mana abilities alone.
     #: 201: "damage to a player or planeswalker/battle" triggers on either
     #: recipient; paying 0 {E} destroys mana value 0 (Wrath of the Skies); "any
     #: number"/"up to N" same-name exile asks which matches to take.
