@@ -793,3 +793,21 @@ def test_saheelis_minus_seven_refuses_a_second_card_of_the_same_name():
         scenario.pass_until_resolved()
 
     assert second.zone is Zone.LIBRARY
+
+
+def test_teferi_time_raveler_bounces_a_permanent_and_draws():
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Teferi, Time Raveler"], library=["Island"])
+        .player("bob", battlefield=["Grizzly Bears"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    teferi = scenario.find("Teferi, Time Raveler", Zone.BATTLEFIELD, "alice")
+    bears = scenario.creature("Grizzly Bears", "bob")
+
+    scenario.activate(teferi, index=1, targets=[bears])
+    scenario.resolve_top()
+
+    assert scenario.find("Grizzly Bears", Zone.HAND, "bob")
+    assert [c.name for c in scenario.player("alice").hand] == ["Island"]

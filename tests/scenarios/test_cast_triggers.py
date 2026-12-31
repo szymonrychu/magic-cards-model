@@ -650,3 +650,28 @@ def test_the_mass_untap_reads_generically_off_untap_all_creatures_you_control():
     from magic_cards_model.machines.effects import parse_mixed_effect
 
     assert parse_mixed_effect("Untap all creatures you control.") is not None
+
+
+def test_slickshot_show_off_grows_for_a_noncreature_spell_only():
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Grizzly Bears", "Lightning Bolt"],
+            battlefield=["Slickshot Show-Off", "Forest", "Forest", "Mountain"],
+        )
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    bird = scenario.creature("Slickshot Show-Off", "alice")
+
+    scenario.cast_and_resolve("Grizzly Bears", auto=True)
+    assert scenario.game.computed_board().of(bird).power == 1
+
+    scenario.cast_onto_stack("Lightning Bolt", targets=["bob"], auto=True)
+    while scenario.game.stack or scenario.pending_triggers:
+        scenario.pass_until_resolved()
+
+    assert scenario.game.computed_board().of(bird).power == 3
+    assert scenario.game.computed_board().of(bird).toughness == 2

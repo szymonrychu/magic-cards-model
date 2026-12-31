@@ -2483,6 +2483,8 @@ class Game(
     #: (CR 601.2c): Fatal Push checks it on resolution (CR 608.2c), and
     #: `TargetRequirement.comparison_value_if_revolt` is gone. `CostComponent`
     #: gained `for_mana_ability`, so Karn's Sylex leaves mana abilities alone.
+    #: 199: a created token's keyword with a number or cost (`Firebending 4`)
+    #: reads as that keyword with a parameter, so it triggers (CR 702.189a).
     #: 197: "target creature deals N damage to itself" damages the target, not
     #: the source, and "permanents your opponents control lose hexproof and
     #: indestructible" applies, where an older dump resolved both differently;

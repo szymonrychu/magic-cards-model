@@ -30,6 +30,7 @@ from .. import (
     impulse_choice,
     map_tokens,
     mass_pump_conditions,
+    player_control,
     token_riders,
 )
 from .. import combat as combat_rules
@@ -4174,9 +4175,9 @@ def _parse_mixed_clause(clause: str, *, for_spell: bool) -> TargetedClause | Non
         return subject_controller_poison
     if (seg_hit := MIXED_CLAUSE.run("s4", clause, for_spell=for_spell)) is not None:
         return seg_hit
-    from ..player_control import parse_control_target_player_next_turn
-
-    control_player = parse_control_target_player_next_turn(clause, for_spell=for_spell)
+    control_player = player_control.parse_control_target_player_next_turn(
+        clause, for_spell=for_spell
+    )
     if control_player is not None:
         return control_player
     if (seg_hit := MIXED_CLAUSE.run("s5", clause, for_spell=for_spell)) is not None:
@@ -4655,6 +4656,7 @@ def _parse_mixed_clauses(text: str, *, for_spell: bool) -> list[TargetedClause] 
         _parse_remove_all_counters_then_cant_have_clause,
         _parse_player_loses_all_counters_clause,
         block_reassignment.parse_remove_blocker_then_it_blocks_another_clause,
+        player_control.parse_control_then_extra_turn_whole_text,
     ):
         whole = whole_text_reader(text)
         if whole is not None:

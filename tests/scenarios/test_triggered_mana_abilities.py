@@ -377,3 +377,17 @@ def test_snowfalls_restricted_mana_is_not_counted_toward_a_spell():
     assert not could_pay_mana_cost(
         ManaCost.parse("{1}{U}"), game.battlefield, game=game, payer="alice"
     )
+
+
+def test_overgrowth_adds_two_green_at_once_when_its_land_is_tapped():
+    scenario = _board(["Forest"] * 4, alice_hand=["Overgrowth"])
+    *payers, enchanted = scenario.untapped_sources(*["Forest"] * 4)
+    scenario.cast_and_resolve("Overgrowth", *payers, targets=[enchanted])
+    scenario.player("alice").mana_pool.empty()
+
+    scenario.activate(enchanted)
+
+    assert scenario.stack_names() == []
+    assert scenario.player("alice").mana_pool.floating == {Color.GREEN: 3}
+    aura = scenario.find("Overgrowth", Zone.BATTLEFIELD, "alice")
+    assert aura.attached_to == enchanted.id
