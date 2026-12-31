@@ -5035,9 +5035,8 @@ def _parse_x_energy_pay_destroy_by_mana_value(text: str) -> Effect | None:
         paid = game.pay_any_amount_of_energy(
             player, source=spell.card.name, source_id=source_id_of(spell)
         )
-        if paid <= 0:
-            return
 
+        # Paying 0 {E} is an amount too: mana value 0 is destroyed.
         def matches(
             game: "Game",
             permanent: CardState,

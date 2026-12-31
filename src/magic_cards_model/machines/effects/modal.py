@@ -6062,6 +6062,7 @@ def _parse_stone_brain_clause(text: str, *, for_spell: bool) -> TargetedClause |
             cap=cap,
             source=source,
             source_id=source_id_of(stack_object),
+            find_all=(match.group("every") or "").lower() == "all",
         )
         if draws and exiled_from_hand:
             game.draw_cards(target_player.username, exiled_from_hand)

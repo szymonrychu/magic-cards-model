@@ -2138,7 +2138,9 @@ printed order) for both **The Stone Brain** and **Surgical Extraction** -
 "choose a card name"/"the same name as that card", then search all three
 zones for matches and exile them, capped at "up to four" (Stone Brain) or
 uncapped ("any number", Surgical Extraction), with the CR 701.24b/e shuffle
-only ever touching the library. Both cards' own "graveyard, hand, and
+only ever touching the library. The searcher chooses which matches to take,
+fewer than all or none (CR 107.1c, 701.23b); an "all cards" wording takes
+every match. Both cards' own "graveyard, hand, and
 library" and "with that name and exile them" wording carries a bare "and"
 `_CLAUSE_SEPARATOR` would otherwise fragment, so both are read whole - a new
 early check inside `_parse_mixed_clauses` tries the unsplit `text` before
