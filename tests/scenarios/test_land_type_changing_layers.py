@@ -427,3 +427,15 @@ def test_a_land_that_leaves_stops_changing_anything():
     scenario.game.put_into_graveyard(urborg)
 
     assert _subtypes(scenario, "Island") == {"Island"}
+
+
+def test_a_nonbasic_land_under_harbinger_of_the_seas_taps_only_for_blue():
+    """CR 305.7: a land set to Island loses its own abilities and gains
+    "{T}: Add {U}." (CR 305.6)."""
+    scenario = _board("Harbinger of the Seas", "Bojuka Bog")
+    bog = scenario.find("Bojuka Bog", Zone.BATTLEFIELD)
+
+    scenario.activate(bog)
+
+    assert scenario.player().mana_pool.floating == {Color.BLUE: 1}
+    assert bog.tapped

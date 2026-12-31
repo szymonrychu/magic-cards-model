@@ -14,6 +14,7 @@ source's last known information when it has left, CR 603.10a), CR 701.10e
 """
 
 from magic_cards_model.machines import Step
+from magic_cards_model.machines.combat import has_keyword
 from magic_cards_model.models import Zone
 from magic_cards_model.models.card import Type
 from magic_cards_model.models.card_state import Counter
@@ -40,6 +41,7 @@ def _board(
     bob_graveyard=(),
     alice_exile=(),
     library=12,
+    alice_library=None,
     step=Step.PRECOMBAT_MAIN,
 ):
     scenario = (
@@ -51,7 +53,7 @@ def _board(
             hand=list(alice_hand),
             graveyard=list(alice_graveyard),
             exile=list(alice_exile),
-            library=["Forest"] * library,
+            library=alice_library or ["Forest"] * library,
         )
         .player(
             "bob",
@@ -724,6 +726,62 @@ def test_garruk_does_not_transform_at_three_loyalty():
     garruk = scenario.find("Garruk Relentless", Zone.BATTLEFIELD, "alice")
     _settle(scenario)
     assert not garruk.transformed
+
+
+def test_garruk_zero_makes_a_two_two_wolf():
+    scenario = _board(["Garruk Relentless"])
+    garruk = scenario.find("Garruk Relentless", Zone.BATTLEFIELD, "alice")
+    scenario.activate(garruk, index=1)
+    _settle(scenario)
+    wolf = scenario.creature("Wolf Token", "alice")
+    assert (scenario.game.power_of(wolf), scenario.game.toughness_of(wolf)) == (2, 2)
+    assert garruk.counter_count("loyalty") == 3
+
+
+def _veil_cursed(**kwargs):
+    """Garruk down to two loyalty, so his state trigger has transformed him."""
+    scenario = _board(["Garruk Relentless", *kwargs.pop("creatures", [])], **kwargs)
+    garruk = scenario.find("Garruk Relentless", Zone.BATTLEFIELD, "alice")
+    garruk.remove_counters("loyalty", 1)
+    _settle(scenario)
+    assert garruk.transformed
+    return scenario, garruk
+
+
+def test_veil_cursed_plus_one_makes_a_deathtouch_wolf():
+    scenario, garruk = _veil_cursed()
+    scenario.activate(garruk, index=0)
+    _settle(scenario)
+    wolf = scenario.creature("Wolf Token", "alice")
+    assert (scenario.game.power_of(wolf), scenario.game.toughness_of(wolf)) == (1, 1)
+    assert has_keyword(wolf, "deathtouch", scenario.game)
+    assert garruk.counter_count("loyalty") == 3
+
+
+def test_veil_cursed_minus_one_sacrifices_and_tutors_a_creature_card():
+    scenario, garruk = _veil_cursed(
+        creatures=["Grizzly Bears"], alice_library=["Forest", "Hill Giant", "Forest"]
+    )
+    bears = scenario.creature("Grizzly Bears", "alice")
+    scenario.activate(garruk, index=1)
+    _settle(scenario)
+    assert bears.zone is Zone.GRAVEYARD
+    assert [card.name for card in scenario.player("alice").hand] == ["Hill Giant"]
+
+
+def test_veil_cursed_minus_three_pumps_by_creature_cards_in_your_graveyard():
+    scenario, garruk = _veil_cursed(
+        creatures=["Grizzly Bears"],
+        alice_graveyard=["Hill Giant", "Llanowar Elves"],
+        bob_graveyard=["Craw Wurm"],
+    )
+    garruk.add_counters("loyalty", 2)
+    bears = scenario.creature("Grizzly Bears", "alice")
+    scenario.activate(garruk, index=2)
+    _settle(scenario)
+    assert (scenario.game.power_of(bears), scenario.game.toughness_of(bears)) == (4, 4)
+    assert has_keyword(bears, "trample", scenario.game)
+    assert garruk.counter_count("loyalty") == 1
 
 
 # -- Gideon, Champion of Justice
