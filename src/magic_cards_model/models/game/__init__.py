@@ -2029,7 +2029,7 @@ class Game(
     #: change qualifies, bump it: a spurious bump costs a discarded stale
     #: snapshot on the next decode; a missed one costs a wrong game nobody
     #: detects, which is the entire problem this field exists to solve.
-    CURRENT_SCHEMA_VERSION: ClassVar[int] = 201
+    CURRENT_SCHEMA_VERSION: ClassVar[int] = 204
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.
@@ -2479,6 +2479,9 @@ class Game(
     #: counts ("for each <type> card in your graveyard", "card types among
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
+    #: 204: "permanents your opponents control lose hexproof, indestructible,
+    #: protection, shroud, and ward" applies (Shay Cormac), and a protection
+    #: lost in layer 6 no longer protects.
     #: 201: "damage to a player or planeswalker/battle" triggers on either
     #: recipient; paying 0 {E} destroys mana value 0 (Wrath of the Skies); "any
     #: number"/"up to N" same-name exile asks which matches to take.

@@ -495,6 +495,56 @@ def test_bonds_of_mortality_strips_hexproof_and_indestructible_from_opponents_cr
     assert has_keyword(scenario.creature("Darksteel Myr", "alice"), "indestructible", scenario.game)
 
 
+def test_shay_cormac_strips_the_five_abilities_from_opponents_permanents():
+    """CR 613.1f: hexproof, indestructible, protection, shroud and ward, each
+    printed with or without a parameter; the controller's own stay."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Fatal Push", "Fatal Push", "Shock", "Shock"],
+            battlefield=["Shay Cormac", "White Knight", "Swamp", "Swamp", "Mountain", "Mountain"],
+        )
+        .player(
+            "bob",
+            battlefield=["Gladecover Scout", "Darksteel Myr", "White Knight", "Armored Armadillo"],
+        )
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    shay = scenario.creature("Shay Cormac", "alice")
+    own_knight = scenario.creature("White Knight", "alice")
+    scout = scenario.creature("Gladecover Scout", "bob")
+    myr = scenario.creature("Darksteel Myr", "bob")
+    knight = scenario.creature("White Knight", "bob")
+    armadillo = scenario.creature("Armored Armadillo", "bob")
+    swamp, other_swamp = scenario.untapped_sources("Swamp", "Swamp")
+    mountain, other_mountain = scenario.untapped_sources("Mountain", "Mountain")
+
+    with pytest.raises(ValueError):
+        scenario.cast_and_resolve("Fatal Push", other_swamp, targets=[knight])
+    scenario.activate(shay, swamp, index=0)
+    scenario.pass_until_resolved()
+
+    assert not has_keyword(myr, "indestructible", scenario.game)
+    assert has_keyword(knight, "first strike", scenario.game)
+    assert scenario.game._effective_protection_qualities(own_knight) == ["black"]
+    assert scenario.game._effective_protection_qualities(knight) == []
+    # Shay's own bounty trigger goes on the stack above each spell.
+    scenario.cast_and_resolve("Fatal Push", other_swamp, targets=[knight])
+    scenario.pass_until_resolved()
+    scenario.cast_and_resolve("Shock", mountain, targets=[scout])
+    scenario.pass_until_resolved()
+    # No ward left to counter it: the 0/4 Armadillo keeps the damage.
+    scenario.cast_and_resolve("Shock", other_mountain, targets=[armadillo])
+    scenario.pass_until_resolved()
+
+    assert knight.zone is Zone.GRAVEYARD
+    assert scout.zone is Zone.GRAVEYARD
+    assert armadillo.damage == 2
+    assert armadillo.counters["bounty"] == 1
+
+
 def test_whiteout_takes_flying_from_all_creatures():
     """The group keyword loss as a whole spell (CR 613.1f)."""
     scenario = (

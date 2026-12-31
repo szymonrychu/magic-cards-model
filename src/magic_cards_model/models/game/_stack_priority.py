@@ -3401,18 +3401,20 @@ class StackPriorityMixin:
         """
         if not on_battlefield(target):
             return []
-        # The face that is up (CR 710.2, CR 712.8d): a flip card's protection
-        # sits on its flipped half only.
-        qualities = _qualities_from_text(target.oracle_text)
         try:
             characteristics = self.characteristics_of(target)
         except KeyError:
             characteristics = None
-        if characteristics is not None:
-            for line in characteristics.abilities:
-                for quality in _qualities_from_text(line):
-                    if quality not in qualities:
-                        qualities.append(quality)
+        if characteristics is None:
+            # The face that is up (CR 710.2, CR 712.8d): a flip card's
+            # protection sits on its flipped half only.
+            return _qualities_from_text(target.oracle_text)
+        # The computed lines only: a protection lost in layer 6 is gone.
+        qualities: list[str] = []
+        for line in characteristics.abilities:
+            for quality in _qualities_from_text(line):
+                if quality not in qualities:
+                    qualities.append(quality)
         return qualities
 
     def why_cannot_target(self: "Game", spell: StackObject, target: Targetable) -> str | None:
