@@ -235,7 +235,7 @@ class ComparisonCount(StrEnum):
     spell" deliberately does not: CR 601.2c announces targets and CR 601.2h
     pays the total cost afterwards, so at the moment the target is chosen there
     is no such number yet - that clause is a condition on what the spell does,
-    not on what it may target, and `_COLORS_OF_MANA_SPENT_CONDITION` reads it
+    not on what it may target, and `_IF_STAT_CONDITION` reads it
     out of the way rather than turning it into a restriction.
     """
 
@@ -682,8 +682,7 @@ class TargetRequirement(EngineModel):
     or equal to the number of cards in its controller's graveyard".
 
     Evaluated fresh every time `rejects` is asked, at announcement (CR 601.2c)
-    and again at the CR 608.2b recheck, exactly like `comparison_value_if_revolt`
-    and for the same reason: the count can change in between (a fetchland
+    and again at the CR 608.2b recheck: the count can change in between (a fetchland
     cracked in response makes a spell Drown could not touch a legal target, and
     an exiled graveyard takes one away). `None` for every phrase that printed
     its own number.
@@ -701,17 +700,6 @@ class TargetRequirement(EngineModel):
     at announcement and at the CR 608.2b recheck, never fixed here. An
     expression `machines/effects.count_expression` cannot read leaves the
     bound unresolved, which refuses every target (fail closed)."""
-    comparison_value_if_revolt: int | None = None
-    """Fatal Push's own "Revolt — ... mana value 4 or less instead if a
-    permanent left the battlefield under your control this turn": the wider
-    number to use in place of `comparison_value` when the caster's Revolt
-    condition holds *right now* (an ability word, CR 207.2c - no further
-    numbered rule for Revolt itself). Read directly off the card's printed
-    Revolt paragraph by `_parse` alongside the base comparison, and evaluated
-    fresh every time `rejects` is asked - at announcement (CR 601.2c) and
-    again at resolution (CR 608.2b) - rather than fixed once, since whether a
-    permanent left the battlefield this turn can change between the two."""
-
     required_target_count: int | None = None
     """"with a single target" in Bolt Bend's "target spell or ability with a
     single target" - CR 115.9a: "An object that looks for a '[spell or
@@ -1855,10 +1843,6 @@ class TargetRequirement(EngineModel):
             comparison_value = self._counted_bound(target, game, source_id, caster)
         if comparison_value is None and self.comparison_x_definition is not None:
             comparison_value = self._defined_x(game, caster)
-        if self.comparison_value_if_revolt is not None and caster is not None:
-            revolt_active_for = getattr(game, "revolt_active_for", None)
-            if revolt_active_for is not None and revolt_active_for(caster):
-                comparison_value = self.comparison_value_if_revolt
         if comparison_value is None:
             return f"{self.phrase} compares {label} to a value this engine cannot resolve right now"
         characteristics_of = getattr(game, "characteristics_of", None)
@@ -3314,34 +3298,6 @@ _TARGETS_ONLY_SINGLE_CREATURE_CONDITION_CLAUSE = re.compile(
     r"\bthat targets only a single creature you control\b", re.IGNORECASE
 )
 
-#: "Put a +1/+1 counter on target creature you control if its power is 4 or
-#: greater." (Ent's Fury): the trailing "if ..." is a condition on the
-#: counter instruction, checked as that instruction resolves (CR 608.2c), not
-#: a requirement of the target (CR 115.1, CR 601.2c) - a 3-power creature is a
-#: legal target that simply gets no counter, and the rest of the spell (the
-#: pump, the fight) still applies to it. Read as part of the target phrase it
-#: made the spell refuse every creature with less power at announcement.
-#: Only a counter-placing instruction is cut this way, so Fatal Push's "Destroy
-#: target creature if it has mana value 2 or less" is unchanged.
-_COUNTER_ON_TARGET_IF_STAT_CONDITION = re.compile(
-    r"(\bput\b[^.]*?\bcounters?\b[^.]*?\btarget\b[^.]*?) if its (?:power|toughness) is "
-    r"(?:x|\d+) or (?:less|greater)(?=[.,]|$)",
-    re.IGNORECASE,
-)
-
-#: "Target creature you control gets +2/+2 until end of turn if its power is
-#: 2. Then it fights target creature you don't control." (Savage Swipe): the
-#: same cut `_COUNTER_ON_TARGET_IF_STAT_CONDITION` makes, for a pump
-#: instruction - the trailing "if ..." gates the pump as it resolves (CR
-#: 608.2c), it is no requirement of the target (CR 601.2c), so a creature of
-#: any other power is still a legal target that fights unpumped. Only a
-#: "gets +N/+N ... if its power/toughness is ..." instruction is cut.
-_PUMP_ON_TARGET_IF_STAT_CONDITION = re.compile(
-    r"(\btarget\b[^.]*?\bgets? [+-][\dx]+/[+-][\dx]+[^.]*?) if its (?:power|toughness) is "
-    r"(?:x|\d+)(?: or (?:less|greater))?(?=[.,]|$)",
-    re.IGNORECASE,
-)
-
 #: "... with a single target" (Bolt Bend's "Change the target of target spell
 #: or ability with a single target") - CR 115.9a's "[spell or ability] with [a
 #: number of] targets", a *property of the thing being targeted*, not a second
@@ -4787,9 +4743,7 @@ def _spell_text(oracle_text: str) -> str:
         # enters, you may exchange life totals with target opponent" survived
         # into the *spell's* profile, so a plain creature spell looked like it
         # required a target.
-        # Only for the test below - the line itself is kept whole, because
-        # `_read_revolt_mana_value_override` matches on "Revolt — ..." and
-        # would lose Fatal Push's wider number if the word were cut here.
+        # Only for the test below - the line itself is kept whole.
         without_word = _ABILITY_WORD_PREFIX.sub("", stripped)
         # A colon inside a quoted grant is the *token's* activated ability
         # (CR 111.3), not this line's own cost - Spawning Breath's "deals 1
@@ -4802,28 +4756,6 @@ def _spell_text(oracle_text: str) -> str:
             continue
         lines.append(stripped)
     return "\n".join(lines)
-
-
-#: Revolt (an ability word, CR 207.2c) printed as its own paragraph after the
-#: base clause - Fatal Push's "Revolt — Destroy that creature if it has mana
-#: value 4 or less instead if a permanent left the battlefield under your
-#: control this turn." Read generically off the text shape, not off this
-#: card's name: any card printing the same "Revolt — <verb> that <noun> if it
-#: has mana value N or less instead if a permanent left the battlefield under
-#: your control this turn." paragraph gets the same wider number substituted
-#: in when `TargetRequirement.comparison_value_if_revolt` fires.
-_REVOLT_MANA_VALUE_OVERRIDE_RE = re.compile(
-    r"revolt\s*[—-]\s*.*?mana value (?P<n>\d+) or less instead if a permanent "
-    r"left the battlefield under your control this turn\.?",
-    re.IGNORECASE | re.DOTALL,
-)
-
-
-def _read_revolt_mana_value_override(text: str) -> int | None:
-    """The wider mana-value number a card's own Revolt paragraph names, or
-    `None` if it prints no such paragraph at all."""
-    match = _REVOLT_MANA_VALUE_OVERRIDE_RE.search(text)
-    return None if match is None else int(match.group("n"))
 
 
 def face_spell_profile(face: Any, text: str) -> TargetingProfile:
@@ -4973,8 +4905,6 @@ def _parse(oracle_text: str, spell_only: bool = True) -> TargetingProfile:
     text = _COST_INCREASE_PER_TARGET_LINE.sub("", text)
     text = _COPY_TARGETS_DECLARATION.sub("", text)
     text = _TARGETS_ONLY_SINGLE_CREATURE_CONDITION_CLAUSE.sub("", text)
-    text = _COUNTER_ON_TARGET_IF_STAT_CONDITION.sub(r"\1", text)
-    text = _PUMP_ON_TARGET_IF_STAT_CONDITION.sub(r"\1", text)
     text = _SINGLE_TARGET_RESTRICTION.sub(_SINGLE_TARGET_PLACEHOLDER, text)
     text = _ANY_OTHER_TARGET_THEN_AND.sub(r"\1;", text)
     text = _CARDS_FROM_TARGET_PLAYERS_GRAVEYARD.sub(_cards_from_target_player_pair, text)
@@ -4982,7 +4912,6 @@ def _parse(oracle_text: str, spell_only: bool = True) -> TargetingProfile:
     if not mentions:
         return TargetingProfile()
 
-    revolt_override = _read_revolt_mana_value_override(text)
     division = _read_division(text)
     requirements: list[TargetRequirement] = []
     any_targets = len(_ANY_TARGET.findall(text))
@@ -5057,14 +4986,6 @@ def _parse(oracle_text: str, spell_only: bool = True) -> TargetingProfile:
         span = re.split(r"[.;]", text[match.end() : span_end])[0]
         if _SINGLE_TARGET_PLACEHOLDER in span:
             requirement = requirement.model_copy(update={"required_target_count": 1})
-        if (
-            revolt_override is not None
-            and requirement.comparison_attribute is ComparisonAttribute.MANA_VALUE
-            and requirement.comparison_operator is ComparisonOperator.LESS_OR_EQUAL
-        ):
-            requirement = requirement.model_copy(
-                update={"comparison_value_if_revolt": revolt_override}
-            )
         # CR 702.174m: a "target" inside a "if the gift was promised, instead
         # ..." clause is not a second requirement of the spell's own - it is
         # what the *previous* requirement's own slot asks for instead, once
@@ -6195,11 +6116,8 @@ def _read_phrase(prefix: str, suffix: str, *, strict: bool = False) -> TargetReq
     object_dealt_damage_clause: str | None = None
 
     # Read out of the way before the comparison scan sees it: this clause looks
-    # exactly like a mana-value bound and is not one (see
-    # `_COLORS_OF_MANA_SPENT_CONDITION`).
-    rest = _COLORS_OF_MANA_SPENT_CONDITION.sub("", rest).strip()
-    rest = _UNSPENT_MANA_CONDITION.sub("", rest).strip()
-    rest = _IF_ITS_MANA_VALUE_AT_MOST_COUNT_CONDITION.sub("", rest).strip()
+    # exactly like a bound and is not one (see `_IF_STAT_CONDITION`).
+    rest = _IF_STAT_CONDITION.sub("", rest).strip()
 
     # Same reason, for CR 613.4b's own effect verb rather than a restriction -
     # see `_SETS_BASE_POWER_TOUGHNESS_EFFECT`.
@@ -7137,55 +7055,14 @@ def _extract_comparison(
     return attribute, operator, value, None, remaining
 
 
-#: Prismatic Ending's converge clause: "Converge — Exile target nonland
-#: permanent **if its mana value is less than or equal to the number of colors
-#: of mana spent to cast this spell**." Read out of the way rather than turned
-#: into a comparison, because it is not one.
-#:
-#: CR 601.2c announces targets; CR 601.2f determines the total cost and
-#: CR 601.2h pays it, both afterwards. So at the moment this spell's target is
-#: chosen there is no "number of colors of mana spent" yet - the clause cannot
-#: restrict what may be targeted, and CR 115.10a's line is the same one from
-#: the other side: only what the word "target" marks is a target. The target
-#: here is the plain "target nonland permanent", which is exactly what this
-#: parser must report so that CR 601.2c refuses a *land*; the mana-value
-#: condition is judged once, at resolution, by `machines/effects.py`'s own
-#: converge parser off `CastRecord.mana_spent`.
-#:
-#: Before this, `_COMPARISON_ATTEMPT` saw "mana value ... less" here, found no
-#: digit for `_COMPARISON_CLAUSE`, and failed the whole phrase closed - which
-#: meant `understood=False` and *no* targeting check at all, so a land was a
-#: legal announcement. Converge is an ability word (CR 207.2c); the "Converge —"
-#: prefix itself needs no handling here, as nothing before the word "target" is
-#: read as part of the noun phrase.
-_COLORS_OF_MANA_SPENT_CONDITION = re.compile(
-    r"\bif its mana value is less than or equal to the number of colors of mana "
-    r"spent to cast this spell\b",
-    re.IGNORECASE,
-)
-
-
-#: Glissa Sunseeker's "Destroy target artifact **if its mana value is equal to
-#: the amount of unspent mana you have**": an "if" in the effect, judged as the
-#: ability resolves (CR 608.2c) - not a restriction on what may be targeted
-#: (CR 115.1), so it is read out of the way like the converge clause above and
-#: `machines/ep02_r3_mill_exile_amounts.py` performs it at resolution.
-_UNSPENT_MANA_CONDITION = re.compile(
-    r"\bif its mana value is equal to the amount of unspent mana you have\b", re.IGNORECASE
-)
-
-
-#: "Destroy target artifact or enchantment **if its mana value is less than or
-#: equal to the number of cards in your hand**" (Rending Vines), "... onto the
-#: battlefield under your control if its mana value is less than or equal to
-#: the number of Allies you control" (Agadeem Occultist): the "if" gates the
-#: instruction as it is followed (CR 608.2c), the count is taken then, and the
-#: target itself is the plain noun phrase (CR 115.1, CR 601.2c) - a
-#: higher-value permanent is a legal target that is simply left alone. Read out
-#: of the way for the reason `_COLORS_OF_MANA_SPENT_CONDITION` is; the
-#: resolving parser re-reads the same clause (`ep02_r3_for_each_cards`).
-_IF_ITS_MANA_VALUE_AT_MOST_COUNT_CONDITION = re.compile(
-    r"\bif its mana value is less than or equal to the number of [^.,]+", re.IGNORECASE
+#: "Destroy target creature **if it has mana value 2 or less**" (Fatal Push),
+#: "Counter target spell **if its mana value is X**" (Disrupting Shoal), "...
+#: **if its power is 4 or greater**" (Ent's Fury): the "if" gates the
+#: instruction as the spell or ability resolves (CR 608.2c); it is no
+#: restriction on what may be targeted (CR 115.1, CR 601.2c). A restriction
+#: is printed "with ..." instead. The resolving reader performs the check.
+_IF_STAT_CONDITION = re.compile(
+    r"\bif (?:its|it has) (?:mana value|power|toughness)\b[^.,]*", re.IGNORECASE
 )
 
 
@@ -7201,7 +7078,7 @@ _IF_ITS_MANA_VALUE_AT_MOST_COUNT_CONDITION = re.compile(
 #: exactly `_COMPARISON_CLAUSE`'s own shape for a real bound. Stripped out
 #: whole - the whole tail is the effect's own verb phrase, not a further
 #: target restriction - before the comparison scan ever sees it, the same way
-#: `_COLORS_OF_MANA_SPENT_CONDITION` is read out of the way just above.
+#: `_IF_STAT_CONDITION` is read out of the way just above.
 #:
 #: The same verb phrase follows a type change too - Metamorphic Blast's
 #: "target creature **becomes a white Rabbit with base power and toughness

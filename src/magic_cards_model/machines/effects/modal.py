@@ -2905,7 +2905,7 @@ def _parse_citys_blessing_instead_clause(effect_text: str) -> Effect | None:
 #: keyword template, not this printing's name - any future gift card whose
 #: replacement clause reads "If the gift was promised, instead return
 #: target ... to its owner's hand." matches the same way. Read as one
-#: CR 608.2c instruction, the same reasoning `_REVOLT_DESTROY_OR_EXILE_RE`
+#: CR 608.2c instruction, the same reasoning `_DESTROY_OR_EXILE_IF_MANA_VALUE_RE`
 #: already uses for Fatal Push's Revolt line: the conditional half - *which*
 #: candidate set a target had to satisfy - is enforced entirely by
 #: `machines/targeting.py`'s own `TargetRequirement.if_gift_promised` /

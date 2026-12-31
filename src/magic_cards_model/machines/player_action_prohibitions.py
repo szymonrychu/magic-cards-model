@@ -125,13 +125,14 @@ def _lines(game: "Game") -> list[tuple[CardState, str]]:
 
 
 def payment_refusal(
-    game: "Game", *, life: bool, sacrificed: tuple[CardState, ...] = ()
+    game: "Game", *, life: bool, mana_ability: bool, sacrificed: tuple[CardState, ...] = ()
 ) -> str | None:
     """Why a cost that pays life (`life`) or sacrifices `sacrificed` cannot be
     paid, or None."""
     for permanent, line in _lines(game):
         ban = _payment_ban(line)
-        if ban is None:
+        # "... abilities that aren't mana abilities" (CR 605.1a).
+        if ban is None or (mana_ability and ban.nonmana_only):
             continue
         if life and ban.pay_life:
             return (

@@ -380,7 +380,7 @@ NEEDS_NO_CODE = frozenset(
 #: judged on its own by `classify_card`, exactly like any other. Three of the
 #: original four have their clause read by a real parser today
 #: (`_parse_converge_exile_by_colors_spent`, `Game.revolt_active_for` with
-#: `_parse_revolt_destroy_or_exile_clause`, and
+#: `_parse_destroy_or_exile_if_mana_value_clause`, and
 #: `_parse_undergrowth_pump_and_fight_clause`); Territorial Kavu's domain
 #: characteristic-defining ability still reports as a dead clause below
 #: rather than disappearing with the word, which is the point - membership

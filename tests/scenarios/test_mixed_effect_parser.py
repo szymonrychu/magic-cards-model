@@ -116,7 +116,7 @@ def test_fatal_push_destroys_a_cheap_creature():
     """Fatal Push: "Destroy target creature if it has mana value 2 or less.
     Revolt — Destroy that creature if it has mana value 4 or less instead if a
     permanent left the battlefield under your control this turn." Wave W6's
-    own `_parse_revolt_destroy_or_exile_clause` reads the two-paragraph shape
+    own `_parse_destroy_or_exile_if_mana_value_clause` reads the two-paragraph shape
     as one instruction, with the mana-value threshold (2, or 4 under Revolt)
     enforced by `machines/targeting.py`'s `TargetRequirement.comparison_value_
     if_revolt` rather than dropped - see `scenarios/test_fatal_push_revolt.py`

@@ -19,7 +19,7 @@ import pytest
 
 from magic_cards_model.machines import Step
 from magic_cards_model.machines.dungeon import venture
-from magic_cards_model.models import Zone
+from magic_cards_model.models import Color, Zone
 from tests.scenarios.harness import Scenario
 
 
@@ -84,6 +84,19 @@ def test_paying_mana_instead_of_life_is_still_fine_under_karns_sylex():
         username="alice",
         targets=[scenario.creature("Grizzly Bears", "alice")],
     )
+    assert scenario.game.player("alice").life == 20
+
+
+def test_karns_sylex_lets_a_mana_ability_cost_life():
+    scenario = _board(["Fiery Islet"], bob=["Karn's Sylex"])
+    scenario.activate(scenario.find("Fiery Islet", Zone.BATTLEFIELD), color=Color.BLUE)
+    assert scenario.game.player("alice").life == 19
+
+
+def test_angel_of_jubilation_stops_a_mana_ability_costing_life():
+    scenario = _board(["Angel of Jubilation", "Fiery Islet"])
+    with pytest.raises(ValueError, match="CR 101.2"):
+        scenario.activate(scenario.find("Fiery Islet", Zone.BATTLEFIELD), color=Color.BLUE)
     assert scenario.game.player("alice").life == 20
 
 
