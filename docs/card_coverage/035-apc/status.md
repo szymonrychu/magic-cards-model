@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 7 | 31.8% |
-| Works (untested) | 14 | 63.6% |
+| Tested | 9 | 40.9% |
+| Works (untested) | 12 | 54.5% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 1 | 4.5% |
 
@@ -39,13 +39,11 @@
 | Phyrexian Rager | handled | When this creature enters, you draw a card and you lose 1 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Smash | handled | Destroy target artifact. Draw a card. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Sylvan Messenger | handled | When this creature enters, reveal the top four cards of your library. Put all Elf cards revealed this way into your hand and the rest on the bottom of your libr | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Vindicate | handled | Destroy target permanent. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Yavimaya Coast | handled |  |  | Y/Y/- | not_tested |
 
 ## Fully supported
 
 <details>
-<summary>7 cards</summary>
+<summary>9 cards</summary>
 
 - Caves of Koilos
 - Dodecapod
@@ -54,6 +52,8 @@
 - Legacy Weapon
 - Llanowar Wastes
 - Shivan Reef
+- Vindicate
+- Yavimaya Coast
 
 </details>
 

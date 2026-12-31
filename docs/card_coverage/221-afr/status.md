@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 69 | 26.8% |
-| Works (untested) | 140 | 54.5% |
+| Tested | 71 | 27.6% |
+| Works (untested) | 139 | 54.1% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 48 | 18.7% |
+| Not working | 47 | 18.3% |
 
 ## Cards needing work
 
@@ -56,7 +56,6 @@
 | Tiamat | silent | When Tiamat enters, if you cast it, search your library for up to five Dragon cards not named Tiamat that each have different names, reveal them, put them into  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Varis, Silverymoon Ranger | silent | Whenever you complete a dungeon, create a 2/2 green Wolf creature token. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/- | not_working |
 | Vorpal Sword | silent | {5}{B}{B}{B}: Until end of turn, this Equipment gains "Whenever equipped creature deals combat damage to a player, that player loses the game." | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Werewolf Pack Leader | silent | {3}{G}: Until end of turn, this creature has base power and toughness 5/3, gains trample, and is a Werewolf. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Wight | silent | Life Drain — Whenever a creature dealt damage by this creature this turn dies, create a tapped 2/2 black Zombie creature token and exile that card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Xanathar, Guild Kingpin | silent | At the beginning of your upkeep, choose target opponent. Until end of turn, that player can't cast spells, you may look at the top card of their library any tim | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Check for Traps | notice | Target opponent reveals their hand. You choose a nonland card from it. Exile that card. If an instant card or a card with flash is exiled this way, they lose 1  | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
@@ -165,7 +164,6 @@
 | Potion of Healing | handled | When this artifact enters, draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Precipitous Drop | handled | When this Aura enters, venture into the dungeon. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Priest of Ancient Lore | handled | When this creature enters, you gain 1 life and draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Prosperous Innkeeper | handled | When this creature enters, create a Treasure token. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Purple Worm | handled | This spell costs {2} less to cast if a creature died this turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Rally Maneuver | handled | Target creature gets +2/+0 and gains first strike until end of turn. Up to one other target creature gets +0/+2 and gains lifelink until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Ranger Class | handled | When this Class enters, create a 2/2 green Wolf creature token. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -218,7 +216,7 @@
 ## Fully supported
 
 <details>
-<summary>69 cards</summary>
+<summary>71 cards</summary>
 
 - Aberrant Mind Sorcerer
 - Asmodeus the Archfiend
@@ -264,6 +262,7 @@
 - Orb of Dragonkind
 - Pixie Guide
 - Price of Loyalty
+- Prosperous Innkeeper
 - Ray of Frost
 - Rogue Class
 - Scion of Stygia
@@ -283,6 +282,7 @@
 - Treasure Chest
 - Veteran Dungeoneer
 - Warlock Class
+- Werewolf Pack Leader
 - Wish
 - Wizard Class
 - Wizard's Spellbook
@@ -335,7 +335,6 @@
 | whenever you complete a dungeon, create a N/N green wolf creature token. | 1 | Varis, Silverymoon Ranger | afr |
 | whenever you complete a dungeon, you may return ~ from your graveyard to your hand. | 1 | Dungeon Crawler | afr |
 | {M}, exile ~ and artifacts you control named eye of vecna and hand of vecna: create vecna, a legendary N/N black zombie god creature token with indestructible a | 1 | The Book of Vile Darkness | afr |
-| {M}{M}: until end of turn, ~ has base power and toughness N/N, gains trample, and is a werewolf. | 1 | Werewolf Pack Leader | afr |
 | {M}{M}{M}, {M}, exile ~: put an enlightened counter on target angel. it gains "..." activate only as a sorcery. | 1 | The Book of Exalted Deeds | afr |
 | {M}{M}{M}: double targ nar's power and toughness until end of turn. | 1 | Targ Nar, Demon-Fang Gnoll | afr |
 | {M}{M}{M}{M}: until end of turn, ~ gains "..." | 1 | Vorpal Sword | afr |

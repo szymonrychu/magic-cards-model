@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 88 | 31.8% |
-| Works (untested) | 133 | 48.0% |
+| Tested | 89 | 32.1% |
+| Works (untested) | 132 | 47.7% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 56 | 20.2% |
 
@@ -83,7 +83,6 @@
 | Zuko's Conviction | notice | Kicker {4} (You may pay an additional {4} as you cast this spell.) Return target creature card from your graveyard to your hand. If this spell was kicked, inste | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Zuko, Conflicted | notice | At the beginning of your first main phase, choose one that hasn't been chosen and you lose 2 life — • Draw a card. • Put a +1/+1 counter on Zuko. • Add {R}. • E | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Aang, the Last Airbender | handled | When Aang enters, airbend up to one other target nonland permanent. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Abandoned Air Temple | handled | This land enters tapped unless you control a basic land. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Air Nomad Legacy | handled | When this enchantment enters, create a Clue token. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Airbender Ascension | handled | When this enchantment enters, airbend up to one target creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Airbender's Reversal | handled | Choose one — • Destroy target attacking creature. • Airbend target creature you control. (Exile it. While it's exiled, its owner may cast it for {2} rather than | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -219,12 +218,13 @@
 ## Fully supported
 
 <details>
-<summary>88 cards</summary>
+<summary>89 cards</summary>
 
 - Aang's Iceberg
 - Aang, Swift Savior // Aang and La, Ocean's Fury
 - Aang, at the Crossroads // Aang, Destined Savior
 - Abandon Attachments
+- Abandoned Air Temple
 - Agna Qel'a
 - Airbending Lesson
 - Allies at Last

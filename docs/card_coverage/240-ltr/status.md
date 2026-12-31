@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 76 | 27.0% |
+| Tested | 77 | 27.4% |
 | Works (untested) | 147 | 52.3% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 58 | 20.6% |
+| Not working | 57 | 20.3% |
 
 ## Cards needing work
 
@@ -31,7 +31,6 @@
 | Assault on Osgiliath | silent | Amass Orcs X, then Goblins and Orcs you control gain double strike and haste until end of turn. (To amass Orcs X, put X +1/+1 counters on an Army you control. I | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Borne Upon a Wind | silent | You may cast spells this turn as though they had flash. Draw a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Call of the Ring | silent | Whenever you choose a creature as your Ring-bearer, you may pay 2 life. If you do, draw a card. | the engine does not recognise this trigger's condition - it never triggers | Y/-/- | not_working |
-| Council's Deliberation | silent | Draw a card. Whenever you scry, if you control an Island, you may exile this card from your graveyard. If you do, draw a card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Dawn of a New Age | silent | At the beginning of your end step, remove a hope counter from this enchantment. If you do, draw a card. Then if this enchantment has no hope counters on it, sac | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Display of Power | silent | This spell can't be copied. Copy any number of target instant and/or sorcery spells. You may choose new targets for the copies. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Doors of Durin | silent | Whenever you attack, scry 2, then you may reveal the top card of your library. If a creature card is revealed this way, put it onto the battlefield tapped and a | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -96,12 +95,12 @@
 | Bitter Downfall | handled | This spell costs {3} less to cast if it targets a creature that was dealt damage this turn. Destroy target creature. Its controller loses 2 life. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Bombadil's Song | handled | Target creature you control gets +1/+1 and gains hexproof until end of turn. The Ring tempts you. (A creature with hexproof can't be the target of spells or abi | the engine reads this text and performs it | Y/-/- | not_tested |
 | Book of Mazarbul | handled | I — Amass Orcs 1. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Boromir, Warden of the Tower | handled | Whenever an opponent casts a spell, if no mana was spent to cast it, counter that spell. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Brandywine Farmer | handled | When this creature enters or leaves the battlefield, create a Food token. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Captain of Umbar | handled | {1}, {T}: Draw a card, then discard a card. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Cast into the Fire | handled | Choose one — • Cast into the Fire deals 1 damage to each of up to two target creatures. • Exile target artifact. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Chance-Met Elves | handled | Whenever you scry, put a +1/+1 counter on this creature. This ability triggers only once each turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Cirith Ungol Patrol | handled | {1}, {T}, Sacrifice another creature: Draw a card, then create a Food token. | the engine reads this text and performs it | Y/-/- | not_tested |
+| Council's Deliberation | handled | Draw a card. Whenever you scry, if you control an Island, you may exile this card from your graveyard. If you do, draw a card. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Deceive the Messenger | handled | Target creature gets -3/-0 until end of turn. Amass Orcs 1. (Put a +1/+1 counter on an Army you control. It's also an Orc. If you don't control an Army, create  | the engine reads this text and performs it | Y/-/- | not_tested |
 | Denethor, Ruling Steward | handled | At the beginning of your end step, if a creature died under your control this turn, create a 1/1 white Human Soldier creature token. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Dreadful as the Storm | handled | Target creature has base power and toughness 5/5 until end of turn. The Ring tempts you. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -235,7 +234,7 @@
 ## Fully supported
 
 <details>
-<summary>76 cards</summary>
+<summary>77 cards</summary>
 
 - Arwen, Mortal Queen
 - Bag End Porter
@@ -243,6 +242,7 @@
 - Battle-Scarred Goblin
 - Bilbo's Ring
 - Bill the Pony
+- Boromir, Warden of the Tower
 - Breaking of the Fellowship
 - Butterbur, Bree Innkeeper
 - Celeborn the Wise
@@ -329,7 +329,6 @@
 | choose an opponent. they look at the top four cards of your library and separate them into a face-down pile and a face-up pile. put one pile into your hand and  | 1 | Sauron's Ransom | ltr |
 | counter target creature spell. if it was a legendary spell, the ring tempts you. | 1 | Glorious Gale | ltr |
 | destroy target artifact or land. creatures without flying can't block ~. | 1 | Fire of Orthanc | ltr |
-| draw a card. whenever you scry, if you control an island, you may exile ~ from your graveyard. if you do, draw a card. | 1 | Council's Deliberation | ltr |
 | equipped creature has first strike as long as it's blocking or blocked by a goblin or orc. | 1 | Sting, the Glinting Dagger | ltr |
 | exile all creature cards from target player's graveyard. you may cast spells from among those cards for as long as they remain exiled, and mana of any type can  | 1 | Shadow of the Enemy | ltr |
 | gain control of up to one target artifact for as long as you control ~. the ring tempts you. | 1 | Scroll of Isildur | ltr |

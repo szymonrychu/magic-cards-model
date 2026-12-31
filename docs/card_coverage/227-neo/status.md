@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 71 | 26.6% |
-| Works (untested) | 144 | 53.9% |
+| Tested | 72 | 27.0% |
+| Works (untested) | 143 | 53.6% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 52 | 19.5% |
 
@@ -147,7 +147,6 @@
 | Leech Gauntlet | handled | Equipped creature has lifelink. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Life of Toshiro Umezawa // Memory of Toshiro | handled | I, II — Choose one — • Target creature gets +2/+2 until end of turn. • Target creature gets -1/-1 until end of turn. • You gain 2 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Light the Way | handled | Choose one — • Put a +1/+1 counter on target creature or Vehicle. Untap it. • Return target permanent you control to its owner's hand. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Lion Sash | handled | {W}: Exile target card from a graveyard. If it was a permanent card, put a +1/+1 counter on this permanent. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Lucky Offering | handled | Destroy target artifact with mana value 3 or less. You gain 3 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Master's Rebuke | handled | Target creature you control deals damage equal to its power to target creature or planeswalker you don't control. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Mech Hangar | handled | {3}, {T}: Target Vehicle becomes an artifact creature until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -226,7 +225,7 @@
 ## Fully supported
 
 <details>
-<summary>71 cards</summary>
+<summary>72 cards</summary>
 
 - Behold the Unspeakable // Vision of the Unspeakable
 - Boon of Boseiju
@@ -268,6 +267,7 @@
 - Kumano Faces Kakkazan // Etching of Kumano
 - Lethal Exploit
 - Light-Paws, Emperor's Voice
+- Lion Sash
 - Lizard Blades
 - Malicious Malfunction
 - March of Otherworldly Light

@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 47 | 20.2% |
-| Works (untested) | 154 | 66.1% |
+| Tested | 49 | 21.0% |
+| Works (untested) | 152 | 65.2% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 32 | 13.7% |
 
@@ -129,7 +129,6 @@
 | Intrusive Packbeast | handled | When this creature enters, tap up to two target creatures your opponents control. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Izzet Locket | handled | {U/R}{U/R}{U/R}{U/R}, {T}, Sacrifice this artifact: Draw two cards. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Join Shields | handled | Untap all creatures you control. They gain hexproof and indestructible until end of turn. (They can't be the targets of spells or abilities your opponents contr | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Knight of Autumn | handled | When this creature enters, choose one — • Put two +1/+1 counters on this creature. • Destroy target artifact or enchantment. • You gain 4 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Kraul Raider | handled | Menace | machines/combat.py | Y/Y/- | not_tested |
 | Kraul Swarm | handled | {2}{B}, Discard a creature card: Return this card from your graveyard to your hand. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Lava Coil | handled | Lava Coil deals 4 damage to target creature. If that creature would die this turn, exile it instead. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -173,7 +172,6 @@
 | Rubblebelt Boar | handled | When this creature enters, target creature gets +2/+0 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Runaway Steam-Kin | handled | Whenever you cast a red spell, if this creature has fewer than three +1/+1 counters on it, put a +1/+1 counter on this creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Selesnya Locket | handled | {G/W}{G/W}{G/W}{G/W}, {T}, Sacrifice this artifact: Draw two cards. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Severed Strands | handled | As an additional cost to cast this spell, sacrifice a creature. You gain life equal to the sacrificed creature's toughness. Destroy target creature an opponent  | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Silent Dart | handled | {4}, {T}, Sacrifice this artifact: It deals 3 damage to target creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Sinister Sabotage | handled | Counter target spell. Surveil 1. (Look at the top card of your library. You may put it into your graveyard.) | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Smelt-Ward Minotaur | handled | Whenever you cast an instant or sorcery spell, target creature an opponent controls can't block this turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -216,7 +214,7 @@
 ## Fully supported
 
 <details>
-<summary>47 cards</summary>
+<summary>49 cards</summary>
 
 - Affectionate Indrik
 - Arclight Phoenix
@@ -242,6 +240,7 @@
 - Hired Poisoner
 - Izoni, Thousand-Eyed
 - Justice Strike
+- Knight of Autumn
 - Kraul Foragers
 - Kraul Harpooner
 - Lazav, the Multifarious
@@ -256,6 +255,7 @@
 - Ral's Staticaster
 - Ral, Izzet Viceroy
 - Rhizome Lurcher
+- Severed Strands
 - Skyline Scout
 - Swathcutter Giant
 - Thief of Sanity

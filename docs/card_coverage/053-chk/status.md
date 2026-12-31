@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 65 | 23.0% |
-| Works (untested) | 159 | 56.2% |
+| Tested | 66 | 23.3% |
+| Works (untested) | 158 | 55.8% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 59 | 20.8% |
 
@@ -96,7 +96,6 @@
 | Blood Rites | handled | {1}{R}, Sacrifice a creature: This enchantment deals 2 damage to any target. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Blood Speaker | handled | At the beginning of your upkeep, you may sacrifice this creature. If you do, search your library for a Demon card, reveal that card, put it into your hand, then | the engine reads this text and performs it | Y/-/- | not_tested |
 | Bloodthirsty Ogre | handled | {T}: Put a devotion counter on this creature. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Boseiju, Who Shelters All | handled | Boseiju enters tapped. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Bushi Tenderfoot // Kenzo the Hardhearted | handled | When a creature dealt damage by this creature this turn dies, flip this creature. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Cage of Hands | handled | Enchanted creature can't attack or block. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Call to Glory | handled | Untap all creatures you control. Samurai creatures you control get +1/+1 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -248,12 +247,13 @@
 ## Fully supported
 
 <details>
-<summary>65 cards</summary>
+<summary>66 cards</summary>
 
 - Akki Lavarunner // Tok-Tok, Volcano Born
 - Ashen-Skin Zubera
 - Azusa, Lost but Seeking
 - Ben-Ben, Akki Hermit
+- Boseiju, Who Shelters All
 - Brothers Yamazaki
 - Candles' Glow
 - Commune with Nature

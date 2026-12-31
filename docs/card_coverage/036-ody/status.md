@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 14 | 27.5% |
-| Works (untested) | 32 | 62.7% |
+| Tested | 15 | 29.4% |
+| Works (untested) | 31 | 60.8% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 5 | 9.8% |
 
@@ -40,7 +40,6 @@
 | Braids, Cabal Minion | handled | At the beginning of each player's upkeep, that player sacrifices an artifact, creature, or land of their choice. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Call of the Herd | handled | Create a 3/3 green Elephant creature token. Flashback {3}{G} (You may cast this card from your graveyard for its flashback cost. Then exile it.) | the engine reads this text and performs it | Y/-/- | not_tested |
 | Caustic Tar | handled | Enchanted land has "{T}: Target player loses 3 life." | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Cephalid Coliseum | handled | Threshold — {U}, {T}, Sacrifice this land: Target player draws three cards, then discards three cards. Activate only if there are seven or more cards in your gr | the engine reads this text and performs it | Y/-/- | not_tested |
 | Concentrate | handled | Draw three cards. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Crypt Creeper | handled | Sacrifice this creature: Exile target card from a graveyard. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Demolish | handled | Destroy target artifact or land. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -67,10 +66,11 @@
 ## Fully supported
 
 <details>
-<summary>14 cards</summary>
+<summary>15 cards</summary>
 
 - Barbarian Ring
 - Battle of Wits
+- Cephalid Coliseum
 - Diabolic Tutor
 - Ember Beast
 - Ground Seal

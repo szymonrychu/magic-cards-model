@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 22 | 19.5% |
+| Tested | 23 | 20.4% |
 | Works (untested) | 71 | 62.8% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 20 | 17.7% |
+| Not working | 19 | 16.8% |
 
 ## Cards needing work
 
@@ -45,7 +45,6 @@
 | Staff of the Wild Magus | silent | Whenever you cast a green spell or a Forest you control enters, you gain 1 life. | this trigger's condition can never be satisfied - it never triggers | Y/Y/- | not_working |
 | Enlarge | notice | Target creature gets +7/+7 and gains trample until end of turn. It must be blocked this turn if able. (A creature with trample can deal excess combat damage to  | unparsed remainder: It must be blocked this turn if able. | Y/Y/- | not_working |
 | Jace's Mindseeker | notice | When this creature enters, target opponent mills five cards. You may cast an instant or sorcery spell from among them without paying its mana cost. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
-| Scavenging Ooze | notice | {G}: Exile target card from a graveyard. If it was a creature card, put a +1/+1 counter on this creature and you gain 1 life. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/Y | not_working |
 | Academy Raider | handled | Whenever this creature deals combat damage to a player, you may discard a card. If you do, draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Accursed Spirit | handled | Intimidate | machines/keywords.py | Y/Y/- | not_tested |
 | Archangel of Thune | handled | Whenever you gain life, put a +1/+1 counter on each creature you control. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -121,7 +120,7 @@
 ## Fully supported
 
 <details>
-<summary>22 cards</summary>
+<summary>23 cards</summary>
 
 - Advocate of the Beast
 - Angelic Accord
@@ -139,6 +138,7 @@
 - Marauding Maulhorn
 - Path of Bravery
 - Pyromancer's Gauntlet
+- Scavenging Ooze
 - Shadowborn Apostle
 - Shadowborn Demon
 - Sliver Construct
@@ -168,7 +168,6 @@
 | whenever you cast an enchantment spell, you may have target creature get -N/-N until end of turn. | 1 | Blightcaster | m14 |
 | {M}, {M}: copy the exiled card. you may cast the copy without paying its mana cost. N is the mana value of the exiled card. | 1 | Elite Arcanist | m14 |
 | {M}: each creature attacks ~ if able. | 1 | Goblin Diplomats | m14 |
-| {M}: exile target card from a graveyard. if it was a creature card, put a +N/+N counter on ~ and you gain N life. | 1 | Scavenging Ooze | m14 |
 | {M}: until end of turn, ~ becomes a N/N spirit artifact creature that's no longer an equipment. activate only if you control no creatures. | 1 | Haunted Plate Mail | m14 |
 | ~ can"..."t be countered. that creature enters with an additional +N/+N counter on it. | 1 | Savage Summoning | m14 |
 | −N: exile the top ten cards of your library. choose an instant or sorcery card exiled ~ and copy it three times. you may cast the copies without paying their ma | 1 | Chandra, Pyromaster | m14 |

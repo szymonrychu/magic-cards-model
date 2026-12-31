@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 84 | 33.7% |
-| Works (untested) | 132 | 53.0% |
+| Tested | 86 | 34.5% |
+| Works (untested) | 130 | 52.2% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 33 | 13.3% |
 
@@ -84,7 +84,6 @@
 | Champion of the Perished | handled | Whenever another Zombie you control enters, put a +1/+1 counter on this creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Clarion Cathars | handled | When this creature enters, create a 1/1 white Human creature token. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Component Collector | handled | If it's neither day nor night, it becomes day as this creature enters. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Consider | handled | Surveil 1. (Look at the top card of your library. You may put it into your graveyard.) Draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Contortionist Troupe | handled | This creature enters with X +1/+1 counters on it. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Crawl from the Cellar | handled | Return target creature card from your graveyard to your hand. Put a +1/+1 counter on up to one target Zombie you control. Flashback {3}{B} (You may cast this ca | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Crossroads Candleguide | handled | When this creature enters, exile up to one target card from a graveyard. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -145,7 +144,6 @@
 | Odric's Outrider | handled | Whenever this creature or another creature you control dies, put a +1/+1 counter on target creature you control. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Ominous Roost | handled | When this enchantment enters and whenever you cast a spell from your graveyard, create a 1/1 blue Bird creature token with flying and "This token can block only | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Organ Hoarder | handled | When this creature enters, look at the top three cards of your library, then put one of them into your hand and the rest into your graveyard. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Outland Liberator // Frenzied Trapbreaker | handled | {1}, Sacrifice this creature: Destroy target artifact or enchantment. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Pack's Betrayal | handled | Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn. If you control a Wolf or Werewolf, scry 2. (Look at th | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Patrician Geist | handled | Other Spirits you control get +1/+1. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Pestilent Wolf | handled | {2}{G}: This creature gains deathtouch until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -195,7 +193,7 @@
 ## Fully supported
 
 <details>
-<summary>84 cards</summary>
+<summary>86 cards</summary>
 
 - Adeline, Resplendent Cathar
 - Augur of Autumn
@@ -210,6 +208,7 @@
 - Candlelit Cavalry
 - Candletrap
 - Chaplain of Alms // Chapel Shieldgeist
+- Consider
 - Consuming Blob
 - Corpse Cobble
 - Covert Cutpurse // Covetous Geist
@@ -255,6 +254,7 @@
 - Old Stickfingers
 - Olivia's Midnight Ambush
 - Otherworldly Gaze
+- Outland Liberator // Frenzied Trapbreaker
 - Overgrown Farmland
 - Overwhelmed Archivist // Archive Haunt
 - Play with Fire

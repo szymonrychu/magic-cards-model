@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 45 | 21.3% |
+| Tested | 46 | 21.8% |
 | Works (untested) | 139 | 65.9% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 27 | 12.8% |
+| Not working | 26 | 12.3% |
 
 ## Cards needing work
 
@@ -28,7 +28,6 @@
 |---|---|---|---|---|---|
 | Akroan Horse | silent | When this creature enters, an opponent gains control of it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Artisan of Forms | silent | Heroic — Whenever you cast a spell that targets this creature, you may have this creature become a copy of target creature, except it has this ability. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Ashiok, Nightmare Weaver | silent | −X: Put a creature card with mana value X exiled with Ashiok onto the battlefield under your control. That creature is a Nightmare in addition to its other type | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Bident of Thassa | silent | {1}{U}, {T}: Creatures your opponents control attack this turn if able. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Coastline Chimera | silent | {1}{W}: This creature can block an additional creature this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Colossus of Akros | silent | As long as this creature is monstrous, it has trample and can attack as though it didn't have defender. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -196,12 +195,13 @@
 ## Fully supported
 
 <details>
-<summary>45 cards</summary>
+<summary>46 cards</summary>
 
 - Abhorrent Overlord
 - Akroan Hoplite
 - Anger of the Gods
 - Arbor Colossus
+- Ashiok, Nightmare Weaver
 - Commune with the Gods
 - Curse of the Swine
 - Dauntless Onslaught
@@ -275,7 +275,6 @@
 | {M}{M}: ~ can block an additional creature ~. | 1 | Coastline Chimera | ths |
 | {M}{M}{M}: create a N/N white cleric enchantment creature token. | 1 | Heliod, God of the Sun | ths |
 | ~ deals N damage to target creature. it can't be regenerated ~. scry N. (look at the top card of your library. you may put that card on the bottom.) | 1 | Rage of Purphoros | ths |
-| −N: put a creature card with mana value N exiled with ashiok onto the battlefield under your control. that creature is a nightmare in addition to its other type | 1 | Ashiok, Nightmare Weaver | ths |
 
 ## Notes
 

@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 109 | 41.6% |
+| Tested | 110 | 42.0% |
 | Works (untested) | 104 | 39.7% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 49 | 18.7% |
+| Not working | 48 | 18.3% |
 
 ## Cards needing work
 
@@ -65,7 +65,6 @@
 | Temperamental Oozewagg | silent | Modified creatures you control have trample. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Territory Culler | silent | Landfall — Whenever a land you control enters, look at the top card of your library. If it's a creature card, you may reveal it and put it into your hand. If yo | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Triton Wavebreaker | silent | As long as this permanent is a creature, it has prowess. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Ugin's Binding | silent | Devoid (This card has no color.) Return target nonland permanent you don't control to its owner's hand. Whenever you cast a colorless spell with mana value 7 or | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Unstable Amulet | silent | {T}, Pay {E}{E}: Exile the top card of your library. You may play it until you exile another card with this artifact. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Volatile Stormdrake | silent | When this creature enters, exchange control of this creature and target creature an opponent controls. If you do, you get {E}{E}{E}{E}, then sacrifice that crea | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Abstruse Appropriation | notice | Devoid (This card has no color.) Exile target nonland permanent. You may cast that card for as long as it remains exiled, and you may spend colorless mana as th | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
@@ -183,7 +182,7 @@
 ## Fully supported
 
 <details>
-<summary>109 cards</summary>
+<summary>110 cards</summary>
 
 - Aether Revolt
 - Aether Spike
@@ -280,6 +279,7 @@
 - Thraben Charm
 - Titans' Vanguard
 - Tune the Narrative
+- Ugin's Binding
 - Ugin's Labyrinth
 - Ulamog, the Defiler
 - Utter Insignificance
@@ -316,7 +316,6 @@
 | creature tokens you control have evolve. | 1 | Propagator Drone | mh3 |
 | destroy target land. its controller may search their library for a basic land card, put it onto the battlefield tapped, then shuffle. creatures without flying c | 1 | Sundering Eruption // Volcanic Fissure | mh3 |
 | devoid (~ has no color.) exile target nonland permanent. you may cast that card for as long as it remains exiled, and you may spend colorless mana as though it  | 1 | Abstruse Appropriation | mh3 |
-| devoid (~ has no color.) return target nonland permanent you don"..."s hand. whenever you cast a colorless spell with mana value N or greater, you may exile ~ f | 1 | Ugin's Binding | mh3 |
 | draw two cards. then discard a card at random unless you pay {M}{M} (two energy counters). | 1 | Rush of Inspiration // Crackling Falls | mh3 |
 | enchanted creature gets +N/+N and has mentor. | 1 | Nyxborn Unicorn | mh3 |
 | exile the top three cards of your library. you may play those cards ~. at the beginning of the next end step, if any of those cards remain exiled, put them into | 1 | Glimpse the Impossible | mh3 |

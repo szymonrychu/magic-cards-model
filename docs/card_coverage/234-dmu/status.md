@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 74 | 30.3% |
+| Tested | 75 | 30.7% |
 | Works (untested) | 125 | 51.2% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 45 | 18.4% |
+| Not working | 44 | 18.0% |
 
 ## Cards needing work
 
@@ -45,7 +45,6 @@
 | Silver Scrutiny | silent | You may cast this spell as though it had flash if X is 3 or less. Draw X cards. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Soul of Windgrace | silent | Whenever Soul of Windgrace enters or attacks, you may put a land card from a graveyard onto the battlefield tapped under your control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Stall for Time | silent | Kicker {1}{U} (You may pay an additional {1}{U} as you cast this spell.) Tap up to two target creatures. If this spell was kicked, put a stun counter on each of | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Temporary Lockdown | silent | When this enchantment enters, exile each nonland permanent with mana value 2 or less until this enchantment leaves the battlefield. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Territorial Maro | silent | Domain — Territorial Maro's power and toughness are each equal to twice the number of basic land types among lands you control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | The Cruelty of Gix | silent | Read Ahead | no machine in the engine executes this keyword | Y/Y/- | not_working |
 | The Elder Dragon War | silent | Read Ahead | no machine in the engine executes this keyword | Y/Y/- | not_working |
@@ -200,7 +199,7 @@
 ## Fully supported
 
 <details>
-<summary>74 cards</summary>
+<summary>75 cards</summary>
 
 - Aggressive Sabotage
 - Ajani, Sleeper Agent
@@ -261,6 +260,7 @@
 - Tail Swipe
 - Tear Asunder
 - Temporal Firestorm
+- Temporary Lockdown
 - The Raven Man
 - Thran Portal
 - Tribute to Urborg
@@ -306,7 +306,6 @@
 | up to one target artifact you control becomes an artifact creature with base power and toughness N/N until end of turn. | 1 | Yotia Declares War | dmu |
 | when danitha enters, you may put an aura or equipment card from your hand or graveyard onto the battlefield attached to danitha. | 1 | Danitha, Benalia's Hope | dmu |
 | when ~ enters, choose up to one — • counter target spell, activated ability, or triggered ability. its controller draws a card. • destroy another target creatur | 1 | Ertai Resurrected | dmu |
-| when ~ enters, exile each nonland permanent with mana value N or less until ~ leaves the battlefield. | 1 | Temporary Lockdown | dmu |
 | when ~ enters, you may search your library for an instant or sorcery card with mana value N, reveal it, put it into your hand, then shuffle. | 1 | Micromancer | dmu |
 | whenever a creature you control dies, put a phyresis counter on ~. then draw a card if it has seven or more phyresis counters on it. if it doesn't, scry N. | 1 | Weatherlight Compleated | dmu |
 | whenever another legendary creature you control dies, create a token that"..."s not legendary and it's a N/N black zombie in addition to its other colors and ty | 1 | Ratadrabik of Urborg | dmu |

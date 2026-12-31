@@ -18,9 +18,9 @@
 | Bucket | Count | % |
 |---|---|---|
 | Tested | 25 | 17.6% |
-| Works (untested) | 101 | 71.1% |
+| Works (untested) | 102 | 71.8% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 16 | 11.3% |
+| Not working | 15 | 10.6% |
 
 ## Cards needing work
 
@@ -29,7 +29,6 @@
 | Choking Fumes | silent | Put a -1/-1 counter on each attacking creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Contested War Zone | silent | Whenever a creature deals combat damage to you, that creature's controller gains control of this land. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Cryptoplasm | silent | At the beginning of your upkeep, you may have this creature become a copy of another target creature, except it has this ability. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
-| Decimator Web | silent | {4}, {T}: Target opponent loses 2 life, gets a poison counter, then mills six cards. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Distant Memories | silent | Search your library for a card, exile it, then shuffle. Any opponent may have you put that card into your hand. If no player does, you draw three cards. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Galvanoth | silent | At the beginning of your upkeep, you may look at the top card of your library. You may cast it without paying its mana cost if it's an instant or sorcery spell. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Hero of Oxid Ridge | silent | Whenever this creature attacks, creatures with power 1 or less can't block this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -57,6 +56,7 @@
 | Creeping Corrosion | handled | Destroy all artifacts. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Crush | handled | Destroy target noncreature artifact. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Darksteel Plate | handled | Equipped creature has indestructible. | the engine reads this text and performs it | Y/-/- | not_tested |
+| Decimator Web | handled | {4}, {T}: Target opponent loses 2 life, gets a poison counter, then mills six cards. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Dross Ripper | handled | {2}{B}: This creature gets +1/+1 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Fangren Marauder | handled | Whenever an artifact is put into a graveyard from the battlefield, you may gain 5 life. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Flayer Husk | handled | Equipped creature gets +1/+1. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -194,7 +194,6 @@
 | whenever another artifact is put into a graveyard from the battlefield, ~ deals N damage to that artifact's controller. | 1 | Magnetic Mine | mbs |
 | whenever another nontoken artifact you control enters, you may pay {M}. if you do, create a token that's a copy of that artifact. | 1 | Mirrorworks | mbs |
 | whenever ~ attacks, creatures with power N or less can't block ~. | 1 | Hero of Oxid Ridge | mbs |
-| {M}, {M}: target opponent loses N life, gets a poison counter, then mills six cards. | 1 | Decimator Web | mbs |
 | {M}: target creature can't block ~ ~. | 1 | Spin Engine | mbs |
 | {M}{M}, {M}: put a -N/-N counter on target creature. you may tap or untap that creature. | 1 | Vedalken Anatomist | mbs |
 

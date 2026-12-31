@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 38 | 16.9% |
-| Works (untested) | 165 | 73.3% |
+| Tested | 39 | 17.3% |
+| Works (untested) | 164 | 72.9% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 22 | 9.8% |
 
@@ -98,7 +98,6 @@
 | Frontier Bivouac | handled | This land enters tapped. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Glacial Stalker | handled | Morph | machines/casting.py | Y/Y/- | not_tested |
 | Goblinslide | handled | Whenever you cast a noncreature spell, you may pay {1}. If you do, create a 1/1 red Goblin creature token with haste. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Grim Haruspex | handled | Whenever another nontoken creature you control dies, draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Gurmag Swiftwing | handled | Flying | machines/combat.py | Y/Y/- | not_tested |
 | Heart-Piercer Bow | handled | Whenever equipped creature attacks, this Equipment deals 1 damage to target creature defending player controls. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Heir of the Wilds | handled | Ferocious — Whenever this creature attacks, if you control a creature with power 4 or greater, this creature gets +1/+1 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -217,7 +216,7 @@
 ## Fully supported
 
 <details>
-<summary>38 cards</summary>
+<summary>39 cards</summary>
 
 - Abzan Charm
 - Abzan Falconer
@@ -237,6 +236,7 @@
 - Dragon Grip
 - Feat of Resistance
 - Ghostfire Blade
+- Grim Haruspex
 - Hardened Scales
 - High Sentinels of Arashin
 - Hooded Hydra

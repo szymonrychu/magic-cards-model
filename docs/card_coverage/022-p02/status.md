@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 3 | 11.5% |
-| Works (untested) | 21 | 80.8% |
+| Tested | 4 | 15.4% |
+| Works (untested) | 20 | 76.9% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 2 | 7.7% |
 
@@ -30,7 +30,6 @@
 | Sea Drake | silent | When this creature enters, return two target lands you control to their owner's hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Angel of Mercy | handled | When this creature enters, you gain 3 life. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Angelic Wall | handled | Flying | machines/combat.py | Y/Y/- | not_tested |
-| Bear Cub | handled |  |  | Y/Y/Y | not_tested |
 | Cruel Edict | handled | Target opponent sacrifices a creature of their choice. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Denizen of the Deep | handled | When this creature enters, return each other creature you control to its owner's hand. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Goblin Glider | handled | This creature can't block. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -53,8 +52,9 @@
 ## Fully supported
 
 <details>
-<summary>3 cards</summary>
+<summary>4 cards</summary>
 
+- Bear Cub
 - Goblin Piker
 - Lone Wolf
 - Sleight of Hand

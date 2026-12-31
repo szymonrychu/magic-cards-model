@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 53 | 21.5% |
-| Works (untested) | 166 | 67.5% |
+| Tested | 57 | 23.2% |
+| Works (untested) | 162 | 65.9% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 27 | 11.0% |
 
@@ -106,7 +106,6 @@
 | Flame Lash | handled | Flame Lash deals 4 damage to any target. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Fleetwheel Cruiser | handled | When this Vehicle enters, it becomes an artifact creature until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Fortuitous Find | handled | Choose one or both — • Return target artifact card from your graveyard to your hand. • Return target creature card from your graveyard to your hand. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Foundry Inspector | handled | Artifact spells you cast cost {1} less to cast. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Foundry Screecher | handled | This creature gets +1/+0 as long as you control an artifact. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Fragmentize | handled | Destroy target artifact or enchantment with mana value 4 or less. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Fretwork Colony | handled | This creature can't block. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -151,7 +150,6 @@
 | Ninth Bridge Patrol | handled | Whenever another creature you control leaves the battlefield, put a +1/+1 counter on this creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Nissa, Vital Force | handled | +1: Untap target land you control. Until your next turn, it becomes a 5/5 Elemental creature with haste. It's still a land. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Ornamental Courage | handled | Untap target creature. It gets +1/+3 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Ovalchase Daredevil | handled | Whenever an artifact you control enters, you may return this card from your graveyard to your hand. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Ovalchase Dragster | handled | Haste | machines/combat.py | Y/Y/- | not_tested |
 | Oviya Pashiri, Sage Lifecrafter | handled | {2}{G}, {T}: Create a 1/1 colorless Servo artifact creature token. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Peema Outrider | handled | Trample | machines/combat.py | Y/Y/- | not_tested |
@@ -171,7 +169,6 @@
 | Ruinous Gremlin | handled | {2}{R}, Sacrifice this creature: Destroy target artifact. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Rush of Vitality | handled | Target creature gets +1/+0 and gains lifelink and indestructible until end of turn. (Damage dealt by that creature also causes its controller to gain that much  | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Sage of Shaila's Claim | handled | When this creature enters, you get {E}{E}{E} . | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Saheeli Rai | handled | +1: Scry 1. Saheeli Rai deals 1 damage to each opponent. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Saheeli's Artistry | handled | Choose one or both — • Create a token that's a copy of target artifact. • Create a token that's a copy of target creature, except it's an artifact in addition t | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Salivating Gremlins | handled | Whenever an artifact you control enters, this creature gets +2/+0 and gains trample until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Select for Inspection | handled | Return target tapped creature to its owner's hand. Scry 1. (Look at the top card of your library. You may put that card on the bottom.) | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -204,7 +201,6 @@
 | Underhanded Designs | handled | Whenever an artifact you control enters, you may pay {1}. If you do, each opponent loses 1 life and you gain 1 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Unlicensed Disintegration | handled | Destroy target creature. If you control an artifact, Unlicensed Disintegration deals 3 damage to that creature's controller. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Vedalken Blademaster | handled | Prowess | machines/keywords.py | Y/Y/- | not_tested |
-| Verdurous Gearhulk | handled | When this creature enters, distribute four +1/+1 counters among any number of target creatures you control. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Visionary Augmenter | handled | Fabricate | machines/keywords.py | Y/Y/- | not_tested |
 | Wayward Giant | handled | Menace | machines/combat.py | Y/Y/- | not_tested |
 | Weaponcraft Enthusiast | handled | Fabricate | machines/keywords.py | Y/Y/- | not_tested |
@@ -223,7 +219,7 @@
 ## Fully supported
 
 <details>
-<summary>53 cards</summary>
+<summary>57 cards</summary>
 
 - Aetherstorm Roc
 - Angel of Invention
@@ -248,6 +244,7 @@
 - Fabrication Module
 - Fairgrounds Trumpeter
 - Fateful Showdown
+- Foundry Inspector
 - Fumigate
 - Ghirapur Orrery
 - Gonti, Lord of Luxury
@@ -263,11 +260,13 @@
 - Metalwork Colossus
 - Midnight Oil
 - Noxious Gearhulk
+- Ovalchase Daredevil
 - Padeem, Consul of Innovation
 - Panharmonicon
 - Paradoxical Outcome
 - Revoke Privileges
 - Riparian Tiger
+- Saheeli Rai
 - Scrapheap Scrounger
 - Sequestered Stash
 - Servant of the Conduit
@@ -277,6 +276,7 @@
 - Territorial Gorger
 - Torrential Gearhulk
 - Trusty Companion
+- Verdurous Gearhulk
 - Voltaic Brawler
 
 </details>

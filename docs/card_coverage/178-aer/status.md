@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 47 | 25.4% |
-| Works (untested) | 115 | 62.2% |
+| Tested | 49 | 26.5% |
+| Works (untested) | 113 | 61.1% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 23 | 12.4% |
 
@@ -80,7 +80,6 @@
 | Efficient Construction | handled | Whenever you cast an artifact spell, create a 1/1 colorless Thopter artifact creature token with flying. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Embraal Gear-Smasher | handled | {T}, Sacrifice an artifact: This creature deals 2 damage to each opponent. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Enraged Giant | handled | Improvise | machines/objects_as_costs.py (improvise) | Y/Y/- | not_tested |
-| Felidar Guardian | handled | When this creature enters, you may exile another target permanent you control, then return that card to the battlefield under its owner's control. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Filigree Crawler | handled | When this creature dies, create a 1/1 colorless Thopter artifact creature token with flying. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Foundry Assembler | handled | Improvise | machines/objects_as_costs.py (improvise) | Y/Y/- | not_tested |
 | Freejam Regent | handled | {1}{R}: This creature gets +2/+0 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -91,7 +90,6 @@
 | Gonti's Aether Heart | handled | Whenever Gonti's Aether Heart or another artifact you control enters, you get {E}{E} . | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Greenwheel Liberator | handled | Revolt — This creature enters with two +1/+1 counters on it if a permanent left the battlefield under your control this turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Herald of Anguish | handled | At the beginning of your end step, each opponent discards a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Heroic Intervention | handled | Permanents you control gain hexproof and indestructible until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Hidden Herbalists | handled | Revolt — When this creature enters, if a permanent left the battlefield under your control this turn, add {G}{G}. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Hidden Stockpile | handled | Revolt — At the beginning of your end step, if a permanent left the battlefield under your control this turn, create a 1/1 colorless Servo artifact creature tok | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Highspire Infusion | handled | Target creature gets +3/+3 until end of turn. You get {E}{E} (two energy counters). | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -168,7 +166,7 @@
 ## Fully supported
 
 <details>
-<summary>47 cards</summary>
+<summary>49 cards</summary>
 
 - Aether Chaser
 - Aether Swooper
@@ -187,10 +185,12 @@
 - Decommission
 - Exquisite Archangel
 - Fatal Push
+- Felidar Guardian
 - Fen Hauler
 - Foundry Hornet
 - Gonti's Machinations
 - Heart of Kiran
+- Heroic Intervention
 - Hinterland Drake
 - Hope of Ghirapur
 - Hungry Flames

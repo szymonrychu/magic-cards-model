@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 24 | 16.8% |
-| Works (untested) | 96 | 67.1% |
+| Tested | 26 | 18.2% |
+| Works (untested) | 95 | 66.4% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 23 | 16.1% |
+| Not working | 22 | 15.4% |
 
 ## Cards needing work
 
@@ -39,7 +39,6 @@
 | Jalira, Master Polymorphist | silent | {2}{U}, {T}, Sacrifice another creature: Reveal cards from the top of your library until you reveal a nonlegendary creature card. Put that card onto the battlef | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Kurkesh, Onakke Ancient | silent | Whenever you activate an ability of an artifact, if it isn't a mana ability, you may pay {R}. If you do, copy that ability. You may choose new targets for the c | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Master of Predicaments | silent | Whenever this creature deals combat damage to a player, choose a card in your hand. That player guesses whether the card's mana value is greater than 4. If the  | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Nissa, Worldwaker | silent | −7: Search your library for any number of basic land cards, put them onto the battlefield, then shuffle. Those lands become 4/4 Elemental creatures with trample | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Phytotitan | silent | When this creature dies, return it to the battlefield tapped under its owner's control at the beginning of their next upkeep. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Polymorphist's Jest | silent | Until end of turn, each creature target player controls loses all abilities and becomes a blue Frog with base power and toughness 1/1. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Quickling | silent | When this creature enters, sacrifice it unless you return another creature you control to its owner's hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -113,7 +112,6 @@
 | Pillar of Light | handled | Exile target creature with toughness 4 or greater. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Profane Memento | handled | Whenever a creature card is put into an opponent's graveyard from anywhere, you gain 1 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Radiant Fountain | handled | When this land enters, you gain 2 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Reclamation Sage | handled | When this creature enters, you may destroy target artifact or enchantment. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Research Assistant | handled | {3}{U}, {T}: Draw a card, then discard a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Return to the Ranks | handled | Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.) Return X ta | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Rogue's Gloves | handled | Whenever equipped creature deals combat damage to a player, you may draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -149,7 +147,7 @@
 ## Fully supported
 
 <details>
-<summary>24 cards</summary>
+<summary>26 cards</summary>
 
 - Aetherspouts
 - Aggressive Mining
@@ -165,7 +163,9 @@
 - Hunter's Ambush
 - Hushwing Gryff
 - Might Makes Right
+- Nissa, Worldwaker
 - Ob Nixilis, Unshackled
+- Reclamation Sage
 - Resolute Archangel
 - Rotfeaster Maggot
 - Sanctified Charge
@@ -204,7 +204,6 @@
 | ~ deals N damage to target creature. destroy all equipment attached to that creature. | 1 | Blastfire Bolt | m15 |
 | ~ gets +N/+N as long as an opponent owns a card in exile. | 1 | Warden of the Beyond | m15 |
 | −N: put a +N/+N counter on each creature you control and a loyalty counter on each other planeswalker you control. | 1 | Ajani Steadfast | m15 |
-| −N: search your library for any number of basic land cards, put them onto the battlefield, then shuffle. those lands become N/N elemental creatures with trample | 1 | Nissa, Worldwaker | m15 |
 
 ## Notes
 

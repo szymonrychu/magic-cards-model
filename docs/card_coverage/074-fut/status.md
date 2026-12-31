@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 62 | 34.8% |
-| Works (untested) | 80 | 44.9% |
+| Tested | 63 | 35.4% |
+| Works (untested) | 79 | 44.4% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 36 | 20.2% |
 
@@ -78,7 +78,6 @@
 | Daybreak Coronet | handled | Enchanted creature gets +3/+3 and has first strike, vigilance, and lifelink. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Death Rattle | handled | Delve (Each card you exile from your graveyard while casting this spell pays for {1}.) Destroy target nongreen creature. It can't be regenerated. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Deepcavern Imp | handled | Echo | machines/keywords.py | Y/-/- | not_tested |
-| Edge of Autumn | handled | If you control four or fewer lands, search your library for a basic land card, put it onto the battlefield tapped, then shuffle. Cycling—Sacrifice a land. (Sacr | the engine reads this text and performs it | Y/-/- | not_tested |
 | Emberwilde Augur | handled | Sacrifice this creature: It deals 3 damage to target player or planeswalker. Activate only during your upkeep. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Emblem of the Warmind | handled | Creatures you control have haste. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Even the Odds | handled | Cast this spell only if you control fewer creatures than each opponent. Create three 1/1 white Soldier creature tokens. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -146,7 +145,7 @@
 ## Fully supported
 
 <details>
-<summary>62 cards</summary>
+<summary>63 cards</summary>
 
 - Akroma's Memorial
 - Angel of Salvation
@@ -162,6 +161,7 @@
 - Darksteel Garrison
 - Delay
 - Dryad Arbor
+- Edge of Autumn
 - Epochrasite
 - Fatal Attraction
 - Festering March

@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 44 | 37.9% |
-| Works (untested) | 62 | 53.4% |
+| Tested | 46 | 39.7% |
+| Works (untested) | 60 | 51.7% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 10 | 8.6% |
 
@@ -65,9 +65,7 @@
 | Manabarbs | handled | Whenever a player taps a land for mana, this enchantment deals 1 damage to that player. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Merfolk of the Pearl Trident | handled |  |  | Y/-/- | not_tested |
 | Nevinyrral's Disk | handled | This artifact enters tapped. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Nightmare | handled | Nightmare's power and toughness are each equal to the number of Swamps you control. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Orcish Artillery | handled | {T}: This creature deals 2 damage to any target and 3 damage to you. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Prodigal Sorcerer | handled | {T}: This creature deals 1 damage to any target. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Regrowth | handled | Return target card from your graveyard to your hand. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Resurrection | handled | Return target creature card from your graveyard to the battlefield. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Righteousness | handled | Target blocking creature gets +7/+7 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -102,7 +100,7 @@
 ## Fully supported
 
 <details>
-<summary>44 cards</summary>
+<summary>46 cards</summary>
 
 - Birds of Paradise
 - Black Knight
@@ -135,8 +133,10 @@
 - Lord of the Pit
 - Lure
 - Mountain
+- Nightmare
 - Pirate Ship
 - Plains
+- Prodigal Sorcerer
 - Psionic Blast
 - Raise Dead
 - Reverse Damage

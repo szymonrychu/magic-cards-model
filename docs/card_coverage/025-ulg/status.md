@@ -17,16 +17,15 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 3 | 10.7% |
+| Tested | 4 | 14.3% |
 | Works (untested) | 24 | 85.7% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 1 | 3.6% |
+| Not working | 0 | 0.0% |
 
 ## Cards needing work
 
 | Card | Status | Worst clause | Reason | Legal (M/P/S) | Bucket |
 |---|---|---|---|---|---|
-| Defense Grid | notice | Each spell costs {3} more to cast except during its controller's turn. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Angelic Curator | handled | Flying | machines/combat.py | Y/-/- | not_tested |
 | Archivist | handled | {T}: Draw a card. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Avalanche Riders | handled | When this creature enters, destroy target land. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -55,8 +54,9 @@
 ## Fully supported
 
 <details>
-<summary>3 cards</summary>
+<summary>4 cards</summary>
 
+- Defense Grid
 - Phyrexian Plaguelord
 - Rancor
 - Unearth
@@ -65,9 +65,7 @@
 
 ## Missing mechanics
 
-| Mechanic (label / template) | Count | Example cards | Sets |
-|---|---|---|---|
-| each spell costs {M} more to cast except during its controller's turn. | 1 | Defense Grid | ulg |
+None.
 
 ## Notes
 

@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 62 | 25.1% |
+| Tested | 63 | 25.5% |
 | Works (untested) | 128 | 51.8% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 57 | 23.1% |
+| Not working | 56 | 22.7% |
 
 ## Cards needing work
 
@@ -82,7 +82,6 @@
 | Remand | notice | Counter target spell. If that spell is countered this way, put it into its owner's hand instead of into that player's graveyard. Draw a card. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Transluminant | notice | {W}, Sacrifice this creature: Create a 1/1 white Spirit creature token with flying at the beginning of the next end step. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Vigor Mortis | notice | Return target creature card from your graveyard to the battlefield. If {G} was spent to cast this spell, that creature enters with an additional +1/+1 counter o | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
-| Voyager Staff | notice | {2}, Sacrifice this artifact: Exile target creature. Return the exiled card to the battlefield under its owner's control at the beginning of the next end step. | the engine recognises this text but fails closed with a notice instead of performing it | Y/-/- | not_working |
 | Agrus Kos, Wojek Veteran | handled | Whenever Agrus Kos attacks, attacking red creatures get +2/+0 and attacking white creatures get +0/+2 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Autochthon Wurm | handled | Trample | machines/combat.py | Y/-/- | not_tested |
 | Barbarian Riftcutter | handled | {R}, Sacrifice this creature: Destroy target land. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -215,7 +214,7 @@
 ## Fully supported
 
 <details>
-<summary>62 cards</summary>
+<summary>63 cards</summary>
 
 - Blazing Archon
 - Boros Fury-Shield
@@ -275,6 +274,7 @@
 - Szadek, Lord of Secrets
 - Temple Garden
 - Twisted Justice
+- Voyager Staff
 - Watchwolf
 - Watery Grave
 - Wizened Snitches
@@ -326,7 +326,6 @@
 | whenever ~ deals combat damage, you gain that much life. | 1 | Sunhome Enforcer | rav |
 | {M}, sacrifice a creature: look at the top two cards of target opponent's library, then exile one of them. | 1 | Thoughtpicker Witch | rav |
 | {M}, sacrifice ~: create a N/N white spirit creature token with flying at the beginning of the next end step. | 1 | Transluminant | rav |
-| {M}, sacrifice ~: exile target creature. return the exiled card to the battlefield under its owner's control at the beginning of the next end step. | 1 | Voyager Staff | rav |
 | {M}: choose a basic land type. each land you control becomes that type until end of turn. | 1 | Terraformer | rav |
 | {M}: choose a player. that player adds one mana of any color they choose. | 1 | Spectral Searchlight | rav |
 | {M}: prevent the next N damage that would be dealt to ~ ~. | 1 | Ordruun Commando | rav |

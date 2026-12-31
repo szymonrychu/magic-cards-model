@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 65 | 25.7% |
-| Works (untested) | 141 | 55.7% |
+| Tested | 67 | 26.5% |
+| Works (untested) | 140 | 55.3% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 47 | 18.6% |
+| Not working | 46 | 18.2% |
 
 ## Cards needing work
 
@@ -59,7 +59,6 @@
 | Snooping Newsie | silent | As long as there are five or more mana values among cards in your graveyard, this creature gets +1/+1 and has lifelink. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Syndicate Infiltrator | silent | As long as there are five or more mana values among cards in your graveyard, this creature gets +2/+2. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Toluz, Clever Conductor | silent | Whenever you discard one or more cards, exile them from your graveyard. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Unlicensed Hearse | silent | Unlicensed Hearse's power and toughness are each equal to the number of cards exiled with it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Vampire Scrivener | silent | Whenever you lose life during your turn, put a +1/+1 counter on this creature. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/- | not_working |
 | Widespread Thieving | silent | Whenever you cast a multicolored spell, create a Treasure token. Then you may pay {W}{U}{B}{R}{G}. If you do, you may play the exiled card without paying its ma | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Wiretapping | silent | Whenever you draw your first card during each of your draw steps, draw a card. Then if you have nine or more cards in hand, you may play the exiled card without | the engine does not recognise this trigger's condition - it never triggers | Y/Y/- | not_working |
@@ -213,12 +212,11 @@
 | Workshop Warchief | handled | When this creature enters, you gain 3 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Wrecking Crew | handled | Reach | machines/combat.py | Y/Y/- | not_tested |
 | Xander's Lounge | handled | This land enters tapped. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Ziatora's Proving Ground | handled | This land enters tapped. | the engine reads this text and performs it | Y/Y/- | not_tested |
 
 ## Fully supported
 
 <details>
-<summary>65 cards</summary>
+<summary>67 cards</summary>
 
 - An Offer You Can't Refuse
 - Angel of Suffering
@@ -280,10 +278,12 @@
 - Structural Assault
 - Take to the Streets
 - Unleash the Inferno
+- Unlicensed Hearse
 - Urabrask, Heretic Praetor
 - Vivien on the Hunt
 - Witness Protection
 - Ziatora's Envoy
+- Ziatora's Proving Ground
 - Ziatora, the Incinerator
 
 </details>
@@ -336,7 +336,6 @@
 | {M}{M}: ~ can't be blocked ~. ~ costs {M} less to activate if there are five or more mana values among cards in your graveyard. | 1 | Sewer Crocodile | snc |
 | ~ has flash as long as there are five or more mana values among cards in your graveyard. return target creature card from your graveyard to the battlefield. | 1 | Graveyard Shift | snc |
 | ~ has indestructible as long as it entered ~. | 1 | Crew Captain | snc |
-| ~'s power and toughness are each equal to the number of cards exiled with it. | 1 | Unlicensed Hearse | snc |
 
 ## Notes
 

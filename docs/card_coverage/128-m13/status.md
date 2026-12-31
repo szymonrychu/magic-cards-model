@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 25 | 23.4% |
-| Works (untested) | 68 | 63.6% |
+| Tested | 26 | 24.3% |
+| Works (untested) | 67 | 62.6% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 14 | 13.1% |
 
@@ -97,7 +97,6 @@
 | Staff of Nin | handled | At the beginning of your upkeep, draw a card. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Talrand's Invocation | handled | Create two 2/2 blue Drake creature tokens with flying. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Talrand, Sky Summoner | handled | Whenever you cast an instant or sorcery spell, create a 2/2 blue Drake creature token with flying. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Thragtusk | handled | When this creature enters, you gain 5 life. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Timberpack Wolf | handled | This creature gets +1/+1 for each other creature you control named Timberpack Wolf. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Trading Post | handled | {1}, {T}, Discard a card: You gain 4 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Tricks of the Trade | handled | Enchanted creature gets +2/+0 and can't be blocked. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -112,7 +111,7 @@
 ## Fully supported
 
 <details>
-<summary>25 cards</summary>
+<summary>26 cards</summary>
 
 - Ajani, Caller of the Pride
 - Augur of Bolas
@@ -135,6 +134,7 @@
 - Slumbering Dragon
 - Sublime Archangel
 - Switcheroo
+- Thragtusk
 - Thundermaw Hellkite
 - Touch of the Eternal
 - Worldfire

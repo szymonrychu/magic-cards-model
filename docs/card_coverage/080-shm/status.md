@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 63 | 23.0% |
-| Works (untested) | 151 | 55.1% |
+| Tested | 64 | 23.4% |
+| Works (untested) | 150 | 54.7% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 60 | 21.9% |
 
@@ -125,7 +125,6 @@
 | Fists of the Demigod | handled | As long as enchanted creature is black, it gets +1/+1 and has wither. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Flame Javelin | handled | ({2/R} can be paid with any two mana or with {R}. This card's mana value is 6.) Flame Javelin deals 4 damage to any target. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Foxfire Oak | handled | {R/G}{R/G}{R/G}: This creature gets +3/+0 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Fulminator Mage | handled | Sacrifice this creature: Destroy target nonbasic land. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Furystoke Giant | handled | When this creature enters, other creatures you control gain "{T}: This creature deals 2 damage to any target" until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Ghastly Discovery | handled | Draw two cards, then discard a card. Conspire (As you cast this spell, you may tap two untapped creatures you control that share a color with it. When you do, c | the engine reads this text and performs it | Y/-/- | not_tested |
 | Giantbaiting | handled | Create a 4/4 red and green Giant Warrior creature token with haste. Exile it at the beginning of the next end step. Conspire (As you cast this spell, you may ta | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -241,7 +240,7 @@
 ## Fully supported
 
 <details>
-<summary>63 cards</summary>
+<summary>64 cards</summary>
 
 - Augury Adept
 - Beseech the Queen
@@ -264,6 +263,7 @@
 - Firespout
 - Flourishing Defenses
 - Fracturing Gust
+- Fulminator Mage
 - Gloomwidow
 - Godhead of Awe
 - Greater Auramancy

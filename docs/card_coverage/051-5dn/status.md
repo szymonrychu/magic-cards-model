@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 31 | 19.1% |
-| Works (untested) | 104 | 64.2% |
+| Tested | 32 | 19.8% |
+| Works (untested) | 103 | 63.6% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 27 | 16.7% |
 
@@ -79,7 +79,6 @@
 | Clearwater Goblet | handled | At the beginning of your upkeep, you may gain life equal to the number of charge counters on this artifact. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Clock of Omens | handled | Tap two untapped artifacts you control: Untap target artifact. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Composite Golem | handled |  |  | Y/-/- | not_tested |
-| Condescend | handled | Counter target spell unless its controller pays {X}. Scry 2. (Look at the top two cards of your library, then put any number of them on the bottom and the rest  | the engine reads this text and performs it | Y/-/- | not_tested |
 | Conjurer's Bauble | handled | {T}, Sacrifice this artifact: Put up to one target card from your graveyard on the bottom of your library. Draw a card. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Dawn's Reflection | handled | Whenever enchanted land is tapped for mana, its controller adds an additional two mana in any combination of colors. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Desecration Elemental | handled | Whenever a player casts a spell, sacrifice a creature. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -161,10 +160,11 @@
 ## Fully supported
 
 <details>
-<summary>31 cards</summary>
+<summary>32 cards</summary>
 
 - All Suns' Dawn
 - Beacon of Unrest
+- Condescend
 - Cranial Plating
 - Crucible of Worlds
 - Devour in Shadow

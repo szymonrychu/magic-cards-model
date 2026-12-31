@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 111 | 37.8% |
-| Works (untested) | 182 | 61.9% |
+| Tested | 112 | 38.1% |
+| Works (untested) | 181 | 61.6% |
 | Partial (unaudited) | 1 | 0.3% |
 | Not working | 0 | 0.0% |
 
@@ -97,7 +97,6 @@
 | Guidance Failure | handled | This spell costs {1} less to cast if it targets an attacking creature. Target creature or Spacecraft's owner puts it on their choice of the top or bottom of the | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | He's Dead, Jim | handled | Destroy target creature. Surveil 1. (Look at the top card of your library. You may put it into your graveyard.) | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Hemmer, Fixing What Is Broken | handled | During your turn, Spacecraft you control have hexproof. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Highly Illogical | handled | Kicker {1}{U} (You may pay an additional {1}{U} as you cast this spell.) Counter target spell with mana value 2 or less. If this spell was kicked, instead count | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Holo-Engineer | handled | When this creature enters, create a 3/3 colorless Illusion artifact creature token. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Hologram Janeway | handled | Whenever you attack while creatures you control have total power 8 or greater, put a +1/+1 counter on target creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Horta | handled | Landcycling | machines/keywords.py | Y/Y/Y | not_tested |
@@ -213,7 +212,7 @@
 ## Fully supported
 
 <details>
-<summary>111 cards</summary>
+<summary>112 cards</summary>
 
 - 70,000 Light-Years from Home
 - Adversary by Algorithm
@@ -262,6 +261,7 @@
 - Gul Dukat, Colonial Prefect
 - Gwyndala, the Progeny
 - H.M.S. Bounty, Unlikely Timeship
+- Highly Illogical
 - Hit It!
 - Hive Mind Coprocessor
 - Hologram Stalker

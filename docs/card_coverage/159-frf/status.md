@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 37 | 23.0% |
-| Works (untested) | 81 | 50.3% |
+| Tested | 38 | 23.6% |
+| Works (untested) | 80 | 49.7% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 43 | 26.7% |
 
@@ -128,7 +128,6 @@
 | Renowned Weaponsmith | handled | {U}, {T}: Search your library for a card named Heart-Piercer Bow or Vial of Dragonfire, reveal it, put it into your hand, then shuffle. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Return to the Earth | handled | Destroy target artifact, enchantment, or creature with flying. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Ruthless Instincts | handled | Choose one — • Target nonattacking creature gains reach and deathtouch until end of turn. Untap it. • Target attacking creature gets +2/+2 and gains trample unt | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Sage-Eye Avengers | handled | Whenever this creature attacks, you may return target creature to its owner's hand if its power is less than this creature's power. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Sandblast | handled | Sandblast deals 5 damage to target attacking or blocking creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Sandsteppe Outcast | handled | When this creature enters, choose one — • Put a +1/+1 counter on this creature. • Create a 1/1 white Spirit creature token with flying. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Shamanic Revelation | handled | Draw a card for each creature you control. Ferocious — You gain 4 life for each creature you control with power 4 or greater. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -154,7 +153,7 @@
 ## Fully supported
 
 <details>
-<summary>37 cards</summary>
+<summary>38 cards</summary>
 
 - Ainok Guide
 - Arcbond
@@ -181,6 +180,7 @@
 - Outpost Siege
 - Palace Siege
 - Sage's Reverie
+- Sage-Eye Avengers
 - Scroll of the Masters
 - Shaman of the Great Hunt
 - Shifting Loyalties

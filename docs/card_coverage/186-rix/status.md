@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 54 | 30.3% |
+| Tested | 55 | 30.9% |
 | Works (untested) | 99 | 55.6% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 25 | 14.0% |
+| Not working | 24 | 13.5% |
 
 ## Cards needing work
 
@@ -42,7 +42,6 @@
 | Tendershoot Dryad | silent | Saprolings you control get +2/+2 as long as you have the city's blessing. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Tetzimoc, Primal Death | silent | When Tetzimoc enters, destroy each creature your opponents control with a prey counter on it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Vona's Hunger | silent | Ascend (If you control ten or more permanents, you get the city's blessing for the rest of the game.) Each opponent sacrifices a creature of their choice. If yo | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Warkite Marauder | silent | Whenever this creature attacks, target creature defending player controls loses all abilities and has base power and toughness 0/1 until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Dusk Charger | notice | This creature gets +2/+2 as long as you have the city's blessing. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Expel from Orazca | notice | Ascend (If you control ten or more permanents, you get the city's blessing for the rest of the game.) Return target nonland permanent to its owner's hand. If yo | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Grasping Scoundrel | notice | This creature gets +1/+0 as long as it's attacking. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
@@ -136,7 +135,6 @@
 | Sun-Crested Pterodon | handled | This creature has vigilance as long as you control another Dinosaur. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Swift Warden | handled | When this creature enters, target Merfolk you control gains hexproof until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Sworn Guardian | handled |  |  | Y/Y/- | not_tested |
-| Thrashing Brontodon | handled | {1}, Sacrifice this creature: Destroy target artifact or enchantment. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Thunderherd Migration | handled | As an additional cost to cast this spell, reveal a Dinosaur card from your hand or pay {1}. Search your library for a basic land card, put it onto the battlefie | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Timestream Navigator | handled | {2}{U}{U}, {T}, Put this creature on the bottom of its owner's library: Take an extra turn after this one. Activate only if you have the city's blessing. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Tomb Robber | handled | {1}, Discard a card: This creature explores. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -146,6 +144,7 @@
 | Voracious Vampire | handled | When this creature enters, target Vampire you control gets +1/+1 and gains menace until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Vraska's Conquistador | handled | Whenever this creature attacks or blocks, if you control a Vraska planeswalker, target opponent loses 2 life and you gain 2 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Vraska's Scorn | handled | Target opponent loses 4 life. You may search your library and/or graveyard for a card named Vraska, Scheming Gorgon, reveal it, and put it into your hand. If yo | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Warkite Marauder | handled | Whenever this creature attacks, target creature defending player controls loses all abilities and has base power and toughness 0/1 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Waterknot | handled | When this Aura enters, tap enchanted creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | World Shaper | handled | Whenever this creature attacks, you may mill three cards. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Zacama, Primal Calamity | handled | When Zacama enters, if you cast it, untap all lands you control. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -154,7 +153,7 @@
 ## Fully supported
 
 <details>
-<summary>54 cards</summary>
+<summary>55 cards</summary>
 
 - Angrath, Minotaur Pirate
 - Angrath, the Flame-Chained
@@ -206,6 +205,7 @@
 - Swaggering Corsair
 - Temple Altisaur
 - The Immortal Sun
+- Thrashing Brontodon
 - Tilonalli's Crown
 - Twilight Prophet
 - Vraska, Scheming Gorgon
@@ -233,7 +233,6 @@
 | when ~ dies, you may cast dinosaur spells ~ as though they had flash, and whenever you cast a dinosaur spell ~, it gains "..." | 1 | Cherished Hatchling | rix |
 | when ~ enters, target player exiles all cards from their hand face down, then draws that many cards. | 1 | Induced Amnesia | rix |
 | when ~ enters, you lose N life unless you control another pirate. | 1 | Fathom Fleet Boarder | rix |
-| whenever ~ attacks, target creature defending player controls loses all abilities and has base power and toughness N/N until end of turn. | 1 | Warkite Marauder | rix |
 | whenever ~ attacks, you may pay {M}{M}. if you do, create N N/N red elemental creature tokens that are tapped and attacking. at the beginning of the next end st | 1 | Tilonalli's Summoner | rix |
 | {M}: ~ fights another target creature you control. when ~ dies ~, return it to the battlefield transformed under your control. | 1 | Golden Guardian // Gold-Forge Garrison | rix |
 | {M}{M}{M}: exile target creature. then if there are three or more cards exiled with ~, transform it. | 1 | Profane Procession // Tomb of the Dusk Rose | rix |

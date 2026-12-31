@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 25 | 23.6% |
-| Works (untested) | 48 | 45.3% |
+| Tested | 26 | 24.5% |
+| Works (untested) | 47 | 44.3% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 33 | 31.1% |
 
@@ -96,7 +96,6 @@
 | Rooftop Bypass | handled | Whenever one or more nontoken creatures you control deal combat damage to a player, create a 1/1 black Assassin creature token with menace. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Settlement Blacksmith | handled | When this creature enters, if you control an Equipment, draw a card. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Shao Jun | handled | Leap Strike — During your turn, Shao Jun has flying and first strike. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Shay Cormac | handled | {1}: Permanents your opponents control lose hexproof, indestructible, protection, shroud, and ward until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Sigurd, Jarl of Ravensthorpe | handled | Boast — {1}: Put a lore counter on target Saga you control or remove one from it. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Sokrates, Athenian Teacher | handled | Sokrates has hexproof as long as it's untapped. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Spartan Veteran | handled | During your turn, this creature has first strike. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -111,7 +110,7 @@
 ## Fully supported
 
 <details>
-<summary>25 cards</summary>
+<summary>26 cards</summary>
 
 - Abstergo Entertainment
 - Adrestia
@@ -135,6 +134,7 @@
 - Misthios's Fury
 - Mjölnir, Storm Hammer
 - Ratonhnhaké꞉ton
+- Shay Cormac
 - Smoke Bomb
 - Templar Knight
 - The Aesir Escape Valhalla

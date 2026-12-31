@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 56 | 39.4% |
-| Works (untested) | 69 | 48.6% |
+| Tested | 57 | 40.1% |
+| Works (untested) | 68 | 47.9% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 17 | 12.0% |
 
@@ -45,7 +45,6 @@
 | Urge to Feed | notice | Target creature gets -3/-3 until end of turn. You may tap any number of untapped Vampire creatures you control. If you do, put a +1/+1 counter on each of those  | unparsed remainder: You may tap any number of untapped Vampire creatures you control. If you do, put a +1/+1 counter on each of those Vampires. | Y/-/- | not_working |
 | Akoum Battlesinger | handled | Whenever this creature or another Ally you control enters, you may have Ally creatures you control get +1/+0 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Anowon, the Ruin Sage | handled | At the beginning of your upkeep, each player sacrifices a non-Vampire creature of their choice. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Arbor Elf | handled | {T}: Untap target Forest. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Battle Hurda | handled | First strike | machines/combat.py | Y/-/- | not_tested |
 | Bojuka Brigand | handled | This creature can't block. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Brink of Disaster | handled | When enchanted permanent becomes tapped, destroy it. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -116,12 +115,13 @@
 ## Fully supported
 
 <details>
-<summary>56 cards</summary>
+<summary>57 cards</summary>
 
 - Abyssal Persecutor
 - Agadeem Occultist
 - Amulet of Vigor
 - Apex Hawks
+- Arbor Elf
 - Archon of Redemption
 - Basilisk Collar
 - Bestial Menace

@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 80 | 29.7% |
-| Works (untested) | 150 | 55.8% |
+| Tested | 83 | 30.9% |
+| Works (untested) | 147 | 54.6% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 39 | 14.5% |
 
@@ -90,12 +90,10 @@
 | Corridor Monitor | handled | When this creature enters, untap target artifact or creature you control. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Crashing Drawbridge | handled | {T}: Creatures you control gain haste until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Crystal Slipper | handled | Equipped creature gets +1/+0 and has haste. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Curious Pair // Treats to Share | handled | Create a Food token. (Then exile this card. You may cast the creature later from exile. A Food token is an artifact with "{2}, {T}, Sacrifice this token: You ga | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Deathless Knight | handled | When you gain life for the first time each turn, return this card from your graveyard to your hand. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Didn't Say Please | handled | Counter target spell. Its controller mills three cards. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Edgewall Innkeeper | handled | Whenever you cast a creature spell that has an Adventure, draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Elite Headhunter | handled | {B/R}{B/R}{B/R}, Sacrifice another creature or an artifact: This creature deals 2 damage to target creature or planeswalker. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Embereth Shieldbreaker // Battle Display | handled | Destroy target artifact. (Then exile this card. You may cast the creature later from exile.) | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Embereth Skyblazer | handled | During your turn, this creature has flying. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Enchanted Carriage | handled | When this Vehicle enters, create two 1/1 white Mouse creature tokens. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Epic Downfall | handled | Exile target creature with mana value 3 or greater. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -118,7 +116,6 @@
 | Garruk, Cursed Huntsman | handled | 0: Create two 2/2 black and green Wolf creature tokens with "When this token dies, put a loyalty counter on each Garruk you control." | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Giant Killer // Chop Down | handled | Destroy target creature with power 4 or greater. (Then exile this card. You may cast the creature later from exile.) | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Giant's Skewer | handled | Equipped creature gets +2/+1. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Gingerbread Cabin | handled | This land enters tapped unless you control three or more other Forests. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Glass Casket | handled | When this artifact enters, exile target creature an opponent controls with mana value 3 or less until this artifact leaves the battlefield. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Golden Egg | handled | When this artifact enters, draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Hypnotic Sprite // Mesmeric Glare | handled | Counter target spell with mana value 3 or less. (Then exile this card. You may cast the creature later from exile.) | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -219,7 +216,7 @@
 ## Fully supported
 
 <details>
-<summary>80 cards</summary>
+<summary>83 cards</summary>
 
 - Archon of Absolution
 - Ardenvale Paladin
@@ -235,11 +232,13 @@
 - Claim the Firstborn
 - Clockwork Servant
 - Command Tower
+- Curious Pair // Treats to Share
 - Deafening Silence
 - Drown in the Loch
 - Dwarven Mine
 - Embercleave
 - Embereth Paladin
+- Embereth Shieldbreaker // Battle Display
 - Emry, Lurker of the Loch
 - Fabled Passage
 - Fae of Wishes // Granted
@@ -252,6 +251,7 @@
 - Foulmire Knight // Profane Insight
 - Garenbrig Paladin
 - Gilded Goose
+- Gingerbread Cabin
 - Gluttonous Troll
 - Grumgully, the Generous
 - Happily Ever After

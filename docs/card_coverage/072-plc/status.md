@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 41 | 25.3% |
+| Tested | 42 | 25.9% |
 | Works (untested) | 88 | 54.3% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 33 | 20.4% |
+| Not working | 32 | 19.8% |
 
 ## Cards needing work
 
@@ -37,7 +37,6 @@
 | Melancholy | silent | At the beginning of your upkeep, sacrifice this Aura unless you pay {B}. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Merfolk Thaumaturgist | silent | {T}: Switch target creature's power and toughness until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Null Profusion | silent | Whenever you play a card, draw a card. | the engine does not recognise this trigger's condition - it never triggers | Y/-/- | not_working |
-| Ovinize | silent | Until end of turn, target creature loses all abilities and has base power and toughness 0/1. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Pallid Mycoderm | silent | Sacrifice a Saproling: Each creature you control that's a Fungus or a Saproling gets +1/+1 until end of turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Porphyry Nodes | silent | At the beginning of your upkeep, destroy the creature with the least power. It can't be regenerated. If two or more creatures are tied for least power, you choo | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Reality Acid | silent | When this Aura leaves the battlefield, enchanted permanent's controller sacrifices it. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
@@ -151,7 +150,7 @@
 ## Fully supported
 
 <details>
-<summary>41 cards</summary>
+<summary>42 cards</summary>
 
 - Aeon Chronicler
 - Aether Membrane
@@ -179,6 +178,7 @@
 - Magus of the Library
 - Magus of the Tabernacle
 - Mana Tithe
+- Ovinize
 - Phantasmagorian
 - Pongify
 - Pouncing Wurm
@@ -217,7 +217,6 @@
 | target opponent chooses a card in your graveyard. you may pay {M}. if you do, repeat ~ except that opponent can't choose a card already chosen for ~. then put t | 1 | Shrouded Lore | plc |
 | target opponent reveals their hand. you may put a creature card from it onto the battlefield under your control. that creature gains haste. sacrifice it at the  | 1 | Treacherous Urge | plc |
 | target player reveals their hand. you choose a nonland card with mana value N or less from it. that player discards that card. | 1 | Venarian Glimmer | plc |
-| until end of turn, target creature loses all abilities and has base power and toughness N/N. | 1 | Ovinize | plc |
 | when the last time counter is removed from ~ while it"..."t be blocked ~. | 1 | Veiling Oddity | plc |
 | when the last time counter is removed from ~ while it's exiled, create a N/N black knight creature token with flanking, protection from white, and haste. | 1 | Riftmarked Knight | plc |
 | when ~ dies, return it to the battlefield under its owner's control at the beginning of the next end step and you skip your next draw step. | 1 | Molten Firebird | plc |

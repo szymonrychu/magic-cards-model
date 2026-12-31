@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 66 | 23.6% |
-| Works (untested) | 164 | 58.6% |
+| Tested | 67 | 23.9% |
+| Works (untested) | 163 | 58.2% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 50 | 17.9% |
 
@@ -132,7 +132,6 @@
 | Footbottom Feast | handled | Put any number of target creature cards from your graveyard on top of your library. Draw a card. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Forced Fruition | handled | Whenever an opponent casts a spell, that player draws seven cards. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Galepowder Mage | handled | Whenever this creature attacks, exile another target creature. Return that card to the battlefield under its owner's control at the beginning of the next end st | the engine reads this text and performs it | Y/-/- | not_tested |
-| Garruk Wildspeaker | handled | +1: Untap two target lands. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Ghostly Changeling | handled | {1}{B}: This creature gets +1/+1 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Giant Harbinger | handled | When this creature enters, you may search your library for a Giant card, reveal it, then shuffle and put that card on top. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Gilt-Leaf Seer | handled | {G}, {T}: Look at the top two cards of your library, then put them back in any order. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -244,7 +243,7 @@
 ## Fully supported
 
 <details>
-<summary>66 cards</summary>
+<summary>67 cards</summary>
 
 - Amoeboid Changeling
 - Aquitect's Will
@@ -268,6 +267,7 @@
 - Fire-Belly Changeling
 - Fodder Launch
 - Gaddock Teeg
+- Garruk Wildspeaker
 - Giant's Ire
 - Gilt-Leaf Palace
 - Goldmeadow Dodger

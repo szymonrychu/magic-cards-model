@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 48 | 20.7% |
-| Works (untested) | 142 | 61.2% |
+| Tested | 49 | 21.1% |
+| Works (untested) | 141 | 60.8% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 42 | 18.1% |
 
@@ -79,7 +79,6 @@
 | Blind Obedience | handled | Artifacts and creatures your opponents control enter tapped. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Bomber Corps | handled | Battalion — Whenever this creature and at least two other creatures attack, this creature deals 1 damage to any target. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Borborygmos Enraged | handled | Whenever Borborygmos Enraged deals combat damage to a player, reveal the top three cards of your library. Put all land cards revealed this way into your hand an | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Boros Charm | handled | Choose one — • Boros Charm deals 4 damage to target player or planeswalker. • Permanents you control gain indestructible until end of turn. • Target creature ga | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Boros Elite | handled | Battalion — Whenever this creature and at least two other creatures attack, this creature gets +2/+2 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Boros Keyrune | handled | {R}{W}: This artifact becomes a 1/1 red and white Soldier artifact creature with double strike until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Burning-Tree Emissary | handled | When this creature enters, add {R}{G}. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -214,7 +213,7 @@
 ## Fully supported
 
 <details>
-<summary>48 cards</summary>
+<summary>49 cards</summary>
 
 - Aerial Maneuver
 - Agoraphobia
@@ -223,6 +222,7 @@
 - Aurelia, the Warleader
 - Bane Alley Broker
 - Biovisionary
+- Boros Charm
 - Boros Guildgate
 - Boros Reckoner
 - Coerced Confession

@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 45 | 24.7% |
-| Works (untested) | 110 | 60.4% |
+| Tested | 46 | 25.3% |
+| Works (untested) | 109 | 59.9% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 27 | 14.8% |
 
@@ -107,7 +107,6 @@
 | Liliana's Steward | handled | {T}, Sacrifice this creature: Target opponent discards a card. Activate only as a sorcery. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Llanowar Visionary | handled | When this creature enters, draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Lofty Denial | handled | Counter target spell unless its controller pays {1}. If you control a creature with flying, counter that spell unless its controller pays {4} instead. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Malefic Scythe | handled | This Equipment enters with a soul counter on it. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Mangara, the Diplomat | handled | Whenever an opponent attacks with creatures, if two or more of those creatures are attacking you and/or planeswalkers you control, draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Masked Blackguard | handled | {2}{B}: This creature gets +1/+1 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Miscast | handled | Counter target instant or sorcery spell unless its controller pays {3}. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -167,7 +166,7 @@
 ## Fully supported
 
 <details>
-<summary>45 cards</summary>
+<summary>46 cards</summary>
 
 - Alpine Houndmaster
 - Alpine Watchdog
@@ -195,6 +194,7 @@
 - Liliana's Standard Bearer
 - Liliana, Death Mage
 - Liliana, Waker of the Dead
+- Malefic Scythe
 - Mazemind Tome
 - Necromentia
 - Nine Lives

@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 14 | 40.0% |
-| Works (untested) | 17 | 48.6% |
+| Tested | 16 | 45.7% |
+| Works (untested) | 15 | 42.9% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 4 | 11.4% |
 
@@ -31,11 +31,9 @@
 | Merieke Ri Berit | silent | {T}: Gain control of target creature for as long as you control Merieke Ri Berit. When Merieke Ri Berit leaves the battlefield or becomes untapped, destroy that | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Orcish Librarian | silent | {R}, {T}: Look at the top eight cards of your library. Exile four of them at random, then put the rest on top of your library in any order. | nothing in the engine reads this text - it would do nothing and log nothing | Y/-/- | not_working |
 | Abyssal Specter | handled | Whenever this creature deals damage to a player, that player discards a card. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Adarkar Wastes | handled |  |  | Y/Y/- | not_tested |
 | Balduvian Barbarians | handled |  |  | Y/-/- | not_tested |
 | Blinking Spirit | handled | {0}: Return this creature to its owner's hand. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Brown Ouphe | handled | {1}{G}, {T}: Counter target activated ability from an artifact source. | the engine reads this text and performs it | Y/-/- | not_tested |
-| Brushland | handled |  |  | Y/Y/- | not_tested |
 | Dark Banishing | handled | Destroy target nonblack creature. It can't be regenerated. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Deflection | handled | Change the target of target spell with a single target. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Fiery Justice | handled | Fiery Justice deals 5 damage divided as you choose among any number of targets. Target opponent gains 5 life. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -51,8 +49,10 @@
 ## Fully supported
 
 <details>
-<summary>14 cards</summary>
+<summary>16 cards</summary>
 
+- Adarkar Wastes
+- Brushland
 - Enduring Renewal
 - Goblin Snowman
 - Incinerate

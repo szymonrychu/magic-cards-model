@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 80 | 31.4% |
-| Works (untested) | 141 | 55.3% |
+| Tested | 81 | 31.8% |
+| Works (untested) | 140 | 54.9% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 34 | 13.3% |
 
@@ -95,7 +95,6 @@
 | Expedition Healer | handled | This creature has lifelink as long as you control another Cleric. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Expedition Skulker | handled | This creature has deathtouch as long as you control another Rogue. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Fearless Fledgling | handled | Landfall — Whenever a land you control enters, put a +1/+1 counter on this creature. It gains flying until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Feed the Swarm | handled | Destroy target creature or enchantment an opponent controls. You lose life equal to that permanent's mana value. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Felidar Retreat | handled | Landfall — Whenever a land you control enters, choose one — • Create a 2/2 white Cat Beast creature token. • Put a +1/+1 counter on each creature you control. T | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Field Research | handled | Kicker {2}{U} (You may pay an additional {2}{U} as you cast this spell.) Draw two cards. If this spell was kicked, draw three cards instead. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Fireblade Charger | handled | As long as this creature is equipped, it has haste. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -205,7 +204,7 @@
 ## Fully supported
 
 <details>
-<summary>80 cards</summary>
+<summary>81 cards</summary>
 
 - Agadeem's Awakening // Agadeem, the Undercrypt
 - Akoum Hellhound
@@ -226,6 +225,7 @@
 - Emeria Captain
 - Expedition Diviner
 - Farsight Adept
+- Feed the Swarm
 - Ghastly Gloomhunter
 - Glacial Grasp
 - Gnarlid Colony

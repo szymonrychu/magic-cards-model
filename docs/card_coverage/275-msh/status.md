@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 176 | 65.2% |
-| Works (untested) | 94 | 34.8% |
+| Tested | 177 | 65.6% |
+| Works (untested) | 93 | 34.4% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 0 | 0.0% |
 
@@ -77,7 +77,6 @@
 | Madame Hydra | handled | Whenever you cast a Villain spell, create a 2/1 black Villain creature token with menace. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Mister Fantastic, Reed Richards | handled | Whenever one or more tokens you control enter, you may draw a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Mockingbird, Ace Agent | handled | Whenever you cast a spell that targets a creature you control, put a +1/+1 counter on Mockingbird. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Mole Man, Moloid Master | handled | You may play lands from your graveyard. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Monica Rambeau // Photon, Living Light | handled | {2}{R}{W}{W}: Transform Monica Rambeau. Activate only as a sorcery. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Ninja of the Hand | handled | Power-up — {4}{B}: Each opponent discards a card. Put a +1/+1 counter on this creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Patriot, Shield Wielder | handled | {2}, {T}: Another target creature you control gets +2/+0 and gains hexproof until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -124,7 +123,7 @@
 ## Fully supported
 
 <details>
-<summary>176 cards</summary>
+<summary>177 cards</summary>
 
 - A.I.M. Scientists
 - Abomination, Terrifying Titan
@@ -219,6 +218,7 @@
 - Mister Hyde, Monster Within
 - Misty Knight, Hero for Hire
 - Mjölnir, Hammer of Thor
+- Mole Man, Moloid Master
 - Moon Girl and Devil Dinosaur
 - Moonstone, Harsh Mistress
 - Ms. Marvel, Kamala Khan

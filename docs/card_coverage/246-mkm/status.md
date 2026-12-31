@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 82 | 30.6% |
-| Works (untested) | 114 | 42.5% |
+| Tested | 83 | 31.0% |
+| Works (untested) | 113 | 42.2% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 72 | 26.9% |
 
@@ -145,7 +145,6 @@
 | Granite Witness | handled | When this creature is turned face up, you may tap or untap target creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Gravestone Strider | handled | {2}, Exile this card from your graveyard: Exile target card from a graveyard. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Greenbelt Radical | handled | When this creature is turned face up, put a +1/+1 counter on each creature you control. Creatures you control gain trample until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Griffnaut Tracker | handled | When this creature enters, exile up to two target cards from a single graveyard. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Haazda Vigilante | handled | Whenever this creature enters or attacks, put a +1/+1 counter on target creature you control with power 2 or less. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Hard-Hitting Question | handled | Target creature you control deals damage equal to its power to target creature or planeswalker you don't control. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Homicide Investigator | handled | Whenever one or more nontoken creatures you control die, investigate. This ability triggers only once each turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -216,7 +215,7 @@
 ## Fully supported
 
 <details>
-<summary>82 cards</summary>
+<summary>83 cards</summary>
 
 - Absolving Lammasu
 - Aftermath Analyst
@@ -255,6 +254,7 @@
 - Forensic Researcher
 - Fugitive Codebreaker
 - Get a Leg Up
+- Griffnaut Tracker
 - Harried Dronesmith
 - Hedge Maze
 - Hedge Whisperer

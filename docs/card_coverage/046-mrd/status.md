@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 52 | 19.3% |
-| Works (untested) | 169 | 62.8% |
+| Tested | 53 | 19.7% |
+| Works (untested) | 168 | 62.5% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 48 | 17.8% |
 
@@ -204,7 +204,6 @@
 | Steel Wall | handled | Defender | machines/combat.py | Y/-/- | not_tested |
 | Sunbeam Spellbomb | handled | {W}, Sacrifice this artifact: You gain 5 life. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Talisman of Dominance | handled |  |  | Y/-/- | not_tested |
-| Talisman of Impulse | handled |  |  | Y/-/- | not_tested |
 | Talisman of Indulgence | handled |  |  | Y/-/- | not_tested |
 | Talisman of Progress | handled |  |  | Y/-/- | not_tested |
 | Talisman of Unity | handled |  |  | Y/-/- | not_tested |
@@ -247,7 +246,7 @@
 ## Fully supported
 
 <details>
-<summary>52 cards</summary>
+<summary>53 cards</summary>
 
 - Aether Spellbomb
 - Auriok Steelshaper
@@ -297,6 +296,7 @@
 - Sphere of Purity
 - Spoils of the Vault
 - Sylvan Scrying
+- Talisman of Impulse
 - Tooth and Nail
 - Viridian Joiner
 - Wail of the Nim

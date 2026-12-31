@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 40 | 17.7% |
-| Works (untested) | 171 | 75.7% |
+| Tested | 42 | 18.6% |
+| Works (untested) | 169 | 74.8% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 15 | 6.6% |
 
@@ -68,7 +68,6 @@
 | Carrier Thrall | handled | When this creature dies, create a 1/1 colorless Eldrazi Scion creature token. It has "Sacrifice this token: Add {C}." | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Catacomb Sifter | handled | When this creature enters, create a 1/1 colorless Eldrazi Scion creature token. It has "Sacrifice this token: Add {C}." | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Chasm Guide | handled | Rally — Whenever this creature or another Ally you control enters, creatures you control gain haste until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Cinder Glade | handled | This land enters tapped unless you control two or more basic lands. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Cliffside Lookout | handled | {4}{W}: Creatures you control get +1/+1 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Cloud Manta | handled | Flying | machines/combat.py | Y/Y/- | not_tested |
 | Coastal Discovery | handled | Draw two cards. Awaken 4—{5}{U} (If you cast this spell for {5}{U}, also put four +1/+1 counters on target land you control and it becomes a 0/0 Elemental creat | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -195,7 +194,6 @@
 | Tajuru Warcaller | handled | Rally — Whenever this creature or another Ally you control enters, creatures you control get +2/+2 until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Tandem Tactics | handled | Up to two target creatures each get +1/+2 until end of turn. You gain 2 life. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Tightening Coils | handled | Enchanted creature gets -6/-0 and loses flying. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Titan's Presence | handled | As an additional cost to cast this spell, reveal a colorless creature card from your hand. Exile target creature if its power is less than or equal to the revea | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Touch of the Void | handled | Devoid (This card has no color.) Touch of the Void deals 3 damage to any target. If a creature dealt damage this way would die this turn, exile it instead. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Tunneling Geopede | handled | Landfall — Whenever a land you control enters, this creature deals 1 damage to each opponent. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Turn Against | handled | Devoid (This card has no color.) Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -216,7 +214,7 @@
 ## Fully supported
 
 <details>
-<summary>40 cards</summary>
+<summary>42 cards</summary>
 
 - Akoum Hellkite
 - Aligned Hedron Network
@@ -225,6 +223,7 @@
 - Breaker of Armies
 - Bring to Light
 - Canopy Vista
+- Cinder Glade
 - Clutch of Currents
 - Conduit of Ruin
 - Desolation Twin
@@ -250,6 +249,7 @@
 - Sunken Hollow
 - Swarm Surge
 - Tide Drifter
+- Titan's Presence
 - Ulamog's Despoiler
 - Ulamog, the Ceaseless Hunger
 - Undergrowth Champion

@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 55 | 25.3% |
-| Works (untested) | 132 | 60.8% |
+| Tested | 56 | 25.8% |
+| Works (untested) | 131 | 60.4% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 30 | 13.8% |
 
@@ -145,7 +145,6 @@
 | Raging Poltergeist | handled |  |  | Y/-/- | not_tested |
 | Rain of Thorns | handled | Choose one or more — • Destroy target artifact. • Destroy target enchantment. • Destroy target land. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Renegade Demon | handled |  |  | Y/-/- | not_tested |
-| Restoration Angel | handled | When this creature enters, you may exile target non-Angel creature you control, then return that card to the battlefield under your control. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Righteous Blow | handled | Righteous Blow deals 2 damage to target attacking or blocking creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Riot Ringleader | handled | Whenever this creature attacks, Human creatures you control get +1/+0 until end of turn. | the engine reads this text and performs it | Y/-/- | not_tested |
 | Rotcrown Ghoul | handled | When this creature dies, target player mills five cards. | the engine reads this text and performs it | Y/-/- | not_tested |
@@ -192,7 +191,7 @@
 ## Fully supported
 
 <details>
-<summary>55 cards</summary>
+<summary>56 cards</summary>
 
 - Aggravate
 - Angel of Jubilation
@@ -233,6 +232,7 @@
 - Otherworld Atlas
 - Predator's Gambit
 - Reforge the Soul
+- Restoration Angel
 - Riders of Gavony
 - Rush of Blood
 - Scrapskin Drake

@@ -17,8 +17,8 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 68 | 27.0% |
-| Works (untested) | 125 | 49.6% |
+| Tested | 69 | 27.4% |
+| Works (untested) | 124 | 49.2% |
 | Partial (unaudited) | 0 | 0.0% |
 | Not working | 59 | 23.4% |
 
@@ -98,7 +98,6 @@
 | Bloated Contaminator | handled | Whenever this creature deals combat damage to a player, proliferate. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Branchblight Stalker | handled | Toxic | machines/combat.py | Y/Y/- | not_tested |
 | Cacophony Scamp | handled | Whenever this creature deals combat damage to a player, you may sacrifice it. If you do, proliferate. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Cankerbloom | handled | {1}, Sacrifice this creature: Choose one — • Destroy target artifact. • Destroy target enchantment. • Proliferate. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Cephalopod Sentry | handled | Cephalopod Sentry's power is equal to the number of artifacts you control. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Chimney Rabble | handled | When this creature enters, create a 1/1 red Phyrexian Goblin creature token. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Chittering Skitterling | handled | Corrupted — Sacrifice an artifact or creature: Draw a card. Activate only if an opponent has three or more poison counters and only once each turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -214,7 +213,7 @@
 ## Fully supported
 
 <details>
-<summary>68 cards</summary>
+<summary>69 cards</summary>
 
 - Ambulatory Edifice
 - Annihilating Glare
@@ -226,6 +225,7 @@
 - Bladegraft Aspirant
 - Bladehold War-Whip
 - Blazing Crescendo
+- Cankerbloom
 - Charforger
 - Charge of the Mites
 - Churning Reservoir

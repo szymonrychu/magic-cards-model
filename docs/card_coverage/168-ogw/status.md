@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 35 | 19.9% |
-| Works (untested) | 119 | 67.6% |
+| Tested | 38 | 21.6% |
+| Works (untested) | 118 | 67.0% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 22 | 12.5% |
+| Not working | 20 | 11.4% |
 
 ## Cards needing work
 
@@ -34,7 +34,6 @@
 | Inverter of Truth | silent | When this creature enters, exile all cards from your library face down, then shuffle all cards from your graveyard into your library. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Iona's Blessing | silent | Enchanted creature gets +2/+2, has vigilance, and can block an additional creature each combat. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Kozilek's Pathfinder | silent | {C}: Target creature can't block this creature this turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
-| Kozilek's Return | silent | Devoid (This card has no color.) Kozilek's Return deals 2 damage to each creature. Whenever you cast an Eldrazi creature spell with mana value 7 or greater, you | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Reaver Drone | silent | At the beginning of your upkeep, you lose 1 life unless you control another colorless creature. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Remorseless Punishment | silent | Target opponent loses 5 life unless that player discards two cards or sacrifices a creature or planeswalker of their choice. Repeat this process once. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
 | Ruin in Their Wake | silent | Devoid (This card has no color.) Search your library for a basic land card and reveal it. You may put that card onto the battlefield tapped if you control a lan | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/- | not_working |
@@ -45,20 +44,17 @@
 | Eldrazi Aggressor | notice | This creature has haste as long as you control another colorless creature. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Elemental Uprising | notice | Target land you control becomes a 4/4 Elemental creature with haste until end of turn. It's still a land. It must be blocked this turn if able. | unparsed remainder: It must be blocked this turn if able. | Y/Y/- | not_working |
 | Kor Scythemaster | notice | This creature has first strike as long as it's attacking. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
-| Reflector Mage | notice | When this creature enters, return target creature an opponent controls to its owner's hand. That creature's owner can't cast spells with the same name as that c | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Sweep Away | notice | Return target creature to its owner's hand. If that creature is attacking, you may put it on top of its owner's library instead. | the engine recognises this text but fails closed with a notice instead of performing it | Y/Y/- | not_working |
 | Unnatural Endurance | notice | Devoid (This card has no color.) Target creature gets +2/+0 until end of turn. Regenerate it. | unparsed remainder: Regenerate it. | Y/Y/- | not_working |
 | Abstruse Interference | handled | Devoid (This card has no color.) Counter target spell unless its controller pays {1}. You create a 1/1 colorless Eldrazi Scion creature token. It has "Sacrifice | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Affa Protector | handled | Vigilance | machines/combat.py | Y/Y/- | not_tested |
 | Akoum Flameseeker | handled | Cohort — {T}, Tap an untapped Ally you control: Discard a card. If you do, draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Allied Reinforcements | handled | Create two 2/2 white Knight Ally creature tokens. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Ancient Crab | handled |  |  | Y/Y/- | not_tested |
 | Baloth Null | handled | When this creature enters, return up to two target creature cards from your graveyard to your hand. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Baloth Pup | handled | This creature has trample as long as it has a +1/+1 counter on it. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Bearer of Silence | handled | When you cast this spell, you may pay {1}{C}. If you do, target opponent sacrifices a creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Birthing Hulk | handled | When this creature enters, create two 1/1 colorless Eldrazi Scion creature tokens. They have "Sacrifice this token: Add {C}." | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Blinding Drone | handled | {C}, {T}: Tap target creature. | the engine reads this text and performs it | Y/Y/- | not_tested |
-| Bonds of Mortality | handled | When this enchantment enters, draw a card. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Boulder Salvo | handled | Surge {1}{R} (You may cast this spell for its surge cost if you or a teammate has cast another spell this turn.) Boulder Salvo deals 4 damage to target creature | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Brute Strength | handled | Target creature gets +3/+1 and gains trample until end of turn. (It can deal excess combat damage to the player or planeswalker it's attacking.) | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Call the Gatewatch | handled | Search your library for a planeswalker card, reveal it, put it into your hand, then shuffle. | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -105,6 +101,7 @@
 | Jwar Isle Avenger | handled | Flying | machines/combat.py | Y/Y/- | not_tested |
 | Kazuul's Toll Collector | handled | {0}: Attach target Equipment you control to this creature. Activate only as a sorcery. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Kor Sky Climber | handled | {1}{W}: This creature gains flying until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
+| Kozilek's Return | handled | Devoid (This card has no color.) Kozilek's Return deals 2 damage to each creature. Whenever you cast an Eldrazi creature spell with mana value 7 or greater, you | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Kozilek's Shrieker | handled | {C}: This creature gets +1/+0 and gains menace until end of turn. | the engine reads this text and performs it | Y/Y/- | not_tested |
 | Kozilek's Translator | handled | Devoid | no code needed | Y/Y/- | not_tested |
 | Lead by Example | handled | Support 2. (Put a +1/+1 counter on each of up to two target creatures.) | the engine reads this text and performs it | Y/Y/- | not_tested |
@@ -171,9 +168,11 @@
 ## Fully supported
 
 <details>
-<summary>35 cards</summary>
+<summary>38 cards</summary>
 
+- Ancient Crab
 - Ayli, Eternal Pilgrim
+- Bonds of Mortality
 - Crumbling Vestige
 - Dazzling Reflection
 - Dread Defiler
@@ -193,6 +192,7 @@
 - Oath of Nissa
 - Reality Smasher
 - Reckless Bushwhacker
+- Reflector Mage
 - Ruins of Oran-Rief
 - Shoulder to Shoulder
 - Sparkmage's Gambit
@@ -222,7 +222,6 @@
 | at the beginning of your upkeep, you may reveal your hand. if you do, you win the game if you own a card named ~ in exile, in your hand, in your graveyard, and  | 1 | Hedron Alignment | ogw |
 | devoid (~ has no color.) search your library for a basic land card and reveal it. you may put that card onto the battlefield tapped if you control a land named  | 1 | Ruin in Their Wake | ogw |
 | devoid (~ has no color.) target creature gets +N/+N until end of turn. regenerate it. | 1 | Unnatural Endurance | ogw |
-| devoid (~ has no color.) ~ deals N damage to each creature. whenever you cast an eldrazi creature spell with mana value N or greater, you may exile ~ from your  | 1 | Kozilek's Return | ogw |
 | enchanted creature gets +N/+N, has vigilance, and can block an additional creature each combat. | 1 | Iona's Blessing | ogw |
 | equipped creatures you control get +N/+N. | 1 | Stone Haven Outfitter | ogw |
 | return target creature to its owner"..."s library instead. | 1 | Sweep Away | ogw |
@@ -230,7 +229,6 @@
 | target land you control becomes a N/N elemental creature with haste until end of turn. it's still a land. it must be blocked ~ if able. | 1 | Elemental Uprising | ogw |
 | target opponent loses N life unless that player discards two cards or sacrifices a creature or planeswalker of their choice. repeat ~ once. | 1 | Remorseless Punishment | ogw |
 | when ~ enters, exile all cards from your library face down, then shuffle all cards from your graveyard into your library. | 1 | Inverter of Truth | ogw |
-| when ~ enters, return target creature an opponent controls to its owner"..."s owner can't cast spells with the same name as that creature until your next turn. | 1 | Reflector Mage | ogw |
 | {M}: target creature can't block ~ ~. | 1 | Kozilek's Pathfinder | ogw |
 | {M}{M}: each creature with toughness greater than its power can't block ~. | 1 | Immobilizer Eldrazi | ogw |
 | {M}{M}: target creature with a +N/+N counter on it gains flying and vigilance until end of turn. | 1 | Steppe Glider | ogw |

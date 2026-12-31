@@ -17,10 +17,10 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 70 | 26.4% |
-| Works (untested) | 119 | 44.9% |
+| Tested | 72 | 27.2% |
+| Works (untested) | 118 | 44.5% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 76 | 28.7% |
+| Not working | 75 | 28.3% |
 
 ## Cards needing work
 
@@ -42,7 +42,6 @@
 | Fear of Abduction | silent | When this creature leaves the battlefield, put each card exiled with it into its owner's hand. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Fear of Falling | silent | Whenever this creature attacks, target creature defending player controls gets -2/-0 and loses flying until your next turn. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Fear of Infinity | silent | Eerie — Whenever an enchantment you control enters and whenever you fully unlock a Room, you may return this card from your graveyard to your hand. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/Y | not_working |
-| Ghost Vacuum | silent | {6}, {T}, Sacrifice this artifact: Put each creature card exiled with this artifact onto the battlefield under your control with a flying counter on it. Each of | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Ghostly Dancers | silent | When this creature enters, return an enchantment card from your graveyard to your hand or unlock a locked door of a Room you control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Ghostly Keybearer | silent | Whenever this creature deals combat damage to a player, unlock a locked door of up to one target Room you control. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Glimmer Seeker | silent | Survival — At the beginning of your second main phase, if this creature is tapped, draw a card if you control a Glimmer creature. If you don't control a Glimmer | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
@@ -154,7 +153,6 @@
 | Hushwood Verge | handled |  |  | Y/Y/Y | not_tested |
 | Impossible Inferno | handled | Impossible Inferno deals 6 damage to target creature. Delirium — If there are four or more card types among cards in your graveyard, exile the top card of your  | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Innocuous Rat | handled | When this creature dies, manifest dread. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Insidious Fungus | handled | {2}, Sacrifice this creature: Choose one — • Destroy target artifact. • Destroy target enchantment. • Draw a card. Then you may put a land card from your hand o | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Intruding Soulrager | handled | {T}, Sacrifice a Room: This creature deals 2 damage to each opponent. Draw a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Irreverent Gremlin | handled | Whenever another creature you control with power 2 or less enters, you may discard a card. If you do, draw a card. Do this only once each turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Leyline of Mutation | handled | If this card is in your opening hand, you may begin the game with it on the battlefield. | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -225,7 +223,7 @@
 ## Fully supported
 
 <details>
-<summary>70 cards</summary>
+<summary>72 cards</summary>
 
 - Abhorrent Oculus
 - Arabella, Abandoned Doll
@@ -254,12 +252,14 @@
 - Floodpits Drowner
 - Found Footage
 - Get Out
+- Ghost Vacuum
 - Give In to Violence
 - Glassworks // Shattered Yard
 - Gloomlake Verge
 - Grab the Prize
 - Grievous Wound
 - Inquisitive Glimmer
+- Insidious Fungus
 - Kaito, Bane of Nightmares
 - Kona, Rescue Beastie
 - Lakeside Shack
@@ -352,7 +352,6 @@
 | whenever ~ deals combat damage to a player, unlock a locked door of up to one target room you control. | 1 | Ghostly Keybearer | dsk |
 | {M}, discard a card: put three +N/+N counters on ~ and it becomes a black demon in addition to its other colors and types. activate only once. | 1 | Possessed Goat | dsk |
 | {M}, {M}, sacrifice ~: lock or unlock a door of target room you control. activate only as a sorcery. | 1 | Keys to the House | dsk |
-| {M}, {M}, sacrifice ~: put each creature card exiled with ~ onto the battlefield under your control with a flying counter on it. each of them is a N/N spirit in | 1 | Ghost Vacuum | dsk |
 | {M}, {M}: create a token that"..."s a N/N red balloon creature in addition to its other colors and types and it has flying and haste. sacrifice it at the beginn | 1 | The Jolly Balloon Man | dsk |
 | {M}, {M}: exile target nonlegendary creature you control. shards you control become copies of it until the next end step. return it to the battlefield under its | 1 | Niko, Light of Hope | dsk |
 | {M}{M}: reveal target face-down permanent. if it's a creature card, you may turn it face up. | 1 | Hauntwoods Shrieker | dsk |

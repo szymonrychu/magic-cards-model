@@ -17,16 +17,15 @@
 
 | Bucket | Count | % |
 |---|---|---|
-| Tested | 66 | 25.6% |
-| Works (untested) | 135 | 52.3% |
+| Tested | 68 | 26.4% |
+| Works (untested) | 134 | 51.9% |
 | Partial (unaudited) | 0 | 0.0% |
-| Not working | 57 | 22.1% |
+| Not working | 56 | 21.7% |
 
 ## Cards needing work
 
 | Card | Status | Worst clause | Reason | Legal (M/P/S) | Bucket |
 |---|---|---|---|---|---|
-| Azure Beastbinder | silent | Whenever this creature attacks, up to one target artifact, creature, or planeswalker an opponent controls loses all abilities until your next turn. If it's a cr | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Bandit's Talent | silent | When this Class enters, each opponent discards two cards unless they discard a nonland card. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Blacksmith's Talent | silent | During your turn, equipped creatures you control have double strike and haste. | nothing in the engine reads this text - it would do nothing and log nothing | Y/Y/Y | not_working |
 | Builder's Talent | silent | Whenever one or more noncreature, nonland permanents you control enter, put a +1/+1 counter on target creature you control. | the engine does not recognise this trigger's condition - it never triggers | Y/Y/Y | not_working |
@@ -114,7 +113,6 @@
 | Driftgloom Coyote | handled | When this creature enters, exile target creature an opponent controls until this creature leaves the battlefield. If that creature had power 2 or less, put a +1 | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Druid of the Spade | handled | As long as you control a token, this creature gets +2/+0 and has trample. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Feather of Flight | handled | When this Aura enters, draw a card. | the engine reads this text and performs it | Y/Y/Y | not_tested |
-| Fell | handled | Destroy target creature. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Finch Formation | handled | When this creature enters, target creature you control gains flying until end of turn. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Flamecache Gecko | handled | When this creature enters, if an opponent lost life this turn, add {B}{R}. | the engine reads this text and performs it | Y/Y/Y | not_tested |
 | Flowerfoot Swordmaster | handled | Valiant — Whenever this creature becomes the target of a spell or ability you control for the first time each turn, Mice you control get +1/+0 until end of turn | the engine reads this text and performs it | Y/Y/Y | not_tested |
@@ -222,10 +220,11 @@
 ## Fully supported
 
 <details>
-<summary>66 cards</summary>
+<summary>68 cards</summary>
 
 - Alania, Divergent Storm
 - Artist's Talent
+- Azure Beastbinder
 - Beza, the Bounding Spring
 - Blooming Blast
 - Brambleguard Captain
@@ -246,6 +245,7 @@
 - Emberheart Challenger
 - Essence Channeler
 - Fecund Greenshell
+- Fell
 - Fountainport
 - Frilled Sparkshooter
 - Gev, Scaled Scorch
@@ -341,7 +341,6 @@
 | whenever you gain or lose life during your turn, bats you control get +N/+N and gain deathtouch until end of turn. ~ triggers only once each turn. | 1 | Moonstone Harbinger | blb |
 | whenever you gain or lose life during your turn, ~ gets +N/+N until end of turn. | 1 | Wax-Wane Witness | blb |
 | whenever you give a gift, draw a card. | 1 | Jolly Gerbils | blb |
-| whenever ~ attacks, up to one target artifact, creature, or planeswalker an opponent controls loses all abilities until your next turn. if it's a creature, it a | 1 | Azure Beastbinder | blb |
 | whenever ~ deals combat damage to a player, exile cards from the top of your library until you exile a nonland card. you may cast that card by discarding a card | 1 | The Infamous Cruelclaw | blb |
 | whenever ~ or another bird you control enters, exile up to one target creature you control without flying. return it to the battlefield under its owner's contro | 1 | Salvation Swan | blb |
 | whenever ~ or another rabbit you control enters, target creature you control gets +N/+N until end of turn. then draw a card if ~ the second time ~ has resolved  | 1 | Harvestrite Host | blb |
