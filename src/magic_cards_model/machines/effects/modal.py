@@ -6181,7 +6181,9 @@ def _parse_target_stat_clause(
     reading = read_stat_condition(condition)
     if reading is None:
         return None
-    requirement, is_x = reading
+    requirement, unbound = reading
+    if unbound in ("power", "mana value") and not for_spell:
+        return None
     consequence = (
         parse_mixed_effect_for_spell(consequence_text)
         if for_spell
@@ -6192,18 +6194,43 @@ def _parse_target_stat_clause(
 
     def effect(game: "Game", stack_object: "StackObject") -> None:
         bound = requirement
-        if is_x:  # CR 107.3a: the X announced for this spell or ability
+        source_id = (
+            stack_object.source_id if isinstance(stack_object, AbilityOnStack) else stack_object.id
+        )
+        if unbound == "x":  # CR 107.3a: the X announced for this spell or ability
             x = (
                 stack_object.x_value
                 if isinstance(stack_object, AbilityOnStack)
                 else game.cast_record(stack_object).x_value
             )
             bound = requirement.model_copy(update={"comparison_value": x or 0})
+        elif unbound is not None:
+            value = _revealed_cost_card_stat(game, stack_object, unbound)
+            bound = requirement.model_copy(update={"comparison_value": value})
+        caster = game.controller_of(stack_object).username
         targets = [t for t in game.resolve_targets(stack_object) if isinstance(t, CardState)]
-        if targets and all(bound.comparison_holds_for(t, game) for t in targets):
+        if targets and all(bound.comparison_holds_for(t, game, caster, source_id) for t in targets):
             consequence(game, stack_object)
 
     return effect
+
+
+def _revealed_cost_card_stat(game: "Game", spell: CardState, stat: str) -> int | None:
+    """The `stat` of the one card revealed to pay `spell`'s cost: its current
+    one while it is still in hand, else as recorded when it was revealed (CR
+    608.2h). `None` without exactly one such card."""
+    record = game.cast_record(spell)
+    paid = [i for i, kind in enumerate(record.additional_cost_kinds) if kind == "reveal"]
+    if len(paid) != 1:
+        return None
+    card = game.find_by_id(record.additional_cost_cards[paid[0]])
+    recorded = (
+        record.additional_cost_powers if stat == "power" else record.additional_cost_mana_values
+    )
+    if card is None or card.zone is not Zone.HAND:
+        return int(recorded[paid[0]])
+    value = card.power if stat == "power" else card.mana_value
+    return None if value is None else int(value)
 
 
 #: "If target player has exactly 10 life, ..." (Hidetsugu's Second Rite): a

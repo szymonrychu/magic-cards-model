@@ -1881,9 +1881,11 @@ class TargetRequirement(EngineModel):
             f"and {target.name} does not have it"
         )
 
-    def comparison_holds_for(self, target: CardState, game: Any) -> bool:
+    def comparison_holds_for(
+        self, target: CardState, game: Any, caster: str, source_id: UUID | None
+    ) -> bool:
         """Whether `target` passes this requirement's stat comparison now."""
-        return self._rejects_comparison(target, game) is None
+        return self._rejects_comparison(target, game, caster, source_id) is None
 
     def _group_extremum(self, game: Any, caster: str | None) -> float | None:
         """`ComparisonCount.GROUP_EXTREMUM`'s bound: the greatest (operator
@@ -6890,7 +6892,9 @@ _COMPARISON_CLAUSE = re.compile(
     # Vodalian Mindsinger, Unliving Psychopath: "power less than this
     # creature's power" - the source's own current stat (`SOURCE_POWER`).
     r"|(?P<stat_dir>less|greater) than (?P<stat_or_equal>or equal to )?"
-    r"(?:this (?:creature|permanent)|[A-Z][^.,']*?)'s "
+    r"(?:this (?:creature|permanent)"
+    # "the revealed card's", "that creature's": another object, not the source.
+    r"|(?!that |the (?:revealed|sacrificed|discarded|exiled) )[A-Z][^.,']*?)'s "
     r"(?P<source_stat>power|toughness)\b"
     r"|(?P<strict_dir>less|greater) than (?P<source_loyalty>.+?)'s loyalty\b"
     r"|equal to\s+(?P<eq_num>x|\d+)\b"
@@ -6916,33 +6920,74 @@ _COMPARISON_UNREADABLE = object()
 
 _STAT_CONDITION = re.compile(
     r"(?:its (?P<is>mana value|power|toughness) is|it has (?P<has>mana value|power|toughness)) "
-    r"(?P<n>\d+|x)(?: or (?P<bound>less|greater))?\.?",
+    r"(?P<bound>.+?)\.?",
+    re.IGNORECASE,
+)
+
+#: "... is less than or equal to **the revealed card's power**" (Titan's
+#: Presence): the card revealed to pay the spell's own cost. Not a targeting
+#: bound (CR 601.2h pays after CR 601.2c chooses targets), so it is not in
+#: `_COMPARISON_CLAUSE`.
+_REVEALED_CARD_BOUND = re.compile(
+    r"(?P<dir>less|greater) than (?P<or_equal>or equal to )?"
+    r"the revealed card's (?P<stat>power|mana value)",
     re.IGNORECASE,
 )
 
 
-def read_stat_condition(condition: str) -> "tuple[TargetRequirement, bool] | None":
-    """ "its power is 4 or greater" / "it has mana value X or less" as a
-    comparison to ask of an object (`comparison_holds_for`), and whether the
-    number is X, which the caller binds; `None` for any other wording."""
+def read_stat_condition(condition: str) -> "tuple[TargetRequirement, str | None] | None":
+    """ "its power is 4 or greater" / "it has mana value X or less" / "its
+    toughness is less than or equal to the number of cards in your graveyard"
+    as a comparison to ask of an object (`comparison_holds_for`), bounds read
+    by `_extract_comparison`'s grammar. The second value names a bound the
+    caller still has to set as `comparison_value`: "x" (CR 107.3a), or the
+    "power"/"mana value" of the card revealed as a cost. `None` for any other
+    wording."""
     match = _STAT_CONDITION.fullmatch(condition.strip())
     if match is None:
         return None
-    operator = {
-        None: ComparisonOperator.EQUAL,
-        "less": ComparisonOperator.LESS_OR_EQUAL,
-        "greater": ComparisonOperator.GREATER_OR_EQUAL,
-    }[match["bound"] and match["bound"].lower()]
-    is_x = match["n"].lower() == "x"
+    attr = (match["is"] or match["has"]).lower()
+    revealed = _REVEALED_CARD_BOUND.fullmatch(match["bound"])
+    if revealed is not None:
+        less = revealed["dir"].lower() == "less"
+        if revealed["or_equal"]:
+            operator = (
+                ComparisonOperator.LESS_OR_EQUAL if less else ComparisonOperator.GREATER_OR_EQUAL
+            )
+        else:
+            operator = ComparisonOperator.LESS_THAN if less else ComparisonOperator.GREATER_THAN
+        requirement = TargetRequirement(
+            phrase=condition,
+            comparison_attribute=ComparisonAttribute(attr.replace(" ", "_")),
+            comparison_operator=operator,
+        )
+        return requirement, revealed["stat"].lower()
+    comparison = _extract_comparison(f"{attr} {match['bound']}")
+    if comparison is _COMPARISON_UNREADABLE:
+        return None
+    attribute, operator, value, count, rest = comparison
+    definition = None
+    where_x = _WHERE_X_DEFINITION.search(rest)
+    if where_x is not None:
+        definition = where_x.group("expression").strip()
+        rest = rest[: where_x.start()]
+        # Imported here: `machines/effects.py` imports this module at load time.
+        from .effects import count_expression
+
+        if count_expression(definition) is None:
+            return None
+    if attribute is None or rest.strip():
+        return None
     requirement = TargetRequirement(
         phrase=condition,
-        comparison_attribute=ComparisonAttribute(
-            (match["is"] or match["has"]).lower().replace(" ", "_")
-        ),
+        comparison_attribute=attribute,
         comparison_operator=operator,
-        comparison_value=None if is_x else int(match["n"]),
+        comparison_value=value,
+        comparison_count=count,
+        comparison_x_definition=definition,
     )
-    return requirement, is_x
+    is_x = value is None and count is None and definition is None
+    return requirement, "x" if is_x else None
 
 
 def _extract_comparison(

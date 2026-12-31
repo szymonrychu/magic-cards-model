@@ -6441,6 +6441,11 @@ def _cost_card(component: Any) -> Material | None:
             }
             if wanted and not wanted & have:
                 continue
+            # "a colorless creature card": skip the rest before the probe cap.
+            if requirement.colors and not set(requirement.colors) & set(
+                card.colors or (Color.COLORLESS,)
+            ):
+                continue
         tried += 1
         if tried > 12:
             return None

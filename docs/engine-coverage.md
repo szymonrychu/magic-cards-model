@@ -1096,9 +1096,11 @@ point of failing closed, not a bug to route around.
   to end - `tests/scenarios/test_targeted_effect_parser.py`). "if" is kept as
   its own `_UNENFORCED_CONDITIONAL_RE`: a trailing "if it has/its <stat> ..."
   is a condition checked on resolution (CR 608.2c), never a target restriction,
-  so only a reader that performs that check may take such a phrase. For a printed
-  or X threshold `modal._parse_target_stat_clause` does, on the target, for any
-  instruction with one object target. **Fatal Push's own Revolt
+  so only a reader that performs that check may take such a phrase.
+  `modal._parse_target_stat_clause` does, on the target, for any instruction with
+  one object target: a printed or X threshold, any bound `_extract_comparison`
+  counts (the source's power, a graveyard), and a spell's "the revealed card's
+  power" (Titan's Presence). **Fatal Push's own Revolt
   clause is read too, as of W6** - `_parse_destroy_or_exile_if_mana_value_clause` in
   `machines/effects/` reads the two-paragraph shape as one instruction and checks
   the threshold (4 with Revolt) as the spell resolves (CR 608.2c). Prismatic Ending's "if its mana

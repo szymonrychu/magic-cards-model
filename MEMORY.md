@@ -18,3 +18,4 @@ The log up to 2026-12 is `docs/archive/MEMORY-2026-12.md` (also in any-rag:
 - 2026-12-31 `CardState.model_copy(update={"controller": ...})` does nothing (`controller` is a property): update `stored_controller`.
 - 2026-12-30 "target X if <stat> ..." restricts no target: `targeting._IF_STAT_CONDITION` cuts it and the resolving reader checks it; only "with ..." restricts.
 - 2026-12-30 Sweep goldens: choices among printings order by `tests/filler_pool.txt` first (`_new_to_pool`; `preferred=` before `support`'s probe caps), so a new card is picked only where the pool has too few matches; the pinned land probe is `_LAND_PROBE`.
+- 2026-12-31 A trailing "if its <stat> <bound>" takes any bound `_extract_comparison` counts plus "the revealed card's power" (`targeting.read_stat_condition`); a capitalized "<X>'s power" bound means the source, so "the revealed/sacrificed ..." is excluded there.
