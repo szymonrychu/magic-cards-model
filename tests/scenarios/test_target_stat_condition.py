@@ -42,6 +42,11 @@ def test_every_parser_reads_the_wording(verb, condition, tail):
 def test_an_unread_comparison_is_not_gated_on_the_source():
     text = "Destroy target creature if its power is greater than your life total."
     assert activated_effect_for("Probe", 0, text) is None
+    unread_x = (
+        "Destroy target creature if its power is X or less, "
+        "where X is the number of times you have sneezed."
+    )
+    assert activated_effect_for("Probe", 0, unread_x) is None
 
 
 @pytest.mark.parametrize(

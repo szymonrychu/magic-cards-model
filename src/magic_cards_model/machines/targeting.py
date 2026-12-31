@@ -6971,6 +6971,11 @@ def read_stat_condition(condition: str) -> "tuple[TargetRequirement, str | None]
     if where_x is not None:
         definition = where_x.group("expression").strip()
         rest = rest[: where_x.start()]
+        # Imported here: `machines/effects.py` imports this module at load time.
+        from .effects import count_expression
+
+        if count_expression(definition) is None:
+            return None
     if attribute is None or rest.strip():
         return None
     requirement = TargetRequirement(
