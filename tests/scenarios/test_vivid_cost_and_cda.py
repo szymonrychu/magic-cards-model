@@ -23,8 +23,8 @@ that wrote this file:
 - CR 604.3a: a characteristic-defining ability that sets power/toughness,
   printed on the object it affects, applies in sublayer 7a (CR 613.4a) -
   Squawkroaster's own printed toughness (a plain 4, not `*`) is untouched.
-- CR 613.3: layer effects apply only to a permanent on the battlefield - a
-  card elsewhere reads its printed characteristics, `*` included.
+- CR 604.3: a characteristic-defining ability functions in all zones, so a
+  card outside the battlefield has the value it defines.
 - CR 105.2c: a colorless permanent contributes no color to the count.
 """
 
@@ -202,13 +202,15 @@ def test_squawkroasters_power_moves_with_the_board():
     assert scenario.game.power_of(squawkroaster) == 4
 
 
-def test_squawkroaster_off_the_battlefield_has_no_computed_power():
-    """CR 613.3: layer effects, this CDA included, apply only to a permanent
-    on the battlefield - in hand, Squawkroaster reads its printed `*`
-    (CR 208.4b), which is no numeric power at all.
+def test_squawkroaster_off_the_battlefield_counts_the_real_battlefield():
+    """CR 604.3: a characteristic-defining ability functions in all zones - in
+    hand, Squawkroaster's power is the colors among its owner's permanents,
+    which the card itself is not one of.
     """
-    scenario = Scenario().player("alice", hand=["Squawkroaster"]).build()
+    scenario = (
+        Scenario().player("alice", hand=["Squawkroaster"], battlefield=[_WHITE, _BLUE]).build()
+    )
     scenario.start_at(Step.PRECOMBAT_MAIN)
     squawkroaster = scenario.find("Squawkroaster", Zone.HAND)
 
-    assert squawkroaster.power is None
+    assert (squawkroaster.power, squawkroaster.toughness) == (2, 4)

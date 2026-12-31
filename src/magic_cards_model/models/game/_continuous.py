@@ -50,7 +50,6 @@ from ...machines.layers import (
     Layer,
     LayerContext,
     all_activated_abilities_grant,
-    compute_board,
     effects_for,
     grant_ability,
     off_battlefield_characteristics_of,
@@ -1150,8 +1149,10 @@ class ContinuousMixin:
             chars.power is not None and chars.toughness is not None
         ):
             return chars
-        owner = card.owner or card.controller
-        source = card.model_copy(update={"controller": owner})
+        # CR 109.5, CR 108.4a: "you" is a spell's controller, and the owner of
+        # a card that has none.
+        you = card.controller if card.zone is Zone.STACK else card.owner or card.controller
+        source = card.model_copy(update={"stored_controller": you})
         defining = [
             effect
             for effect in effects_for(source, 0, (), self._layer_context(), [], static_only=True)
@@ -1159,7 +1160,12 @@ class ContinuousMixin:
         ]
         if not defining:
             return chars
-        defined = compute_board([source], defining).of(source)
+        # Counted on the real battlefield (Dungrove Elder's Forests), which
+        # the card is not on.
+        board = self.computed_board().characteristics
+        defined = off_battlefield_characteristics_of(source)
+        for effect in defining:
+            defined = effect.modification(defined, board)
         return chars.model_copy(
             update={
                 "power": chars.power if chars.power is not None else defined.power,
