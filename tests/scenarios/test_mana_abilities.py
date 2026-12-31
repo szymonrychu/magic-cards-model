@@ -730,3 +730,16 @@ def test_cinder_glade_taps_for_either_of_its_land_types(color: Color):
     scenario.activate(glade, color=color)
 
     assert scenario.player().mana_pool.floating == {color: 1}
+
+
+def test_elvish_mystic_taps_for_green():
+    """CR 605.3b: a mana ability resolves at once, off the stack."""
+    scenario = Scenario().player("alice", battlefield=["Elvish Mystic"]).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    mystic = scenario.creature("Elvish Mystic")
+
+    scenario.activate(mystic)
+
+    assert scenario.player().mana_pool.floating == {Color.GREEN: 1}
+    assert mystic.tapped
+    assert scenario.stack_names() == []

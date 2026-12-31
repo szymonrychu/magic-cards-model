@@ -4,16 +4,11 @@ from typing import TYPE_CHECKING
 
 from ...clauses.loader import with_fallback
 from ...models.card import Type
-from ...models.player import Player
 from ...models.zone import Zone
 from ..abilities import (
     TriggerEvent,
     legendary_self_pronoun_normalized,
     self_reference_names,
-)
-from ..delayed import (
-    DelayedTrigger,
-    GrantExtraTurn,
 )
 from ..layers import (
     ContinuousEffects,
@@ -27,7 +22,6 @@ from ..triggers import (
     AbilityOnStack,
     is_ability,
 )
-from ..turn import Step
 
 if TYPE_CHECKING:
     from ...models.game import Game
@@ -390,56 +384,6 @@ def tishanas_tidebinder(game: "Game", ability: AbilityOnStack) -> None:
             store.create(tidebinder, targets=[permanent], game=game)
 
 
-def emrakul_cast_trigger(game: "Game", ability: AbilityOnStack) -> None:
-    """Emrakul, the Promised End: "When you cast this spell, you gain control of
-    target opponent during that player's next turn. After that turn, that player
-    takes an extra turn."
-
-    Two things happen, in the order printed (CR 608.2c), but only the first
-    happens *now*.
-
-    **The extra turn has to be a delayed triggered ability (CR 603.7), not part
-    of this resolution.** CR 500.7 adds an extra turn "directly after the
-    specified turn", so granting it while this trigger resolves would insert it
-    directly after the current turn - which is *before* the turn Emrakul's
-    controller is about to steal - and the victim would take their extra turn
-    first. "After that turn" is a later moment, and CR 603.7 is what says a later
-    moment is expressed as a delayed trigger: "An effect may create a delayed
-    triggered ability that can do something at a later time."
-
-    CR 603.7e gives it Emrakul's controller and Emrakul as its source, since a
-    triggered ability created it. It waits for the end step of the controlled
-    player's turn - `only_when_active` is how "that turn" is named, there being
-    no turn object to point at - and CR 603.7b's default of triggering once is
-    exactly right for a one-off extra turn.
-
-    The control itself is CR 723.1's: `Game.gain_control_of_player` queues it
-    for the player's next turn and `TurnMachine` ends it as the following
-    turn begins.
-
-    There being no target chosen leaves this doing nothing, which is CR 608.2b's
-    outcome for a trigger whose targets are all gone anyway.
-    """
-    for target in game.resolve_targets(ability):
-        username = target.username if isinstance(target, Player) else None
-        if username is None or username == ability.controller:
-            continue
-        game.gain_control_of_player(ability.controller, username)
-        game.create_delayed_trigger(
-            DelayedTrigger(
-                text="After that turn, that player takes an extra turn.",
-                effect=GrantExtraTurn(),
-                event=TriggerEvent.BEGINNING_OF_STEP,
-                step=Step.END_STEP,
-                controller=ability.controller,
-                source_id=ability.source_id,
-                source_name="Emrakul, the Promised End",
-                subject_player=username,
-                only_when_active=username,
-            )
-        )
-
-
 #: One triggered ability, identified: the card it is printed on, the event it
 #: watches, and a lowercase fragment of its own printed text. The fragment is
 #: empty for a card whose triggers on that event are all one entry's business.
@@ -510,7 +454,6 @@ TRIGGER_EFFECTS: dict[TriggerKey, AbilityEffect] = {
     # is `_SEARCH_AND_PUT_RE`'s own `max_mv` group now, so the whole sentence -
     # one clause - is `_parse_search_clause`'s shape and `trigger_effect_for`'s
     # fallback reaches it. See `tests/scenarios/test_registry_is_minimal.py`.
-    ("Emrakul, the Promised End", TriggerEvent.CAST_SPELL, ""): emrakul_cast_trigger,
     # -- tokens (CR 111, CR 701.7a) -------------------------------------
     # Ajani, Nacatl Pariah's enters trigger - "create a 2/1 white Cat Warrior
     # creature token." - is not entered here any more (W4): one clause of

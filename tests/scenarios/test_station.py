@@ -438,3 +438,26 @@ def test_uthros_adds_one_blue_per_artifact_at_twelve():
     (island,) = scenario.untapped_sources("Island")
     scenario.activate(uthros, island, index=index)
     assert game.player("alice").mana_pool.total == 2, "two artifacts: two {U}"
+
+
+def test_deep_space_9_stationed_to_nine_gives_your_creatures_plus_three():
+    """CR 702.184a puts the tapped creature's power on as charge counters, and
+    CR 722.2a turns "9+ |" on once there are nine of them."""
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Deep Space 9", "Craw Wurm", "Craw Wurm", "Grizzly Bears"])
+        .player("bob", battlefield=["Hill Giant"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    station = scenario.find("Deep Space 9", Zone.BATTLEFIELD)
+    first, second = scenario.creatures("Craw Wurm", "Craw Wurm", username="alice")
+    bears = scenario.creature("Grizzly Bears", "alice")
+
+    _station(scenario, station, first)
+    assert scenario.game.power_of(bears) == 2
+    _station(scenario, station, second)
+
+    assert station.counters[Counter.CHARGE] == 12
+    assert (scenario.game.power_of(bears), scenario.game.toughness_of(bears)) == (5, 5)
+    assert scenario.game.power_of(scenario.creature("Hill Giant", "bob")) == 3
