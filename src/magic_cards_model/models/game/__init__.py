@@ -2483,6 +2483,8 @@ class Game(
     #: abilities (CR 614.12, CR 305.7: Blood Moon) applies none of its own
     #: "enters" lines, and `legal_actions` prices a cast with the cost
     #: increases, reductions and floor the cast charges (CR 601.2f).
+    #: 199: a created token's keyword with a number or cost (`Firebending 4`)
+    #: reads as that keyword with a parameter, so it triggers (CR 702.189a).
     #: 197: "target creature deals N damage to itself" damages the target, not
     #: the source, and "permanents your opponents control lose hexproof and
     #: indestructible" applies, where an older dump resolved both differently;

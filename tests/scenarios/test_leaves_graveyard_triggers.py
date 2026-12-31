@@ -341,3 +341,20 @@ def test_a_card_returned_from_a_graveyard_to_a_hand_left_that_graveyard():
     hand = len(scenario.player("alice").hand)
     scenario.pass_until_resolved()
     assert len(scenario.player("alice").hand) == hand + 1
+
+
+def test_murktide_regent_grows_when_an_instant_leaves_your_graveyard():
+    scenario = (
+        Scenario()
+        .player("alice", graveyard=["Brainstorm"], battlefield=["Murktide Regent"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    murktide = scenario.creature("Murktide Regent", "alice")
+
+    scenario.game.exile_permanent(scenario.find("Brainstorm", Zone.GRAVEYARD, "alice"))
+    while scenario.game.stack or scenario.pending_triggers:
+        scenario.pass_until_resolved()
+
+    assert scenario.game.computed_board().of(murktide).power == 4
