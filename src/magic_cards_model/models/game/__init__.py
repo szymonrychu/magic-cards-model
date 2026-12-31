@@ -2482,6 +2482,8 @@ class Game(
     #: 204: "permanents your opponents control lose hexproof, indestructible,
     #: protection, shroud, and ward" applies (Shay Cormac), and a protection
     #: lost in layer 6 no longer protects.
+    #: A "permanent card" or "permanent spell" trigger no longer fires for an
+    #: instant or sorcery (CR 110.4a, CR 110.4b: Moonshadow, the Defilers).
     #: 203: a printed `*` power or toughness has its characteristic-defining
     #: value off the battlefield too (CR 604.3), and "put up to N ... cards
     #: from your hand" takes fewer than N, where an older build refused both.

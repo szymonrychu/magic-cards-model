@@ -1730,7 +1730,7 @@ def single_card_graveyard_arrivals(
     Alchemist, Soulcipher Board) is about, each with its arrival - one
     occurrence per card (CR 603.2c): from a library when the origin names one
     (CR 400.6), a card and not a token (CR 108.2), of the named type
-    ("permanent" is CR 110.4a's permanent card), into the controller's own
+    ("permanent" is CR 110.4a's permanent card, `_types_match`), into the controller's own
     graveyard ("your"), an opponent's, or any ("graveyards"), and only during
     the controller's turn when the condition says so. [] when `condition` is
     another shape."""
@@ -1753,11 +1753,7 @@ def single_card_graveyard_arrivals(
         card = game.find_by_id(arrival.card_id)
         if card is None or card.token:
             continue
-        if types == "permanent":
-            matches = arrival.is_permanent_card
-        else:
-            matches = _types_match(tuple(card.types), types)
-        if matches:
+        if _types_match(tuple(card.types), types):
             found.append((arrival, card))
     return found
 

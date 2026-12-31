@@ -142,6 +142,27 @@ def test_moonshadow_removes_a_counter_when_a_permanent_card_reaches_its_graveyar
     assert moonshadow.counter_count(Counter.MINUS_ONE) == 2
 
 
+def test_moonshadow_keeps_its_counter_when_an_instant_reaches_its_graveyard():
+    """CR 110.4a: an instant card is no permanent card."""
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Lightning Bolt"], battlefield=["Moonshadow", "Mountain"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    moonshadow = scenario.creature("Moonshadow")
+    moonshadow.add_counters(Counter.MINUS_ONE, 3)
+
+    scenario.cast_and_resolve(
+        "Lightning Bolt", *scenario.untapped_sources("Mountain"), targets=["bob"]
+    )
+    scenario.pass_until_resolved()
+
+    assert scenario.find("Lightning Bolt", Zone.GRAVEYARD, "alice")
+    assert moonshadow.counter_count(Counter.MINUS_ONE) == 3
+
+
 def test_creakwood_safewright_end_step_with_elf_in_graveyard_and_a_counter():
     scenario = (
         Scenario()
