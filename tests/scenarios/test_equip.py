@@ -26,6 +26,8 @@ trample and haste" - is a layer 6/7c continuous effect that nothing generates;
 see `docs/engine-coverage.md`.
 """
 
+from uuid import uuid4
+
 import pytest
 
 from magic_cards_model.machines import Step
@@ -36,6 +38,7 @@ from magic_cards_model.machines.keywords import (
     equipment_state_based_actions,
     equipped_creature,
 )
+from magic_cards_model.machines.layers.model import Characteristics, LoseKeyword
 from magic_cards_model.models import Zone
 from magic_cards_model.models.card import Type
 from tests.scenarios.harness import Scenario, mana_from
@@ -543,6 +546,45 @@ def test_shay_cormac_strips_the_five_abilities_from_opponents_permanents():
     assert scout.zone is Zone.GRAVEYARD
     assert armadillo.damage == 2
     assert armadillo.counters["bounty"] == 1
+
+
+def test_shay_cormac_leaves_no_piece_of_a_line_with_its_own_commas():
+    """A ward cost and a list of qualities have commas inside one ability
+    (CR 702.21a, CR 702.16a): the whole ability goes."""
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Shay Cormac", "Swamp"])
+        .player("bob", battlefield=["Gisa, the Hellraiser", "Elite Inquisitor"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    shay = scenario.creature("Shay Cormac", "alice")
+    scenario.activate(shay, *scenario.untapped_sources("Swamp"), index=0)
+    scenario.pass_until_resolved()
+
+    gisa = scenario.game.characteristics_of(scenario.creature("Gisa, the Hellraiser", "bob"))
+    inquisitor = scenario.game.characteristics_of(scenario.creature("Elite Inquisitor", "bob"))
+    assert not [line for line in gisa.abilities if "Pay 2 life" in line]
+    assert inquisitor.abilities == ("First strike, vigilance",)
+
+
+@pytest.mark.parametrize(
+    ("line", "lost", "left"),
+    [
+        ("Protection from red, ward {2}", "ward", ("Protection from red",)),
+        ("Hexproof from black, ward {2}", "ward", ("Hexproof from black",)),
+        (
+            "Hexproof from artifacts, creatures, and enchantments",
+            "hexproof",
+            (),
+        ),
+        ("Ward\u2014{2}, Pay 2 life.", "flying", ("Ward\u2014{2}, Pay 2 life.",)),
+    ],
+)
+def test_lose_keyword_reads_whole_abilities_off_a_keyword_line(line, lost, left):
+    """CR 613.1f on a printed line; a lone "loses ward" too."""
+    chars = Characteristics(card_id=uuid4(), name="", abilities=(line,))
+    assert LoseKeyword(keyword=lost)(chars, {}).abilities == left
 
 
 def test_whiteout_takes_flying_from_all_creatures():

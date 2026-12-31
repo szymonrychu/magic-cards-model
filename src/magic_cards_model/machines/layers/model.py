@@ -3020,7 +3020,7 @@ class LoseKeyword(ModificationBase):
         kept: list[str] = []
         for line in chars.abilities:
             bare = re.sub(r"\s*\([^)]*\)", "", line).strip().rstrip(".")
-            parts = [part.strip() for part in bare.split(",")]
+            parts = _listed_abilities(bare)
             rest = [part for i, part in enumerate(parts) if not _names(parts, i, wanted)]
             if line in RULE_EFFECT_TEXTS or len(rest) == len(parts):
                 kept.append(line)
@@ -3034,9 +3034,34 @@ class LoseKeyword(ModificationBase):
 #: CR 702 keywords printed with a parameter after the name.
 PARAMETERIZED_KEYWORDS = frozenset({"protection", "ward"})
 
+#: The starts of an ability that names qualities (CR 702.16a, CR 702.11e).
+_QUALITY_PREFIXES = ("protection from ", "hexproof from ")
+
+
+def _listed_abilities(line: str) -> list[str]:
+    """One keyword line's abilities. Not every comma ends one: a ward cost has
+    its own ("Ward\u2014{2}, Pay 2 life"), and so does a list of qualities
+    ("protection from white, from blue", "hexproof from artifacts, creatures,
+    and enchantments")."""
+    parts = [part.strip() for part in line.split(",")]
+    abilities: list[str] = []
+    for index, part in enumerate(parts):
+        last = abilities[-1].lower() if abilities else ""
+        if last.startswith("ward\u2014") or (
+            last.startswith(_QUALITY_PREFIXES)
+            and (
+                part.lower().startswith(("from ", "and "))
+                or any(later.startswith("and ") for later in parts[index + 1 :])
+            )
+        ):
+            abilities[-1] += f", {part}"
+        else:
+            abilities.append(part)
+    return abilities
+
 
 def _names(parts: list[str], index: int, wanted: str) -> bool:
-    """Whether this part of a keyword list is the `wanted` keyword. A form
+    """Whether this ability of a keyword list is the `wanted` keyword. A form
     with a parameter counts only in a keyword list, so no part before it is a
     longer phrase ("Creatures you control have flying, ward {1}" is none)."""
     part = parts[index].lower()
@@ -3048,7 +3073,10 @@ def _names(parts: list[str], index: int, wanted: str) -> bool:
         prefixes = ("hexproof from ",)
     else:
         return False
-    return part.startswith(prefixes) and all(len(earlier.split()) <= 2 for earlier in parts[:index])
+    return part.startswith(prefixes) and all(
+        len(earlier.split()) <= 2 or earlier.lower().startswith(_QUALITY_PREFIXES)
+        for earlier in parts[:index]
+    )
 
 
 class GrantAbility(ModificationBase):
