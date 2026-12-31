@@ -692,12 +692,28 @@ def _last(scenario: PlayedScenario, name: str, zone: Zone, username: str) -> Car
 
 
 #: The pool the goldens' boards were picked from. A card added since is picked as
-#: board material only when none of these fits, so a new card moves no golden.
+#: board material or probe only when none of these fits, so a new card moves no
+#: golden: every choice among printings orders by `_new_to_pool` first.
 _FILLER_POOL = frozenset((Path(__file__).parent / "filler_pool.txt").read_text().splitlines())
 
 
 def _new_to_pool(card: Card) -> bool:
     return card.name not in _FILLER_POOL
+
+
+#: The land the landfall goldens enter. It is not in the filler pool, so it is
+#: named here to stay the first land probe.
+_LAND_PROBE = "Abandoned Air Temple"
+#: What `support`'s capped probe lists fill up with first.
+_PROBE_PREFERRED = _FILLER_POOL | {_LAND_PROBE}
+
+
+def _probe_printings(printing: Card, condition: str, *, entering: bool) -> list[Card]:
+    """`support._probe_cards` (the source first, then by name) with the
+    printings new to the filler pool moved to the end."""
+    found = _probe_cards(printing, condition, entering=entering, preferred=_PROBE_PREFERRED) or []
+    kept = (printing.name, _LAND_PROBE)
+    return sorted(found, key=lambda card: card.name not in kept and _new_to_pool(card))
 
 
 @cache
@@ -1324,11 +1340,11 @@ def _event_comparison_order(requirement: TargetRequirement) -> tuple[Card, ...]:
         return _format_pool()
     lesser = operator in (ComparisonOperator.LESS_THAN, ComparisonOperator.LESS_OR_EQUAL)
 
-    def key(card: Card) -> float:
+    def key(card: Card) -> tuple[bool, float]:
         value = printed(card)
         if value is None:
-            return math.inf
-        return value if lesser else -value
+            return _new_to_pool(card), math.inf
+        return _new_to_pool(card), value if lesser else -value
 
     return tuple(sorted(_format_pool(), key=key))
 
@@ -2492,9 +2508,8 @@ def _object_state_threshold(
     if "you've completed a dungeon" in lowered:
         from magic_cards_model.machines.dungeon import dungeon_printings
 
-        completed = card_state(
-            dungeon_printings()[0].name, Zone.SIDEBOARD, controller=ALICE, owner=ALICE
-        )
+        dungeon = min(dungeon_printings(), key=_new_to_pool)
+        completed = card_state(dungeon.name, Zone.SIDEBOARD, controller=ALICE, owner=ALICE)
         completed.dungeon_completions = 1
         game.player(ALICE).sideboard.append(completed)
 
@@ -2732,7 +2747,7 @@ def _probes(case: Case, ability: TriggeredAbility, *, entering: bool) -> list[st
     `card_support` proves reachability with), a creature of a plural subtype
     the condition names ("one or more Allies"), then the stock probe
     creatures."""
-    found = _probe_cards(case.printing, ability.condition, entering=entering) or []
+    found = _probe_printings(case.printing, ability.condition, entering=entering)
     names = [card.name for card in found if card.name in pool()]
     if "noncreature" in ability.condition.lower():
         # "one or more noncreature permanents": the stock noncreature ones.
@@ -3605,7 +3620,7 @@ def _simplest_creature_of(subtype_word: str) -> str | None:
             and subtype.lower() in {word.lower() for word in card.subtypes}
             and not card.card_faces
         ),
-        key=lambda card: (len(card.oracle_text or ""), card.name),
+        key=lambda card: (_new_to_pool(card), len(card.oracle_text or ""), card.name),
     )
     return candidates[0].name if candidates else None
 
@@ -3853,7 +3868,7 @@ def _casting(case: Case, ability: TriggeredAbility) -> Iterator[Attempt]:
     # engine's own probe finder.
     fitted = [
         card.name
-        for card in _probe_cards(case.printing, ability.condition, entering=False) or []
+        for card in _probe_printings(case.printing, ability.condition, entering=False)
         if card.name in pool()
         and not pool()[card.name].is_land
         and not pool()[card.name].card_faces
@@ -4198,7 +4213,7 @@ def _counters_you_put(case: Case, ability: TriggeredAbility) -> Iterator[Attempt
                 # enters under its face's name, not the card's.
                 and not card.card_faces
             ),
-            key=lambda card: (len(card.oracle_text or ""), card.name),
+            key=lambda card: (_new_to_pool(card), len(card.oracle_text or ""), card.name),
         )
         if not candidates:
             return
@@ -4788,7 +4803,7 @@ def _teamwork_tapping(case: Case, ability: TriggeredAbility) -> Iterator[Attempt
             for card in _format_pool()
             if not card.card_faces and teamwork_ability(card) is not None
         ),
-        key=lambda card: (len(card.oracle_text or ""), card.name),
+        key=lambda card: (_new_to_pool(card), len(card.oracle_text or ""), card.name),
     )
     for spell in spells[:3]:
 
@@ -4839,7 +4854,7 @@ _WHILE_ACTIVATING = re.compile(
 @cache
 def _keyword_casters(keyword: str) -> tuple[str, ...]:
     """In-format pool printings that can be cast from a hand with `keyword`
-    (CR 601.2b's alternative cost), by name."""
+    (CR 601.2b's alternative cost), in `_format_pool` order."""
     from magic_cards_model.machines.casting import keyword_cast_options
 
     found = [
@@ -4850,7 +4865,7 @@ def _keyword_casters(keyword: str) -> tuple[str, ...]:
             for option in keyword_cast_options(printing)
         )
     ]
-    return tuple(sorted(p.name for p in found))
+    return tuple(p.name for p in found)
 
 
 @cache
@@ -6257,7 +6272,7 @@ def _symbol_threshold_material(threshold: tuple[Any, Any, int]) -> tuple[Materia
             for card in _format_pool()
             if not card.card_faces and quality in card.colors and not card.is_land
         ),
-        key=lambda card: (-colored_symbol_count(card, color), card.name),
+        key=lambda card: (_new_to_pool(card), -colored_symbol_count(card, color), card.name),
     )
     material: list[Material] = []
     total = 0
@@ -6266,7 +6281,7 @@ def _symbol_threshold_material(threshold: tuple[Any, Any, int]) -> tuple[Materia
             break
         count = colored_symbol_count(card, color)
         if count <= 0:
-            break
+            continue
         material.append(Material(card.name, ALICE, Zone.GRAVEYARD))
         total += count
     return tuple(material) if total >= needed else ()

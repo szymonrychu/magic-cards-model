@@ -36,10 +36,9 @@ type="rules")` in the session that wrote this file:
   "other than a basic land card" (`machines/targeting.py`'s `_read_other_
   than_exclusion`), with no separate `Type.LAND` exclusion needed or wanted
   (that would also refuse a perfectly legal nonbasic dual).
-- **CR 608.2d** - "the player can't choose an option that's illegal or
-  impossible" - the reason The Stone Brain's own "up to four" only asks a
-  real `CHOOSE_CARDS` question when there are more than four matches to
-  choose from; at or under four, there is nothing to decide.
+- **CR 107.1c** / **CR 701.23b** - "any number" includes zero and a search of
+  a hidden zone for a stated name need not find, so both cards ask which
+  matches to take whenever there is one.
 """
 
 import pytest
@@ -153,8 +152,7 @@ def test_choosing_a_name_nobody_has_finds_nothing_but_still_shuffles():
 
 
 def test_more_than_four_matches_asks_which_four_to_exile():
-    """CR 608.2d: only asked when the choice is real - five matches for a
-    cap of four."""
+    """Five matches for a cap of four."""
     scenario = (
         Scenario()
         .player("alice", battlefield=["The Stone Brain", "Island", "Island"])
@@ -194,9 +192,9 @@ def test_more_than_four_matches_asks_which_four_to_exile():
     assert choose_cards, "a real choice was offered for the excess match"
 
 
-def test_at_or_under_four_matches_asks_no_choice_at_all():
-    """The mirror of the test above: three matches for a cap of four is no
-    real choice, so no `CHOOSE_CARDS` question is put at all."""
+def test_at_or_under_four_matches_may_still_take_fewer():
+    """CR 701.23b: "up to four" lets the searcher leave matches behind even
+    when there are no more than four."""
     scenario = (
         Scenario()
         .player("alice", battlefield=["The Stone Brain", "Island", "Island"])
@@ -209,15 +207,19 @@ def test_at_or_under_four_matches_asks_no_choice_at_all():
         .build()
     )
     scenario.start_at(Step.PRECOMBAT_MAIN)
+    bob = scenario.player("bob")
+    in_hand = scenario.find("Lightning Bolt", Zone.HAND, "bob")
+    in_graveyard = scenario.find("Lightning Bolt", Zone.GRAVEYARD, "bob")
 
     scenario.will_choose("Lightning Bolt", source=STONE_BRAIN)
+    scenario.will_choose_cards(in_graveyard, username="alice")
     _activate_stone_brain(scenario, targets=["bob"])
     scenario.resolve_top()
 
-    assert not any(
-        d.kind is DecisionKind.CHOOSE_CARDS and d.player == "alice"
-        for d in scenario.questions_asked()
-    )
+    assert in_graveyard.zone is Zone.EXILE
+    assert in_hand.zone is Zone.HAND
+    assert [c.name for c in bob.library] == ["Lightning Bolt"]
+    assert len(bob.hand) == 1, "nothing left the hand, so nothing is drawn"
 
 
 # --------------------------------------------------------------------------
@@ -251,17 +253,16 @@ def test_surgical_extraction_exiles_every_copy_across_all_three_zones():
     assert scenario.game.shuffles_performed == 1
 
 
-def test_surgical_extraction_uncapped_exiles_every_copy_with_no_choice():
-    """ "Any number" (unlike The Stone Brain's "up to four") never asks a
-    `CHOOSE_CARDS` question, however many copies there are."""
+def test_surgical_extraction_may_exile_no_card_at_all():
+    """CR 107.1c: "any number" includes zero, the targeted card too."""
     scenario = (
         Scenario()
         .player("alice", hand=["Surgical Extraction"])
         .player(
             "bob",
-            hand=["Lightning Bolt", "Lightning Bolt"],
+            hand=["Lightning Bolt"],
             graveyard=["Lightning Bolt"],
-            library=["Lightning Bolt", "Lightning Bolt", "Lightning Bolt"],
+            library=["Lightning Bolt"],
         )
         .build()
     )
@@ -269,12 +270,13 @@ def test_surgical_extraction_uncapped_exiles_every_copy_with_no_choice():
     bob = scenario.player("bob")
     targeted = scenario.find("Lightning Bolt", Zone.GRAVEYARD, "bob")
 
+    scenario.will_choose_cards(username="alice")
     scenario.cast_and_resolve("Surgical Extraction", targets=[targeted])
 
-    assert bob.hand == []
-    assert bob.graveyard == []
-    assert all(c.name != "Lightning Bolt" for c in bob.library)
-    assert not any(d.kind is DecisionKind.CHOOSE_CARDS for d in scenario.questions_asked())
+    assert targeted.zone is Zone.GRAVEYARD
+    assert [c.name for c in bob.hand] == ["Lightning Bolt"]
+    assert [c.name for c in bob.library] == ["Lightning Bolt"]
+    assert scenario.game.shuffles_performed == 1
 
 
 def test_a_basic_land_in_a_graveyard_is_an_illegal_target():

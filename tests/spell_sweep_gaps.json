@@ -83,6 +83,10 @@
     "reason": "driver gap: the opponent has discarded nothing",
     "failure": "no effect"
   },
+  "Edge of Autumn": {
+    "reason": "driver gap: every board gives the controller more than four lands",
+    "failure": "no effect"
+  },
   "Evermind": {
     "reason": "driver gap: no mana cost (CR 118.6), reached only by splice, which the spell sweep does not drive",
     "failure": "setup ValueError: Evermind has no mana cost, which CR 118.6 makes an unpayable cost - it cannot be cast this way. Some alternative or additional cost permission (a keyword like Suspend, or a resolving"

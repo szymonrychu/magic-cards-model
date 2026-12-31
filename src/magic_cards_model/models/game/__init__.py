@@ -2484,6 +2484,9 @@ class Game(
     #: (CR 608.2c), and
     #: `TargetRequirement.comparison_value_if_revolt` is gone. `CostComponent`
     #: gained `for_mana_ability`, so Karn's Sylex leaves mana abilities alone.
+    #: 201: "damage to a player or planeswalker/battle" triggers on either
+    #: recipient; paying 0 {E} destroys mana value 0 (Wrath of the Skies); "any
+    #: number"/"up to N" same-name exile asks which matches to take.
     #: 199: a created token's keyword with a number or cost (`Firebending 4`)
     #: reads as that keyword with a parameter, so it triggers (CR 702.189a).
     #: 197: "target creature deals N damage to itself" damages the target, not
