@@ -1,5 +1,7 @@
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from enum import StrEnum
 from itertools import combinations_with_replacement
 from typing import Any
@@ -473,6 +475,9 @@ class CostComponent(EngineModel):
     re-resolve lives instead - see its own docstring's `_live` helper."""
     description: str = ""
     paid: bool = False
+    for_mana_ability: bool = False
+    """This is part of a mana ability's cost (CR 605.1a), which a ban on paying
+    for abilities "that aren't mana abilities" leaves alone."""
 
     requirement: CardRequirement | None = None
     """What the chosen cards have to be, when the cost says (CR 118.3)."""
@@ -1034,7 +1039,12 @@ class CostComponent(EngineModel):
         if game is not None and self.cards:
             from ..player_action_prohibitions import payment_refusal
 
-            if why := payment_refusal(game, life=False, sacrificed=tuple(self.cards)):
+            if why := payment_refusal(
+                game,
+                life=False,
+                mana_ability=self.for_mana_ability,
+                sacrificed=tuple(self.cards),
+            ):
                 return why
         return self._why_not_controlled()
 
@@ -1079,7 +1089,9 @@ class CostComponent(EngineModel):
         from ..game_rule_statics import life_total_cant_change
         from ..player_action_prohibitions import payment_refusal
 
-        return life_total_cant_change(game, self.payer) or payment_refusal(game, life=True)
+        return life_total_cant_change(game, self.payer) or payment_refusal(
+            game, life=True, mana_ability=self.for_mana_ability
+        )
 
     # -- paying and rewinding ---------------------------------------------
 
@@ -2567,6 +2579,28 @@ class CostModifierNotice(EngineModel):
     source_name: str
     text: str
     """The permanent's own oracle text, for whoever reads the notice later."""
+
+
+_unrecorded_cost_notices: ContextVar[bool] = ContextVar(
+    "magic_cards_model_unrecorded_cost_notices", default=False
+)
+
+
+@contextmanager
+def unrecorded_cost_notices() -> Iterator[None]:
+    """Pricing inside this block is only asking (`legal_actions`): it must not
+    change the game, so no notice is recorded."""
+    token = _unrecorded_cost_notices.set(True)
+    try:
+        yield
+    finally:
+        _unrecorded_cost_notices.reset(token)
+
+
+def record_cost_notice(game: Any, notice: CostModifierNotice) -> None:
+    """Keep `notice` on `game`, unless the caller is only asking."""
+    if not _unrecorded_cost_notices.get():
+        game.cost_modifier_notices.append(notice)
 
 
 # --------------------------------------------------------------------------

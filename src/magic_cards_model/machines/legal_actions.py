@@ -143,12 +143,14 @@ from .cost import (
     _SpendContext,
     _withheld_mana_sources,
     additional_cost_phrases,
+    apply_modifications,
     mana_ability_index,
     mana_candidate_scan,
     pay_life_cost,
     plan_mana_payment,
     spend_restriction,
     spent_by_cost,
+    unrecorded_cost_notices,
 )
 from .decisions import (
     Decision,
@@ -179,6 +181,7 @@ from .reconfigure import (
     unannounced_reconfigure_attach_activation,
 )
 from .special_actions import locked_doors, unlock_cost, why_cannot_unlock_door
+from .spell_grants import granted_affinity_reductions
 from .targeting import profile_for_text
 from .turn import Step
 from .zone_grants import effective_card
@@ -635,6 +638,16 @@ def _cast_action(
     for extra in extras:
         judged_mana = judged_mana.plus(extra.mana.with_x(0)) if extra.mana.symbols else judged_mana
         judged_components.extend(extra.components)
+    # CR 601.2f / 118.9d: the increases, reductions and floor the cast itself
+    # charges (`Casting.total_cost`), as far as they are known before targets
+    # and X are announced.
+    increases, reductions, floor = game.static_cost_modifiers_for(card, player)
+    reductions += granted_affinity_reductions(game, card, player, card.zone)
+    own_reduction = game.cost_reduction_for(card, player)
+    if own_reduction.symbols:
+        reductions.append(own_reduction)
+    if unpayable is None:
+        judged_mana = apply_modifications(judged_mana, increases, reductions, floor=floor)
     judged_total = TotalCost(mana=judged_mana, components=judged_components)
     pays_with: tuple[ManaPlanEntry, ...] = ()
     if unpayable is not None:
@@ -677,6 +690,11 @@ def _cast_action(
             component
             for component in extra.components
             if not component.variable_count or component.kind is ComponentKind.REVEAL
+        )
+    if unpayable is None:
+        # CR 107.3a: a floor cannot price an X nobody has announced.
+        shown_mana = apply_modifications(
+            shown_mana, increases, reductions, floor=None if shown_mana.x_count else floor
         )
     cost_str, mana_cost_str = _cost_strings(TotalCost(mana=shown_mana, components=shown_components))
     return Action(
@@ -906,6 +924,7 @@ def _permission_cast_actions(
         # other way round.
         if permission.why_not(card, player, game, action=PlayAction.CAST) is not None:
             continue
+        surcharge = permission.cost_increase or ManaCost()  # CR 601.2f
         if permission.pays_mana_cost:
             for face_name, mana in _base_cost_options(card):
                 # CR 709.3a/715.3a: both of CR 601.3's questions belong to the
@@ -923,7 +942,7 @@ def _permission_cast_actions(
                         rule=permission.rule,
                         keyword=None,
                         alternative_cost=None,
-                        total=TotalCost.of(mana),
+                        total=TotalCost.of(mana.plus(surcharge)),
                         candidate_scan=candidate_scan,
                         spell_face=face_name,
                         splice_options=splice_options,
@@ -942,7 +961,7 @@ def _permission_cast_actions(
                     rule=permission.rule,
                     keyword=None,
                     alternative_cost=permission.source_name,
-                    total=TotalCost(),
+                    total=TotalCost.of(surcharge),
                     candidate_scan=candidate_scan,
                     splice_options=splice_options,
                 )
@@ -2276,7 +2295,9 @@ def legal_actions(
     layered board instead of rebuilding it for every permanent and ability it
     asks about; a caller already holding a scope on this game shares that one.
     """
-    with board_snapshot(game):
+    # Pricing reads cost lines, and an unreadable one records a notice; only a
+    # real cost determination may keep it, asking what is legal must not.
+    with unrecorded_cost_notices(), board_snapshot(game):
         return _legal_actions(
             game, player, pending=pending, include_life_paid_mana=include_life_paid_mana
         )

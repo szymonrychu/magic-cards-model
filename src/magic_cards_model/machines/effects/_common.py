@@ -943,32 +943,10 @@ def _prepared_effect_clauses(text: str) -> tuple[str, ...] | None:
 # is what `Game.legal_target` rechecks on resolution (CR 608.2b) - so this
 # module can never disagree with it about what a card targets.
 
-#: This guard used to refuse *any* clause mentioning mana value, converted
-#: mana cost, power, toughness, or "if" outright, because
-#: `machines/targeting.py` used to read past a "with mana value N or less" /
-#: "if it has mana value N or less" comparison without enforcing it -
-#: `understood=True` with the comparison silently dropped. That is fixed now:
-#: `TargetRequirement` carries `comparison_attribute` / `comparison_operator`
-#: / `comparison_value`, read by `_read_phrase` and enforced for real by
-#: `TargetRequirement.rejects` (`_rejects_comparison`), which `Game.legal_target`
-#: consults on resolution (CR 608.2b) - verified this session:
-#: `profile_for_text("target nonland permanent with mana value 3 or less")`
-#: (Abrupt Decay) and `profile_for_text("target creature if it has mana value
-#: 2 or less")` (Fatal Push) both now come back with `comparison_attribute`
-#: set, and `_rejects_comparison` fails closed ("Fails closed, never open")
-#: when the value cannot be pinned down. So the mana-value/power/toughness
-#: half of the old blanket refusal is stale and is not carried forward.
-#:
-#: "if" on its own is not the same thing. `_read_phrase` only strips a
-#: recognised comparison out of the leftover text after the noun; an
-#: unrelated conditional - "target creature if it's your turn", or a second
-#: "if" the parser does not tie to a comparison - is simply dropped as
-#: unexamined leftover, with `understood` still left `True`. Trusting that
-#: would still destroy or exile something broader than the card allows, so
-#: `_targets_understood` refuses a phrase with "if" that is *not* accounted
-#: for by an actual `comparison_attribute` it read out of that same phrase -
-#: which is precisely what keeps Fatal Push working (its "if" *is* the
-#: comparison) while still refusing a hypothetical unrelated conditional.
+#: "if" in a "target ..." phrase is a condition on what the instruction does,
+#: never a restriction (`machines/targeting.py` reads it out of the way), so a
+#: verb that acts unconditionally may not take a phrase that carries one. The
+#: reader that does perform the check passes the phrase without it.
 _UNENFORCED_CONDITIONAL_RE = re.compile(r"\bif\b", re.IGNORECASE)
 
 #: A trailing duration on the clause itself - "exile target ... **until this
@@ -1003,10 +981,8 @@ def _targets_understood(
     silently throw the count away and let this wave misread "up to two target
     creatures" as a single mandatory target. Confidence means all of:
     `machines/targeting.py` understood the phrase, it is exactly one
-    requirement (two "target" words is two requirements, not this shape), any
-    "if" in it is accounted for by a comparison the requirement actually
-    carries rather than being unexamined leftover text (see
-    `_UNENFORCED_CONDITIONAL_RE`), it does not carry a trailing duration this
+    requirement (two "target" words is two requirements, not this shape), it
+    carries no "if" (see `_UNENFORCED_CONDITIONAL_RE`), it does not carry a trailing duration this
     wave's unconditional verbs cannot honour, and - only when
     `battlefield_only` is set - every target it takes lives on the
     battlefield.
@@ -1048,7 +1024,7 @@ def _targets_understood(
     if not profile.understood or len(profile.requirements) != 1:
         return False
     requirement = profile.requirements[0]
-    if _UNENFORCED_CONDITIONAL_RE.search(phrase) and requirement.comparison_attribute is None:
+    if _UNENFORCED_CONDITIONAL_RE.search(phrase):
         return False
     if battlefield_only and requirement.zones != frozenset({Zone.BATTLEFIELD}):
         return False

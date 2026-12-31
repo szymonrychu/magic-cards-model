@@ -28,7 +28,7 @@ Two more cards prove the reader fails closed rather than silently:
   "if it has mana value N or less" as part of the target phrase itself, so
   `_parse_targeted_clause` (tried first in every per-clause dispatch chain)
   consumes the whole clause before this reader - tried last - ever sees it.
-  Its own dedicated Revolt reader (`_parse_revolt_destroy_or_exile_clause`,
+  Its own dedicated Revolt reader (`_parse_destroy_or_exile_if_mana_value_clause`,
   a whole-text reader tried well before any per-clause dispatch) keeps its
   current parser winner.
 

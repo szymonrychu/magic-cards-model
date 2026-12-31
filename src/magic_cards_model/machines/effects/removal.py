@@ -3835,49 +3835,48 @@ def _parse_exile_all_creatures_then_hand_refill_clause(text: str) -> Effect | No
 # Deluge's "pay X life" additional cost feeding a mass -X/-X
 # --------------------------------------------------------------------------
 
-#: "<Destroy/Exile> target ... if it has mana value N or less.\nRevolt —
-#: <same verb> that ... if it has mana value M or less instead if a permanent
-#: left the battlefield under your control this turn." Read as one CR 608.2c
-#: instruction: the numbers themselves are not read here at all - Fatal
-#: Push's real work already happened in `machines/targeting.py`'s own
-#: `_read_revolt_mana_value_override`, which bakes both thresholds into the
-#: `TargetRequirement` that `Game.legal_target` re-checks on resolution
-#: (CR 608.2b) and consults live Revolt state for (an ability word, CR
-#: 207.2c). All this clause has to do is recognise the two-paragraph shape so
-#: the whole ability is not thrown away as an unreadable second sentence, and
-#: hand back the same unconditional destroy/exile verb every other "target
-#: ..." clause in this file already uses - the conditional part of "if it has
-#: mana value N or less" is enforced entirely by the targeting layer, not by
-#: this effect.
-#:
-#: The label itself is optional here, not required: `_prepare_effect_
-#: clauses`'s own ability-word strip (CR 207.2c, `_strip_ability_word_
-#: labels`) already removes "Revolt — " from `whole` before this ever sees
-#: it, the same way `_COUNTER_INSTEAD_IF_POWER_RE` already treats Stubborn
-#: Denial's own "Ferocious — " as optional - kept optional rather than
-#: dropped outright so this still matches text that reached it some other
-#: way, unstripped.
-_REVOLT_DESTROY_OR_EXILE_RE = re.compile(
-    r"^(?P<verb>destroy|exile) (?P<phrase>target .+?) if it has mana value \d+ or less\."
-    r"\s*(?:revolt\s*[—-]\s*)?(?P=verb) that .+? if it has mana value \d+ or less instead if a "
-    r"permanent left the battlefield under your control this turn\.?$",
+#: "<Destroy/Exile> target ... if it has mana value N or less." followed by
+#: "Revolt - <same verb> that ... if it has mana value M or less instead if a
+#: permanent left the battlefield under your control this turn." (Fatal Push).
+#: The "if" restricts no target (CR 115.1, CR 601.2c): it is checked as the
+#: spell resolves (CR 608.2c), with the computed mana value (CR 613.5) and the
+#: Revolt fact as they are then. The "Revolt - " label (an ability word, CR
+#: 207.2c) is optional because `_prepare_effect_clauses` strips it first.
+#: The Revolt sentence is required: without it `phrase` would span sentences
+#: and drop them; the one-sentence form is `modal._parse_target_stat_clause`'s.
+_DESTROY_OR_EXILE_IF_MANA_VALUE_RE = re.compile(
+    r"^(?P<verb>destroy|exile) (?P<phrase>target .+?) if it has mana value (?P<n>\d+) or less\."
+    r"?\s*(?:revolt\s*[\u2014-]\s*)?(?P=verb) that .+? if it has mana value (?P<revolt>\d+) "
+    r"or less instead if a permanent left the battlefield under your control this turn\.?$",
     re.IGNORECASE | re.DOTALL,
 )
 
 
 @SPELL_TEXT.rung("s14")
-def _parse_revolt_destroy_or_exile_clause(effect_text: str) -> Effect | None:
-    """`_REVOLT_DESTROY_OR_EXILE_RE`'s shape, or `None` if this is not it."""
-    match = _REVOLT_DESTROY_OR_EXILE_RE.fullmatch(effect_text.strip())
+def _parse_destroy_or_exile_if_mana_value_clause(effect_text: str) -> Effect | None:
+    """`_DESTROY_OR_EXILE_IF_MANA_VALUE_RE`'s shape, or `None` if this is not it."""
+    match = _DESTROY_OR_EXILE_IF_MANA_VALUE_RE.fullmatch(effect_text.strip())
     if match is None:
         return None
     if not _targets_understood(match.group("phrase"), count_agnostic=True):
         return None
-    return (
-        destroy_ability_targets
-        if match.group("verb").lower() == "destroy"
-        else exile_ability_targets
-    )
+    destroy = match.group("verb").lower() == "destroy"
+    limit = int(match.group("n"))
+    revolt = int(match.group("revolt"))
+
+    def effect(game: "Game", spell: CardState) -> None:
+        most = revolt if game.revolt_active_for(spell.controller_or_owner) else limit
+        for target in game.resolve_targets(spell):
+            if not isinstance(target, CardState) or target.zone is not Zone.BATTLEFIELD:
+                continue
+            if game.characteristics_of(target).mana_value > most:
+                continue
+            if destroy:
+                game.destroy(target)
+            else:
+                game.exile_permanent(target)
+
+    return effect
 
 
 #: Suspend Aggression: "Exile target nonland permanent and the top card of

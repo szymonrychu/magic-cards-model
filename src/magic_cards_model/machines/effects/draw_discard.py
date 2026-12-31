@@ -2489,14 +2489,23 @@ def _parse_put_permanent_card_from_hand_clause(
         ):
             return
         wanted = min(amount, len(candidates))
+        # CR 608.2d: "up to N" is the player's choice of nought to N. An unscripted
+        # player takes all N.
+        up_to = match.group("count") is not None
+        cards = tuple(state.id for state in candidates)
         chosen_ids = game.ask(
             Decision(
                 kind=DecisionKind.CHOOSE_CARDS,
                 player=controller.username,
-                prompt=f"choose {wanted} {group} card(s) to put onto the battlefield",
+                prompt=(
+                    f"choose {'up to ' if up_to else ''}{wanted} {group} card(s) "
+                    "to put onto the battlefield"
+                ),
                 source=source_name,
                 amount=wanted,
-                cards=tuple(state.id for state in candidates),
+                exact=not up_to,
+                default_cards=cards[:wanted] if up_to else None,
+                cards=cards,
                 source_id=source_id_of(stack_object),
             )
         )

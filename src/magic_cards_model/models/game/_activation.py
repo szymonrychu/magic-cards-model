@@ -44,6 +44,7 @@ from ...machines.cost import (
     is_creature_source,
     is_treasure_source,
     loyalty_cost,
+    record_cost_notice,
     sacrifice_cost,
     spend_restriction,
     tap_cost,
@@ -2170,6 +2171,8 @@ class ActivationMixin:
             from_zone=permanent.zone,
         )
 
+        for component in components:
+            component.for_mana_ability = ability.mana is not None
         return TotalCost(
             mana=mana, components=components, waterbend_generic=waterbend_generic
         ).assign_payer(controller)
@@ -2234,10 +2237,11 @@ class ActivationMixin:
                 if qualifies is None:
                     if other.id not in already_noticed:
                         already_noticed.add(other.id)
-                        self.cost_modifier_notices.append(
+                        record_cost_notice(
+                            self,
                             CostModifierNotice(
                                 source_id=other.id, source_name=other.name, text=line.strip()
-                            )
+                            ),
                         )
                     continue
                 if not qualifies:
@@ -2373,12 +2377,13 @@ class ActivationMixin:
                 notice.source_id == permanent.id for notice in self.cost_modifier_notices
             )
             if not already_noticed:
-                self.cost_modifier_notices.append(
+                record_cost_notice(
+                    self,
                     CostModifierNotice(
                         source_id=permanent.id,
                         source_name=permanent.name,
                         text=ability.raw,
-                    )
+                    ),
                 )
             return ManaCost()
 

@@ -1480,6 +1480,7 @@ class ContinuousEffects(EngineModel):
         game: Game | None = None,
         *,
         base_power_toughness: bool = False,
+        entering: CardState | None = None,
     ) -> ComputedBoard:
         """What the board is, with everything applied (CR 613.5). Emblems are
         on it too - they have no types, so no permanent-reading question sees
@@ -1487,10 +1488,14 @@ class ContinuousEffects(EngineModel):
         "does its ability still exist" check (`_still_exists`).
 
         `base_power_toughness` is `compute_board`'s own flag: CR 208.4b's base
-        power and toughness rather than the full board."""
+        power and toughness rather than the full board.
+
+        `entering` is a permanent on its way in (CR 614.12): the board's
+        effects apply to it too, but it is not stamped or swept for effects of
+        its own."""
         effects = self.all_effects(permanents, context, game)
         return compute_board(
-            [*permanents, *_emblems_in(game)],
+            [*permanents, *_emblems_in(game), *([] if entering is None else [entering])],
             effects,
             base_power_toughness=base_power_toughness,
         )

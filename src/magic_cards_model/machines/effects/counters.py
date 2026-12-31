@@ -3596,52 +3596,6 @@ def _parse_counter_then_exile_instead_of_graveyard_pair(
     return effect
 
 
-#: Disrupting Shoal: "Counter target spell if its mana value is X." The "if"
-#: is a condition on the counter itself rather than a target restriction
-#: (CR 601.2c would have to read it at announcement for that, and the card
-#: does not print it as part of the target's noun phrase), so a target whose
-#: mana value turns out not to match is simply not countered.
-#:
-#: `X` never reaches here as a literal: CR 107.3a's X is announced as the
-#: spell is cast, and `effect_for` substitutes the announced value into the
-#: text before this is read (`substitute_x`) - the same path Syncopate's
-#: "{X}" already takes. With no announced X the clause does not match and the
-#: card fails closed, which is the honest answer while Disrupting Shoal's own
-#: CR 118.9 pitch cost ("exile a blue card with mana value X from your hand
-#: rather than pay this spell's mana cost") is still unreadable by
-#: `machines/cost.py` and no X is ever recorded.
-_COUNTER_TARGET_SPELL_IF_MANA_VALUE_RE = re.compile(
-    r"^counter target spell if its mana value is (?P<n>\d+)\.?$", re.IGNORECASE
-)
-
-
-def _parse_counter_if_mana_value_clause(clause: str, *, for_spell: bool) -> TargetedClause | None:
-    """Disrupting Shoal - see `_COUNTER_TARGET_SPELL_IF_MANA_VALUE_RE`.
-
-    CR 202.3e is what the comparison is against: "X is treated as 0 while the
-    object is not on the stack, and X is treated as the number chosen for it
-    while the object is on the stack" - the targeted spell is on the stack
-    while this resolves, so `CardState.mana_value` is its real, announced one.
-    """
-    if not for_spell:
-        return None
-    match = _COUNTER_TARGET_SPELL_IF_MANA_VALUE_RE.fullmatch(clause.strip())
-    if match is None:
-        return None
-    wanted = int(match.group("n"))
-
-    def effect(game: "Game", spell: CardState) -> None:
-        for reference in spell.targets:
-            if not reference.is_card:
-                continue
-            target = next((item for item in game.stack if item.id == reference.card_id), None)
-            if target is None or target.mana_value != wanted:
-                continue
-            game.counter(target)
-
-    return effect
-
-
 #: "you may cast it without paying its mana cost" (Transcendent Dragon) - the
 #: tail end of its own counter-then-exile-then-cast paragraph, with no
 #: "until end of turn" the way Ragavan's and Ugin's own permission sentences

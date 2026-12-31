@@ -708,6 +708,21 @@ def test_stern_scolding_counters_a_small_creature_spell():
     assert bears.zone is Zone.GRAVEYARD
 
 
+def test_stern_scolding_reads_a_tarmogoyf_spells_defined_power():
+    """CR 604.3: a characteristic-defining ability functions in all zones, so a
+    Tarmogoyf spell with empty graveyards is a 0/1."""
+    scenario = board(["Tarmogoyf"], bob_hand=["Stern Scolding"], bob_battlefield=["Island"]).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    goyf = scenario.cast_onto_stack("Tarmogoyf", username="alice", auto=True)
+    assert (goyf.power, goyf.toughness) == (0, 1)
+    scenario.pass_priority("alice")
+
+    (island,) = scenario.untapped_sources("Island", username="bob")
+    scenario.cast_and_resolve("Stern Scolding", island, username="bob", targets=[goyf])
+
+    assert goyf.zone is Zone.GRAVEYARD
+
+
 def test_stern_scolding_cannot_target_a_bigger_creature_spell():
     """Hill Giant is a 3/3: neither its power nor its toughness is 2 or less,
     so CR 601.2c refuses the announcement."""

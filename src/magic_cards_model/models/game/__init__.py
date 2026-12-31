@@ -2029,7 +2029,7 @@ class Game(
     #: change qualifies, bump it: a spurious bump costs a discarded stale
     #: snapshot on the next decode; a missed one costs a wrong game nobody
     #: detects, which is the entire problem this field exists to solve.
-    CURRENT_SCHEMA_VERSION: ClassVar[int] = 201
+    CURRENT_SCHEMA_VERSION: ClassVar[int] = 203
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.
@@ -2479,9 +2479,21 @@ class Game(
     #: counts ("for each <type> card in your graveyard", "card types among
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
+    #: 203: a printed `*` power or toughness has its characteristic-defining
+    #: value off the battlefield too (CR 604.3), and "put up to N ... cards
+    #: from your hand" takes fewer than N, where an older build refused both.
+    #: 202: a trailing "if it has/its mana value ..." is no target restriction
+    #: (CR 601.2c): Fatal Push and Disrupting Shoal check it on resolution
+    #: (CR 608.2c), and
+    #: `TargetRequirement.comparison_value_if_revolt` is gone. `CostComponent`
+    #: gained `for_mana_ability`, so Karn's Sylex leaves mana abilities alone.
     #: 201: "damage to a player or planeswalker/battle" triggers on either
     #: recipient; paying 0 {E} destroys mana value 0 (Wrath of the Skies); "any
     #: number"/"up to N" same-name exile asks which matches to take.
+    #: 200: a land that would be on the battlefield without its printed
+    #: abilities (CR 614.12, CR 305.7: Blood Moon) applies none of its own
+    #: "enters" lines, and `legal_actions` prices a cast with the cost
+    #: increases, reductions and floor the cast charges (CR 601.2f).
     #: 199: a created token's keyword with a number or cost (`Firebending 4`)
     #: reads as that keyword with a parameter, so it triggers (CR 702.189a).
     #: 197: "target creature deals N damage to itself" damages the target, not
