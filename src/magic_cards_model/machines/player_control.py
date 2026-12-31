@@ -15,6 +15,9 @@ from typing import TYPE_CHECKING
 from magic_cards_model.text_norm import collapsed
 
 from ..models.player import Player
+from .abilities import TriggerEvent
+from .delayed import DelayedTrigger, GrantExtraTurn
+from .turn import Step
 
 if TYPE_CHECKING:  # pragma: no cover - import cycle: Game builds on the machines
     from ..models.game import Game
@@ -29,6 +32,48 @@ _CONTROL_TARGET_PLAYER_NEXT_TURN_RE = re.compile(
     r" (?:that player's|their) next turn\.?$",
     re.IGNORECASE,
 )
+
+
+#: "... After that turn, that player takes an extra turn." (Emrakul, the
+#: Promised End): a second sentence about the player the first one targeted.
+_THEN_EXTRA_TURN_RE = re.compile(
+    r"^(?P<control>.+?) after that turn, that player takes an extra turn\.?$", re.IGNORECASE
+)
+
+
+def parse_control_then_extra_turn_whole_text(text: str) -> "TargetedClause | None":
+    """The control sentence plus "After that turn, that player takes an extra
+    turn.", read whole because "that player" is the first sentence's target.
+
+    CR 500.7 adds an extra turn directly after a specified turn, and that turn
+    is still to come, so the grant waits as a delayed triggered ability (CR
+    603.7) for the controlled player's end step.
+    """
+    match = _THEN_EXTRA_TURN_RE.fullmatch(collapsed(text.strip()))
+    if match is None or _CONTROL_TARGET_PLAYER_NEXT_TURN_RE.fullmatch(match["control"]) is None:
+        return None
+
+    def effect(game: "Game", stack_object: "StackObject") -> None:
+        controller = game.controller_of(stack_object).username
+        for target in game.resolve_targets(stack_object):
+            if not isinstance(target, Player) or not game.is_in_game(target.username):
+                continue
+            game.gain_control_of_player(controller, target.username)
+            game.create_delayed_trigger(
+                DelayedTrigger(
+                    text="After that turn, that player takes an extra turn.",
+                    effect=GrantExtraTurn(),
+                    event=TriggerEvent.BEGINNING_OF_STEP,
+                    step=Step.END_STEP,
+                    controller=controller,
+                    source_id=stack_object.source_id,
+                    source_name=stack_object.source_name,
+                    subject_player=target.username,
+                    only_when_active=target.username,
+                )
+            )
+
+    return effect
 
 
 def parse_control_target_player_next_turn(

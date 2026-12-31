@@ -197,3 +197,16 @@ def test_the_two_cards_going_back_are_one_event_not_two():
     scenario.cast_and_resolve("Brainstorm", island, username="alice")
 
     assert len(scenario.game.stack) == 1
+
+
+def test_ketramoses_trigger_draws_a_card_and_loses_one_life():
+    scenario = ketramose_board().build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.game.exile_permanent(scenario.creature("Grizzly Bears", "alice"))
+    scenario.game.put_triggers_on_stack()
+    scenario.pass_until_resolved()
+
+    alice = scenario.player("alice")
+    assert len(alice.hand) == 1
+    assert alice.life == 19

@@ -30,7 +30,9 @@ from magic_cards_model.models.card_state import Counter
 from tests.scenarios.harness import Scenario
 
 
-def _board(*, hand=(), alice_battlefield=(), bob_battlefield=(), alice_graveyard=()) -> Scenario:
+def _board(
+    *, hand=(), alice_battlefield=(), bob_battlefield=(), alice_graveyard=(), bob_library=()
+) -> Scenario:
     scenario = (
         Scenario()
         .player(
@@ -39,7 +41,7 @@ def _board(*, hand=(), alice_battlefield=(), bob_battlefield=(), alice_graveyard
             battlefield=list(alice_battlefield),
             graveyard=list(alice_graveyard),
         )
-        .player("bob", battlefield=list(bob_battlefield))
+        .player("bob", battlefield=list(bob_battlefield), library=list(bob_library))
         .build()
     )
     scenario.start_at(Step.PRECOMBAT_MAIN)
@@ -151,3 +153,24 @@ def test_consumed_by_greed_target_opponent_sacrifices_their_biggest_creature():
 
     assert scenario.find("Colossal Dreadmaw", Zone.GRAVEYARD, "bob") is not None
     assert scenario.creature("Grizzly Bears", "bob").zone is Zone.BATTLEFIELD
+
+
+def test_consumed_by_greed_with_the_gift_promised_returns_the_targeted_creature_card():
+    """CR 702.174m: the graveyard target exists only with the gift promised."""
+    scenario = _board(
+        hand=["Consumed by Greed"],
+        alice_battlefield=["Swamp"] * 3,
+        alice_graveyard=["Hill Giant"],
+        bob_battlefield=["Colossal Dreadmaw"],
+        bob_library=["Forest"],
+    )
+    spell = scenario.find("Consumed by Greed", Zone.HAND, "alice")
+    giant = scenario.find("Hill Giant", Zone.GRAVEYARD, "alice")
+    swamps = scenario.untapped_sources(*["Swamp"] * 3)
+
+    scenario.game.cast(spell, "alice", targets=["bob", giant], mana_sources=swamps, gift="bob")
+    scenario.resolve_top()
+
+    assert giant.zone is Zone.HAND
+    assert scenario.find("Colossal Dreadmaw", Zone.GRAVEYARD, "bob") is not None
+    assert len(scenario.player("bob").hand) == 1, "the gift card"

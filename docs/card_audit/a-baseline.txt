@@ -63,8 +63,11 @@ Curious Pair
 Cursed Totem
 Dalkovan Encampment
 Damping Sphere
+Dark Ritual
 Darkslick Shores
 Dauthi Voidwalker
+Daze
+Deep Space 9
 Defense Grid
 Devourer of Destiny
 Dismember
@@ -80,10 +83,12 @@ Edge of Autumn
 Eldrazi Temple
 Elegant Parlor
 Elesh Norn, Mother of Machines
+Elvish Mystic
 Embereth Shieldbreaker
 Emeria, the Sky Ruin
 Emperor of Bones
 Emrakul, the Aeons Torn
+Emrakul, the Promised End
 Endurance
 Enduring Innocence
 Engineered Explosives
@@ -106,6 +111,7 @@ Flare of Denial
 Flickerwisp
 Flooded Strand
 Flow State
+Flusterstorm
 Force of Negation
 Force of Vigor
 Force of Will
@@ -113,6 +119,7 @@ Forest
 Formidable Speaker
 Fulminator Mage
 Galvanic Discharge
+Garruk Relentless
 Garruk Wildspeaker
 Gemstone Caverns
 Generous Ent
@@ -136,6 +143,7 @@ Guide of Souls
 Guiding Hydra
 Haliya, Guided by Light
 Hallowed Fountain
+Harbinger of the Seas
 Haywire Mite
 Hedge Maze
 Heritage Reclamation
@@ -156,6 +164,7 @@ Kami of False Hope
 Karn's Sylex
 Karn, Argent Defender
 Karn, the Great Creator
+Ketramose, the New Dawn
 Knight of Autumn
 Knowledge Pool
 Kozilek's Command
@@ -211,8 +220,10 @@ Otherworldly Gaze
 Outland Liberator
 Ovalchase Daredevil
 Overgrown Tomb
+Overgrowth
 Overlord of the Balemurk
 Persist
+Personal Tutor
 Pest Control
 Phelia, Exuberant Shepherd
 Pick Your Poison
