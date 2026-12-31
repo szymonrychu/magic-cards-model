@@ -940,3 +940,53 @@ def test_daze_is_cast_by_returning_an_island_and_counters_unless_one_is_paid():
     scenario.resolve_top()
 
     assert opt.zone is Zone.GRAVEYARD
+
+
+def test_daze_does_not_counter_when_one_is_paid():
+    """CR 118.12a: the controller pays {1}, so the spell stays and resolves."""
+    scenario = (
+        Scenario()
+        .manual_turn_based_actions()
+        .player("alice", hand=["Opt"], battlefield=["Island"], library=["Mountain", "Forest"])
+        .player("bob", hand=["Daze"], battlefield=["Island"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    opt = scenario.cast_onto_stack("Opt", username="alice", auto=True)
+    scenario.pass_priority("alice")
+    scenario.player("alice").mana_pool.add(Color.COLORLESS, 1)
+    island = scenario.find("Island", Zone.BATTLEFIELD, "bob")
+
+    casting = scenario.cast("Daze", username="bob")
+    casting.use_alternative_cost(choosing=[island])
+    casting.choose_targets([opt])
+    casting.begin_paying().pay()
+    scenario.put_on_stack(casting)
+    scenario.will_pay_the_mana_cost(True, username="alice", source="Daze")
+    scenario.resolve_top()
+
+    assert scenario.stack_names() == ["Opt"]
+    assert scenario.player("alice").mana_pool.total == 0
+    scenario.resolve_top()
+    assert len(scenario.player("alice").hand) == 1, "Opt resolved and drew"
+
+
+def test_flusterstorms_storm_copy_counters_after_one_payment():
+    """CR 702.40a: one earlier spell means one copy, so paying {1} once is not
+    enough to save the target."""
+    scenario = board(["Opt"], bob_hand=["Flusterstorm"], bob_battlefield=["Island"]).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    opt = scenario.cast_onto_stack("Opt", username="alice", auto=True)
+    scenario.pass_priority("alice")
+    scenario.player("alice").mana_pool.add(Color.COLORLESS, 1)
+
+    scenario.will_pay_the_mana_cost(True, username="alice", source="Flusterstorm")
+    (island,) = scenario.untapped_sources("Island", username="bob")
+    scenario.cast_onto_stack("Flusterstorm", island, username="bob", targets=[opt])
+    while scenario.stack_names():
+        scenario.resolve_top()
+
+    asked = [q for q in scenario.game.decisions.asked if q.source == "Flusterstorm"]
+    assert len([q for q in asked if q.kind is DecisionKind.PAY_MANA]) == 2
+    assert opt.zone is Zone.GRAVEYARD
+    assert scenario.player("alice").hand == [], "Opt was countered, so nothing was drawn"

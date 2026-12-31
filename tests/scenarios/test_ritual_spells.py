@@ -129,3 +129,12 @@ def test_manamorphose_lets_each_unit_of_mana_choose_its_own_color():
 
     pool = scenario.player("alice").mana_pool
     assert pool.floating == {Color.WHITE: 1, Color.BLUE: 1}
+
+
+def test_dark_ritual_adds_three_black_mana():
+    scenario = Scenario().player("alice", hand=["Dark Ritual"], battlefield=["Swamp"]).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    scenario.cast_and_resolve("Dark Ritual", *scenario.untapped_sources("Swamp"))
+
+    assert scenario.player("alice").mana_pool.floating == {Color.BLACK: 3}
