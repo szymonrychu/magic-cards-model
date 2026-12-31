@@ -21,6 +21,8 @@ hid behind its working trigger), and the layer near-miss detector failing
 all). Each is paired with the card that exposed it.
 """
 
+from pathlib import Path
+
 import pytest
 from scripts.sweep_pool import legal_cards_failing_closed
 
@@ -36,6 +38,7 @@ from magic_cards_model.machines.triggers import (
     _STATE_COUNTER_TRIGGER_RE,
     _unread_trigger_events,
 )
+from magic_cards_model.models.card import Type
 from magic_cards_model.support import (
     HANDLED,
     NOTICE,
@@ -43,11 +46,16 @@ from magic_cards_model.support import (
     SILENT,
     STATIC_UNAUDITED,
     UNMATCHABLE_CONDITION,
+    _cards_by_power_or_toughness,
+    _cards_by_subtype,
+    _cards_by_type,
     _condition_can_fire,
     _effect_matched_inside_quotes,
     _intended_token_requirement,
     _modal_category,
     _modal_trigger_category,
+    _numeric_stat,
+    _probe_pool,
     _spell_faces,
     _worse,
     _x_candidates,
@@ -1793,3 +1801,41 @@ def test_no_abandoned_proof_candidate_printings_pollute_the_pool():
     }
     present = abandoned & set(pool())
     assert not present, f"abandoned proof-candidate printings still in the pool: {sorted(present)}"
+
+
+def test_a_printing_outside_the_filler_pool_pushes_no_probe_out():
+    """The behavioural sweep's goldens keep their probes when a printing is
+    stored: each capped probe list fills up from `tests/filler_pool.txt`
+    first, so it is exactly the pool's own first matches, and printings
+    outside it only take the places the pool leaves empty."""
+    pooled = frozenset((Path(__file__).parent / "filler_pool.txt").read_text().splitlines())
+    printings = [card for card in _probe_pool().values() if card.name in pooled]
+
+    def check(selected, matches):
+        expected = tuple(matches[:5])
+        assert selected[: len(expected)] == expected
+
+    for subtype, selected in _cards_by_subtype(pooled).items():
+        check(selected, [c for c in printings if subtype in c.subtypes])
+    for card_type, selected in _cards_by_type(pooled).items():
+        check(selected, [c for c in printings if card_type in c.types])
+    for stat in ("power", "toughness", "power or toughness"):
+        for direction in ("less", "greater"):
+            for threshold in range(8):
+                matches = []
+                for c in printings:
+                    values = [
+                        _numeric_stat(getattr(c, name))
+                        for name in ("power", "toughness")
+                        if name in stat
+                    ]
+                    if (
+                        any(
+                            v is not None
+                            and (v <= threshold if direction == "less" else v >= threshold)
+                            for v in values
+                        )
+                        and Type.CREATURE in c.types
+                    ):
+                        matches.append(c)
+                check(_cards_by_power_or_toughness(stat, direction, threshold, pooled), matches)

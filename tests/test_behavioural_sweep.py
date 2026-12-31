@@ -704,12 +704,14 @@ def _new_to_pool(card: Card) -> bool:
 #: The land the landfall goldens enter. It is not in the filler pool, so it is
 #: named here to stay the first land probe.
 _LAND_PROBE = "Abandoned Air Temple"
+#: What `support`'s capped probe lists fill up with first.
+_PROBE_PREFERRED = _FILLER_POOL | {_LAND_PROBE}
 
 
 def _probe_printings(printing: Card, condition: str, *, entering: bool) -> list[Card]:
     """`support._probe_cards` (the source first, then by name) with the
     printings new to the filler pool moved to the end."""
-    found = _probe_cards(printing, condition, entering=entering) or []
+    found = _probe_cards(printing, condition, entering=entering, preferred=_PROBE_PREFERRED) or []
     kept = (printing.name, _LAND_PROBE)
     return sorted(found, key=lambda card: card.name not in kept and _new_to_pool(card))
 
