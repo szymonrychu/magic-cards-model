@@ -2667,14 +2667,21 @@ def _intended_token_requirement(condition: str) -> bool | None:
     return None
 
 
+def _probe_order(preferred: frozenset[str]) -> list[Card]:
+    """`_probe_pool`'s printings, those named in `preferred` first - ordered
+    before the capped indexes below fill up, so a printing outside `preferred`
+    never pushes one inside it out. The empty default keeps the pool's order."""
+    return sorted(_probe_pool().values(), key=lambda card: card.name not in preferred)
+
+
 @cache
-def _cards_by_subtype() -> dict[str, tuple[Card, ...]]:
+def _cards_by_subtype(preferred: frozenset[str] = frozenset()) -> dict[str, tuple[Card, ...]]:
     """A handful of real printings for each subtype the pool has any of, so a
     condition naming one ("a Mountain you control enters", "another Dragon
     you control enters") can be tested against a genuine example rather than
     only the printing under test."""
     index: dict[str, list[Card]] = defaultdict(list)
-    for printing in _probe_pool().values():
+    for printing in _probe_order(preferred):
         for subtype in printing.subtypes:
             if len(index[subtype]) < 5:
                 index[subtype].append(printing)
@@ -2725,10 +2732,10 @@ def _chosen_type_probe(printing: Card) -> str | None:
 
 
 @cache
-def _cards_by_type() -> dict[Type, tuple[Card, ...]]:
+def _cards_by_type(preferred: frozenset[str] = frozenset()) -> dict[Type, tuple[Card, ...]]:
     """The same idea as `_cards_by_subtype`, keyed by card type."""
     index: dict[Type, list[Card]] = defaultdict(list)
-    for printing in _probe_pool().values():
+    for printing in _probe_order(preferred):
         for card_type in printing.types:
             if len(index[card_type]) < 5:
                 index[card_type].append(printing)
@@ -2749,7 +2756,9 @@ def _numeric_stat(value: str | None) -> int | None:
 
 
 @cache
-def _cards_by_power_or_toughness(stat: str, direction: str, threshold: int) -> tuple[Card, ...]:
+def _cards_by_power_or_toughness(
+    stat: str, direction: str, threshold: int, preferred: frozenset[str] = frozenset()
+) -> tuple[Card, ...]:
     """A handful of real creature printings whose power and/or toughness
     actually satisfies this exact numeric comparison (CR 208.1) - what
     `_probe_cards` reaches for on top of `_cards_by_type`'s own capped,
@@ -2763,7 +2772,7 @@ def _cards_by_power_or_toughness(stat: str, direction: str, threshold: int) -> t
     """
     compare = operator.le if direction == "less" else operator.ge
     found: list[Card] = []
-    for printing in _probe_pool().values():
+    for printing in _probe_order(preferred):
         if Type.CREATURE not in printing.types:
             continue
         values = []
@@ -2782,7 +2791,7 @@ def _cards_by_power_or_toughness(stat: str, direction: str, threshold: int) -> t
     return tuple(found)
 
 
-def _power_or_toughness_probe_cards(condition: str) -> list[Card]:
+def _power_or_toughness_probe_cards(condition: str, preferred: frozenset[str]) -> list[Card]:
     """Real creature printings matching `condition`'s own "with power [or
     toughness] N or less/greater" qualifier (the same regex `machines.
     triggers._power_or_toughness_qualifier_holds` reads at resolution time),
@@ -2793,12 +2802,13 @@ def _power_or_toughness_probe_cards(condition: str) -> list[Card]:
     threshold = parse_count(match.group("count"), article=False)
     if threshold is None:
         return []
-    return list(
-        _cards_by_power_or_toughness(match.group("stat"), match.group("direction"), threshold)
-    )
+    stat, direction = match.group("stat"), match.group("direction")
+    return list(_cards_by_power_or_toughness(stat, direction, threshold, preferred))
 
 
-def _probe_cards(printing: Card, condition: str, *, entering: bool) -> list[Card] | None:
+def _probe_cards(
+    printing: Card, condition: str, *, entering: bool, preferred: frozenset[str] = frozenset()
+) -> list[Card] | None:
     """Real printings plausible enough to stand in for whatever permanent
     `condition` names, or `None` when this closure has no probe for a named
     restriction and must abstain rather than guess at reachability.
@@ -2837,7 +2847,7 @@ def _probe_cards(printing: Card, condition: str, *, entering: bool) -> list[Card
         found = [
             card
             for subtype in subtypes
-            for card in _cards_by_subtype().get(subtype, ())
+            for card in _cards_by_subtype(preferred).get(subtype, ())
             if not forbidden & set(card.types)
         ]
         printing_subtypes = {s.lower() for s in printing.subtypes}
@@ -2848,7 +2858,9 @@ def _probe_cards(printing: Card, condition: str, *, entering: bool) -> list[Card
     # string hash seed, so an unsorted walk handed the behavioural sweep a
     # different first probe from one process to the next (a flaky golden).
     for card_type in sorted(required, key=lambda t: t.value):
-        found = [c for c in _cards_by_type().get(card_type, ()) if not forbidden & set(c.types)]
+        found = [
+            c for c in _cards_by_type(preferred).get(card_type, ()) if not forbidden & set(c.types)
+        ]
         if not found and card_type not in printing.types:
             return None
         candidates.extend(found)
@@ -2856,7 +2868,7 @@ def _probe_cards(printing: Card, condition: str, *, entering: bool) -> list[Card
     # blocks" needs a probe small enough to satisfy that qualifier, which
     # the plain type/subtype candidates above are never guaranteed to
     # include - see `_power_or_toughness_probe_cards`'s own docstring.
-    candidates.extend(_power_or_toughness_probe_cards(condition))
+    candidates.extend(_power_or_toughness_probe_cards(condition, preferred))
     seen: set[str] = set()
     unique: list[Card] = []
     for candidate in candidates:
