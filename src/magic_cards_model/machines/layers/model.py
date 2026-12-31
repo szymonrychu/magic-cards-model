@@ -3006,7 +3006,11 @@ class LoseKeyword(ModificationBase):
     Every ability line that is a keyword list naming it loses that keyword
     (a line naming only it is gone); the rest of the list, and every line
     that is not a keyword list, stay. A grant applied later in timestamp
-    order (CR 613.7) gives the keyword back."""
+    order (CR 613.7) gives the keyword back.
+
+    Ward and protection are printed with a parameter ("ward {2}",
+    "protection from red"), and every one of them goes; losing hexproof takes
+    every "hexproof from [quality]" with it (CR 702.11e)."""
 
     kind: Literal["lose_keyword"] = "lose_keyword"
     keyword: str
@@ -3016,15 +3020,63 @@ class LoseKeyword(ModificationBase):
         kept: list[str] = []
         for line in chars.abilities:
             bare = re.sub(r"\s*\([^)]*\)", "", line).strip().rstrip(".")
-            parts = [part.strip() for part in bare.split(",")]
-            if line in RULE_EFFECT_TEXTS or wanted not in {part.lower() for part in parts}:
+            parts = _listed_abilities(bare)
+            rest = [part for i, part in enumerate(parts) if not _names(parts, i, wanted)]
+            if line in RULE_EFFECT_TEXTS or len(rest) == len(parts):
                 kept.append(line)
                 continue
-            rest = [part for part in parts if part.lower() != wanted]
             if rest:
                 joined = ", ".join(rest)
                 kept.append(joined[:1].upper() + joined[1:])
         return chars.with_(abilities=tuple(kept))
+
+
+#: CR 702 keywords printed with a parameter after the name.
+PARAMETERIZED_KEYWORDS = frozenset({"protection", "ward"})
+
+#: The starts of an ability that names qualities (CR 702.16a, CR 702.11e).
+_QUALITY_PREFIXES = ("protection from ", "hexproof from ")
+
+
+def _listed_abilities(line: str) -> list[str]:
+    """One keyword line's abilities. Not every comma ends one: a ward cost has
+    its own ("Ward\u2014{2}, Pay 2 life"), and so does a list of qualities
+    ("protection from white, from blue", "hexproof from artifacts, creatures,
+    and enchantments")."""
+    parts = [part.strip() for part in line.split(",")]
+    abilities: list[str] = []
+    for index, part in enumerate(parts):
+        last = abilities[-1].lower() if abilities else ""
+        if last.startswith("ward\u2014") or (
+            last.startswith(_QUALITY_PREFIXES)
+            and (
+                part.lower().startswith(("from ", "and "))
+                or any(later.startswith("and ") for later in parts[index + 1 :])
+            )
+        ):
+            abilities[-1] += f", {part}"
+        else:
+            abilities.append(part)
+    return abilities
+
+
+def _names(parts: list[str], index: int, wanted: str) -> bool:
+    """Whether this ability of a keyword list is the `wanted` keyword. A form
+    with a parameter counts only in a keyword list, so no part before it is a
+    longer phrase ("Creatures you control have flying, ward {1}" is none)."""
+    part = parts[index].lower()
+    if part == wanted:
+        return True
+    if wanted in PARAMETERIZED_KEYWORDS:
+        prefixes = (f"{wanted} ", f"{wanted}\u2014")
+    elif wanted == "hexproof":
+        prefixes = ("hexproof from ",)
+    else:
+        return False
+    return part.startswith(prefixes) and all(
+        len(earlier.split()) <= 2 or earlier.lower().startswith(_QUALITY_PREFIXES)
+        for earlier in parts[:index]
+    )
 
 
 class GrantAbility(ModificationBase):

@@ -71,6 +71,20 @@ def test_the_green_defiler_reduces_green_not_white():
     casting.cancel()
 
 
+def test_an_instant_is_no_permanent_spell():
+    """CR 110.4b: Giant Growth does not trigger the green Defiler."""
+    scenario = _main(
+        alice={"hand": ["Giant Growth"], "battlefield": ["Defiler of Vigor", "Forest"]},
+        bob={},
+    )
+    defiler = scenario.creature("Defiler of Vigor")
+    scenario.cast_and_resolve(
+        "Giant Growth", *scenario.untapped_sources("Forest"), targets=[defiler]
+    )
+    scenario.pass_until_resolved()
+    assert defiler.counters == {}
+
+
 def test_the_reduction_never_spills_into_generic_mana():
     """Kitchen Finks is a white permanent spell whose cost, {1}{G/W}{G/W},
     has no {W} component; CR 118.7b's spill is exactly what the card's last

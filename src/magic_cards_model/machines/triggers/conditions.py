@@ -255,7 +255,28 @@ def _required_types_of(lowered: str) -> tuple[frozenset[Type], frozenset[Type]]:
         for card_type, _, word_re in _type_word_res()
         if card_type not in forbidden and word_re.search(lowered)
     )
+    # CR 110.4a: a permanent card (CR 110.4b: a permanent spell) is one of the
+    # six permanent types, which no type word spells. A bare "permanent" says
+    # it only as a whole type list ("one or more permanent cards" reads that
+    # word alone); inside a longer condition it names something else.
+    permanent = _PERMANENT_OBJECT.search(lowered)
+    if permanent is not None:
+        if permanent.group("non") or permanent.group("non_object"):
+            forbidden |= _PERMANENT_TYPES
+        elif not required:
+            required = _PERMANENT_TYPES - forbidden
     return required, forbidden
+
+
+#: "permanent" as a whole type list, or qualifying a card or spell.
+_PERMANENT_OBJECT = re.compile(
+    r"^(?P<non>non-?)?permanents?$|\b(?P<non_object>non-?)?permanent (?:card|spell)s?\b"
+)
+
+#: CR 110.4's six permanent types.
+_PERMANENT_TYPES = frozenset(
+    {Type.ARTIFACT, Type.BATTLE, Type.CREATURE, Type.ENCHANTMENT, Type.LAND, Type.PLANESWALKER}
+)
 
 
 @cache

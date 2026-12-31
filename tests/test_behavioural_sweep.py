@@ -4336,6 +4336,27 @@ def _targeting(case: Case, ability: TriggeredAbility) -> Iterator[Attempt]:
 
     yield aura_spell
 
+    if "a creature an opponent controls becomes" in ability.condition.lower():
+        # Shay Cormac: the target is the opponent's creature, the spell ours.
+        def at_theirs() -> tuple[PlayedScenario, Any]:
+            scenario, source_id = _home(case, ability, hand=("Lightning Bolt",))
+            game = scenario.game
+            theirs = next(
+                (
+                    p.id
+                    for p in game.battlefield
+                    if game.controller_of(p).username == BOB
+                    and Type.CREATURE in game.characteristics_of(p).types
+                ),
+                None,
+            )
+            if theirs is None:
+                raise _Unavailable("the opponent has no creature to target")
+            _cast(scenario, "Lightning Bolt", prefer=theirs)
+            return scenario, source_id
+
+        yield at_theirs
+
 
 #: The keywords that let a card be cast face down and turned face up for a
 #: cost: morph (CR 702.37), megamorph (CR 702.37b) and disguise (CR 702.168).

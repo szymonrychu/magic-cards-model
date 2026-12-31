@@ -16,7 +16,7 @@
       "alice": {
         "battlefield": ["Plains", "Island", "Swamp", "Mountain", "Forest", "Plains", "Island", "Swamp", "Mountain", "Forest", "Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes", "Wastes", "Memnite", "Icehide Golem", "Bonesplitter", "Icy Manipulator", "Defiler of Instinct"],
         "graveyard": ["Grizzly Bears", "Lightning Bolt", "Forest", "Bonesplitter", "Opt", "Memnite", "Island", "Llanowar Elves", "Swamp", "Serra Angel"],
-        "hand": ["Forest", "Grizzly Bears", "Lightning Bolt", "Opt", "Lightning Bolt", "Lightning Bolt"],
+        "hand": ["Forest", "Grizzly Bears", "Lightning Bolt", "Opt", "Defiler of Instinct", "Defiler of Instinct"],
         "library": ["Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt"]
       },
       "bob": {
@@ -44,7 +44,7 @@
       }
     },
     "players": {},
-    "stack": ["Lightning Bolt@alice#1"]
+    "stack": ["Defiler of Instinct@alice#2"]
   },
   "family": "triggered",
   "format": 1,
@@ -52,10 +52,10 @@
   "number": 0,
   "recipe": {
     "attempt": "cast_probe",
-    "index": 1,
+    "index": 12,
     "params": {
       "caster": "alice",
-      "probe": "Lightning Bolt"
+      "probe": "Defiler of Instinct"
     },
     "variant": "quiet"
   }

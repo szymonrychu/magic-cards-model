@@ -16,7 +16,7 @@
       "alice": {
         "battlefield": ["Plains", "Island", "Swamp", "Mountain", "Forest", "Plains", "Island", "Swamp", "Mountain", "Forest", "Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes", "Wastes", "Memnite", "Icehide Golem", "Bonesplitter", "Icy Manipulator", "Defiler of Flesh"],
         "graveyard": ["Grizzly Bears", "Lightning Bolt", "Forest", "Bonesplitter", "Opt", "Memnite", "Island", "Llanowar Elves", "Swamp", "Serra Angel"],
-        "hand": ["Forest", "Grizzly Bears", "Lightning Bolt", "Opt", "Duress", "Duress"],
+        "hand": ["Forest", "Grizzly Bears", "Lightning Bolt", "Opt", "Kaito, Bane of Nightmares", "Kaito, Bane of Nightmares"],
         "library": ["Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt", "Forest", "Grizzly Bears", "Island", "Lightning Bolt", "Swamp", "Opt"]
       },
       "bob": {
@@ -49,7 +49,7 @@
       }
     },
     "players": {},
-    "stack": ["Duress@alice#1"]
+    "stack": ["Kaito, Bane of Nightmares@alice#1"]
   },
   "family": "triggered",
   "format": 1,
@@ -57,10 +57,10 @@
   "number": 0,
   "recipe": {
     "attempt": "cast_probe",
-    "index": 5,
+    "index": 10,
     "params": {
       "caster": "alice",
-      "probe": "Duress"
+      "probe": "Kaito, Bane of Nightmares"
     },
     "variant": "quiet"
   }

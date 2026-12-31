@@ -141,7 +141,7 @@ if TYPE_CHECKING:
     from ...models.game import CastRecord, Game, StackObject
     from ..layers import Characteristics
 from ..layers.group_grants import parse_group
-from ..layers.model import GroupMatch
+from ..layers.model import PARAMETERIZED_KEYWORDS, GroupMatch
 from ..next_spell import NEXT_SPELL_KEYWORDS, NextSpellKeywordGrant, spell_quality_is_readable
 from ..spell_grants import _keyword_line
 from ._chains import ABILITY_TEXT, FORWARD, MIXED_CLAUSE, MIXED_CLAUSES, SPELL_TEXT
@@ -12789,7 +12789,11 @@ def _parse_main_effect_riders(text: str, *, for_spell: bool) -> list[TargetedCla
 #: them).
 def _losable_keyword(word: str) -> str | None:
     lowered = word.strip().lower()
-    known = {str(keyword).lower() for keyword in Keyword} | set(KEYWORDS_OUTSIDE_COMBAT)
+    known = (
+        {str(keyword).lower() for keyword in Keyword}
+        | set(KEYWORDS_OUTSIDE_COMBAT)
+        | PARAMETERIZED_KEYWORDS
+    )
     return lowered if lowered in known else None
 
 
@@ -12813,13 +12817,14 @@ def _lose_keyword_until_end_of_turn(
 
 
 #: "All `<group>` lose `<keyword>` until end of turn." (Hour of Devastation's
-#: opening sentence) and "`<Group>` your opponents control lose `<keyword>`
-#: and `<keyword>` until end of turn." (Shadowspear). CR 613.1f's removal,
+#: opening sentence) and "`<Group>` your opponents control lose `<keywords>`
+#: until end of turn." (Shadowspear's two, Shay Cormac's list of five). CR 613.1f's removal,
 #: which does change a characteristic: CR 611.2c fixes the set as the effect
 #: begins, so a creature that arrives later keeps its indestructible.
 _GROUP_LOSES_KEYWORD_RE = re.compile(
     r"^(?:all (?P<group>[a-z ]+?)|(?P<theirs>[a-z ]+?) your opponents control) lose "
-    r"(?P<keywords>[a-z]+(?: strike)?(?: and [a-z]+(?: strike)?)?) until end of turn\.?$",
+    r"(?P<keywords>[a-z]+(?: strike)?(?:(?:,(?: and)?| and) [a-z]+(?: strike)?)*) "
+    r"until end of turn\.?$",
     re.IGNORECASE,
 )
 
@@ -12831,7 +12836,9 @@ def _parse_group_loses_keyword_clause(clause: str, *, for_spell: bool) -> Target
     match = _GROUP_LOSES_KEYWORD_RE.fullmatch(collapsed(clause))
     if match is None:
         return None
-    keywords = [_losable_keyword(word) for word in match.group("keywords").split(" and ")]
+    keywords = [
+        _losable_keyword(word) for word in re.split(r",(?: and)? | and ", match.group("keywords"))
+    ]
     if None in keywords:
         return None
     theirs = match.group("theirs")

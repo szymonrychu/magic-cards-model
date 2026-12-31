@@ -26,6 +26,8 @@ trample and haste" - is a layer 6/7c continuous effect that nothing generates;
 see `docs/engine-coverage.md`.
 """
 
+from uuid import uuid4
+
 import pytest
 
 from magic_cards_model.machines import Step
@@ -36,6 +38,7 @@ from magic_cards_model.machines.keywords import (
     equipment_state_based_actions,
     equipped_creature,
 )
+from magic_cards_model.machines.layers.model import Characteristics, LoseKeyword
 from magic_cards_model.models import Zone
 from magic_cards_model.models.card import Type
 from tests.scenarios.harness import Scenario, mana_from
@@ -493,6 +496,95 @@ def test_bonds_of_mortality_strips_hexproof_and_indestructible_from_opponents_cr
     assert not has_keyword(scenario.creature("Gladecover Scout", "bob"), "hexproof", scenario.game)
     assert not has_keyword(theirs, "indestructible", scenario.game)
     assert has_keyword(scenario.creature("Darksteel Myr", "alice"), "indestructible", scenario.game)
+
+
+def test_shay_cormac_strips_the_five_abilities_from_opponents_permanents():
+    """CR 613.1f: hexproof, indestructible, protection, shroud and ward, each
+    printed with or without a parameter; the controller's own stay."""
+    scenario = (
+        Scenario()
+        .player(
+            "alice",
+            hand=["Fatal Push", "Fatal Push", "Shock", "Shock"],
+            battlefield=["Shay Cormac", "White Knight", "Swamp", "Swamp", "Mountain", "Mountain"],
+        )
+        .player(
+            "bob",
+            battlefield=["Gladecover Scout", "Darksteel Myr", "White Knight", "Armored Armadillo"],
+        )
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    shay = scenario.creature("Shay Cormac", "alice")
+    own_knight = scenario.creature("White Knight", "alice")
+    scout = scenario.creature("Gladecover Scout", "bob")
+    myr = scenario.creature("Darksteel Myr", "bob")
+    knight = scenario.creature("White Knight", "bob")
+    armadillo = scenario.creature("Armored Armadillo", "bob")
+    swamp, other_swamp = scenario.untapped_sources("Swamp", "Swamp")
+    mountain, other_mountain = scenario.untapped_sources("Mountain", "Mountain")
+
+    with pytest.raises(ValueError):
+        scenario.cast_and_resolve("Fatal Push", other_swamp, targets=[knight])
+    scenario.activate(shay, swamp, index=0)
+    scenario.pass_until_resolved()
+
+    assert not has_keyword(myr, "indestructible", scenario.game)
+    assert has_keyword(knight, "first strike", scenario.game)
+    assert scenario.game._effective_protection_qualities(own_knight) == ["black"]
+    assert scenario.game._effective_protection_qualities(knight) == []
+    # Shay's own bounty trigger goes on the stack above each spell.
+    scenario.cast_and_resolve("Fatal Push", other_swamp, targets=[knight])
+    scenario.pass_until_resolved()
+    scenario.cast_and_resolve("Shock", mountain, targets=[scout])
+    scenario.pass_until_resolved()
+    # No ward left to counter it: the 0/4 Armadillo keeps the damage.
+    scenario.cast_and_resolve("Shock", other_mountain, targets=[armadillo])
+    scenario.pass_until_resolved()
+
+    assert knight.zone is Zone.GRAVEYARD
+    assert scout.zone is Zone.GRAVEYARD
+    assert armadillo.damage == 2
+    assert armadillo.counters["bounty"] == 1
+
+
+def test_shay_cormac_leaves_no_piece_of_a_line_with_its_own_commas():
+    """A ward cost and a list of qualities have commas inside one ability
+    (CR 702.21a, CR 702.16a): the whole ability goes."""
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=["Shay Cormac", "Swamp"])
+        .player("bob", battlefield=["Gisa, the Hellraiser", "Elite Inquisitor"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    shay = scenario.creature("Shay Cormac", "alice")
+    scenario.activate(shay, *scenario.untapped_sources("Swamp"), index=0)
+    scenario.pass_until_resolved()
+
+    gisa = scenario.game.characteristics_of(scenario.creature("Gisa, the Hellraiser", "bob"))
+    inquisitor = scenario.game.characteristics_of(scenario.creature("Elite Inquisitor", "bob"))
+    assert not [line for line in gisa.abilities if "Pay 2 life" in line]
+    assert inquisitor.abilities == ("First strike, vigilance",)
+
+
+@pytest.mark.parametrize(
+    ("line", "lost", "left"),
+    [
+        ("Protection from red, ward {2}", "ward", ("Protection from red",)),
+        ("Hexproof from black, ward {2}", "ward", ("Hexproof from black",)),
+        (
+            "Hexproof from artifacts, creatures, and enchantments",
+            "hexproof",
+            (),
+        ),
+        ("Ward\u2014{2}, Pay 2 life.", "flying", ("Ward\u2014{2}, Pay 2 life.",)),
+    ],
+)
+def test_lose_keyword_reads_whole_abilities_off_a_keyword_line(line, lost, left):
+    """CR 613.1f on a printed line; a lone "loses ward" too."""
+    chars = Characteristics(card_id=uuid4(), name="", abilities=(line,))
+    assert LoseKeyword(keyword=lost)(chars, {}).abilities == left
 
 
 def test_whiteout_takes_flying_from_all_creatures():

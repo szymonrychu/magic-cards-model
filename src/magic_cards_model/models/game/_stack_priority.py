@@ -3371,8 +3371,8 @@ class StackPriorityMixin:
         stated quality"): each asks it of a *permanent* source, so the source's
         qualities are read the way `source_has_quality` reads a damage
         source's - computed on the battlefield (CR 613.5), printed elsewhere -
-        and the target's protection is `_effective_protection_qualities`', its
-        printed protection plus any granted in layer 6 (CR 613.1f).
+        and the target's protection is `_effective_protection_qualities`', what
+        its computed abilities say after layer 6 (CR 613.1f).
         """
         source_controller = self.controller_of(source).username
         for quality in self._effective_protection_qualities(target):
@@ -3383,8 +3383,8 @@ class StackPriorityMixin:
         return None
 
     def _effective_protection_qualities(self: "Game", target: CardState) -> list[str]:
-        """Every quality `target` has protection from right now: its own printed
-        text plus anything granted to it by another static ability (CR 613.1f).
+        """Every quality `target` has protection from right now, as its computed
+        abilities say: printed and granted, less what layer 6 removed (CR 613.1f).
 
         Protection protects a permanent or a player only (CR 702.16b), a
         permanent is a card or token on the battlefield (CR 110.1), and the
@@ -3401,18 +3401,20 @@ class StackPriorityMixin:
         """
         if not on_battlefield(target):
             return []
-        # The face that is up (CR 710.2, CR 712.8d): a flip card's protection
-        # sits on its flipped half only.
-        qualities = _qualities_from_text(target.oracle_text)
         try:
             characteristics = self.characteristics_of(target)
         except KeyError:
             characteristics = None
-        if characteristics is not None:
-            for line in characteristics.abilities:
-                for quality in _qualities_from_text(line):
-                    if quality not in qualities:
-                        qualities.append(quality)
+        if characteristics is None:
+            # The face that is up (CR 710.2, CR 712.8d): a flip card's
+            # protection sits on its flipped half only.
+            return _qualities_from_text(target.oracle_text)
+        # The computed lines only: a protection lost in layer 6 is gone.
+        qualities: list[str] = []
+        for line in characteristics.abilities:
+            for quality in _qualities_from_text(line):
+                if quality not in qualities:
+                    qualities.append(quality)
         return qualities
 
     def why_cannot_target(self: "Game", spell: StackObject, target: Targetable) -> str | None:
