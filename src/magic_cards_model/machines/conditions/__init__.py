@@ -29,7 +29,8 @@ cast), `activation` (what mana paid an *activated ability's* own cost,
 `player` (hands, graveyards, life), `objects` (the source and the event's own
 subject) and `events` (a trigger event's own "while <doing something>"
 qualifier). `READERS` below is read at call time, never cached, so each
-family fills only its own module.
+family fills only its own module. The `claims` verdict is memoised, so
+readers must be fixed at import.
 """
 
 import functools

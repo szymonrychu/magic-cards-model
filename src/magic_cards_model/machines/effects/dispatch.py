@@ -1563,7 +1563,9 @@ _DAMAGE_EACH_OPPONENT_RE = re.compile(
 #: as `_DAMAGE_EACH_OPPONENT_RE` just above, so "this creature", "this
 #: token", or a self-named reference (CR 201.5) all read identically.
 _DAMAGE_TO_ITSELF_RE = re.compile(
-    rf".*\bdeals? (?P<n>{AMOUNT}) damage to itself{where_x_pattern()}\.?$", re.IGNORECASE
+    rf"(?!(?:up to \w+ )?(?:target|each)\b)"
+    rf".*\bdeals? (?P<n>{AMOUNT}) damage to itself{where_x_pattern()}\.?$",
+    re.IGNORECASE,
 )
 #: "<Source> deals N damage to you." (CR 119.3, 120.2b) - Mana Crypt's own
 #: coin-flip loser. Same source-agnostic prefix as the two patterns above.

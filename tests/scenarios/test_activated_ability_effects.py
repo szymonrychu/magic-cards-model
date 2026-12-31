@@ -81,10 +81,12 @@ from uuid import uuid4
 import pytest
 
 from magic_cards_model.machines import Step
+from magic_cards_model.machines.combat import has_keyword
 from magic_cards_model.machines.decisions import DecisionKind, ScriptedAnswer
 from magic_cards_model.machines.triggers import AbilityOnStack
-from magic_cards_model.models import Zone
+from magic_cards_model.models import Color, Zone
 from magic_cards_model.models.card_state import Counter
+from magic_cards_model.models.token import PREDEFINED, create_tokens
 from tests.scenarios.harness import Scenario
 
 # --------------------------------------------------------------------------
@@ -738,3 +740,197 @@ def test_fiend_artisan_at_x_zero_finds_nothing_above_zero():
     scenario.pass_until_resolved()
 
     assert not any(state.name == "Grizzly Bears" for state in scenario.game.battlefield)
+
+
+# --------------------------------------------------------------------------
+# Costs that sacrifice or discard (CR 602.2b, 601.2h)
+# --------------------------------------------------------------------------
+
+
+def _main_phase(alice: dict, bob: dict | None = None):
+    scenario = Scenario().player("alice", **alice).player("bob", **(bob or {})).build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    return scenario
+
+
+def test_aether_spellbomb_sacrifices_itself_to_return_a_creature():
+    scenario = _main_phase(
+        {"battlefield": ["Aether Spellbomb", "Island"]}, {"battlefield": ["Grizzly Bears"]}
+    )
+    bomb = scenario.creature("Aether Spellbomb", "alice")
+    bears = scenario.creature("Grizzly Bears", "bob")
+
+    scenario.activate(bomb, *scenario.untapped_sources("Island"), index=0, targets=[bears])
+    assert bomb.zone is Zone.GRAVEYARD, "sacrificed as a cost"
+    assert bears.zone is Zone.BATTLEFIELD
+    scenario.pass_until_resolved()
+
+    assert bears.zone is Zone.HAND
+
+
+def test_aether_spellbomb_sacrifices_itself_to_draw():
+    scenario = _main_phase({"battlefield": ["Aether Spellbomb", "Island"], "library": ["Forest"]})
+    bomb = scenario.creature("Aether Spellbomb", "alice")
+
+    scenario.activate(bomb, *scenario.untapped_sources("Island"), index=1)
+    assert bomb.zone is Zone.GRAVEYARD
+    scenario.pass_until_resolved()
+
+    assert scenario.find("Forest", Zone.HAND, "alice")
+
+
+def test_haywire_mite_sacrifices_itself_to_exile_a_noncreature_artifact():
+    """The Mite's death is the cost, so its own dies trigger also fires."""
+    scenario = _main_phase(
+        {"battlefield": ["Haywire Mite", "Forest"]},
+        {"battlefield": ["Sol Ring", "Ornithopter"]},
+    )
+    mite = scenario.creature("Haywire Mite", "alice")
+    ring = scenario.creature("Sol Ring", "bob")
+    thopter = scenario.creature("Ornithopter", "bob")
+    forest = scenario.creature("Forest", "alice")
+
+    with pytest.raises(ValueError):
+        scenario.activate(mite, forest, targets=[thopter])
+    scenario.activate(mite, forest, targets=[ring])
+    while scenario.stack_names():
+        scenario.pass_until_resolved()
+
+    assert mite.zone is Zone.GRAVEYARD
+    assert ring.zone is Zone.EXILE
+    assert scenario.player("alice").life == 22
+
+
+def test_karns_sylex_enters_tapped():
+    scenario = _main_phase({"hand": ["Karn's Sylex"], "battlefield": ["Mountain"] * 3})
+
+    sylex = scenario.cast_and_resolve("Karn's Sylex", *scenario.untapped_sources(*["Mountain"] * 3))
+
+    assert sylex.zone is Zone.BATTLEFIELD
+    assert sylex.tapped
+
+
+def test_karns_sylex_exiles_itself_to_destroy_nonland_permanents_of_mana_value_x_or_less():
+    scenario = _main_phase(
+        {"battlefield": ["Karn's Sylex", "Mountain", "Mountain"]},
+        {"battlefield": ["Grizzly Bears", "Sol Ring", "Wurmcoil Engine", "Forest"]},
+    )
+    sylex = scenario.creature("Karn's Sylex", "alice")
+
+    scenario.activate(sylex, *scenario.untapped_sources("Mountain", "Mountain"), x_value=2)
+    assert sylex.zone is Zone.EXILE, "exiled as a cost"
+    scenario.pass_until_resolved()
+
+    assert scenario.find("Grizzly Bears", Zone.GRAVEYARD, "bob")
+    assert scenario.find("Sol Ring", Zone.GRAVEYARD, "bob")
+    assert scenario.creature("Wurmcoil Engine", "bob")
+    assert scenario.creature("Forest", "bob")
+
+
+def test_the_underworld_cookbook_discards_a_card_to_make_a_food():
+    scenario = _main_phase({"battlefield": ["The Underworld Cookbook"], "hand": ["Forest"]})
+    book = scenario.creature("The Underworld Cookbook", "alice")
+    forest = scenario.find("Forest", Zone.HAND, "alice")
+
+    scenario.activate(book, index=0, discarding=[forest])
+    assert forest.zone is Zone.GRAVEYARD
+    scenario.pass_until_resolved()
+
+    assert book.tapped
+    assert "Food Token" in scenario.battlefield_names()
+
+
+def test_the_underworld_cookbook_sacrifices_itself_to_return_a_creature_card():
+    scenario = _main_phase(
+        {
+            "battlefield": ["The Underworld Cookbook", *["Forest"] * 4],
+            "graveyard": ["Grizzly Bears"],
+        }
+    )
+    book = scenario.creature("The Underworld Cookbook", "alice")
+    bears = scenario.find("Grizzly Bears", Zone.GRAVEYARD, "alice")
+
+    scenario.activate(book, *scenario.untapped_sources(*["Forest"] * 4), index=1, targets=[bears])
+    assert book.zone is Zone.GRAVEYARD
+    scenario.pass_until_resolved()
+
+    assert bears.zone is Zone.HAND
+
+
+def test_gilded_goose_pays_mana_to_make_another_food():
+    scenario = _main_phase({"battlefield": ["Gilded Goose", "Forest", "Forest"]})
+    goose = scenario.creature("Gilded Goose", "alice")
+
+    scenario.activate(goose, *scenario.untapped_sources("Forest", "Forest"), index=0)
+    scenario.pass_until_resolved()
+
+    assert goose.tapped
+    assert scenario.battlefield_names().count("Food Token") == 1
+
+
+def test_gilded_goose_sacrifices_a_food_for_one_mana_of_any_color():
+    scenario = _main_phase({"battlefield": ["Gilded Goose"]})
+    goose = scenario.creature("Gilded Goose", "alice")
+    (food,) = create_tokens(scenario.game, PREDEFINED["Food"], "alice")
+
+    scenario.activate(goose, index=1, sacrificing=[food], color=Color.RED)
+
+    assert "Food Token" not in scenario.battlefield_names()
+    assert scenario.player("alice").mana_pool.total == 1
+
+
+def test_asmoranomardicadaistinaculdacar_sacrifices_two_foods_to_make_a_creature_hit_itself():
+    scenario = _main_phase(
+        {"battlefield": ["Asmoranomardicadaistinaculdacar", "The Underworld Cookbook"]},
+        {"battlefield": ["Grizzly Bears"]},
+    )
+    asmo = scenario.creature("Asmoranomardicadaistinaculdacar", "alice")
+    bears = scenario.creature("Grizzly Bears", "bob")
+    foods = create_tokens(scenario.game, PREDEFINED["Food"], "alice", 2)
+
+    scenario.activate(asmo, sacrificing=list(foods), targets=[bears])
+    scenario.pass_until_resolved()
+
+    assert "Food Token" not in scenario.battlefield_names()
+    assert bears.zone is Zone.GRAVEYARD
+    assert asmo.zone is Zone.BATTLEFIELD, "the creature hits itself, not the source"
+
+
+def test_psychic_frog_discards_a_card_for_a_counter():
+    scenario = _main_phase({"battlefield": ["Psychic Frog"], "hand": ["Forest"]})
+    frog = scenario.creature("Psychic Frog", "alice")
+    forest = scenario.find("Forest", Zone.HAND, "alice")
+
+    scenario.activate(frog, index=0, discarding=[forest])
+    scenario.pass_until_resolved()
+
+    assert forest.zone is Zone.GRAVEYARD
+    assert frog.counter_count("+1/+1") == 1
+
+
+def test_psychic_frog_exiles_three_graveyard_cards_to_fly():
+    scenario = _main_phase({"battlefield": ["Psychic Frog"], "graveyard": ["Forest"] * 3})
+    frog = scenario.creature("Psychic Frog", "alice")
+    cards = scenario.game.player("alice").graveyard[:]
+
+    scenario.activate(frog, index=1, exiling=list(cards))
+    scenario.pass_until_resolved()
+
+    assert [card.zone for card in cards] == [Zone.EXILE] * 3
+    assert has_keyword(frog, "flying", scenario.game)
+
+
+def test_formidable_speaker_untaps_another_permanent():
+    scenario = _main_phase({"battlefield": ["Formidable Speaker", "Sol Ring", "Forest"]})
+    speaker = scenario.creature("Formidable Speaker", "alice")
+    ring = scenario.creature("Sol Ring", "alice")
+    forest = scenario.creature("Forest", "alice")
+    ring.tap()
+
+    with pytest.raises(ValueError):
+        scenario.activate(speaker, forest, targets=[speaker])
+    scenario.activate(speaker, forest, targets=[ring])
+    scenario.pass_until_resolved()
+
+    assert speaker.tapped
+    assert not ring.tapped

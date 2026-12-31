@@ -1126,3 +1126,24 @@ def test_frostcliff_siege_jeskai_does_not_pump():
     mine = _bears(scenario, "alice")
     assert scenario.game.characteristics_of(mine).power == 2
     assert not _has(scenario, mine, "Trample") and not _has(scenario, mine, "Haste")
+
+
+def test_sorcerous_spyglass_stops_the_named_sources_abilities():
+    """CR 101.2: the named permanent's non-mana ability cannot be activated."""
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Sorcerous Spyglass"], battlefield=["Island"] * 2)
+        .player("bob", hand=["Mountain"], battlefield=["Prodigal Sorcerer", "Icy Manipulator"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    pinger = scenario.creature("Prodigal Sorcerer", "bob")
+    pinger.summoning_sick = False
+    assert scenario.why_cannot_activate(pinger, username="bob") is None
+
+    scenario.will_choose("Prodigal Sorcerer")
+    scenario.cast_and_resolve("Sorcerous Spyglass", auto=True)
+
+    assert scenario.why_cannot_activate(pinger, username="bob") is not None
+    icy = scenario.find("Icy Manipulator", Zone.BATTLEFIELD, "bob")
+    assert scenario.why_cannot_activate(icy, username="bob") is None

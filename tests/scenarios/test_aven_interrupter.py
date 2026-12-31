@@ -43,3 +43,25 @@ def test_the_zone_tax_reads_one_zone_or_both():
         )
         is None
     )
+
+
+def test_entering_exiles_the_spell_and_plots_it():
+    """CR 702.170c: the exiled spell does nothing and is plotted for its owner."""
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Aven Interrupter"], battlefield=["Plains"] * 3)
+        .player("bob", hand=["Lightning Bolt"], battlefield=["Mountain"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.pass_priority()
+    scenario.cast_onto_stack("Lightning Bolt", username="bob", targets=["alice"], auto=True)
+
+    scenario.pass_priority()
+    scenario.cast_and_resolve("Aven Interrupter", auto=True)
+    scenario.resolve_top()
+
+    bolt = scenario.find("Lightning Bolt", Zone.EXILE)
+    assert bolt.exile_annotation.marker is ExileMarker.PLOTTED
+    assert scenario.game.stack == []
+    assert scenario.player("alice").life == 20
