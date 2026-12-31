@@ -942,7 +942,9 @@ class ContinuousMixin:
         base power". Computed afresh on every call, never cached."""
         return self._compute_board(base_power_toughness=True)
 
-    def _compute_board(self: "Game", *, base_power_toughness: bool = False) -> ComputedBoard:
+    def _compute_board(
+        self: "Game", *, base_power_toughness: bool = False, entering: CardState | None = None
+    ) -> ComputedBoard:
         """`computed_board`, always computed afresh."""
         self.continuous_effects.note(self.battlefield)
         context = self._layer_context()
@@ -961,7 +963,11 @@ class ContinuousMixin:
         token = install_id_allocator(board_effect_id)
         try:
             return self.continuous_effects.board(
-                self.battlefield, context, self, base_power_toughness=base_power_toughness
+                self.battlefield,
+                context,
+                self,
+                base_power_toughness=base_power_toughness,
+                entering=entering,
             )
         finally:
             reset_id_allocator(token)

@@ -23,8 +23,10 @@ the session that wrote this file:
   named color among however many it has.
 """
 
-from magic_cards_model.machines import Step
-from magic_cards_model.models import ManaCost, Zone
+import pytest
+
+from magic_cards_model.machines import Step, legal_actions
+from magic_cards_model.models import ActionKind, Affordability, ManaCost, Zone
 
 from .harness import Scenario
 
@@ -167,3 +169,31 @@ def test_sphere_of_resistances_increase_applies_before_the_medallions_decrease()
     casting = scenario.cast("Lightning Bolt")
 
     assert casting.total_cost.mana == ManaCost.parse("{R}")
+
+
+# --------------------------------------------------------------------------
+# `legal_actions` prices a cast the way the cast charges it (CR 601.2f)
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("statics", "own", "priced", "affordable"),
+    [
+        (["Defense Grid"], [], "{3}{R}", Affordability.NO),
+        (["Sphere of Resistance"], [], "{1}{R}", Affordability.NO),
+        (["Sphere of Resistance"], ["Ruby Medallion"], "{R}", Affordability.YES),
+    ],
+)
+def test_the_cast_row_carries_the_boards_cost_modifiers(statics, own, priced, affordable):
+    scenario = (
+        Scenario()
+        .player("alice", battlefield=statics)
+        .player("bob", hand=["Lightning Bolt"], battlefield=["Mountain", *own])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    scenario.pass_priority("alice")
+
+    (row,) = [a for a in legal_actions(scenario.game, "bob") if a.kind is ActionKind.CAST]
+
+    assert (row.mana_cost, row.affordable) == (priced, affordable)

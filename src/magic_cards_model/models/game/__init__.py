@@ -2029,7 +2029,7 @@ class Game(
     #: change qualifies, bump it: a spurious bump costs a discarded stale
     #: snapshot on the next decode; a missed one costs a wrong game nobody
     #: detects, which is the entire problem this field exists to solve.
-    CURRENT_SCHEMA_VERSION: ClassVar[int] = 197
+    CURRENT_SCHEMA_VERSION: ClassVar[int] = 200
     #: 67: `machines/cost.CostComponent` gained `link_to_permanent_id` (CR
     #: 607.2q), reachable from `Game` through a pending `AbilityOnStack.
     #: keyword_activation`/`.unless_payment`'s own `CostPayment.components`.
@@ -2479,6 +2479,10 @@ class Game(
     #: counts ("for each <type> card in your graveyard", "card types among
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
+    #: 200: a land that would be on the battlefield without its printed
+    #: abilities (CR 614.12, CR 305.7: Blood Moon) applies none of its own
+    #: "enters" lines, and `legal_actions` prices a cast with the cost
+    #: increases, reductions and floor the cast charges (CR 601.2f).
     #: 197: "target creature deals N damage to itself" damages the target, not
     #: the source, and "permanents your opponents control lose hexproof and
     #: indestructible" applies, where an older dump resolved both differently;
