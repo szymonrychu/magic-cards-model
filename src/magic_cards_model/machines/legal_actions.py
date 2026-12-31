@@ -150,6 +150,7 @@ from .cost import (
     plan_mana_payment,
     spend_restriction,
     spent_by_cost,
+    unrecorded_cost_notices,
 )
 from .decisions import (
     Decision,
@@ -2294,7 +2295,9 @@ def legal_actions(
     layered board instead of rebuilding it for every permanent and ability it
     asks about; a caller already holding a scope on this game shares that one.
     """
-    with board_snapshot(game):
+    # Pricing reads cost lines, and an unreadable one records a notice; only a
+    # real cost determination may keep it, asking what is legal must not.
+    with unrecorded_cost_notices(), board_snapshot(game):
         return _legal_actions(
             game, player, pending=pending, include_life_paid_mana=include_life_paid_mana
         )

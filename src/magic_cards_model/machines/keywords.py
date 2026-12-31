@@ -80,6 +80,7 @@ from .cost import (
     cumulative_upkeep_cost,
     discard_cost,
     exile_cost,
+    record_cost_notice,
     remove_counters_cost,
     return_to_hand_cost,
     tap_cost,
@@ -3715,10 +3716,11 @@ def equip_activation(
                 notice.source_id == equipment.id for notice in game.cost_modifier_notices
             )
             if not already_noticed:
-                game.cost_modifier_notices.append(
+                record_cost_notice(
+                    game,
                     CostModifierNotice(
                         source_id=equipment.id, source_name=equipment.name, text=ability.raw
-                    )
+                    ),
                 )
         else:
             reduced_by = reduction.amount * amount

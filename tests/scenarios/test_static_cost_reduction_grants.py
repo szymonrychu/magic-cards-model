@@ -197,3 +197,48 @@ def test_the_cast_row_carries_the_boards_cost_modifiers(statics, own, priced, af
     (row,) = [a for a in legal_actions(scenario.game, "bob") if a.kind is ActionKind.CAST]
 
     assert (row.mana_cost, row.affordable) == (priced, affordable)
+
+
+@pytest.mark.parametrize(
+    ("spell", "battlefield", "lands", "cost"),
+    [
+        # Wrath's own "{1} less if you control a legendary creature" (Emry)
+        # and the Medallion's {1}.
+        (
+            "Wrath of the Bloodmane",
+            ["Ruby Medallion", "Emry, Lurker of the Loch", "Mountain"],
+            ["Mountain"],
+            "{R}",
+        ),
+        # Affinity for artifacts (one: the Inspector) and the Inspector's {1}.
+        ("Frogmite", ["Foundry Inspector", "Mountain", "Mountain"], ["Mountain"] * 2, "{2}"),
+    ],
+)
+def test_an_own_reduction_and_an_equal_board_reduction_both_apply(spell, battlefield, lands, cost):
+    scenario = Scenario().player("alice", hand=[spell], battlefield=battlefield).player("bob")
+    scenario = scenario.build()
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    (row,) = [a for a in legal_actions(scenario.game, "alice") if a.kind is ActionKind.CAST]
+    casting = scenario.cast(spell)
+    casting.determine_cost()
+
+    assert row.mana_cost == cost
+    assert casting.total_cost.mana == ManaCost.parse(cost)
+
+
+def test_pricing_in_legal_actions_records_no_cost_notice():
+    # A Disruptor Flute with no chosen name is a cost line pricing cannot read.
+    scenario = (
+        Scenario()
+        .player("alice", hand=["Lightning Bolt"], battlefield=["Mountain", "Disruptor Flute"])
+        .player("bob")
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+
+    legal_actions(scenario.game, "alice")
+    assert scenario.game.cost_modifier_notices == []
+
+    scenario.game.static_cost_modifiers_for(scenario.find("Lightning Bolt", Zone.HAND), "alice")
+    assert [n.source_name for n in scenario.game.cost_modifier_notices] == ["Disruptor Flute"]

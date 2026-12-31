@@ -30,6 +30,7 @@ from ...machines.cost import (
     activated_ability_group_discount_effect,
     cost_modifier_effect,
     looks_like_unparsed_cost_modifier,
+    record_cost_notice,
 )
 from ...machines.cost.groups import group_spell_modifier
 from ...machines.cost.statics import CostContext
@@ -1741,10 +1742,11 @@ class ContinuousMixin:
                         and permanent.id not in already_noticed
                     ):
                         already_noticed.add(permanent.id)
-                        self.cost_modifier_notices.append(
+                        record_cost_notice(
+                            self,
                             CostModifierNotice(
                                 source_id=permanent.id, source_name=permanent.name, text=text
-                            )
+                            ),
                         )
                     continue
 
@@ -1818,10 +1820,11 @@ class ContinuousMixin:
                     if chosen is None or chosen.kind is not ChoiceKind.CARD_NAME:
                         if permanent.id not in already_noticed:
                             already_noticed.add(permanent.id)
-                            self.cost_modifier_notices.append(
+                            record_cost_notice(
+                                self,
                                 CostModifierNotice(
                                     source_id=permanent.id, source_name=permanent.name, text=text
-                                )
+                                ),
                             )
                         continue
                     if chosen.value == spell.name or chosen.value == spell.card.name:
@@ -1836,10 +1839,11 @@ class ContinuousMixin:
                     if chosen is None or chosen.kind is not ChoiceKind.CARD_NAME:
                         if permanent.id not in already_noticed:
                             already_noticed.add(permanent.id)
-                            self.cost_modifier_notices.append(
+                            record_cost_notice(
+                                self,
                                 CostModifierNotice(
                                     source_id=permanent.id, source_name=permanent.name, text=text
-                                )
+                                ),
                             )
                         continue
                     if chosen.value == spell.name or chosen.value == spell.card.name:
@@ -1867,10 +1871,11 @@ class ContinuousMixin:
                     if chosen is None or chosen.kind is not ChoiceKind.CREATURE_TYPE:
                         if permanent.id not in already_noticed:
                             already_noticed.add(permanent.id)
-                            self.cost_modifier_notices.append(
+                            record_cost_notice(
+                                self,
                                 CostModifierNotice(
                                     source_id=permanent.id, source_name=permanent.name, text=text
-                                )
+                                ),
                             )
                         continue
                     if chosen.value.lower() in {subtype.lower() for subtype in spell.subtypes}:

@@ -26,7 +26,7 @@ Elite Spellbinder (real, Modern/Pioneer-legal) prints the ETB's front-face
 template verbatim, proving it generalises beyond this Siege.
 """
 
-from magic_cards_model.machines import Step
+from magic_cards_model.machines import Step, legal_actions
 from magic_cards_model.models import Zone
 from tests.scenarios.harness import Scenario
 
@@ -194,3 +194,31 @@ def test_the_cost_increase_permission_survives_a_save_and_load():
     permission = next(p for p in decoded.play_permissions if p.card_id == bolt.id)
     assert permission.player == "bob"
     assert str(permission.cost_increase) == "{2}"
+
+
+def test_the_cast_row_shows_the_permissions_extra_cost():
+    scenario = (
+        Scenario()
+        .player("alice", hand=[SPELLBINDER], battlefield=["Plains", "Plains", "Plains"])
+        .player("bob", hand=["Lightning Bolt"], battlefield=["Mountain"] * 3)
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    lands = scenario.untapped_sources("Plains", "Plains", "Plains")
+    bolt = scenario.find("Lightning Bolt", Zone.HAND, "bob")
+
+    casting = scenario.cast(SPELLBINDER)
+    payment = casting.begin_paying()
+    scenario.pay_with(payment, *lands)
+    scenario.put_on_stack(casting)
+    scenario.choose_trigger_targets(SPELLBINDER, ["bob"])
+    scenario.will_take_the_may(True, username="alice", source=SPELLBINDER)
+    scenario.will_choose_cards(bolt, username="alice", source=SPELLBINDER)
+    scenario.resolve_top()
+    scenario.game.put_triggers_on_stack()
+    scenario.pass_until_resolved()
+    scenario.pass_priority("alice")
+
+    (row,) = [a for a in legal_actions(scenario.game, "bob") if a.card_id == bolt.id]
+
+    assert row.mana_cost == "{2}{R}"
