@@ -3835,17 +3835,19 @@ def _parse_exile_all_creatures_then_hand_refill_clause(text: str) -> Effect | No
 # Deluge's "pay X life" additional cost feeding a mass -X/-X
 # --------------------------------------------------------------------------
 
-#: "<Destroy/Exile> target ... if it has mana value N or less." with an optional
+#: "<Destroy/Exile> target ... if it has mana value N or less." followed by
 #: "Revolt - <same verb> that ... if it has mana value M or less instead if a
 #: permanent left the battlefield under your control this turn." (Fatal Push).
 #: The "if" restricts no target (CR 115.1, CR 601.2c): it is checked as the
 #: spell resolves (CR 608.2c), with the computed mana value (CR 613.5) and the
 #: Revolt fact as they are then. The "Revolt - " label (an ability word, CR
 #: 207.2c) is optional because `_prepare_effect_clauses` strips it first.
+#: The Revolt sentence is required: without it `phrase` would span sentences
+#: and drop them; the one-sentence form is `modal._parse_target_stat_clause`'s.
 _DESTROY_OR_EXILE_IF_MANA_VALUE_RE = re.compile(
     r"^(?P<verb>destroy|exile) (?P<phrase>target .+?) if it has mana value (?P<n>\d+) or less\."
-    r"?(?:\s*(?:revolt\s*[\u2014-]\s*)?(?P=verb) that .+? if it has mana value (?P<revolt>\d+) "
-    r"or less instead if a permanent left the battlefield under your control this turn\.?)?$",
+    r"?\s*(?:revolt\s*[\u2014-]\s*)?(?P=verb) that .+? if it has mana value (?P<revolt>\d+) "
+    r"or less instead if a permanent left the battlefield under your control this turn\.?$",
     re.IGNORECASE | re.DOTALL,
 )
 
@@ -3860,11 +3862,10 @@ def _parse_destroy_or_exile_if_mana_value_clause(effect_text: str) -> Effect | N
         return None
     destroy = match.group("verb").lower() == "destroy"
     limit = int(match.group("n"))
-    revolt = None if match.group("revolt") is None else int(match.group("revolt"))
+    revolt = int(match.group("revolt"))
 
     def effect(game: "Game", spell: CardState) -> None:
-        wider = revolt is not None and game.revolt_active_for(spell.controller_or_owner)
-        most = revolt if wider else limit
+        most = revolt if game.revolt_active_for(spell.controller_or_owner) else limit
         for target in game.resolve_targets(spell):
             if not isinstance(target, CardState) or target.zone is not Zone.BATTLEFIELD:
                 continue

@@ -32608,7 +32608,7 @@
         "Destroy target creature an opponent controls. That player loses 3 life. Exile Suspended Sentence with three time counters on it.": "<none>",
         "Destroy target creature an opponent controls. Then draw a card for each creature that died this turn.": "parse_mixed_effect_for_spell",
         "Destroy target creature and target land.": "_parse_destroy_two_targets_clause",
-        "Destroy target creature if it has mana value 2 or less.": "_parse_destroy_or_exile_if_mana_value_clause",
+        "Destroy target creature if it has mana value 2 or less.": "parse_mixed_effect_for_spell",
         "Destroy target creature or enchantment an opponent controls. You lose life equal to that permanent's mana value.": "parse_mixed_effect_for_spell",
         "Destroy target creature or enchantment. Create a Wicked Role token attached to up to one target creature you control.": "_parse_per_target_sentence_groups",
         "Destroy target creature or enchantment. If an enchantment was destroyed this way, you lose 2 life.": "<none>",

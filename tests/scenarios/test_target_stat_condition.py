@@ -14,6 +14,9 @@ from magic_cards_model.machines.effects import (
     effect_for,
     trigger_effect_for,
 )
+from magic_cards_model.machines.effects.removal import (
+    _parse_destroy_or_exile_if_mana_value_clause,
+)
 from magic_cards_model.models import Zone
 from tests.scenarios.harness import Scenario
 
@@ -89,3 +92,18 @@ def test_x_is_the_announced_one():
     effect(scenario.game, scenario.game.stack[-1])
 
     assert mystic.zone is Zone.BATTLEFIELD
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Destroy target creature. You gain 3 life if it has mana value 3 or less.",
+        "Destroy target creature. Its controller loses 2 life if it has mana value 3 or less.",
+        "Exile target artifact.\nDraw two cards if it has mana value 1 or less.",
+        "Destroy target creature and draw a card if it has mana value 3 or less.",
+    ],
+)
+def test_a_later_instruction_is_not_swallowed_by_the_revolt_reader(text):
+    """The "if" belongs to the second instruction: the whole-text reader for
+    Fatal Push's shape must not claim these and drop it."""
+    assert _parse_destroy_or_exile_if_mana_value_clause(text) is None
