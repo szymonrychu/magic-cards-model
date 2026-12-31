@@ -297,6 +297,31 @@ def test_disrupting_shoal_targets_a_spell_of_another_mana_value_and_spares_it():
     casting.use_pitch_cost(x_value=2, choosing=[counterspell])
     casting.choose_targets([bolt])
     casting.begin_paying().pay()
+    scenario.put_on_stack(casting)
     scenario.resolve_top()
 
     assert bolt.zone is Zone.STACK
+
+
+def test_disrupting_shoal_counters_a_spell_of_the_announced_mana_value():
+    """Ponder pitched makes X 1, Lightning Bolt's own mana value (CR 107.3a)."""
+    scenario = (
+        Scenario()
+        .player("bob", hand=["Lightning Bolt"], battlefield=["Mountain"])
+        .player("alice", hand=["Disrupting Shoal", "Ponder"])
+        .build()
+    )
+    scenario.start_at(Step.PRECOMBAT_MAIN)
+    (mountain,) = scenario.untapped_sources("Mountain", username="bob")
+    bolt = scenario.cast_onto_stack("Lightning Bolt", mountain, username="bob", targets=["alice"])
+    scenario.pass_priority("bob")
+
+    ponder = scenario.find("Ponder", Zone.HAND, "alice")
+    casting = scenario.cast("Disrupting Shoal", username="alice")
+    casting.use_pitch_cost(x_value=1, choosing=[ponder])
+    casting.choose_targets([bolt])
+    casting.begin_paying().pay()
+    scenario.put_on_stack(casting)
+    scenario.resolve_top()
+
+    assert bolt.zone is Zone.GRAVEYARD

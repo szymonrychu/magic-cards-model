@@ -2480,7 +2480,8 @@ class Game(
     #: cards in your graveyard", "that player's graveyard") now resolve where
     #: an older dump would have resolved the same text as a no-op.
     #: 202: a trailing "if it has/its mana value ..." is no target restriction
-    #: (CR 601.2c): Fatal Push checks it on resolution (CR 608.2c), and
+    #: (CR 601.2c): Fatal Push and Disrupting Shoal check it on resolution
+    #: (CR 608.2c), and
     #: `TargetRequirement.comparison_value_if_revolt` is gone. `CostComponent`
     #: gained `for_mana_ability`, so Karn's Sylex leaves mana abilities alone.
     #: 199: a created token's keyword with a number or cost (`Firebending 4`)

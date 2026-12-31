@@ -1881,6 +1881,10 @@ class TargetRequirement(EngineModel):
             f"and {target.name} does not have it"
         )
 
+    def comparison_holds_for(self, target: CardState, game: Any) -> bool:
+        """Whether `target` passes this requirement's stat comparison now."""
+        return self._rejects_comparison(target, game) is None
+
     def _group_extremum(self, game: Any, caster: str | None) -> float | None:
         """`ComparisonCount.GROUP_EXTREMUM`'s bound: the greatest (operator
         `GREATER_OR_EQUAL`) or least value of the compared characteristic among
@@ -6908,6 +6912,37 @@ _WHERE_X_DEFINITION = re.compile(r"(?:,\s*)?\bwhere\s+x\s+is\s+(?P<expression>.+
 #: but this parser could not finish reading it - the whole "target ..." phrase
 #: has to fail rather than silently keep going with no restriction at all.
 _COMPARISON_UNREADABLE = object()
+
+
+_STAT_CONDITION = re.compile(
+    r"(?:its (?P<is>mana value|power|toughness) is|it has (?P<has>mana value|power|toughness)) "
+    r"(?P<n>\d+|x)(?: or (?P<bound>less|greater))?\.?",
+    re.IGNORECASE,
+)
+
+
+def read_stat_condition(condition: str) -> "tuple[TargetRequirement, bool] | None":
+    """ "its power is 4 or greater" / "it has mana value X or less" as a
+    comparison to ask of an object (`comparison_holds_for`), and whether the
+    number is X, which the caller binds; `None` for any other wording."""
+    match = _STAT_CONDITION.fullmatch(condition.strip())
+    if match is None:
+        return None
+    operator = {
+        None: ComparisonOperator.EQUAL,
+        "less": ComparisonOperator.LESS_OR_EQUAL,
+        "greater": ComparisonOperator.GREATER_OR_EQUAL,
+    }[match["bound"] and match["bound"].lower()]
+    is_x = match["n"].lower() == "x"
+    requirement = TargetRequirement(
+        phrase=condition,
+        comparison_attribute=ComparisonAttribute(
+            (match["is"] or match["has"]).lower().replace(" ", "_")
+        ),
+        comparison_operator=operator,
+        comparison_value=None if is_x else int(match["n"]),
+    )
+    return requirement, is_x
 
 
 def _extract_comparison(
