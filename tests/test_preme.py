@@ -9,6 +9,7 @@ from collections import Counter
 
 import pytest
 
+from tests.preme import full
 from tests.preme.adapter import HERE, play, verdicts
 
 PASSES = json.loads((HERE / "passes.json").read_text())
@@ -28,15 +29,42 @@ def test_a_former_pass_still_passes(folder):
     assert not lost, "\n".join(f"{name}: {verdict}" for name, verdict in lost.items())
 
 
+CUB = {"alice": {"battlefield": [{"cub": "Bear Cub"}]}}
+POOL = {"alice": {"hand": [{"pool": "Breeding Pool"}]}}
+PAY = {"alice": {"pay_cost": True}}
+
+
 @pytest.mark.parametrize(
-    "step, verdict",
+    "setup, step, verdict",
     [
-        ({"special": {"card": "cub", "action": "plot"}}, "skip: step: special"),
-        ({"expect": {"cub": {"visible_to": []}}}, "skip: expect.object: visible_to"),
-        ({"pass": "alice", "choices": {"alice": {"may": True}}}, "skip: answer to a question"),
-        ({"expect": {"cub": {"power": 3}}}, "fail: step 1: Mismatch: cub.power"),
+        (CUB, {"expect": {"cub": {"power": 2}}}, "pass"),
+        (CUB, {"expect": {"cub": {"power": 3}}}, "fail: step 1: Mismatch: cub.power"),
+        (CUB, {"expect": {"cub": {"subtypes": {"includes": ["Elf"]}}}}, "fail: step 1: Mismatch"),
+        (CUB, {"expect": {"winner": "draw"}}, "fail: step 1: Mismatch: winner"),
+        (CUB, {"illegal": {"pass": "alice"}}, "fail: step 1: Mismatch: the engine accepted"),
+        (CUB, {"expect": {"cub": {"visible_to": []}}}, "skip: expect.object: visible_to"),
+        (CUB, {"pass": "alice", "choices": {"alice": {"may": True}}}, "skip: answer to a question"),
+        (POOL, {"play_land": "pool", "choices": PAY}, "pass"),
+        (POOL, {"play_land": "pool"}, "fail: step 1: Unanswered"),
+        (
+            POOL,
+            {"play_land": "pool", "choices": {"alice": PAY["alice"] | {"illegal": {"may": True}}}},
+            "skip: illegal choice: may never asked",
+        ),
+        (
+            POOL,
+            {
+                "play_land": "pool",
+                "choices": {"alice": PAY["alice"] | {"illegal": {"pay_cost": False}}},
+            },
+            "fail: step 1: Mismatch: the engine accepted an illegal choice",
+        ),
     ],
 )
-def test_what_is_not_translated_is_skipped_and_never_a_pass(step, verdict):
-    setup = {"alice": {"battlefield": [{"cub": "Bear Cub"}]}}
+def test_the_adapter_never_passes_what_it_did_not_check(setup, step, verdict):
     assert play({"setup": setup, "steps": [step]}).startswith(verdict)
+
+
+def test_a_card_the_engine_does_not_know_is_left_out():
+    scenario = {"setup": {"alice": {"hand": ["No Such Card"]}}, "steps": []}
+    assert full.judge(scenario, full.support_of({})) == "unsupported: no printing: No Such Card"
