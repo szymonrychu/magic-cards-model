@@ -9,7 +9,7 @@ import json
 import re
 from collections import Counter
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from copy import deepcopy
 from functools import cache
 from itertools import combinations, product
@@ -27,6 +27,7 @@ from magic_cards_model.machines.casting.options import keyword_cast_options, mar
 from magic_cards_model.machines.casting.permissions import granted_cast_options
 from magic_cards_model.machines.combat import has_keyword
 from magic_cards_model.machines.cost import additional_cost_phrases
+from magic_cards_model.machines.cost.payment import tappable_mana_activations
 from magic_cards_model.machines.decisions import Decision, DecisionScript
 from magic_cards_model.machines.layers import KNOWN_KEYWORDS
 from magic_cards_model.machines.priority import PriorityOutcome
@@ -64,6 +65,8 @@ KEYWORD_LINE = re.compile(r"^(Equip|Crew|Saddle|Unearth|Cycling|[A-Z][a-z]*cycli
 UNNAMED_COST = re.compile(r"\b(\w+) needs (\d+) card\(s\) chosen, 0 given")
 #: The same for crew and saddle.
 EMPTY_CREW = re.compile(r"but nothing totals 0\b")
+#: A refusal for want of mana.
+NO_MANA = re.compile(r"mana sources can pay|\bpool\b.* cannot pay")
 #: How many ways of paying such a cost are worth trying.
 COST_TRIES = 200
 #: A verb in a printed cost, and the engine's argument for what it names.
@@ -981,20 +984,33 @@ class Run:
         try:
             for named in combinations(passing, count):
                 self.choices[player] = {verb: list(named)}
+                sources = [passing[n] for n in named if self.taps_for_mana(passing[n])]
                 try:
-                    message = self.refusal(action, spec, naming=player)
+                    message = self.refusal(action, spec, naming=player, tapping=sources)
                 finally:
                     del self.choices[player]
                     self.used = set(used)
                 need(not UNNAMED_COST.search(message), "illegal: a cost the adapter cannot name")
+                unpaid = sources and NO_MANA.search(message)
+                need(not unpaid, "illegal: no mana left once the cost is named")
         finally:
             for label in passing:
                 del self.ids[label]
 
-    def refusal(self, action: str, spec: Any, naming: str | None = None) -> str:
+    def taps_for_mana(self, card_id: UUID) -> bool:
+        state = self.game.find_by_id(card_id)
+        if state.zone is not Zone.BATTLEFIELD or state.tapped:
+            return False
+        return bool(tappable_mana_activations(state, self.game))
+
+    def refusal(
+        self, action: str, spec: Any, naming: str | None = None, tapping: tuple | list = ()
+    ) -> str:
         """What the engine says against the action; `Mismatch` when it takes it.
 
-        `naming` is the player whose only choice the adapter itself put in.
+        `naming` is the player whose only choice the adapter itself put in, `tapping`
+        what that choice eats and the player taps for mana first: the engine leaves
+        it out of its automatic payment (CR 601.2g).
         """
         acting = spec.get("card") if isinstance(spec, dict) else None
         if acting in self.ids:
@@ -1003,6 +1019,11 @@ class Run:
         mana = spec.get("mana") if isinstance(spec, dict) else None
         one_colour = isinstance(mana, list) and len(mana) == 1
         with self.on_a_copy():
+            for state in map(self.game.find_by_id, tapping):
+                index, _ = tappable_mana_activations(state, self.game)[0]
+                # One that asks for a colour stays untapped: then a mana refusal is a skip.
+                with suppress(ValueError):
+                    self.game.activate_ability(state, index, naming)
             try:
                 self.act(action, spec)
             except Unanswered:

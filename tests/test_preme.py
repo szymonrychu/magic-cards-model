@@ -41,6 +41,10 @@ FED = {
     "bob": BOB,
 }
 UNFED = {"alice": SPLINTERS | {"battlefield": [{"swamp": "Swamp"}]}, "bob": BOB}
+#: Dal R'El eats a land, and there are exactly enough of them to pay its {3} too.
+DAL = {
+    "alice": {"battlefield": [{"dal": "Dal R'El, Augment Orphan"}, {"card": "Forest", "count": 3}]}
+}
 #: The creature that could pay has no label.
 NAMELESS = {
     "alice": SPLINTERS | {"battlefield": ["Bear Cub", {"swamp": "Swamp"}]},
@@ -71,6 +75,11 @@ COPTER = {"alice": {"battlefield": [{"copter": "Smuggler's Copter"}, {"cub": "Be
             PRIZE,
             {"illegal": {"cast": {"card": "prize"}}},
             "fail: step 1: Mismatch: the engine accepted an illegal cast",
+        ),
+        (
+            DAL,
+            {"illegal": {"activate": {"card": "dal", "line": 2}}},
+            "fail: step 1: Mismatch: the engine accepted an illegal activate",
         ),
         (
             COPTER,
