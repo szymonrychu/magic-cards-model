@@ -17,11 +17,17 @@ Rules scenarios written without sight of this engine, from
   passing, and holds the cases the adapter must not pass. After a fix, add the new passes:
   `uv run python -m tests.preme.adapter`.
 - `full.py`: runs the whole upstream set (below).
-- `full-run.md`, `full-run-failures.tsv`: the result of the last such run, causes assigned by hand.
+- `full-run.md`, `full-run-failures.tsv`: the result of the last such run, causes assigned by hand,
+  mostly by symptom.
 
 ## Failures of the 100, classified by hand
 
-All are engine bugs; none of the 100 scenarios was found to be wrong.
+| The first 100 | Passed | Failed | Skipped |
+|---|---|---|---|
+| Before the adapter was widened (T-3031) | 37 | 4 | 59 |
+| Now | 63 | 24 | 13 |
+
+All 24 failures are engine bugs; none of the 100 scenarios was found to be wrong.
 
 | Scenario | What the engine does | CR |
 |---|---|---|
@@ -63,4 +69,4 @@ uv run python -m tests.preme.full report full-*.jsonl --verdicts failures.tsv
 ```
 
 A scenario with a card the engine does not fully support (`card_support`) is left out and counted.
-The run is not part of the test suite: it needs about 6,700 CPU seconds.
+The run is not part of the test suite: it needs about 8,000 CPU seconds.
