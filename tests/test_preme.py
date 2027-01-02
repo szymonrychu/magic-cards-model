@@ -41,6 +41,19 @@ FED = {
     "bob": BOB,
 }
 UNFED = {"alice": SPLINTERS | {"battlefield": [{"swamp": "Swamp"}]}, "bob": BOB}
+#: The creature that could pay has no label.
+NAMELESS = {
+    "alice": SPLINTERS | {"battlefield": ["Bear Cub", {"swamp": "Swamp"}]},
+    "bob": BOB,
+}
+#: Grab the Prize eats a card in hand.
+PRIZE = {
+    "alice": {
+        "hand": [{"prize": "Grab the Prize"}, {"plains": "Plains"}],
+        "battlefield": [{"card": "Mountain", "count": 2}],
+    }
+}
+COPTER = {"alice": {"battlefield": [{"copter": "Smuggler's Copter"}, {"cub": "Bear Cub"}]}}
 
 
 @pytest.mark.parametrize(
@@ -53,6 +66,17 @@ UNFED = {"alice": SPLINTERS | {"battlefield": [{"swamp": "Swamp"}]}, "bob": BOB}
         (CUB, {"illegal": {"pass": "alice"}}, "fail: step 1: Mismatch: the engine accepted"),
         (FED, CAST, "fail: step 1: Mismatch: the engine accepted an illegal cast"),
         (UNFED, CAST, "pass"),
+        (NAMELESS, CAST, "fail: step 1: Mismatch: the engine accepted an illegal cast"),
+        (
+            PRIZE,
+            {"illegal": {"cast": {"card": "prize"}}},
+            "fail: step 1: Mismatch: the engine accepted an illegal cast",
+        ),
+        (
+            COPTER,
+            {"illegal": {"activate": {"card": "copter", "line": 3}}},
+            "skip: illegal: a cost the adapter cannot name",
+        ),
         (CUB, {"expect": {"cub": {"visible_to": []}}}, "skip: expect.object: visible_to"),
         (CUB, {"pass": "alice", "choices": {"alice": {"may": True}}}, "skip: answer to a question"),
         (POOL, {"play_land": "pool", "choices": PAY}, "pass"),

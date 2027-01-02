@@ -31,10 +31,7 @@ def answer(run: Any, decision: Decision) -> object:
         if found is NONE and decision.kind is DecisionKind.CHOOSE_CARDS:
             found = any_order(decision, given)
         if found is not NONE and decision.kind is DecisionKind.ORDER_TRIGGERS:
-            sources = {a.source_id for a in decision.abilities}
-            run.interchangeable.append(
-                {label for label, held in run.ids.items() if str(held) in sources}
-            )
+            run.interchangeable.append({a.id for a in decision.abilities})
     if found is NONE:
         what = f"question without an answer: {decision.kind.value}"
         if decision.player not in run.answering:

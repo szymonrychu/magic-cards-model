@@ -16,6 +16,7 @@ from itertools import combinations, product
 from math import comb, prod
 from pathlib import Path
 from typing import Any
+from uuid import UUID
 
 import yaml
 
@@ -59,18 +60,25 @@ ACTIONS = (
 #: Activated keyword abilities the engine builds from the keyword line, not from
 #: `Game.activated_abilities`.
 KEYWORD_LINE = re.compile(r"^(Equip|Crew|Saddle|Unearth|Cycling|[A-Z][a-z]*cycling)\b")
-#: A verb in a printed cost, and the engine's argument for what it names.
 #: A refusal for want of the objects a cost eats, none of them named.
-UNNAMED_COST = re.compile(
-    r"\b(sacrifice|discard|exile|reveal) needs (\d+) card\(s\) chosen, 0 given"
-)
+UNNAMED_COST = re.compile(r"\b(\w+) needs (\d+) card\(s\) chosen, 0 given")
+#: The same for crew and saddle.
+EMPTY_CREW = re.compile(r"but nothing totals 0\b")
 #: How many ways of paying such a cost are worth trying.
 COST_TRIES = 200
+#: A verb in a printed cost, and the engine's argument for what it names.
 COST_VERBS = {
     "sacrifice": "sacrificing",
     "discard": "discarding",
     "exile": "exiling",
     "reveal": "revealing",
+}
+#: Where the objects such a verb names are.
+COST_ZONES = {
+    "sacrifice": (Zone.BATTLEFIELD,),
+    "discard": (Zone.HAND,),
+    "exile": (Zone.HAND, Zone.GRAVEYARD, Zone.BATTLEFIELD),
+    "reveal": (Zone.HAND,),
 }
 #: A keyword that casts for a cost naming cards, and the verb of that cost.
 KEYWORD_COSTS = {"Jump-Start": "discard", "Retrace": "discard", "Escape": "exile"}
@@ -112,13 +120,13 @@ def printed_abilities(printing: Card) -> list[str]:
     return [a.raw for a in parse_abilities(printing) if a.kind is AbilityKind.ACTIVATED]
 
 
-def in_label_order(rows: list[str], labels: set[str]) -> None:
-    """Sort these sources' triggers among their own places in a stack listing.
+def in_label_order(rows: list[str], places: list[int]) -> None:
+    """Sort the rows at these places of a stack listing among themselves.
 
-    They read the same and the scenario chose no order for them, so which of
-    them is above which is the player's free choice (CR 603.3b).
+    The triggers there read the same and the scenario chose no order for them,
+    so which of them is above which is the player's free choice (CR 603.3b).
     """
-    slots = [n for n, row in enumerate(rows) if row.removeprefix("trigger ") in labels]
+    slots = [n for n in places if n < len(rows)]
     for slot, row in zip(slots, sorted(rows[n] for n in slots), strict=True):
         rows[slot] = row
 
@@ -139,9 +147,9 @@ class Run:
         self.attack: list | None = None
         self.block: list | None = None
         self.claimed: list[str] = []
-        self.refusals: list[str] = []
         self.asked: list[str] = []
-        self.interchangeable: list[set[str]] = []
+        #: Ids of the triggers whose order was left open, one set per question.
+        self.interchangeable: list[set[UUID]] = []
         #: Why the scenario is a skip even if every expectation holds.
         self.unchecked: list[str] = []
         self.used: set[tuple[str, str]] = set()
@@ -744,9 +752,10 @@ class Run:
             kind = STACK_KINDS[item.kind] if ability else "spell"
             source = item.source_id if ability else item.id
             held.append(f"{kind} {names.get(source, '?')}")
-        for labels in self.interchangeable:
-            in_label_order(expected, labels)
-            in_label_order(held, labels)
+        for open_order in self.interchangeable:
+            places = [n for n, item in enumerate(got) if item.id in open_order]
+            in_label_order(expected, places)
+            in_label_order(held, places)
         self.same("stack", expected, held)
         for entry, item in zip(wanted, got, strict=True):
             if "line" in entry or "from" in entry:
@@ -907,6 +916,7 @@ class Run:
         """Try something on a decoded copy, so the game goes on untouched."""
         real = self.game, self.game.decisions
         kept = self.attack, self.block, dict(self.ids), list(self.claimed), list(self.asked)
+        left_open = list(self.interchangeable)
         given = deepcopy(self.choices)
         self.game = Game.model_validate_json(real[0].model_dump_json(exclude={"decisions"}))
         self.game.decisions = Answers()
@@ -916,7 +926,7 @@ class Run:
         finally:
             self.game, self.game.decisions = real
             self.attack, self.block, self.ids, self.claimed, self.asked = kept
-            self.choices = given
+            self.choices, self.interchangeable = given, left_open
 
     def unread(self, message: str) -> bool:
         """Is a "has no X ability" refusal about an ability the engine never read?
@@ -945,33 +955,41 @@ class Run:
         message = self.refusal(action, spec)
         if wanted := UNNAMED_COST.search(message):
             # Refused for a cost nobody named: it stands only if no naming of it works.
-            message = self.refusal_of_every_cost(action, spec, wanted[1], int(wanted[2]))
-        self.refusals.append(message)
+            need(wanted[1] in COST_VERBS, "illegal: a cost the adapter cannot name")
+            self.refusal_of_every_cost(action, spec, wanted[1], int(wanted[2]))
+        elif EMPTY_CREW.search(message):
+            need("tap" in spec, "illegal: a cost the adapter cannot name")
 
-    def refusal_of_every_cost(self, action: str, spec: Any, verb: str, count: int) -> str:
+    def refusal_of_every_cost(self, action: str, spec: Any, verb: str, count: int) -> None:
         """Try the refused action with every choice of the objects its cost asks for."""
         player = self.game.priority_holder
         need(not self.choices.get(player), "illegal: refused for a cost nobody named")
-        acting = spec.get("card") if isinstance(spec, dict) else None
-        mine = [
-            label
-            for label in self.ids
-            if label != acting
-            and self.game.find_by_id(self.ids[label]) is not None
-            and self.obj(label).controller == player
+        # A spell pays none of its own cost; the source of an ability may.
+        spell = self.ids.get(spec["card"]) if action == "cast" else None
+        payable = [
+            state.id
+            for state in self.everything()
+            if state.zone in COST_ZONES[verb]
+            and state.controller_or_owner == player
+            and state.id != spell
         ]
-        need(comb(len(mine), count) <= COST_TRIES, "illegal: too many ways to pay to try")
-        message = f"{verb}: nothing to pay with"
+        need(comb(len(payable), count) <= COST_TRIES, "illegal: too many ways to pay to try")
         used = set(self.used)
-        for named in combinations(mine, count):
-            self.choices[player] = {verb: list(named)}
-            try:
-                message = self.refusal(action, spec, naming=player)
-            finally:
-                del self.choices[player]
-                self.used = set(used)
-            need(not UNNAMED_COST.search(message), "illegal: a cost the adapter cannot name")
-        return message
+        # Objects with no label (a bare card name, a token) get one while they are tried.
+        passing = {f"#{n}": card_id for n, card_id in enumerate(payable)}
+        self.ids |= passing
+        try:
+            for named in combinations(passing, count):
+                self.choices[player] = {verb: list(named)}
+                try:
+                    message = self.refusal(action, spec, naming=player)
+                finally:
+                    del self.choices[player]
+                    self.used = set(used)
+                need(not UNNAMED_COST.search(message), "illegal: a cost the adapter cannot name")
+        finally:
+            for label in passing:
+                del self.ids[label]
 
     def refusal(self, action: str, spec: Any, naming: str | None = None) -> str:
         """What the engine says against the action; `Mismatch` when it takes it.
@@ -1022,10 +1040,8 @@ class Run:
             except Unanswered:
                 self.unchecked.append(f"illegal choice: {key} leads to another question")
                 return
-            except ValueError as error:
-                if self.probed_at == self.questions:
-                    self.refusals.append(str(error))
-                else:
+            except ValueError:
+                if self.probed_at != self.questions:
                     self.unchecked.append(f"illegal choice: {key} never judged")
                 return
             finally:
