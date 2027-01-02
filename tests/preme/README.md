@@ -69,4 +69,4 @@ uv run python -m tests.preme.full report full-*.jsonl --verdicts failures.tsv
 ```
 
 A scenario with a card the engine does not fully support (`card_support`) is left out and counted.
-The run is not part of the test suite: it needs about 6,700 CPU seconds.
+The run is not part of the test suite: it needs about 6,100 CPU seconds.
