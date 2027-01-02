@@ -1,0 +1,527 @@
+cards/abiding-grace.yaml::x-creature-in-graveyard-has-x-zero-and-mv-one-is-legal	engine	x-spell-mana-value-ignores-x
+cards/abjure.yaml::cannot-sacrifice-more-than-one-blue-permanent	engine	surplus-cost-objects-silently-ignored
+cards/abrupt-decay.yaml::ward-unpaid-does-not-counter-and-ward-may-still-be-paid	adapter	ward-payment-api-not-used
+cards/abyssal-nocturnus.yaml::cleanup-discard-triggers-gives-priority-and-ends-in-second-cleanup	not classified	-
+cards/adventuring-gear.yaml::gear-destroyed-before-resolution	engine	lki-of-departed-aura-or-equipment-lost
+cards/aeon-chronicler.yaml::marked-damage-becomes-lethal-when-hand-shrinks-same-turn	not classified	-
+cards/aerie-ouphes.yaml::persist-returns-before-ability-resolves-and-damage-uses-sacrificed-power	not classified	-
+cards/aerie-ouphes.yaml::pumped-before-sacrifice-uses-sacrificed-lki-not-printed-or-returned-power	not classified	-
+cards/aether-sting.yaml::trigger-kills-opponent-before-lifegain-creature-enters	not classified	-
+cards/aetherling.yaml::exiled-by-another-spell-in-response-does-not-return	not classified	-
+cards/agony-warp.yaml::same-creature-chosen-for-both-targets	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/agony-warp.yaml::two-different-creatures-get-respective-modifiers	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/ajanis-pridemate.yaml::one-lifelinker-several-recipients-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/akroan-conscriptor.yaml::bestowed-aura-becomes-creature-under-aura-controllers-control	engine	bestowed-aura-keeps-creature-subtypes
+cards/ambuscade.yaml::opponents-creature-leaves-before-resolution-own-creature-still-pumped	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/ambuscade.yaml::own-creature-leaves-before-resolution-deals-no-damage	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/amphibian-downpour.yaml::crewed-vehicle-stays-frog-after-crew-expires-and-loses-vehicle-subtype	not classified	-
+cards/angel-of-vitality.yaml::one-lifelinker-several-recipients-plus-one-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/angelic-overseer.yaml::simultaneous-destroy-all-kills-humans-but-overseer-survives	not classified	-
+cards/anger.yaml::graveyard-timestamp-after-ability-removal-grants-haste-when-mountain-enters	engine	graveyard-static-keyword-grant-not-applied
+cards/anger.yaml::graveyard-timestamp-before-ability-removal-stays-earlier-when-mountain-enters	engine	graveyard-static-keyword-grant-not-applied
+cards/anje-falkenrath.yaml::madness-ordered-above-untap-resolves-spell-before-untap-and-draws-last	engine	discard-card-with-madness-untap-trigger-missing
+cards/anje-falkenrath.yaml::untap-ordered-above-madness-untaps-before-cast-and-draws-last	engine	discard-card-with-madness-untap-trigger-missing
+cards/antler-skulkin.yaml::multiple-instances-of-persist-each-trigger-second-does-nothing	not classified	-
+cards/arbiter-of-woe.yaml::cannot-sacrifice-two-creatures	engine	surplus-cost-objects-silently-ignored
+cards/arbiter-of-woe.yaml::countered-spell-keeps-sacrificed-creature-in-graveyard	adapter	forced-sacrifice-cost-not-auto-chosen
+cards/archangel-of-thune.yaml::single-lifelinker-damaging-multiple-recipients-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/archfiend-of-sorrows.yaml::exile-and-return-clears-unearth-effects-on-archfiend	engine	until-leaves-return-uses-the-stack
+cards/archon-of-falling-stars.yaml::returned-aura-attaches-to-hexproof-and-obeys-enchant-restriction	engine	aura-entering-uncast-gets-no-host-choice
+cards/archon-of-falling-stars.yaml::returned-aura-with-no-legal-object-remains-in-graveyard	engine	aura-without-legal-host-still-enters
+cards/arlinn-voice-of-the-pack.yaml::wolf-and-werewolf-receives-only-one-counter	engine	enters-effects-ignore-as-entering-characteristics
+cards/arlinn-voice-of-the-pack.yaml::wolf-werewolf-and-own-token-enter-with-one-counter	engine	enters-effects-ignore-as-entering-characteristics
+cards/armored-guardian.yaml::shroud-in-response-does-not-fizzle-two-target-spell	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/aspect-of-manticore.yaml::leaves-battlefield-before-etb-resolves-still-grants-first-strike	engine	until-eot-keyword-grant-not-applied
+cards/assert-perfection.yaml::both-targets-legal-pumps-first-then-deals-new-power	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/assert-perfection.yaml::opponent-target-gains-hexproof-still-pumps-but-deals-no-damage	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/assert-perfection.yaml::own-target-changes-control-before-resolution-no-pump-and-no-damage	engine	until-leaves-return-uses-the-stack
+cards/assert-perfection.yaml::own-target-dies-before-resolution-deals-no-damage	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/austere-command.yaml::exiled-creature-returns-from-banishing-light-and-dies-to-later-mode	engine	until-leaves-return-uses-the-stack
+cards/austere-command.yaml::modes-resolve-sequentially-for-death-triggers	not classified	-
+cards/avenging-angel.yaml::exiled-from-graveyard-before-trigger-resolves-stays-exiled	not classified	-
+cards/avenging-angel.yaml::stolen-angel-dies-controller-chooses-owners-library	engine	dies-trigger-controlled-by-owner
+cards/axelrod-gunnarson.yaml::damaged-creature-dying-into-alices-graveyard-triggers	engine	dealt-damage-by-source-dies-trigger-unsupported
+cards/axelrod-gunnarson.yaml::nonlethal-combat-damage-then-later-death-triggers	engine	dealt-damage-by-source-dies-trigger-unsupported
+cards/axelrod-gunnarson.yaml::opponent-creature-dies-can-target-alice	engine	dealt-damage-by-source-dies-trigger-unsupported
+cards/axelrod-gunnarson.yaml::own-controlled-creature-triggers-and-targets-other-player	engine	dealt-damage-by-source-dies-trigger-unsupported
+cards/ayula-queen-among-bears.yaml::mode-two-no-damage-when-target-bear-is-not-a-creature	not classified	-
+cards/azorius-first-wing.yaml::cannot-be-enchanted-or-targeted-by-enchantment-spells-and-abilities	engine	aura-entering-uncast-gets-no-host-choice
+cards/bake-into-a-pie.yaml::cannot-sacrifice-food-to-pay-multiple-costs	not classified	-
+cards/balduvian-rage.yaml::resolves-pumps-attacker-and-draws-at-next-turns-upkeep	not classified	-
+cards/banishing-light.yaml::exiled-aura-returns-bypassing-hexproof	engine	aura-entering-uncast-gets-no-host-choice
+cards/banishing-light.yaml::exiled-aura-with-no-legal-object-stays-in-exile	engine	aura-entering-uncast-gets-no-host-choice
+cards/banishing-light.yaml::exiles-and-returns-immediately-when-light-leaves	engine	until-leaves-return-uses-the-stack
+cards/bankrupt-in-blood.yaml::must-sacrifice-exactly-two-creatures	not classified	-
+cards/barbed-battlegear.yaml::cannot-equip-while-chromatic-sphere-ability-on-stack	engine	mana-ability-with-rider-refused
+cards/basris-acolyte.yaml::cannot-target-only-other-creature-twice-may-choose-one-target	not classified	-
+cards/basris-acolyte.yaml::cannot-target-same-creature-twice-with-two-other-creatures	not classified	-
+cards/bayou-groff.yaml::sacrifice-requires-exactly-one-creature-and-pay-option-keeps-creatures	engine	surplus-cost-objects-silently-ignored
+cards/beamsaw-prospector.yaml::dies-creates-predefined-lander-token-and-activates	not classified	-
+cards/bedeck-bedazzle.yaml::bedazzle-cannot-be-cast-without-opponent-or-planeswalker-target	engine	target-quality-restriction-ignored
+cards/bedlam-reveler.yaml::alternative-cost-with-increase-and-reduction-keeps-mana-value-eight	not classified	-
+cards/benalish-commander.yaml::cda-applies-in-all-zones	engine	suspend-x-restriction-applied-to-normal-cast
+cards/benalish-commander.yaml::counts-itself-and-only-your-soldiers	engine	suspend-x-restriction-applied-to-normal-cast
+cards/benalish-commander.yaml::last-time-counter-cast-trigger-ordered-before-token-trigger	not classified	-
+cards/bishop-of-rebirth.yaml::x-in-graveyard-mana-cost-is-zero	engine	x-spell-mana-value-ignores-x
+cards/bitterblossom.yaml::mandatory-life-loss-at-one-life-loses-game	not classified	-
+cards/blood-divination.yaml::cannot-sacrifice-additional-creatures	engine	surplus-cost-objects-silently-ignored
+cards/blood-researcher.yaml::single-lifelinker-multiple-blockers-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/blood-researcher.yaml::single-lifelinker-trample-blocker-and-planeswalker-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/bloodforged-battle-axe.yaml::token-copy-enters-unattached-and-has-all-three-abilities	not classified	-
+cards/bloodthirsty-aerialist.yaml::single-lifelink-trampler-damaging-blocker-and-player-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/bloodthirsty-aerialist.yaml::single-lifelinker-blocked-by-two-creatures-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/bloodtithe-collector.yaml::opponent-paying-life-counts-as-losing-life	adapter	ward-payment-api-not-used
+cards/bone-shards.yaml::must-discard-exactly-one-card	engine	surplus-cost-objects-silently-ignored
+cards/bone-shards.yaml::must-sacrifice-exactly-one-creature	engine	surplus-cost-objects-silently-ignored
+cards/boneshard-slasher.yaml::controllers-own-spell-and-equip-trigger-sacrifice-before-resolution	not classified	-
+cards/boreal-elemental.yaml::multiple-targets-on-boreal-elemental-add-only-two	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/borrowed-time.yaml::returns-immediately-as-one-shot-effect-without-using-stack	engine	until-leaves-return-uses-the-stack
+cards/boulderfall.yaml::copy-keeps-division-and-target-count-while-allowing-new-targets	not classified	-
+cards/bound-in-silence.yaml::recruited-by-amrou-scout-attaches-bypassing-hexproof	engine	aura-entering-uncast-gets-no-host-choice
+cards/bounty-of-might.yaml::one-creature-twice-and-another-once	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/bounty-of-might.yaml::same-creature-targeted-three-times	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/bounty-of-might.yaml::three-different-creatures-get-plus-three-each	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/bramblewood-paragon.yaml::adds-one-counter-with-or-without-existing-entry-counters	not classified	-
+cards/briar-shield.yaml::no-bonus-while-ability-on-stack-then-plus-three-on-resolution	not classified	-
+cards/brightcap-badger-fungus-frolic.yaml::adventure-cast-as-instant-on-opponents-turn-with-instant-discount	not classified	-
+cards/brightcap-badger-fungus-frolic.yaml::adventure-refused-by-creature-and-permanent-cast-permissions	engine	cast-permission-ignores-adventure-face-types
+cards/broken-wings.yaml::destroys-artifact	engine	target-list-qualifier-applied-to-every-type
+cards/broken-wings.yaml::destroys-enchantment	engine	target-list-qualifier-applied-to-every-type
+cards/broken-wings.yaml::destroys-nonflying-artifact-creature	engine	target-list-qualifier-applied-to-every-type
+cards/brokers-charm.yaml::opponent-creature-or-planeswalker-illegal-still-pumps-own-creature	not classified	-
+cards/brokers-charm.yaml::own-creature-gains-shroud-on-battlefield-deals-no-damage	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/brokers-charm.yaml::own-creature-illegal-at-resolution-deals-no-damage	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/burning-anger.yaml::enchanted-creature-is-the-source-not-burning-anger	not classified	-
+cards/burst-of-speed.yaml::affects-only-creatures-controlled-at-resolution	engine	control-change-does-not-cause-summoning-sickness
+cards/carnelian-orb-of-dragonkind.yaml::changeling-spell-is-a-dragon-spell-and-gains-haste	engine	mana-spent-haste-not-granted
+cards/carnelian-orb-of-dragonkind.yaml::mana-ability-grants-dragon-haste-until-end-of-turn	engine	mana-spent-haste-not-granted
+cards/carnelian-orb-of-dragonkind.yaml::paying-any-part-of-dragon-cost-grants-haste	engine	mana-spent-haste-not-granted
+cards/carrion-howler.yaml::pumping-in-response-to-domris-ambush-increases-bite-damage	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/cautery-sliver.yaml::second-ability-targets-sliver-player-or-planeswalker-not-non-sliver	not classified	-
+cards/cavalry-master.yaml::creature-that-loses-flanking-gets-no-instance-from-cavalry-master	engine	removed-or-face-down-ability-still-triggers
+cards/celestial-armor.yaml::attaching-after-block-does-not-unblock	engine	until-eot-keyword-grant-not-applied
+cards/celestial-armor.yaml::flash-on-opponents-turn-attaches-and-grants-abilities	engine	until-eot-keyword-grant-not-applied
+cards/celestial-armor.yaml::hexproof-and-indestructible-stay-after-armor-destroyed	engine	until-eot-keyword-grant-not-applied
+cards/celestial-armor.yaml::hexproof-in-response-makes-opponents-ability-fail	engine	until-eot-keyword-grant-not-applied
+cards/celestial-armor.yaml::hexproof-in-response-makes-opponents-spell-fail	engine	until-eot-keyword-grant-not-applied
+cards/celestial-unicorn.yaml::one-lifelinker-several-recipients-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/cenns-enlistment.yaml::untargeted-enlistment-does-not-trigger-leonin-iconoclast-heroic	not classified	-
+cards/chamber-of-manipulation.yaml::stolen-creature-has-no-haste-cannot-attack-or-tap	not classified	-
+cards/change-the-equation.yaml::mode-one-uses-chosen-x-for-mana-value	engine	x-spell-mana-value-ignores-x
+cards/change-the-equation.yaml::mode-two-uses-chosen-x-for-mana-value	engine	x-spell-mana-value-ignores-x
+cards/charming-prince.yaml::delayed-trigger-still-returns-if-prince-leaves	engine	delayed-end-step-return-exile-does-nothing
+cards/charming-prince.yaml::mode-three-cannot-target-creature-opponent-owns	engine	delayed-end-step-return-exile-does-nothing
+cards/charming-prince.yaml::mode-three-cannot-target-self	engine	delayed-end-step-return-exile-does-nothing
+cards/charming-prince.yaml::mode-three-exiles-and-returns-at-end-step	engine	delayed-end-step-return-exile-does-nothing
+cards/charming-prince.yaml::mode-three-strips-attachments-counters-and-resets-object	engine	delayed-end-step-return-exile-does-nothing
+cards/charming-prince.yaml::mode-three-targets-own-creature-controlled-by-opponent	engine	delayed-end-step-return-exile-does-nothing
+cards/child-of-gaea.yaml::control-lost-before-resolution-decline-cannot-sacrifice	not classified	-
+cards/chromatic-lantern.yaml::lands-keep-existing-abilities-and-types	engine	any-color-mana-accepts-colorless
+cards/chromatic-sphere.yaml::opponent-can-respond-and-win-before-ability-resolves	engine	mana-ability-with-rider-refused
+cards/city-of-brass.yaml::tap-while-activating-ability-resolves-trigger-first	not classified	-
+cards/clear-shot.yaml::opponents-creature-illegal-still-pumps-own-creature-without-damage	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/clear-shot.yaml::own-creature-illegal-deals-no-damage	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/clear-shot.yaml::requires-own-creature-and-opponents-creature-as-targets	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/cleric-of-chill-depths.yaml::blocked-creature-stays-tapped-even-after-cleric-leaves-battlefield	engine	doesnt-untap-next-step-rider-dropped
+cards/cleric-of-lifes-bond.yaml::lifegain-before-entering-prevents-trigger-later-same-turn	engine	nth-event-each-turn-counted-only-since-permanent-entered
+cards/cliffhaven-vampire.yaml::one-lifelinker-damaging-multiple-recipients-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/coffin-purge.yaml::exiling-elenda-from-graveyard-with-dies-trigger-on-stack-uses-lki	not classified	-
+cards/common-bond.yaml::same-creature-chosen-for-both-targets	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/common-bond.yaml::two-different-creatures-targeted	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/confiscate.yaml::steals-creature-with-summoning-sickness-and-reverts-on-removal	engine	control-change-does-not-cause-summoning-sickness
+cards/consuming-fervor.yaml::two-consuming-fervors-trigger-twice-at-upkeep	not classified	-
+cards/corrupted-crossroads.yaml::restricted-mana-refuses-colorless-artifacts-and-casts-devoid	not classified	-
+cards/costly-plunder.yaml::refuses-zero-or-multiple-sacrifices-and-sacrifices-exactly-one	engine	surplus-cost-objects-silently-ignored
+cards/courageous-goblin.yaml::losing-power-four-creature-before-resolution-still-resolves	engine	attacks-while-condition-rechecked-at-resolution
+cards/crackling-drake.yaml::face-down-exiled-instant-and-sorcery-are-not-counted	not classified	-
+cards/cradle-of-safety.yaml::leaves-battlefield-before-etb-trigger-resolves-still-grants-hexproof	engine	until-eot-keyword-grant-not-applied
+cards/crop-rotation.yaml::cannot-sacrifice-additional-lands	not classified	-
+cards/crop-rotation.yaml::cannot-skip-sacrificing-a-land	not classified	-
+cards/crossway-troublemakers.yaml::self-dying-triggers	engine	own-dies-trigger-misses-source-itself
+cards/crovax-ascendant-hero.yaml::second-crovax-legend-rule-and-zero-toughness-sbas-happen-simultaneously	not classified	-
+cards/crow-of-dark-tidings.yaml::stolen-crow-dying-mills-controller	engine	dies-trigger-controlled-by-owner
+cards/crumbling-colossus.yaml::opponent-gains-control-before-end-of-combat-colossus-survives	not classified	-
+cards/crystalline-nautilus.yaml::bestowed-aura-sacrifices-when-targeted-by-spell-or-ability	engine	bestowed-aura-keeps-creature-subtypes
+cards/crystalline-nautilus.yaml::creature-sacrifices-when-targeted-on-battlefield-but-not-on-stack	not classified	-
+cards/crystalline-nautilus.yaml::enchanted-creature-sacrifices-when-targeted-leaving-nautilus-as-creature	engine	bestowed-aura-keeps-creature-subtypes
+cards/cudgel-troll.yaml::single-shield-saves-from-simultaneous-lethal-and-deathtouch-damage	engine	regeneration-shield-destroyed-twice-by-damage-and-deathtouch
+cards/cultivators-caravan.yaml::mana-ability-adds-any-color-not-colorless-and-works-turn-cast	engine	any-color-mana-accepts-colorless
+cards/curse-of-wizardry.yaml::affects-controller-and-opponent-for-chosen-color-only	engine	trigger-condition-qualifier-dropped
+cards/curse-of-wizardry.yaml::two-curses-track-their-linked-color-choices-independently	engine	trigger-condition-qualifier-dropped
+cards/daggerfang-duo.yaml::cannot-choose-to-mill-with-one-or-zero-cards-in-library	engine	may-mill-offered-with-too-few-cards
+cards/dawn-of-hope.yaml::single-lifelink-trampler-damaging-blocker-and-planeswalker-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/dawn-of-hope.yaml::single-lifelinker-multiple-blockers-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/deadshot.yaml::taps-untapped-first-target-and-deals-power-damage	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/deadshot.yaml::targets-already-tapped-creature-and-still-deals-damage	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/deathbringer-thoctar.yaml::simultaneous-lethal-damage-kills-thoctar-before-trigger-resolves	not classified	-
+cards/defenders-of-humanity.yaml::activating-in-response-to-enters-trigger-uses-independent-x	not classified	-
+cards/demonspine-whip.yaml::whip-leaves-before-resolution-uses-last-known-attachment	not classified	-
+cards/desolation-angel.yaml::kicked-angel-removed-before-trigger-resolves-still-destroys-all-lands	not classified	-
+cards/desolation-giant.yaml::kicked-trigger-still-destroys-all-creatures-if-giant-leaves-before-resolution	not classified	-
+cards/devour-in-flames.yaml::return-land-cost-paid-before-responses	engine	no-argument-to-name-return-to-hand-additional-cost
+cards/devour-in-flames.yaml::returned-land-stays-in-hand-when-countered-and-requires-controlled-land	engine	no-argument-to-name-return-to-hand-additional-cost
+cards/devouring-light.yaml::cast-in-combat-damage-step-after-damage-dealt	not classified	-
+cards/diamond-knight.yaml::must-choose-one-of-five-colors-and-linked-trigger-matches-chosen-color	engine	trigger-condition-qualifier-dropped
+cards/diamond-mare.yaml::entering-without-casting-does-not-trigger	engine	trigger-condition-qualifier-dropped
+cards/diamond-mare.yaml::other-color-and-colorless-spells-do-not-trigger	engine	trigger-condition-qualifier-dropped
+cards/dictate-of-the-twin-gods.yaml::affected-permanent-controller-orders-prevention-and-doubling	not classified	-
+cards/dinosaurs-on-a-spaceship.yaml::last-counter-cast-trigger-first-token-enters-as-3-3-no-mentor	not classified	-
+cards/dire-fleet-warmonger.yaml::cannot-sacrifice-multiple-creatures	engine	may-pay-if-you-do-self-pump-not-applied
+cards/dire-fleet-warmonger.yaml::sacrifice-chosen-on-resolution-and-bonus-is-immediate	engine	may-pay-if-you-do-self-pump-not-applied
+cards/dire-mimic.yaml::animated-retains-treasure-subtype-which-is-not-a-creature-type	engine	animation-drops-noncreature-subtypes
+cards/disdainful-stroke.yaml::x-spell-uses-chosen-x-for-mana-value	engine	x-spell-mana-value-ignores-x
+cards/distortion-strike.yaml::unblockable-persists-after-creature-loses-all-abilities	engine	cant-be-blocked-effect-lost-with-abilities
+cards/domris-ambush.yaml::opponent-target-illegal-still-gets-counter-no-damage	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/domris-ambush.yaml::own-creature-dies-before-resolution-no-damage	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/domris-ambush.yaml::own-creature-illegal-while-on-battlefield-no-counter-no-damage	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/doomskar-titan.yaml::creature-gained-control-of-later-does-not-get-bonus	engine	control-change-does-not-cause-summoning-sickness
+cards/doublecast.yaml::copy-created-after-original-countered-and-copy-resolves-first	not classified	-
+cards/doubling-season.yaml::planeswalker-enters-with-double-loyalty-but-loyalty-cost-not-doubled	engine	doubling-season-doubles-loyalty-cost
+cards/draconian-cylix.yaml::random-discard-paid-on-activation-before-responses-and-stays-discarded	engine	discard-at-random-cost-unbuildable
+cards/draconian-cylix.yaml::resolves-to-regenerate-target-creature	engine	discard-at-random-cost-unbuildable
+cards/dragonwing-glider.yaml::equipped-flyer-blocked-by-flailing-drake-stacks-pump	engine	becomes-blocked-that-creature-bound-to-wrong-object
+cards/drakuseth-maw-of-flames.yaml::cannot-choose-first-target-again-as-third-target	not classified	-
+cards/drakuseth-maw-of-flames.yaml::cannot-choose-same-creature-for-four-and-three	not classified	-
+cards/drakuseth-maw-of-flames.yaml::cannot-choose-same-target-for-four-and-three	not classified	-
+cards/drakuseth-maw-of-flames.yaml::cannot-choose-same-target-twice-among-other-targets	not classified	-
+cards/dread-summons.yaml::requires-x-plus-bb-and-sorcery-timing	engine	x-spell-mana-value-ignores-x
+cards/drifting-djinn.yaml::decline-to-pay-when-no-longer-controlled-on-resolution	not classified	-
+cards/drogskol-reaver.yaml::attacking-with-trample-triggers-in-both-steps	engine	lifelink-simultaneous-damage-split-into-events
+cards/drogskol-reaver.yaml::one-lifelinker-multiple-recipients-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/drooling-groodion.yaml::bouncing-minus-target-still-pumps-plus-target	not classified	-
+cards/drooling-groodion.yaml::mana-costs-no-summoning-sickness-and-plus-minus-effects	not classified	-
+cards/drooling-groodion.yaml::sacrificing-and-killing-targets-under-barals-expertise	not classified	-
+cards/drooling-groodion.yaml::target-and-sacrifice-restrictions-self-sacrifice-and-duration	engine	same-object-accepted-for-another-target
+cards/drooling-groodion.yaml::targeting-sacrificed-creature-still-resolves-other-target	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/druids-repository.yaml::mana-ability-activates-multiple-times-without-stack	engine	any-color-mana-accepts-colorless
+cards/dusk-rose-reliquary.yaml::returned-stampeding-wildebeests-misses-upkeep-trigger-and-is-sick	engine	until-leaves-return-uses-the-stack
+cards/dusk-rose-reliquary.yaml::ward-paid-returns-exiled-creature-as-new-object	engine	until-leaves-return-uses-the-stack
+cards/duskmourns-domination.yaml::equipment-attached-after-domination-grants-abilities-that-stay	engine	lose-all-abilities-beats-later-grants
+cards/eaten-by-piranhas.yaml::removes-noncreature-types-and-subtypes-from-crewed-vehicle	not classified	-
+cards/eldrazi-confluence.yaml::repeated-second-mode-order-creature-before-aura-keeps-aura	engine	aura-entering-uncast-gets-no-host-choice
+cards/electrodominance.yaml::requires-mandatory-additional-cost-to-cast-from-hand	not classified	-
+cards/electropotence.yaml::electropotence-is-ability-source-and-creature-is-damage-source-protection	not classified	-
+cards/elenda-the-dusk-rose.yaml::dies-simultaneously-with-another-creature	not classified	-
+cards/elenda-the-dusk-rose.yaml::negative-last-known-power-creates-zero-tokens	not classified	-
+cards/elenda-the-dusk-rose.yaml::uses-last-known-power-on-battlefield	not classified	-
+cards/eliminate.yaml::x-in-mana-cost-is-zero-on-battlefield	engine	x-spell-mana-value-ignores-x
+cards/elite-headhunter.yaml::can-sacrifice-self-if-it-becomes-an-artifact	engine	sacrifice-another-a-or-b-cost-unbuildable
+cards/entangling-vines.yaml::entering-without-cast-cannot-enchant-untapped-creature	engine	aura-entering-uncast-gets-no-host-choice
+cards/epharas-enlightenment.yaml::last-ability-does-not-return-aura-after-it-leaves-battlefield	not classified	-
+cards/epicure-of-blood.yaml::one-lifelinker-blocked-by-two-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/epicure-of-blood.yaml::one-lifelinker-trampling-blocker-and-player-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/ertais-trickery.yaml::counters-kicked-spell	not classified	-
+cards/etali-primal-storm.yaml::mandatory-additional-cost-must-be-paid	not classified	-
+cards/ether.yaml::copies-spell-after-ethers-mana-empties-and-expires-at-end-of-turn	engine	mana-ability-with-rider-refused
+cards/ether.yaml::copies-untargeted-spell-after-ethers-mana-spent-elsewhere	engine	mana-ability-with-rider-refused
+cards/ether.yaml::mana-ability-does-not-use-stack-and-bypasses-spyglass	engine	mana-ability-with-rider-refused
+cards/etherium-spinner.yaml::x-spell-at-mana-value-three-does-not-trigger	engine	x-spell-mana-value-ignores-x
+cards/etherium-spinner.yaml::x-spell-reaches-mana-value-four-and-triggers	engine	x-spell-mana-value-ignores-x
+cards/exsanguinate.yaml::drains-opponent-for-x	engine	x-spell-mana-value-ignores-x
+cards/ezuri-renegade-leader.yaml::second-ability-locks-affected-elves-at-resolution	engine	target-list-qualifier-applied-to-every-type
+cards/ezuris-archers.yaml::blocks-one-flyer-and-one-nonflyer-triggers-once	engine	trigger-condition-qualifier-dropped
+cards/fairgrounds-warden.yaml::exiled-card-returns-immediately-without-using-stack	engine	until-leaves-return-uses-the-stack
+cards/fairgrounds-warden.yaml::no-sba-between-warden-leaving-and-exiled-card-returning	engine	until-leaves-return-uses-the-stack
+cards/faith-unbroken.yaml::board-wipe-kills-enchanted-creature-exiled-creature-survives	engine	until-leaves-return-uses-the-stack
+cards/faith-unbroken.yaml::destroying-faith-unbroken-returns-exiled-creature-before-sbas	engine	until-leaves-return-uses-the-stack
+cards/faith-unbroken.yaml::enchanted-creature-dying-waits-for-sba-so-zero-toughness-creature-dies	engine	until-leaves-return-uses-the-stack
+cards/fake-your-own-death.yaml::stolen-creature-returns-to-owner-while-controller-gets-treasure	engine	dies-trigger-controlled-by-owner
+cards/fallen-cleric.yaml::cannot-be-targeted-by-cleric-abilities-but-can-by-non-cleric-abilities	engine	activated-ability-ignores-protection-or-hexproof
+cards/familiars-ruse.yaml::cannot-cast-without-target-spell-or-targeting-self	engine	no-argument-to-name-return-to-hand-additional-cost
+cards/fangren-marauder.yaml::triggers-for-itself-when-it-has-become-an-artifact	engine	own-dies-trigger-misses-source-itself
+cards/fearsome-temper.yaml::target-cannot-block-enchanted-creature-but-can-block-other-attacker	not classified	-
+cards/felidar-retreat.yaml::creature-entering-after-resolution-gets-nothing	engine	until-eot-keyword-grant-not-applied
+cards/felidar-retreat.yaml::creature-entering-before-resolution-is-affected	engine	until-eot-keyword-grant-not-applied
+cards/felidar-retreat.yaml::mode-two-counters-and-vigilance-until-end-of-turn	engine	until-eot-keyword-grant-not-applied
+cards/felidar-retreat.yaml::two-lands-choose-both-modes-in-order	adapter	unspecified-simultaneous-trigger-order
+cards/felidar-savior.yaml::cannot-target-same-creature-twice	not classified	-
+cards/felling-blow.yaml::creature-is-the-damage-source-deathtouch-and-lifelink-apply	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/felling-blow.yaml::opponents-creature-becomes-illegal-own-creature-still-gets-counter	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/felling-blow.yaml::own-creature-becomes-illegal-no-damage-is-dealt	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/felling-blow.yaml::puts-counter-first-then-deals-one-sided-damage	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/felling-blow.yaml::sorcery-timing-restrictions	engine	multi-target-spell-applies-all-instructions-to-all-targets
+cards/fiendish-panda.yaml::lethal-damage-at-same-time-as-life-gain	not classified	-
+cards/fiendish-panda.yaml::one-lifelinker-multiple-blockers-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+cards/fiery-annihilation.yaml::bounced-creature-target-does-not-exile-equipment	engine	linked-target-restriction-not-rechecked
+cards/fiery-annihilation.yaml::can-target-creature-without-equipment	engine	fiery-annihilation-exile-replacement-not-applied
+cards/fiery-annihilation.yaml::equipment-no-longer-attached-is-not-exiled-but-creature-still-takes-damage	engine	fiery-annihilation-exile-replacement-not-applied
+cards/fiery-annihilation.yaml::equipment-target-is-optional-even-when-attached	engine	fiery-annihilation-exile-replacement-not-applied
+cards/fiery-annihilation.yaml::exiles-surviving-creature-destroyed-later-this-turn	engine	fiery-annihilation-exile-replacement-not-applied
+cards/fiery-annihilation.yaml::exiles-surviving-creature-sacrificed-later-this-turn	engine	fiery-annihilation-exile-replacement-not-applied
+cards/fiery-annihilation.yaml::illegal-creature-target-by-hexproof-does-not-exile-attached-equipment	not classified	-
+cards/fiery-annihilation.yaml::target-restrictions-creature-and-up-to-one-attached-equipment	engine	target-quality-restriction-ignored
+cards/final-flare.yaml::must-sacrifice-exactly-one-refuses-zero-or-two	engine	surplus-cost-objects-silently-ignored
+cards/firebreathing.yaml::destroyed-while-ability-on-stack-uses-last-known-information	engine	lki-of-departed-aura-or-equipment-lost
+cards/firespitter-whelp.yaml::dragon-and-changeling-creature-spells-trigger-damage	not classified	-
+cards/firespitter-whelp.yaml::trigger-resolves-when-spell-is-countered	not classified	-
+cards/fleet-captain-christopher-pike.yaml::no-ability-can-target-two-already-tapped-creatures	engine	labelled-ability-cost-unbuildable
+cards/fleet-captain-christopher-pike.yaml::no-ability-requires-two-other-targets-and-accepts-tapped	engine	labelled-ability-cost-unbuildable
+cards/fleeting-memories.yaml::enters-investigates-and-clue-sacrifice-mills-before-draw	not classified	-
+cards/fleeting-memories.yaml::nontoken-clue-triggers-mill-but-plain-artifact-does-not	engine	trigger-condition-qualifier-dropped
+cards/fools-demise.yaml::both-abilities-trigger-when-destroyed-simultaneously	not classified	-
+cards/foundry-inspector.yaml::x-artifact-chooses-x-before-cost-reduction	engine	x-spell-mana-value-ignores-x
+cards/foundry-inspector.yaml::x-artifact-reduced-to-zero-keeps-chosen-x	engine	x-spell-mana-value-ignores-x
+cards/fountain-of-ichor.yaml::unanimated-new-fountain-taps-and-stolen-animated-fountain-is-sick	engine	control-change-does-not-cause-summoning-sickness
+cards/frenzied-arynx.yaml::riot-forces-haste-when-counters-prevented	not classified	-
+cards/frogify.yaml::crewed-vehicle-stays-frog-after-crew-expires	not classified	-
+cards/fumigate.yaml::destroyed-creature-exiled-instead-still-counts	not classified	-
+cards/furnace-of-rath.yaml::affected-player-and-creature-controller-order-prevention-and-doubling	not classified	-
+cards/furyblade-vampire.yaml::cannot-discard-multiple-cards-to-multiply-bonus	engine	may-pay-if-you-do-self-pump-not-applied
+cards/fynn-the-fangbearer.yaml::creature-without-deathtouch-does-not-trigger	engine	trigger-condition-qualifier-dropped
+cards/garna-bloodfist-of-keld.yaml::attacking-creature-dies-to-spell-in-end-of-combat-draws	not classified	-
+cards/garruk-cursed-huntsman.yaml::wolf-death-adds-loyalty-to-garruk-enabling-emblem	engine	quoted-token-ability-name-rewritten
+cards/gate-colossus.yaml::gate-entering-puts-colossus-from-graveyard-on-top-of-library	engine	gate-colossus-graveyard-trigger-does-not-fire
+cards/gate-colossus.yaml::graveyard-trigger-ignores-non-gates-opponents-gates-and-other-zones	engine	gate-colossus-graveyard-trigger-does-not-fire
+cards/geier-reach-sanitarium.yaml::simultaneous-madness-on-opponents-turn-reverses-apnap-order	engine	madness-cast-not-offered
+cards/general-kudro-of-drannith.yaml::planeswalker-does-not-trigger-human-enters-ability	engine	trigger-condition-qualifier-dropped
+cards/ghen-arcanum-weaver.yaml::returned-aura-with-no-legal-object-remains-in-graveyard	engine	aura-without-legal-host-still-enters
+cards/ghitu-fire.yaml::flash-surcharge-not-part-of-mana-cost-or-x	engine	x-spell-mana-value-ignores-x
+cards/ghitu-firebreathing.yaml::returning-aura-with-pump-on-stack-still-pumps-last-enchanted-creature	engine	lki-of-departed-aura-or-equipment-lost
+cards/giada-font-of-hope.yaml::simultaneous-angels-count-only-already-controlled-angels	engine	enters-effects-ignore-as-entering-characteristics
+cards/glimmerpoint-stag.yaml::exiled-aura-with-no-legal-object-remains-exiled	engine	aura-entering-uncast-gets-no-host-choice
+cards/goblin-fire-fiend.yaml::must-be-blocked-by-at-least-one-blocker-when-able	engine	must-be-blocked-requirement-not-enforced
+cards/goblin-medics.yaml::attacking-with-vigilance-does-not-trigger	engine	until-eot-keyword-grant-not-applied
+cards/goblin-tunneler.yaml::cannot-be-blocked-persists-after-losing-all-abilities	engine	cant-be-blocked-effect-lost-with-abilities
+cards/goldvein-pick.yaml::unequipped-creature-does-not-trigger	engine	trigger-condition-qualifier-dropped
+cards/graven-lore.yaml::zero-snow-mana-skips-scry-and-draws-three	engine	graven-lore-resolves-with-no-effect
+core/adapt.yaml::adapt-again-after-losing-all-plus-one-counters	adapter	forced-counter-removal-choice-not-auto-answered
+core/adventure.yaml::castability-creature-and-permanent-permissions-refuse-adventure	engine	cast-permission-ignores-adventure-face-types
+core/adventure.yaml::castability-permissions-refuse-adventure-supported	engine	cast-permission-ignores-adventure-face-types
+core/adventure.yaml::castability-spell-permission-and-cascade-use-adventure-characteristics-supported	not classified	-
+core/adventure.yaml::copying-adventure-spell-lucky-clover	engine	adventure-copy-mana-value
+core/adventure.yaml::copying-adventure-spell-lucky-clover-supported	engine	adventure-copy-mana-value
+core/adventure.yaml::has-an-adventure-vs-adventure-spell-supported	not classified	-
+core/adventure.yaml::land-adventure-exile-play-timing-and-land-play-limit	not classified	-
+core/adventure.yaml::land-adventure-exile-play-timing-and-land-play-limit-supported	not classified	-
+core/animated-permanents.yaml::newly-entered-noncreature-can-tap-before-animating-and-stolen-one-is-sick-when-animated	not classified	-
+core/auras.yaml::aura-cannot-attach-to-protection-creature-and-stays-in-exile	engine	aura-entering-uncast-gets-no-host-choice
+core/auras.yaml::aura-entering-without-being-cast-attaches-bypassing-hexproof	engine	aura-entering-uncast-gets-no-host-choice
+core/auras.yaml::aura-entering-without-being-cast-cannot-enchant-itself	engine	aura-entering-uncast-gets-no-host-choice
+core/auras.yaml::aura-with-no-legal-object-remains-in-exile	engine	aura-entering-uncast-gets-no-host-choice
+core/auras.yaml::bestowed-aura-with-illegal-target-resolves-as-creature-and-triggers-constellation	engine	bestowed-aura-keeps-creature-subtypes
+core/auras.yaml::exiled-aura-returns-choosing-hexproof-permanent-without-targeting	engine	aura-entering-uncast-gets-no-host-choice
+core/auras.yaml::exiled-aura-with-no-legal-object-remains-in-exile-even-after-new-creature-enters	engine	aura-entering-uncast-gets-no-host-choice
+core/auras.yaml::graveyard-aura-returned-without-legal-object-remains-in-graveyard	engine	aura-without-legal-host-still-enters
+core/backup.yaml::externally-granted-abilities-are-not-passed-by-backup	engine	until-eot-keyword-grant-not-applied
+core/battalion.yaml::battalion-does-not-trigger-with-two-attackers-or-without-self	engine	trigger-condition-qualifier-dropped
+core/bestow.yaml::bestow-cannot-combine-with-other-alternative-cost	engine	bestowed-aura-keeps-creature-subtypes
+core/bestow.yaml::bestow-cast-is-noncreature-aura-spell-and-enters-attached	engine	bestowed-aura-keeps-creature-subtypes
+core/bestow.yaml::bestow-copied-spell-enters-as-bestowed-aura-token-and-unattaches-as-creature-token	not classified	-
+core/bestow.yaml::bestow-copied-spell-with-illegal-target-resolves-as-creature-token	not classified	-
+core/bestow.yaml::bestow-cost-increases-and-reductions-and-mana-value	not classified	-
+core/bestow.yaml::bestow-entering-without-being-cast-is-always-enchantment-creature	engine	bestowed-aura-keeps-creature-subtypes
+core/bestow.yaml::bestow-illegal-target-on-resolution-enters-as-creature	engine	bestowed-aura-keeps-creature-subtypes
+core/bestow.yaml::bestow-targeting-opponents-creature-illegal-on-resolution-enters-under-your-control	not classified	-
+core/bestow.yaml::bestow-timing-and-flash	engine	bestowed-aura-keeps-creature-subtypes
+core/bestow.yaml::bestow-unattaching-from-opponents-creature-keeps-controller-and-untapped	engine	bestowed-aura-keeps-creature-subtypes
+core/bestow.yaml::bestow-unattaching-keeps-counters-as-same-object	engine	bestowed-aura-keeps-creature-subtypes
+core/bestow.yaml::bestow-unattaching-summoning-sickness-and-no-etb-retrigger	engine	bestowed-aura-keeps-creature-subtypes
+core/bloodthirst.yaml::bloodthirst-ignores-life-loss-and-paying-life	adapter	ward-payment-api-not-used
+core/bushido.yaml::losing-abilities-before-blockers-prevents-bushido-trigger	engine	removed-or-face-down-ability-still-triggers
+core/card-types.yaml::colored-artifact-requires-colored-mana-has-color-in-all-zones-and-interacts-as-color-and-artifact	not classified	-
+core/card-types.yaml::time-lord-is-a-single-two-word-creature-type-and-time-and-lord-are-not	engine	time-lord-split-into-two-types
+core/cascade.yaml::cascading-x-spell-includes-chosen-x-in-mana-value	engine	x-spell-mana-value-ignores-x
+core/cascade.yaml::countered-x-spell-cascade-uses-last-known-mana-value	engine	x-spell-mana-value-ignores-x
+core/cast-triggers.yaml::spell-copy-and-opponents-spell-do-not-count-as-second-spell	engine	mana-ability-with-rider-refused
+core/changeling.yaml::changeling-cda-applies-before-earlier-timestamp-type-setting-effect	engine	changeling-overrides-type-setting-effect
+core/combat.yaml::blocker-predicate-restriction-overrides-must-be-blocked-requirement	not classified	-
+core/combat.yaml::blocker-remains-blocking-through-end-of-combat-after-attacker-leaves	not classified	-
+core/combat.yaml::blocking-requirement-ignored-when-no-legal-blocker	not classified	-
+core/combat.yaml::control-change-or-losing-creature-type-removes-from-combat	not classified	-
+core/combat.yaml::declaring-blockers-restrictions-and-requirements	not classified	-
+core/combat.yaml::gaining-control-of-existing-creature-causes-summoning-sickness	engine	control-change-does-not-cause-summoning-sickness
+core/combat.yaml::multi-blocker-must-obey-maximum-blocking-requirements-under-509-1c	not classified	-
+core/constellation.yaml::constellation-triggers-when-enchantment-enters-without-being-cast	engine	aura-entering-uncast-gets-no-host-choice
+core/convoke.yaml::convoke-with-x-spell	engine	x-spell-mana-value-ignores-x
+core/convoke.yaml::convoke-worldsoul-colossus-x-spell	engine	x-spell-mana-value-ignores-x
+core/copy-effects.yaml::copying-crewed-vehicle-produces-uncrewed-artifact	not classified	-
+core/copy-effects.yaml::spell-copy-still-created-if-original-countered-before-copy-trigger-resolves	not classified	-
+core/copying-spells.yaml::copy-keeps-illegal-target-when-one-target-has-no-legal-replacement	not classified	-
+core/copying-spells.yaml::copy-of-command-keeps-both-chosen-modes	not classified	-
+core/costs.yaml::blood-token-spell-requires-target-and-creates-none-if-target-becomes-illegal	not classified	-
+core/costs.yaml::choice-additional-cost-pay-life-or-sacrifice-creature-or-enchantment	engine	additional-cost-text-unreadable
+core/costs.yaml::discard-at-random-cost-deterministic-with-one-card-and-refused-empty	engine	discard-at-random-cost-unbuildable
+core/costs.yaml::discard-at-random-cost-with-multiple-cards-asks-no-choice	engine	discard-at-random-cost-unbuildable
+core/costs.yaml::graveyard-exile-cost-requires-exactly-one-creature-card-from-own-graveyard	not classified	-
+core/costs.yaml::mandatory-sacrifice-cost-refuses-zero-and-multiple-creatures	engine	surplus-cost-objects-silently-ignored
+core/costs.yaml::minus-one-counter-additional-cost-placed-on-cast-and-kills-via-sba-before-priority	engine	additional-cost-text-unreadable
+core/costs.yaml::multi-card-discard-cost-requires-distinct-cards-and-minimum-hand-size	engine	surplus-cost-objects-silently-ignored
+core/costs.yaml::multi-card-graveyard-exile-cost-requires-two-distinct-creature-cards	not classified	-
+core/costs.yaml::paying-life-counts-as-losing-life	adapter	ward-payment-api-not-used
+core/costs.yaml::return-land-additional-cost-enforces-land-type-and-requires-controlled-land	engine	no-argument-to-name-return-to-hand-additional-cost
+core/costs.yaml::return-to-hand-additional-cost-returns-stolen-permanent-to-owners-hand-before-priority	engine	no-argument-to-name-return-to-hand-additional-cost
+core/costs.yaml::reveal-additional-cost-stays-revealed-on-stack-and-cannot-reveal-self	not classified	-
+core/counter-replacements.yaml::vorinclex-doubles-entering-costs-and-effects-contrasted-with-doubling-season	not classified	-
+core/counter-replacements.yaml::vorinclex-modifies-wither-and-infect-damage-counters	engine	damage-counters-attributed-to-recipient-not-source-controller
+core/countering-abilities.yaml::counter-delayed-trigger-never-triggers-again	engine	delayed-end-step-return-exile-does-nothing
+core/countering-abilities.yaml::triggered-only-and-broad-counters-distinction	not classified	-
+core/counters.yaml::counters-lost-when-exiled-and-returned	engine	delayed-end-step-return-exile-does-nothing
+core/counters.yaml::doubling-season-doubles-minus-counters-and-zone-change-clears-them	not classified	-
+core/counters.yaml::marker-counters-cease-to-exist-on-zone-change	engine	delayed-end-step-return-exile-does-nothing
+core/counters.yaml::simultaneous-sba-death-and-counter-annihilation-keeps-both-counters-in-lki	engine	sba-counter-annihilation-missing-from-lki
+core/counters.yaml::wither-and-infect-controller-puts-minus-counters-on-damaged-creature	not classified	-
+core/cumulative-upkeep.yaml::cumulative-upkeep-minus-one-counters-scale-and-trigger-zero-toughness-sba	engine	cumulative-upkeep-counter-cost-unread
+core/cumulative-upkeep.yaml::cumulative-upkeep-multiple-instances-reverse-order-charges-two-mana-and-sacrifices	not classified	-
+core/cumulative-upkeep.yaml::cumulative-upkeep-multiple-instances-share-age-counters-mana-first-survives	not classified	-
+core/cycling.yaml::cleanup-step-discard-triggers-cycle-or-discard-grants-priority-and-second-cleanup	engine	cleanup-repeats-without-priority
+core/cycling.yaml::sojourner-dual-trigger-control-on-cycle-and-dies	engine	dies-trigger-controlled-by-owner
+core/cycling.yaml::when-you-cycle-triggers-when-replacement-exiles-cycled-card	not classified	-
+core/delayed-triggers.yaml::pact-declining-to-pay-causes-game-loss	not classified	-
+core/delayed-triggers.yaml::pact-unable-to-pay-causes-game-loss	not classified	-
+core/devoid.yaml::corrupted-crossroads-mana-casts-devoid-and-refuses-non-devoid	not classified	-
+core/disguise.yaml::disguise-alternative-cost-cannot-combine-with-omniscience-and-works-from-library	not classified	-
+core/disguise.yaml::disguise-face-down-spell-characteristics-seen-by-effects-and-counter-reveal	not classified	-
+core/disguise.yaml::disguise-losing-abilities-prevents-turning-face-up-and-removes-ward	not classified	-
+core/disguise.yaml::disguise-no-etb-trigger-or-replacement-on-entry-or-turn-face-up	engine	removed-or-face-down-ability-still-triggers
+core/disguise.yaml::disguise-turn-face-up-hybrid-cost-on-opponents-turn-and-trigger	not classified	-
+core/disguise.yaml::disguise-ward-2-triggers-while-face-down-and-vanishes-when-turned-face-up	not classified	-
+core/echo.yaml::echo-reentering-after-exile-and-return-triggers-echo-again	engine	delayed-end-step-return-exile-does-nothing
+core/echo.yaml::echo-source-destroyed-before-resolution-still-allows-paying	engine	sacrifice-unless-not-asked-when-source-gone
+core/enter-as-copy.yaml::copy-enchantment-copying-aura-bypasses-hexproof-and-shroud-but-obeys-protection	engine	aura-entering-uncast-gets-no-host-choice
+core/enter-as-copy.yaml::copy-enchantment-copying-aura-with-no-legal-host-never-enters	engine	aura-without-legal-host-still-enters
+core/enter-as-copy.yaml::copy-replacement-applies-before-authority-of-the-consuls	not classified	-
+core/enter-as-copy.yaml::copy-replacement-applies-before-giada-angel-counter-replacement	engine	enters-effects-ignore-as-entering-characteristics
+core/equip.yaml::etb-attach-trigger-costs-no-mana-and-ignores-equip-sorcery-timing	engine	until-eot-keyword-grant-not-applied
+core/equip.yaml::moving-equipment-gives-new-timestamp	engine	lose-all-abilities-beats-later-grants
+core/equip.yaml::other-abilities-can-attach-equipment-at-instant-speed	engine	until-eot-keyword-grant-not-applied
+core/etb-optional-costs.yaml::optional-return-etb-refuses-lands-self-and-opponents-permanents	not classified	-
+core/etb-optional-costs.yaml::shockland-at-two-life-paying-loses-to-sba	not classified	-
+core/exalted.yaml::exalted-gained-after-attackers-declared-does-not-trigger	engine	removed-or-face-down-ability-still-triggers
+core/exalted.yaml::exalted-triggers-resolve-after-source-destroyed-or-loses-exalted	engine	exalted-trigger-lost-after-source-leaves-or-loses-ability
+core/exile-and-return.yaml::delayed-exile-and-return-resets-creature-and-triggers-enters	engine	delayed-end-step-return-exile-does-nothing
+core/exile-and-return.yaml::delayed-return-still-happens-if-exile-source-leaves-battlefield	engine	delayed-end-step-return-exile-does-nothing
+core/exile-and-return.yaml::exiling-planeswalker-clears-loyalty-counters-and-resets-once-per-turn-limit	not classified	-
+core/exile-and-return.yaml::returned-creature-is-new-object-breaking-targeting-and-gaining-summoning-sickness	engine	until-leaves-return-uses-the-stack
+core/explore.yaml::map-token-characteristics-creation-and-activation	not classified	-
+core/fight.yaml::creature-fighting-itself-deals-twice-its-power	engine	until-leaves-return-uses-the-stack
+core/fight.yaml::fight-uses-current-modified-power	engine	multi-target-spell-applies-all-instructions-to-all-targets
+core/fight.yaml::fighter-stops-being-a-creature-neither-deals-damage	engine	until-leaves-return-uses-the-stack
+core/fight.yaml::karplusan-yeti-leaves-before-resolution-still-deals-damage	not classified	-
+core/flanking.yaml::losing-flanking-before-blockers-and-removing-attacker-after-trigger	engine	removed-or-face-down-ability-still-triggers
+core/flashback.yaml::bounced-flashback-spell-is-exiled-instead-of-returning-to-hand	not classified	-
+core/flashback.yaml::cannot-flash-back-from-opponents-graveyard	engine	graveyard-cast-allowed-from-another-players-graveyard
+core/flashback.yaml::flashback-requires-graveyard-and-flashback-cost	not classified	-
+core/flashback.yaml::flashback-split-card-left-half-pays-only-left-cost	not classified	-
+core/flashback.yaml::multiple-flashback-instances-can-pay-granted-cost	adapter	granted-flashback-cast-with-printed-keyword
+core/foretell.yaml::foretell-delayed-blast-fireball-cast-from-exile-deals-5-and-keeps-mana-value	not classified	-
+core/foretell.yaml::foretell-forbids-other-alternative-costs-and-allows-kicker	not classified	-
+core/foretell.yaml::foretell-instant-and-flash-refused-same-turn-allowed-on-opponents-next-turn	not classified	-
+core/foretell.yaml::foretell-special-action-from-hand-face-down-in-response-and-zone-limits	not classified	-
+core/heroic.yaml::spell-targeting-creature-multiple-times-triggers-once	not classified	-
+core/hidden-information.yaml::search-without-reveal-into-hand-is-not-shown-to-opponent	not classified	-
+core/historic.yaml::historic-none-found-and-may-decline-artifact-creature	not classified	-
+core/improvise.yaml::improvise-granted-with-x-spell	engine	x-spell-mana-value-ignores-x
+core/improvise.yaml::improvise-with-x-spell	engine	x-spell-mana-value-ignores-x
+core/inspired.yaml::inspired-does-not-trigger-when-already-untapped-or-prevented-by-stun	engine	replaced-untap-still-triggers-inspired
+core/inspired.yaml::inspired-triggers-on-untap-step-spell-and-ability	not classified	-
+core/intimidate.yaml::multicolored-intimidate-blocked-by-any-shared-color-or-artifact	not classified	-
+core/kindred.yaml::kindred-equipment-has-both-creature-type-and-equipment-subtype	engine	granted-quoted-triggered-ability-never-fires
+core/land-subtypes.yaml::nonbasic-dual-affected-by-basic-land-type-not-basic-land	engine	target-quality-restriction-ignored
+core/landfall.yaml::landfall-trigger-order-changes-outcome-counters-and-doubling	engine	until-eot-keyword-grant-not-applied
+core/landfall.yaml::landfall-trigger-order-token-created-before-team-counters	engine	until-eot-keyword-grant-not-applied
+core/layers.yaml::layer-3-name-change-replaces-printed-name	not classified	-
+core/layers.yaml::resolved-spell-rules-part-does-not-lock-in	not classified	-
+core/lifegain-triggers.yaml::single-lifelink-creature-damaging-multiple-blockers-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+core/lifegain-triggers.yaml::single-lifelink-trampler-damaging-blocker-and-planeswalker-triggers-once	engine	lifelink-simultaneous-damage-split-into-events
+core/madness.yaml::madness-additional-cost-and-reduction-order-with-unchanged-mana-value	engine	madness-cast-not-offered
+core/madness.yaml::madness-cleanup-discard-gives-priority-and-schedules-extra-cleanup-step	not classified	-
+core/madness.yaml::madness-cost-increase-and-reduction-apply-with-unchanged-mana-value	engine	madness-cast-not-offered
+core/madness.yaml::madness-discard-as-spell-cost-resolves-before-spell-and-cannot-discard-unprompted	engine	madness-cast-not-offered
+core/madness.yaml::madness-ignores-sorcery-timing-and-spell-can-be-copied-or-countered	engine	madness-cast-not-offered
+core/madness.yaml::madness-zero-cost-casts-free-and-unpayable-madness-puts-card-in-graveyard	engine	madness-cast-not-offered
+core/mana-value.yaml::x-card-in-graveyard-has-x-equal-to-zero-for-mana-value	engine	x-spell-mana-value-ignores-x
+core/mana-value.yaml::x-creature-spell-changes-mana-value-from-stack-to-battlefield	engine	x-spell-mana-value-ignores-x
+core/mana-value.yaml::x-spell-cast-without-paying-mana-cost-forces-x-to-zero	engine	x-not-forced-to-zero-on-free-cast
+core/mana-value.yaml::x-spell-on-stack-uses-chosen-x-for-mana-value	engine	x-spell-mana-value-ignores-x
+core/mana.yaml::colored-and-colorless-mana-and-generic-costs	engine	any-color-mana-accepts-colorless
+core/mana.yaml::mana-with-conditional-additional-effect	engine	mana-spent-haste-not-granted
+core/mana.yaml::monocolored-hybrid-generic-cost-reduction-applies-only-to-generic-choice	engine	monocolored-hybrid-cost-reduction-unpayable
+core/mana.yaml::monocolored-hybrid-two-generic-reduction-eliminates-two-generic	engine	monocolored-hybrid-cost-reduction-unpayable
+core/mana.yaml::x-cost-spell-chosen-on-cast-and-affects-stack-mana-value	engine	x-spell-mana-value-ignores-x
+core/mana.yaml::x-in-graveyard-is-zero-for-mana-value	engine	x-spell-mana-value-ignores-x
+core/mana.yaml::x-must-be-zero-when-cast-without-paying-mana-cost	engine	x-not-forced-to-zero-on-free-cast
+core/mana.yaml::x-on-battlefield-is-zero-for-permanent-and-creature-mana-value	engine	x-spell-mana-value-ignores-x
+core/mana.yaml::x-permanent-enters-with-x-counters-then-has-x-zero-on-battlefield	engine	x-spell-mana-value-ignores-x
+core/manifest-and-cloak.yaml::cloak-losing-abilities-and-type-change-allows-mana-cost-refuses-disguise	not classified	-
+core/manifest-and-cloak.yaml::manifest-losing-abilities-and-type-change-allows-mana-cost-refuses-morph-disguise	not classified	-
+core/manifest-and-cloak.yaml::manifest-megamorph-mana-cost-no-counter-vs-megamorph-cost-gets-counter	not classified	-
+core/manifest-and-cloak.yaml::manifest-morph-and-disguise-creatures-and-noncreatures	not classified	-
+core/mill.yaml::cannot-choose-to-mill-more-cards-than-in-library	engine	may-mill-offered-with-too-few-cards
+core/mill.yaml::optional-mill-succeeds-at-exact-library-size-then-refused-when-empty	engine	may-mill-offered-with-too-few-cards
+core/modal-dfc.yaml::blink-back-face-lands-returns-creature-front-or-stays-exiled-if-instant	engine	mdfc-instant-front-returns-as-back-face-land
+core/modal-dfc.yaml::choose-card-name-either-pathway-face-refuses-both-and-matches-chosen-face-only	not classified	-
+core/modal-dfc.yaml::legality-to-play-evaluates-chosen-face-only-with-supported-cards	not classified	-
+core/modal-spells.yaml::confluence-repeated-mode-relative-order-creature-before-aura	engine	aura-entering-uncast-gets-no-host-choice
+core/modal-spells.yaml::repeated-mode-requires-legal-target-and-may-pick-different-or-same-targets	not classified	-
+core/modal-spells.yaml::resolving-modal-spell-grants-no-priority-and-defers-triggers	not classified	-
+core/morph.yaml::morph-turning-face-up-keeps-legal-targets-and-attachments-drops-illegal	not classified	-
+core/morph.yaml::non-mana-morph-costs-pay-life-and-discard	engine	no-argument-to-name-non-mana-turn-face-up-cost
+core/morph.yaml::non-mana-morph-costs-reveal-card-and-return-lands	engine	no-argument-to-name-non-mana-turn-face-up-cost
+core/morph.yaml::turning-noncreature-land-face-up-triggers-any-permanent-triggers	not classified	-
+core/opponent-conditions.yaml::opponent-graveyard-threshold-instead-bonus-replaces-base-and-reverts	engine	instead-bonus-ignored-mind-carver
+core/persist-and-undying.yaml::lethal-minus-counters-on-undying-creature-with-plus-counter-stop-undying	engine	sba-counter-annihilation-missing-from-lki
+core/persist-and-undying.yaml::stolen-persist-and-undying-creatures-return-under-owners-control	not classified	-
+core/planeswalkers.yaml::doubling-season-doubles-entering-loyalty-not-activation-cost	engine	doubling-season-doubles-loyalty-cost
+core/planeswalkers.yaml::emblem-exists-in-command-zone-with-no-characteristics-and-persists	not classified	-
+core/planeswalkers.yaml::loyalty-limit-is-per-permanent-and-resets-on-zone-change	engine	target-list-qualifier-applied-to-every-type
+core/plot.yaml::plot-x-in-mana-cost-must-be-zero	engine	x-not-forced-to-zero-on-free-cast
+core/predefined-tokens.yaml::hydraulic-helper-colored-mana-restriction-blocks-nonartifact-spells	engine	mana-ability-with-rider-refused
+core/predefined-tokens.yaml::powerstone-token-copy-enters-untapped	engine	mana-ability-with-rider-refused
+core/protection.yaml::protection-blocks-nontargeting-aura-attachment	engine	aura-entering-uncast-gets-no-host-choice
+core/protection.yaml::protection-from-creatures-applies-to-battlefield-blocking-and-graveyard-sources	engine	activated-ability-ignores-protection-or-hexproof
+core/protection.yaml::protection-from-goblins-stops-goblin-spells-abilities-and-blockers	engine	activated-ability-ignores-protection-or-hexproof
+core/protection.yaml::protection-prevents-targeting-by-both-controllers-and-opponents-spells-and-abilities	engine	activated-ability-ignores-protection-or-hexproof
+core/protection.yaml::tattoo-ward-stays-attached-with-protection-from-enchantments-and-blocks-other-auras	not classified	-
+core/rally.yaml::ally-enters-with-unmodified-pt-before-counter-trigger-resolves	not classified	-
+core/random-card-selection.yaml::acceptable-losses-random-discard-cost-from-multi-card-hand	engine	additional-cost-text-unreadable
+core/random-card-selection.yaml::additional-cost-random-discard-illegal-as-only-card-in-hand	engine	additional-cost-text-unreadable
+core/random-card-selection.yaml::additional-cost-random-discard-paid-before-responses-and-stays-paid-if-countered	engine	additional-cost-text-unreadable
+core/rebound.yaml::rebound-cast-from-exile-allows-optional-additional-cost	not classified	-
+core/rebound.yaml::rebound-cast-from-exile-forces-x-zero	not classified	-
+core/rebound.yaml::rebound-competing-replacement-effect-controller-chooses-order	not classified	-
+core/regenerate.yaml::blocker-regenerating-in-first-strike-step-removed-from-combat-and-damage-trigger-still-fires	engine	that-many-on-it-bound-to-trigger-source
+core/regenerate.yaml::regeneration-replaces-deathtouch-destruction	engine	regeneration-shield-destroyed-twice-by-damage-and-deathtouch
+core/replacement-and-prevention.yaml::divided-prevention-shield-allocates-at-least-one-and-tracks-independently	engine	embolden-divided-prevention-unsupported
+core/replacement-and-prevention.yaml::enters-replacement-checks-as-entering-characteristics-and-choices-happen-before-entry	engine	enters-effects-ignore-as-entering-characteristics
+core/replacement-and-prevention.yaml::finite-shield-ordered-with-damage-doubler-gives-different-totals	not classified	-
+core/sacrifice-triggers.yaml::lookback-uses-last-battlefield-types-and-subtypes	engine	trigger-condition-qualifier-dropped
+core/sacrifice-unless.yaml::sacrifice-unless-source-gone-before-resolution-still-allows-paying	engine	sacrifice-unless-not-asked-when-source-gone
+core/shroud.yaml::uncast-aura-attaches-to-shroud-and-removing-shroud-restores-targeting	engine	aura-entering-uncast-gets-no-host-choice
+core/snow.yaml::adding-snow-mana-symbol-adds-colorless-mana-from-effect-source	not classified	-
+core/split-cards.yaml::cast-face-1-vs-face-2-single-half-characteristics-and-mv-on-stack	engine	split-spell-half-mana-value
+core/split-cards.yaml::copying-split-spell-on-stack-copies-only-cast-half	engine	split-half-copy-has-both-colours
+core/split-cards.yaml::on-stack-color-ignores-uncast-half-for-counterspells-and-triggers	not classified	-
+core/split-cards.yaml::on-stack-type-timing-and-mana-value-checks	engine	split-spell-half-mana-value
+core/split-second.yaml::split-second-blocks-non-mana-activated-abilities-from-battlefield-hand-and-graveyard	engine	split-second-allows-cycling
+core/state-based-actions.yaml::simultaneous-sba-lki-uses-pre-sba-game-state	not classified	-
+core/state-based-actions.yaml::world-rule-puts-older-world-permanent-into-owners-graveyard	not classified	-
+core/station.yaml::exiled-station-card-has-no-power-for-effects-reading-exiled-power	engine	station-card-has-power-off-battlefield
+core/station.yaml::existing-permanent-becoming-copy-uses-its-own-charge-counters	not classified	-
+core/storm.yaml::countering-original-storm-spell-leaves-trigger-and-copies-countered-individually	not classified	-
+core/storm.yaml::permanent-aura-storm-copy-becomes-token-attached-to-chosen-creature-not-doubled	engine	aura-spell-copy-new-targets-not-offered
+core/storm.yaml::storm-does-not-count-spells-cast-in-response-to-storm-trigger	not classified	-
+core/support.yaml::support-on-permanent-excludes-itself-and-refuses-duplicate-or-excess-targets	not classified	-
+core/support.yaml::support-on-permanent-with-no-other-creatures-chooses-zero-targets	not classified	-
+core/surveil.yaml::surveil-empty-library-does-not-lose-game	not classified	-
+core/suspend.yaml::suspend-aeon-chronicler-order-cast-first-dies-as-zero-zero	not classified	-
+core/suspend.yaml::suspend-declining-or-no-legal-target-stays-exiled-and-suspended-card-definition	not classified	-
+core/suspend.yaml::suspend-last-counter-removed-by-another-effect-triggers-cast	engine	suspended-card-not-targetable-or-offered
+core/suspend.yaml::suspend-non-suspend-card-with-time-counters-in-exile-is-not-suspended	engine	suspended-card-not-targetable-or-offered
+core/targeting.yaml::another-target-forbids-self-for-activated-and-triggered-abilities	engine	delayed-end-step-return-exile-does-nothing
+core/targeting.yaml::effect-requiring-info-about-illegal-target-skips-that-part-only	engine	multi-target-spell-applies-all-instructions-to-all-targets
+core/tokens.yaml::new-creature-token-has-summoning-sickness-unless-given-haste	not classified	-
+core/toxic.yaml::multiple-instances-of-toxic-sum-to-total-toxic-value	engine	granted-toxic-instances-not-summed
+core/toxic.yaml::toxic-poison-doubled-by-controllers-counter-replacement	engine	damage-counters-attributed-to-recipient-not-source-controller
+core/toxic.yaml::toxic-poison-halved-rounded-down-by-opponents-counter-replacement	engine	damage-counters-attributed-to-recipient-not-source-controller
+core/triggered-abilities.yaml::ordeal-sacrifice-check-happens-only-when-attack-trigger-resolves	engine	ordeal-sacrifice-clause-not-performed
+core/turn-structure.yaml::bontus-last-reckoning-locks-all-controlled-lands-including-post-resolution-lands	engine	doesnt-untap-next-step-rider-dropped
+core/turn-structure.yaml::cleanup-sba-grants-priority-and-creates-second-cleanup	not classified	-
+core/turn-structure.yaml::cleanup-trigger-grants-priority-and-creates-second-cleanup	not classified	-
+core/turn-structure.yaml::mana-ability-skip-next-untap-does-not-use-stack-and-skips-next-own-untap	engine	mana-ability-with-rider-refused
+core/turn-structure.yaml::permanent-returning-during-end-step-misses-its-own-end-step-trigger	engine	delayed-end-step-return-exile-does-nothing
+core/turn-structure.yaml::skip-next-untap-allows-external-untap-and-still-expires-on-next-untap-step	engine	skip-untap-flag-blocks-effect-untaps
+core/turn-structure.yaml::zone-change-blink-clears-skip-next-untap-effect	engine	delayed-end-step-return-exile-does-nothing
+core/ward.yaml::ward-compound-cost-paid-spell-resolves	adapter	ward-payment-api-not-used
+core/ward.yaml::ward-life-cost-exact-life-total-is-payable-and-loses-the-game	adapter	ward-payment-api-not-used
+core/ward.yaml::ward-life-cost-paid-spell-resolves	not classified	-
+core/zone-queries.yaml::neheb-one-or-fewer-cards-static-boundary	engine	hand-size-condition-ignored-neheb
