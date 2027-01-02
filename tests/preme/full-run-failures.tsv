@@ -227,7 +227,6 @@ cards/faith-unbroken.yaml::destroying-faith-unbroken-returns-exiled-creature-bef
 cards/faith-unbroken.yaml::enchanted-creature-dying-waits-for-sba-so-zero-toughness-creature-dies	engine	until-leaves-return-uses-the-stack
 cards/fake-your-own-death.yaml::stolen-creature-returns-to-owner-while-controller-gets-treasure	engine	dies-trigger-controlled-by-owner
 cards/fallen-cleric.yaml::cannot-be-targeted-by-cleric-abilities-but-can-by-non-cleric-abilities	engine	activated-ability-ignores-protection-or-hexproof
-cards/familiars-ruse.yaml::cannot-cast-without-target-spell-or-targeting-self	engine	no-argument-to-name-return-to-hand-additional-cost
 cards/fangren-marauder.yaml::triggers-for-itself-when-it-has-become-an-artifact	engine	own-dies-trigger-misses-source-itself
 cards/fearsome-temper.yaml::target-cannot-block-enchanted-creature-but-can-block-other-attacker	engine	cant-block-source-restriction-not-enforced
 cards/felidar-retreat.yaml::creature-entering-after-resolution-gets-nothing	engine	until-eot-keyword-grant-not-applied

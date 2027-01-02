@@ -2,23 +2,21 @@
 
 All 16,733 scenarios of PREME Oracle at the pinned commit (see README.md), cards from
 Scryfall's oracle data. A scenario is left out when a card of its setup is not fully
-supported by the engine's own verdict. 6,114 scenarios ran before the last three adapter
-changes, and the 130 of them those changes could touch ran again; the rest ran with the
-final adapter.
+supported by the engine's own verdict.
 
 | Folder | Run | Passed | Failed | Skipped | Left out: unsupported cards |
 |---|---|---|---|---|---|
 | core | 1597 | 1030 | 241 | 326 | 407 |
-| cards | 9837 | 8040 | 755 | 1042 | 1359 |
-| templates | 2273 | 1671 | 172 | 430 | 657 |
+| cards | 9837 | 8039 | 754 | 1044 | 1359 |
+| templates | 2273 | 1669 | 172 | 432 | 657 |
 | interactions | 445 | 197 | 116 | 132 | 158 |
-| all | 14152 | 10938 | 1284 | 1930 | 2581 |
+| all | 14152 | 10935 | 1283 | 1934 | 2581 |
 
 Left out, by the engine's verdict on the worst card: silent 1923, notice 525, unaudited 133.
 
 ## Failures
 
-1284 failures: 1155 engine, 108 adapter, 2 scenario, 19 not classified.
+1283 failures: 1154 engine, 108 adapter, 2 scenario, 19 not classified.
 Classes follow the Comprehensive Rules, not the scenario. They were assigned by cause, mostly
 by symptom and card text and not by replaying each scenario; treat a single line as a lead.
 `full-run-failures.tsv` has one line per failure: scenario, class, cause. A failure that is
@@ -76,7 +74,6 @@ not classified has no class on purpose.
 | 6 | identical-granted-instances-counted-once | 113.2c | two instances of the same granted triggered ability trigger once; each triggers | `cards/antler-skulkin.yaml::multiple-instances-of-persist-each-trigger-second-does-nothing` |
 | 6 | linked-target-restriction-not-rechecked | 608.2b | a restriction between targets is not checked again on resolution | `cards/fiery-annihilation.yaml::bounced-creature-target-does-not-exile-equipment` |
 | 6 | moved-source-still-found-after-zone-change | 400.7, 608.2h | an ability whose source left and came back reads the new object; it uses the old object's last known information | `cards/aerie-ouphes.yaml::persist-returns-before-ability-resolves-and-damage-uses-sacrificed-power` |
-| 6 | no-argument-to-name-return-to-hand-additional-cost | 601.2h | no way to name the permanent returned as a cost (engine interface gap) | `cards/devour-in-flames.yaml::return-land-cost-paid-before-responses` |
 | 6 | opponent-or-planeswalker-target-includes-controller | 601.2c | "opponent or planeswalker" also lets the controller be targeted | `cards/manticore-of-the-gauntlet.yaml::removed-from-stack-when-no-legal-opponent-or-planeswalker` |
 | 6 | regeneration-shield-destroyed-twice-by-damage-and-deathtouch | 701.19a, 704.7 | lethal damage and deathtouch destroy twice; one shield covers both | `cards/cudgel-troll.yaml::single-shield-saves-from-simultaneous-lethal-and-deathtouch-damage` |
 | 6 | sba-counter-annihilation-missing-from-lki | 704.5q, 704.8 | a creature dying as its +1/+1 and -1/-1 counters annihilate is remembered without them; last known information is taken before state-based actions | `cards/putrid-goblin.yaml::lethal-minus-counters-with-plus-counters-prevent-persist` |
@@ -93,6 +90,7 @@ not classified has no class on purpose.
 | 5 | instead-bonus-ignored-mind-carver | 611.3a | the larger "instead" bonus is never applied | `cards/mind-carver.yaml::bonus-replaces-at-eight-cards-in-opponents-graveyard` |
 | 5 | land-card-cannot-be-cast-as-spell-face | 716.3a, 702.37c, 305.9 | a land card cannot be cast as its Adventure or face down; both casts are allowed | `core/adventure.yaml::land-adventure-exile-play-timing-and-land-play-limit` |
 | 5 | lose-all-abilities-beats-later-grants | 613.7 | "loses all abilities" also removes grants with a later timestamp | `cards/duskmourns-domination.yaml::equipment-attached-after-domination-grants-abilities-that-stay` |
+| 5 | no-argument-to-name-return-to-hand-additional-cost | 601.2h | no way to name the permanent returned as a cost (engine interface gap) | `cards/devour-in-flames.yaml::return-land-cost-paid-before-responses` |
 | 5 | ordeal-sacrifice-clause-not-performed | 608.2c | the Ordeal is not sacrificed by its own ability | `cards/ordeal-of-nylea.yaml::search-up-to-two-allows-zero-and-rejects-three` |
 | 5 | simultaneous-entrants-counted-by-enters-effects | 614.12 | a permanent's enters effect applies to others entering at the same time; it applies only once it is on the battlefield | `cards/kinjallis-sunwing.yaml::simultaneous-entry-does-not-tap-opponents-creature` |
 | 5 | split-spell-half-mana-value | 709.3b, 202.3d | one half of a split card on the stack has the combined mana value; only the half cast counts | `cards/integrity-intervention.yaml::intervention-illegal-target-gains-no-life` |
@@ -156,6 +154,8 @@ not classified has no class on purpose.
 | 1 | Unanswered: question without an answer: choose_targets |
 | 1 | Mismatch: <object>.damage differs |
 | 1 | <name>: stabN no longer exists |
+| 1 | <name>: carmen no longer exists |
+| 1 | <name>: vamp no longer exists |
 
 13 of them (`loser-objects-removed-when-game-ends` in the tsv) expect a two-player game to end with the board as
 it was (CR 104.1). The engine removes the loser's objects (CR 104.5, 800.4a). The rules do
@@ -224,6 +224,7 @@ not settle which state a finished game shows.
 | 4 | answer to a question never asked: may |
 | 4 | answer to a question never asked: pay_cost |
 | 4 | expect.object: keyword split second |
+| 4 | illegal: a cost the adapter cannot name |
 | 4 | question without an answer: may |
 | 4 | replacement_order: two sources of one name |
 | 4 | step named pregame |
