@@ -342,7 +342,15 @@ def split(run: Any, kind: DecisionKind, given: dict) -> object:
     key, away = ("scry", "bottom") if kind is DecisionKind.SCRY else ("surveil", "graveyard")
     if key not in given:
         return NONE
-    spec = given.pop(key)
+    spec = given[key]
+    if set(spec) == {"each"}:  # one answer per question, in the order asked
+        spec = take(spec, "each")
+        if not given[key]:
+            del given[key]
+    else:
+        del given[key]
+    if extra := sorted(set(spec) - {away, "top"}):
+        raise Unsupported(f"{key}: {', '.join(extra)}")
     return CardSplit(
         moved=tuple(run.obj(label).id for label in spec.get(away) or []),
         top_order=tuple(run.obj(label).id for label in spec.get("top") or []),
