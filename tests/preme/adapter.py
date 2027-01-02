@@ -299,7 +299,7 @@ class Run:
 
     def do_pass(self, player: str) -> None:
         self.game.pass_priority(player)
-        # Cleanup and untap give nobody priority, so the game goes on by itself (CR 117.3a).
+        # Cleanup and untap give nobody priority, so the game goes on by itself (CR 502.4, 514.3).
         for _ in range(2):
             if self.game.priority_holder is None and not self.game.is_over:
                 self.game.advance()
@@ -309,7 +309,7 @@ class Run:
         self.new_step = False
         for _ in range(PASS_LIMIT):
             if self.game.priority_holder is None:
-                self.game.advance()  # untap and cleanup: nobody holds priority (CR 117.3a)
+                self.game.advance()  # untap and cleanup: nobody holds priority (CR 502.4, 514.3)
                 self.new_step = True
             elif self.game.pass_priority(self.game.priority_holder) is PriorityOutcome.END_STEP:
                 self.new_step = True

@@ -32,7 +32,7 @@ All are engine bugs; none of the 100 scenarios was found to be wrong.
 | `choice-made-on-resolution-*` | Fleetfoot Panther returns nothing | 608.2c |
 | `dash-pays-dash-cost-*` | cannot build the cost `Tap this permanent` | 602.1a |
 | `damage-vs-direct-life-loss-*` | Bloodthirsty Conqueror gains no life | 608.2c |
-| `undying-malice-*` | the trigger Undying Malice grants never fires | 608.2c |
+| `undying-malice-*` | the trigger Undying Malice grants never fires | 611.2a |
 | `bolt-bend-on-variable-target-*` | Biogenic Upgrade puts no counters | 608.2c |
 | `biogenic-upgrade-doubling-season-*` | Biogenic Upgrade does not distribute or double | 608.2c |
 | `vorinclex-doubles-*` | lets Doubling Season apply to a loyalty cost | 614.16, 606.4 |
