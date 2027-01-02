@@ -32,6 +32,15 @@ def test_a_former_pass_still_passes(folder):
 CUB = {"alice": {"battlefield": [{"cub": "Bear Cub"}]}}
 POOL = {"alice": {"hand": [{"pool": "Breeding Pool"}]}}
 PAY = {"alice": {"pay_cost": True}}
+BOB = {"battlefield": [{"bear": "Grizzly Bears"}]}
+SPLINTERS = {"hand": [{"splinters": "Bone Splinters"}]}
+#: Bone Splinters eats a creature: the step names none.
+CAST = {"illegal": {"cast": {"card": "splinters", "targets": ["bear"]}}}
+FED = {
+    "alice": SPLINTERS | {"battlefield": [{"cub": "Bear Cub"}, {"swamp": "Swamp"}]},
+    "bob": BOB,
+}
+UNFED = {"alice": SPLINTERS | {"battlefield": [{"swamp": "Swamp"}]}, "bob": BOB}
 
 
 @pytest.mark.parametrize(
@@ -42,6 +51,8 @@ PAY = {"alice": {"pay_cost": True}}
         (CUB, {"expect": {"cub": {"subtypes": {"includes": ["Elf"]}}}}, "fail: step 1: Mismatch"),
         (CUB, {"expect": {"winner": "draw"}}, "fail: step 1: Mismatch: winner"),
         (CUB, {"illegal": {"pass": "alice"}}, "fail: step 1: Mismatch: the engine accepted"),
+        (FED, CAST, "fail: step 1: Mismatch: the engine accepted an illegal cast"),
+        (UNFED, CAST, "pass"),
         (CUB, {"expect": {"cub": {"visible_to": []}}}, "skip: expect.object: visible_to"),
         (CUB, {"pass": "alice", "choices": {"alice": {"may": True}}}, "skip: answer to a question"),
         (POOL, {"play_land": "pool", "choices": PAY}, "pass"),

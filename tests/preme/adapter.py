@@ -12,8 +12,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from copy import deepcopy
 from functools import cache
-from itertools import product
-from math import prod
+from itertools import combinations, product
+from math import comb, prod
 from pathlib import Path
 from typing import Any
 
@@ -60,6 +60,12 @@ ACTIONS = (
 #: `Game.activated_abilities`.
 KEYWORD_LINE = re.compile(r"^(Equip|Crew|Saddle|Unearth|Cycling|[A-Z][a-z]*cycling)\b")
 #: A verb in a printed cost, and the engine's argument for what it names.
+#: A refusal for want of the objects a cost eats, none of them named.
+UNNAMED_COST = re.compile(
+    r"\b(sacrifice|discard|exile|reveal) needs (\d+) card\(s\) chosen, 0 given"
+)
+#: How many ways of paying such a cost are worth trying.
+COST_TRIES = 200
 COST_VERBS = {
     "sacrifice": "sacrificing",
     "discard": "discarding",
@@ -936,6 +942,42 @@ class Run:
 
     def refuse(self, action: str, spec: Any) -> None:
         """The engine must refuse the action."""
+        message = self.refusal(action, spec)
+        if wanted := UNNAMED_COST.search(message):
+            # Refused for a cost nobody named: it stands only if no naming of it works.
+            message = self.refusal_of_every_cost(action, spec, wanted[1], int(wanted[2]))
+        self.refusals.append(message)
+
+    def refusal_of_every_cost(self, action: str, spec: Any, verb: str, count: int) -> str:
+        """Try the refused action with every choice of the objects its cost asks for."""
+        player = self.game.priority_holder
+        need(not self.choices.get(player), "illegal: refused for a cost nobody named")
+        acting = spec.get("card") if isinstance(spec, dict) else None
+        mine = [
+            label
+            for label in self.ids
+            if label != acting
+            and self.game.find_by_id(self.ids[label]) is not None
+            and self.obj(label).controller == player
+        ]
+        need(comb(len(mine), count) <= COST_TRIES, "illegal: too many ways to pay to try")
+        message = f"{verb}: nothing to pay with"
+        used = set(self.used)
+        for named in combinations(mine, count):
+            self.choices[player] = {verb: list(named)}
+            try:
+                message = self.refusal(action, spec, naming=player)
+            finally:
+                del self.choices[player]
+                self.used = set(used)
+            need(not UNNAMED_COST.search(message), "illegal: a cost the adapter cannot name")
+        return message
+
+    def refusal(self, action: str, spec: Any, naming: str | None = None) -> str:
+        """What the engine says against the action; `Mismatch` when it takes it.
+
+        `naming` is the player whose only choice the adapter itself put in.
+        """
         acting = spec.get("card") if isinstance(spec, dict) else None
         if acting in self.ids:
             name = self.obj(acting).card.name
@@ -951,10 +993,11 @@ class Run:
                 raise Unsupported(f"illegal: {error}") from None
             except ValueError as error:
                 need(not self.unread(str(error)), "illegal: the engine reads no ability")
-                need(not any(self.choices.values()), "illegal: refused before its choices")
-                self.refusals.append(str(error))
-                return
-            need(not any(self.choices.values()), "illegal: a choice nobody asked for")
+                unmet = any(given for player, given in self.choices.items() if player != naming)
+                need(not unmet, "illegal: refused before its choices")
+                return str(error)
+            unmet = any(given for player, given in self.choices.items() if player != naming)
+            need(not unmet, "illegal: a choice nobody asked for")
             need(not one_colour, "illegal: the engine reads one colour as every one")
             if action in ("cast", "activate") and self.game.stack:
                 announced = getattr(self.game.stack[-1], "targets", None) or []
